@@ -11,6 +11,7 @@ import {
 import { abilityBonusWarnings, leftOutSides } from './ability-bonus';
 import { attackSteps } from './attacks';
 import { attunementWarnings } from './attunement';
+import { castingPickChoices, castingPickWarnings } from './casting-pick';
 import type { FifthEditionCharacter } from './character';
 import { checkSteps, skillKeys } from './checks';
 import { characterLevel, classesOf, prerequisitesOf } from './classes';
@@ -219,6 +220,7 @@ export const fifthEditionModule: SystemModule<FifthEditionCharacter, FifthEditio
   // than the limit, or two copies of one item attuned; a condition left out because the character
   // is immune to it.
   ruleWarnings: (input) => [
+    ...castingPickWarnings(input),
     ...abilityBonusWarnings(input, (entity) => ruledGrants(input.character, entity)),
     ...languageWarnings(input),
     ...unconsciousWarnings(input),
@@ -226,6 +228,9 @@ export const fifthEditionModule: SystemModule<FifthEditionCharacter, FifthEditio
     ...attunementWarnings(input),
     ...immuneConditionWarnings(input),
   ],
+
+  // CONT-63: the casting stat a spell grant leaves to a pick, until it is picked.
+  pendingChoices: castingPickChoices,
 
   // The AC effects of a shield worn without training, when its edition takes its AC away.
   suppressedEffects: untrainedEffects,

@@ -1536,3 +1536,91 @@ SRD 5.2.1 PDF (CC-BY-4.0), 364 pages, SHA-256 `8974902d109d6e63672d7c490bde9ccf0
 - Three topics (Origins, Active class features, Multiclassing) have no rule in either SRD's rules chapters (CONT-15 §11).
 
 **Changelog:** nothing for the changelog; a person sees nothing yet.
+
+---
+
+### CONT-63 A spell grant takes its casting stat from the person's pick
+
+**Hat:** A `spell` grant with `abilityFrom` casts with the stat the person picks
+**Depends on:** CONT-05
+**Size:** S
+**Screen:** No
+**SPEC:** §5.5 (grants), §6.1 step 8 (pending choices); ADR 004; ENG-32 §4, ENG-51
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/casting-pick.ts` — new: the pick, its pending choice, its warnings.
+- `packages/system-5e/src/spellcasting.ts` — `grantCastingStat` takes the pick; the steps read it.
+- `packages/system-5e/src/module.ts` — registers the pending choices and the warnings; `index.ts` exports the file.
+- `packages/engine/src/compute.ts` — one optional hook, `pendingChoices`, which joins the gathered ones.
+- `packages/system-5e/src/system.ts` — the field's comment.
+
+#### 2. What is missing now
+
+Measured on `0fa414a`: `grantCastingStat` returns `grant.ability` only, so a `spell` grant with `abilityFrom` names no stat; nothing asks the person for the stat. `gathered.pendingChoices` is made inside `gather()` from `choose` and distributions only, and the module cannot add to it.
+
+#### 3. What it should look like when done
+
+1. A `spell` grant with `abilityFrom` casts with the stat stored in `choices["<entityId>#<firstGrantId>-ability"]`; with no pick it names no stat (no `abilities.<stat>.spell.*` path).
+2. All of one entity's spell grants that have an `abilityFrom` share the one pick, which the first of them names.
+3. A pick not made is one pending choice (`part` = that key, `chosen` `[]`, `options` the stats); a pick made is not pending.
+4. A stat the grant does not offer is used and warned (`castingStatNotOffered`); two stored picks use the first and warn (`castingStatTooMany`), as gathering treats an item not offered and a choice with too many.
+5. A grant that names its own `ability` is not changed; a grant not reached (`atLevel`) asks for nothing.
+6. The imported Magic Initiate, given the grants a mechanics row will merge, casts with the picked stat on golden B: INT DC 9, attack 1; WIS DC 11, attack 3; CHA DC 10, attack 2.
+
+#### 4. How to do it
+
+1. `castingPicksOf(choices, reachedGrants)` finds one pick for each entity, from its first reached grant with `abilityFrom`. A pure function over what gathering gave; no new state.
+2. `grantCastingStat(grant, picked?)` returns `ability`, else the pick when the grant has `abilityFrom`, else none. The old one-argument calls still work.
+3. The pick is read where the steps list the stats a grant names (`spellcastingSteps`).
+4. The engine gets one optional hook, `System.pendingChoices(input)`, merged after the gathered pending choices. The core names no game: it knows only "a choice a rule of the system asks for". Fifth edition gives the asking grant stripped to `id`, `kind` and `abilityFrom`, so the choices panel (SHEET-36) asks for one stat and not the grant's own `choose` count. The panel needs no change: it lists a pending choice by its `part` and stores the pick under it.
+5. The two warnings are `ruleWarnings` (`characterRule`), so they show where the others show.
+
+#### 5. Stored data
+
+Nothing stored changes. The pick is a new key in the existing `choices` record, `<entityId>#<grantId>-ability`, a valid `entityPartId` (a kebab slug after `#`). No schema field is added and no migration. A character that has no `abilityFrom` grant has no such key.
+
+#### 6. What a person will see
+
+Not a screen. When a pack has a grant with `abilityFrom`, the choices badge counts the stat pick and the choices panel lists it with its stats; no built-in pack has one until the mechanics rows (CONT-22 to 33, 37, 38).
+
+#### 7. Tests
+
+- `packages/system-5e/test/cont-63.test.ts` — 8: the function's four cases; no stat and one pending choice before the pick, two grants sharing it; CHA and INT picked with the DC breakdown; a grant with its own `ability` beside one with a pick; a grant at an unreached level; a stat not offered; two picks.
+- `packages/content/test/engine-cont-63.test.ts` — 5: the real imported Magic Initiate (`repeatable`), with grants written by hand; no stat before the pick; INT, WIS and CHA on golden B. `packages/content/test/real.ts` is the helper the next three rows use: it runs every importer, opens the result as a pack and indexes it, with entities replaceable by id.
+- Control numbers from: golden B's scores (SPEC §6.7; INT 8, WIS 12, CHA 10) and golden A's (CHA 12, INT 8) with the proficiency bonus +2 at level 1: DC = 8 + modifier + 2, attack = modifier + 2; worked by hand, not copied from a run.
+
+#### 8. Checked against the source
+
+- SRD 5.2.1 (the imported text of Magic Initiate, `srd-2024:feat/magic-initiate`): "Intelligence, Wisdom, or Charisma is your spellcasting ability for this feat's spells (choose when you select this feat)." One stat for all the feat's spells, hence one pick for the entity (item 2 of §3). The elven and gnomish lineages say the same of "this trait" (ENG-32 §8).
+- No `[ПРОВЕРИТЬ]` is involved.
+
+#### 9. Not in this ticket
+
+- Writing `abilityFrom` into the SRD's lineages and Magic Initiate: the mechanics rows (CONT-22 to 33, 37, 38). The importers do not write it.
+- A feat taken twice has a pick for each take: CONT-66 (the pick's part comes from the grant's, so it follows the take's).
+- A screen for the pick beyond the choices panel's own list.
+
+#### 10. Rake check
+
+- **The core names no game:** the hook is "choices a system asks for". `abilityFrom` and `-ability` live in `system-5e`.
+- **Missing is not broken / an unmade choice is pending:** no pick is a pending choice and no stat, never an error.
+- **`compute()` is pure:** the pick is read from `choices`; nothing is stored by the engine.
+- **Everything is data:** the stats offered are the grant's list, not the six abilities; a custom `san` works the same.
+- **A stored-shape change needs a migration:** none (§5).
+
+#### 11. What came out of it
+
+**Gate, 2026-12-02:** `pnpm lint` 537 files, no fixes; `pnpm typecheck` clean; `pnpm test` 162 files, 2014 passed, 0 failed, 31.1 s (13 new, from 2001), then speed 2 passed; coverage statements 99.03 % (4191/4232), lines 99.78 % (3673/3681). No `pnpm e2e`: `apps/web` is not touched.
+
+**Decision (ADR 002, technical):** one pick for each entity, not for each grant. Magic Initiate and the lineages give their spells in two or three grants (a cantrip grant, a level 1 spell grant; `atLevel` is for each grant), and the rule is "the spells you cast with this trait". A pick for each grant would ask the person three times, and let the answers differ.
+
+**What the mechanics rows can rely on:** a grant that writes `abilityFrom` (the same list in each of the entity's spell grants) is asked for once, and its spells cast with the picked stat. They must not write `ability` beside it (the schema refuses). The pick's key is `<entityId>#<firstGrantId>-ability`, so a grant of the entity must not use an id that ends in `-ability` for another purpose.
+
+**Found, not fixed:**
+- The cast panel's `spellCastingStat` (SHEET-47) still names no stat for a spell a feature grants, so a granted spell's `@mod` is not read from the grant's stat or the pick (its own comment says so). It is a different path from `spellcastingSteps`. New row CONT-74.
+- A later grant of the entity with an `abilityFrom` list that differs from the first's shares the first's pick; no SRD entity does this.
+
+**Changelog:** nothing for the changelog; no built-in pack writes the field yet, so a person sees nothing.

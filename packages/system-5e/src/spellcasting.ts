@@ -6,6 +6,7 @@ import {
   evaluateNumber,
   type GrantOf,
 } from '@grimoire/engine';
+import { castingPicksOf, pickedStatOf } from './casting-pick';
 import type { FifthEditionCharacter } from './character';
 import { D20_BONUS_PATH, PROF_PATH, sumOf, zeroStep } from './checks';
 import { classesOf } from './classes';
@@ -191,11 +192,16 @@ export function statSpellPath(stat: string): string {
 }
 
 /**
- * The stat the spells a grant gives are cast with: a `spell` grant's own `ability`. None for
- * another kind of grant, or a grant that names none: its spells are its class's (ENG-51 §4).
+ * The stat the spells a grant gives are cast with: a `spell` grant's own `ability`, else, when it
+ * has an `abilityFrom`, the stat the person `picked` (CONT-63); none while nothing is picked. None
+ * for another kind of grant, or a grant that names none: its spells are its class's (ENG-51 §4).
  */
-export function grantCastingStat(grant: GrantOf<FifthEditionEntity>): string | undefined {
-  return grant.kind === 'spell' ? grant.ability : undefined;
+export function grantCastingStat(
+  grant: GrantOf<FifthEditionEntity>,
+  picked?: string,
+): string | undefined {
+  if (grant.kind !== 'spell') return undefined;
+  return grant.ability ?? (grant.abilityFrom === undefined ? undefined : picked);
 }
 
 /** The multiclass table's row at a caster level; none below 1, the last above 20. */
@@ -245,7 +251,12 @@ export function spellcastingSteps({
   }
 
   // A stat a grant that applies names: one DC and attack for every grant that names it.
-  const stats = new Set(gathered.grants.flatMap(({ grant }) => grantCastingStat(grant) ?? []));
+  const picks = castingPicksOf(character.choices, gathered.grants);
+  const stats = new Set(
+    gathered.grants.flatMap(
+      (reached) => grantCastingStat(reached.grant, pickedStatOf(picks, reached)) ?? [],
+    ),
+  );
   for (const stat of stats) Object.assign(steps, castingSteps(statSpellPath(stat), stat));
 
   // The caster level: each class casting by slots adds its share, rounded on its own; one alone

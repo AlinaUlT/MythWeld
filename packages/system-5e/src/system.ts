@@ -80,8 +80,9 @@ export const spellGrantSchema = withFixedOrChoose(
     ability: entityKeySchema.optional(),
     // CONT-05: the stats the person picks the casting stat from, when the grant does not name one
     // (SRD 5.2.1's elven lineage, gnomish lineage and Magic Initiate: Intelligence, Wisdom or
-    // Charisma). `grantCastingStat` reads the pick from CONT-63 on; before it a grant with
-    // `abilityFrom` names no stat.
+    // Charisma). CONT-63: one pick for all of an entity's grants that name one (`casting-pick.ts`);
+    // `grantCastingStat` reads it, and while nothing is picked a grant with `abilityFrom` names
+    // no stat.
     abilityFrom: uniqueList(entityKeySchema).min(2).optional(),
     alwaysPrepared: z.boolean().optional(),
     key: entityKeySchema.optional(),

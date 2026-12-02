@@ -395,7 +395,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-60 | Every feature of levels 1 to 5 is mechanized or marked manual | S | 🔲 |
 | CONT-61 | The built-in packs are the full SRDs | M | 🔲 |
 | CONT-62 | The phase 3 gate is shown on the built packs | M | 🔲 |
-| CONT-63 | A spell grant takes its casting stat from the person's pick | S | 🔲 |
+| CONT-63 | A spell grant takes its casting stat from the person's pick | S | ✅ 2026-12-02 |
 | CONT-64 | A choice's filter keeps what the character is proficient with | S | 🔲 |
 | CONT-65 | A spell's growth and healing fields reach the cast panel's dice | M | 🔲 |
 | CONT-66 | A feat taken twice has choices of its own for each take | S | 🔲 |
@@ -406,6 +406,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-71 | The schemas hold the class and background values the imports left out | M | 🔲 |
 | CONT-72 | SRD 5.2.1's spell areas and the damages the source lists no field for are imported | M | 🔲 |
 | CONT-73 | SRD 5.2.1's rules chapters are imported as rules with topics | M | ✅ 2026-11-11 |
+| CONT-74 | The cast panel casts a granted spell with its grant's stat | S | 🔲 |
 
 - **CONT-16** — SPEC §6.8: files at `packages/content/mechanics/<pack>/<type>/<slug>.json`, merged
   by `EntityId`. A mechanics file whose id the import lacks fails the build; an entity with no
@@ -521,9 +522,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   and a field the engine ignores gives a quiet wrong number, so each row is wave 2 and comes before
   the mechanics row that writes data in its field (CONT-22 to 33, 37, 38). `CONT-65` is likely to
   split when it is taken.
-  - **CONT-63** — `spell` grant `abilityFrom` (SRD 5.2.1 elven lineage, gnomish lineage, Magic
-    Initiate: Intelligence, Wisdom or Charisma): the pick is a second choice in the grant (ENG-32
-    §4), and `grantCastingStat` (ENG-51) reads it; with no pick it names no stat.
   - **CONT-64** — a choice filter's `proficient` flag (SRD 5.2.1 paladin, ranger, rogue: weapons
     "with which you have proficiency"); `gather.ts`' `matches` reads it. "Melee weapons" is the
     `tag` the weapons carry (CONT-12), which the filter already read.
@@ -537,6 +535,10 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     each take of a repeatable feat needs its own choices.
   - **CONT-67** — a weapon's `baseKey` (dnd5e `type.baseItem`): a proficiency and a mastery find a
     "Longsword, +1" by `longsword` (ENG-16).
+  - **CONT-74** — found by CONT-63: `sheet-cast.ts`' `spellCastingStat` finds a stat only from the
+    character's classes, so a spell a `spell` grant gives (a feat's, a lineage's) names no stat
+    and its `@mod` reads 0. It reads the grant's `ability`, or its picked stat
+    (`grantCastingStat`), for a spell the grant names.
   - **CONT-68** — found by CONT-14 and CONT-09: `keyOf` (a slug in camelCase, `deep-speech` to
     `deepSpeech`) is not in `frame.ts`, and wave 2 may not edit the frame. It is exported from
     `smallTypes.ts`, and the later importers import it from there. `species.ts` keeps a private

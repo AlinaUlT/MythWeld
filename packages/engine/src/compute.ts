@@ -29,6 +29,7 @@ import {
   keysOfTypeOf,
   type NamedEntity,
   ownGrants,
+  type PendingChoice,
 } from './gather';
 import { type PhaseWarning, phasesOf } from './phases';
 import { type PrerequisiteWarning, prerequisiteWarnings } from './prerequisites';
@@ -106,6 +107,13 @@ export interface SystemModule<C, E extends GatherableEntity = GatherableEntity> 
    * Each is warned as `characterRule`.
    */
   ruleWarnings?(input: DeriveInput<C, E>): readonly RuleWarning[];
+  /**
+   * CONT-63: the choices a rule of the system asks for beside the grants' own (a fifth-edition
+   * `spell` grant's casting stat, picked from its `abilityFrom`), each one not yet made or made
+   * with fewer picks than it needs. They join `pendingChoices` after the gathered ones; a pick is
+   * stored in `choices` under the choice's `part`, as any grant's is.
+   */
+  pendingChoices?(input: DeriveInput<C, E>): readonly PendingChoice<E>[];
   /**
    * ENG-46: the effects a rule of the system switches off once gathering shows what the character
    * has (a fifth-edition shield worn without training in 2024 gives no AC), each by its part,
@@ -330,6 +338,7 @@ function computeOnce<C extends CharacterCore<E>, E extends GatherableEntity>(
   });
   return {
     ...gathered,
+    pendingChoices: [...gathered.pendingChoices, ...(system.pendingChoices?.(input) ?? [])],
     values: derived.values,
     breakdown: derived.breakdown,
     candidates: derived.candidates,
