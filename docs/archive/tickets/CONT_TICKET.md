@@ -1955,3 +1955,88 @@ Not a screen. The built packs (CONT-61) carry what this builds.
 **Found, not fixed:** nothing.
 
 **Changelog:** nothing for the changelog; a person sees nothing yet.
+
+---
+
+### CONT-17 Search finds a name by prefix, case, accent or typo
+
+**Hat:** The search finds an entity by any of its names, as a person types it
+**Depends on:** CONT-04 (the frame)
+**Size:** M
+**Screen:** No
+**SPEC:** §9 (search), §5.1 (`L10n` names and aliases); ADR 014 item 4, ADR 002
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/engine/src/search.ts` — new: pure code, no DOM, no network.
+- `packages/engine/src/index.ts` — one export line.
+- The library page that calls it is CONT-18; the entry window is CONT-19. Nothing in `apps/web` changes.
+
+#### 2. What is missing now
+
+Measured on `47241a9`: `packages/engine/src` has no search; no code compares a typed text with `name.en`, `name.ru` or `aliases`.
+
+#### 3. What it should look like when done
+
+1. `buildSearchIndex(entities)` takes anything with `id`, `name` and optional `aliases`, and normalizes each name and alias once, in each language it has.
+2. `normalizeForSearch(text)`: lower case; Latin accents dropped; `ё` as `е`; `й` kept; an apostrophe dropped; any other mark or run of spaces one space.
+3. `search(index, query, { limit })` gives `{ id, kind, distance, matched }` best first. A text matches by the first rule that holds: `exact` (the same text), `prefix` (starts with the query, or does so with its spaces left out: "firebolt" finds "Fire Bolt"), `words` (each query word starts a word of the text, any order), `typo` (the same with a slip in each query word).
+4. Slips allowed for a query word: 0 for 1 to 3 letters, 1 for 4 to 8, 2 for 9 or more. A slip is an inserted, left out or changed letter, or two letters swapped. It is measured against the first letters of a text word (as many as typed, one fewer or one more), so "fierb" finds "Fireball".
+5. Order: kind, then fewer slips, then the shorter text, then the text, then the id. An entity appears once, by its best text.
+6. An empty query (or one of marks only) gives nothing; `limit: 0` gives nothing. The index and the entities are never changed.
+
+#### 4. How to do it
+
+1. One flat list of forms (an entity with a name and an alias in two languages has four). A search walks it once.
+2. Slips use a Damerau-Levenshtein measure that gives up as soon as every cell of a row is over the allowance.
+3. The 2-slip allowance starts at 9 letters, not 8: at 8, "fireball" would find "Fire Bolt".
+
+#### 5. Stored data
+
+Nothing stored. The index is built in memory.
+
+#### 6. What a person will see
+
+Not yet a screen. CONT-18 puts the search field on the library page.
+
+#### 7. Tests
+
+- `packages/engine/test/search.test.ts` — 11: normalization; start, case and spaces left out; accents and ё; either language and an alias in either; words in any order, with or without an apostrophe; five kinds of slip, in each word, in the Russian name; the three allowances; the order (same text, start, words, slip); determinism and no change to the input; empty query and `limit`; one hit for each entity. The entries are made up and each expected order is read by hand from the rules.
+- `packages/content/test/engine-cont-17.test.ts` — 8 (4 for each ruleset): the real imported names. The expected lists come from a plain filter over the names in the test, never from the search.
+
+#### 8. Checked against the source
+
+- SPEC §9 and ADR 014 item 4 name the behaviours (case, ё = е, prefix, typo). The slip allowance, the ranking and the squashed prefix are this row's technical choice (ADR 002).
+- No `[ПРОВЕРИТЬ]` is involved.
+
+#### 9. Not in this ticket
+
+- Searching `tags`, `text` or any field but names and aliases.
+- The library page, its field and the entry window: CONT-18, CONT-19.
+- The "огнен" gate line against real Russian names: the importers make no `name.ru` yet (OPS-35).
+- Monsters: CONT-20.
+
+#### 10. Rake check
+
+- **Everything is data:** the search reads `L10n` and names no language; Russian works as any locale does.
+- **Entity names stay bilingual:** both `name.en` and `name.ru` and the aliases are searched.
+- **The engine is pure:** no import beyond `@grimoire/schema` types.
+- **No external requests:** none.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-02:** `pnpm lint` 550 files, no fixes; `pnpm typecheck` clean; `pnpm test` 170 files, 2074 passed, 0 failed, 32.1 s (19 new, from 2055), then speed 2 passed. No `pnpm e2e`: `apps/web` is not touched. No golden value moved.
+
+**Measured on the real imports** (one run, this container): SRD 5.1 has 1713 forms, SRD 5.2.1 has 1612. Building the index takes 4.2 ms and 3.7 ms. One search takes 2.7 to 18.5 ms ("fireb": 22 hits, 18.5 ms and 8.2 ms; "firball": 4 hits; "longsw": 3 hits; "a": 309 and 249 hits). The first version took 60 to 135 ms; the early give-up in the slip measure is what brought it down.
+
+**What the library page can rely on:**
+- "fireb" gives Fireball first in both rulesets, then the other names that start so, then names with a word that starts so, then slips ("Fire Shield" is one of the slip hits). The page may cut the list with `limit`.
+- `matched` says which text matched (shown text, locale, alias or not), so a result can show "Force Darts" when the alias was typed.
+
+**Found, not fixed:**
+- No monster, no alias and no Russian name is imported yet, so those paths are tested with made-up entries only. They come with CONT-20 and OPS-35.
+- `tags` are not searched. CONT-18 decides whether a topic filter or a search needs them.
+
+**Changelog:** nothing for the changelog; not a screen yet.
