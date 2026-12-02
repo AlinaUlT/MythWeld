@@ -1866,3 +1866,92 @@ Not a screen. A magic weapon whose pack writes `baseKey` shows the proficiency a
 **Found, not fixed:** nothing.
 
 **Changelog:** nothing for the changelog; no built-in pack writes `baseKey` yet.
+
+---
+
+### CONT-16 The build merges hand-written mechanics into the imports by id
+
+**Hat:** The build joins each hand-written mechanics file to the imported entity it names
+**Depends on:** CONT-04 (the frame), CONT-07 to 15 (the importers)
+**Size:** S
+**Screen:** No
+**SPEC:** §6.8 (mechanics), §5.1 (ids), §3.2; ADR 002, ADR 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/src/build/merge.ts` — new: the pure merge.
+- `packages/content/src/build/mechanics.ts` — new, Node only: reads `packages/content/mechanics/<pack>/<type>/<slug>.json`.
+- `packages/content/src/build/build.ts` — new, Node only: `buildEntities(ruleset)`, the import then the merge.
+- `packages/content/src/index.ts` is not touched: the built-in packs stay the mini-packs until CONT-61, and the app never imports the Node files.
+
+#### 2. What is missing now
+
+Measured on `fcfe142`: `packages/content/src` has `import/`, `source/` and `packs/`; nothing reads a mechanics file, there is no `mechanics/` folder, and no entity carries `meta.manual`.
+
+#### 3. What it should look like when done
+
+1. A mechanics file `<pack>/<type>/<slug>.json` names the entity `<pack>:<type>/<slug>`. Its fields join the imported entity's. The entity's `id`, `type`, `ruleset`, `source`, `name` and `text` are the import's: a file that names one is a problem.
+2. A file whose id the import lacks is a problem (the build fails); so is a second file for one id.
+3. Joining: a key the import lacks is added; objects join key by key; a list of items with an `id` (grants, effects) keeps the import's items and appends the file's in order; every other value must say what the import says. Anything else is a conflict and a problem, never a silent win.
+4. Every entity with no file carries `meta.manual: true`, beside any note it has (`variantOf`). One with a file does not.
+5. The merged entity passes the fifth-edition entity schema, or it is a problem naming the field.
+6. A key that reaches a prototype (`__proto__`, `constructor`, `prototype`) is a problem; the inputs are never changed.
+7. The reader refuses a file in the wrong place, one that is not `.json` (a `README.md` is left), a name that is no slug, a folder that is no type name, and text that is no JSON; it reads in sorted order. A pack with no folder has no mechanics.
+8. `buildEntities('2014' | '2024')` runs the import, the reader and the merge, and gives `{ entities, mechanized, problems }`; any problem fails the build. With the repository's empty mechanics folder: 0 problems, 0 mechanized, every entity manual.
+
+#### 4. How to do it
+
+1. `merge.ts` joins by depth with its own small function over JSON values; results are built with `Object.fromEntries`, so a key is never assigned through a prototype.
+2. A file's id is its place, so a file cannot name another entity; an `id` inside it must say the same.
+3. The merged entity is parsed again by `fifthEditionEntitySchema`; that is the only check of the shape.
+4. `build.ts` joins the three problem lists, each with its step (`import`, `mechanics`, `merge`).
+
+#### 5. Stored data
+
+Nothing stored changes. `meta.manual` was in the entity schema already.
+
+#### 6. What a person will see
+
+Not a screen. The built packs (CONT-61) carry what this builds.
+
+#### 7. Tests
+
+- `packages/content/test/build.test.ts` — 17: the merge (adds effects to the real SRD 5.2.1 Alert and changes nothing the import owns; marks the other entities manual and keeps `variantOf`; appends two grants after the real paladin's own; joins objects and accepts an equal value; leaves its inputs as they were; refuses an unknown id and a second file; refuses each owned field, a wrong id and a non-object; refuses three kinds of conflict; refuses `__proto__`; refuses a merged entity the schema refuses); the reader (names by place, sorted, `README.md` left; no folder; three kinds of wrong file); the build (the repository's empty folder for both rulesets; a made-up file for one ruleset only; a file the import lacks fails).
+- Control numbers from: the importers' own entity counts (the build's entity ids equal `runImport`'s) and the real entities' fields (Alert is an origin feat, the paladin has a `weapons` grant). No real mechanics file exists, so none is tested; the files in the tests are made up.
+
+#### 8. Checked against the source
+
+- SPEC §6.8: files at `packages/content/mechanics/<pack>/<type>/<slug>.json`, merged by `EntityId`; an entity with no mechanics carries `meta.manual: true`; each mechanized entity gets a unit test (the rows that write the files).
+- The row's note: a file whose id the import lacks fails the build. The SPEC does not say what a file holds or how it joins; the rules above are this row's technical choice (ADR 002).
+- No `[ПРОВЕРИТЬ]` is involved. No mechanics are written here, so no SRD text is read.
+
+#### 9. Not in this ticket
+
+- Any real mechanics file: CONT-22 to 33, 34 to 38, 39 and the rows after them.
+- Writing the built packs to disk, their size and the app's use of them: CONT-61.
+- A `meta.manual` check that every feature of levels 1 to 5 is mechanized or marked: CONT-60.
+- A command-line entry for the build: the first row that needs one (CONT-61).
+
+#### 10. Rake check
+
+- **Never run code from data:** the merge copies and compares JSON; there is no `eval`.
+- **Ids are stable:** a file is named by the id and cannot change it.
+- **Only open content:** the files hold effects and grants, never the SRD's words; the import owns `name` and `text`.
+- **The core names no game:** the merge is in `packages/content`, the one place that names the fifth-edition schema.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-02:** `pnpm lint` 547 files, no fixes; `pnpm typecheck` clean; `pnpm test` 168 files, 2055 passed, 0 failed, 32.9 s (17 new, from 2038), then speed 2 passed. No `pnpm e2e`: `apps/web` is not touched.
+
+**What the mechanics rows can rely on (the rules of §3, as a writer meets them):**
+- A file holds only what it adds: `{ "effects": [...] }`, `{ "grants": [...] }`, `{ "uses": ... }`, a `weapon` block for an item that has none. It is not told the entity's name or words.
+- To add a grant or an effect, give it an id the import's list does not have. The importers' ids (`features-<level>`, `ability-scores-<level>`, `skills`, `weapons`, `tools`, `languages`, `armor`, `epic-boon`) are taken.
+- A value the import already holds cannot be changed by a file, even in a list without ids (`tags`, `properties`). A row that needs it says so in its §11 and extends the merge.
+- A file that sets `meta.manual: true` itself is kept; a file that does not leaves the entity unflagged.
+- An entity the file cannot make valid fails the whole build, with the file's path.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** nothing for the changelog; a person sees nothing yet.

@@ -348,7 +348,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-13 | Magic items are imported from both SRDs | S | ✅ 2026-11-11 |
 | CONT-14 | The small rule types are imported from both SRDs | S | ✅ 2026-11-11 |
 | CONT-15 | The rules chapters are imported as rules with topics | M | ✅ 2026-11-11 |
-| CONT-16 | The build merges hand-written mechanics into the imports by id | S | 🔲 |
+| CONT-16 | The build merges hand-written mechanics into the imports by id | S | ✅ 2026-12-02 |
 | CONT-17 | Search finds a name by prefix, case, accent or typo | M | 🔲 |
 | CONT-18 | The library page lists one topic under a search field | M | 🔲 |
 | CONT-19 | An entry opens in a floating window over its list | M | 🔲 |
@@ -409,10 +409,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-74 | The cast panel casts a granted spell with its grant's stat | S | 🔲 |
 | CONT-75 | The rogue's martial weapons follow SRD 5.2.1's text | S | 🔲 |
 
-- **CONT-16** — SPEC §6.8: files at `packages/content/mechanics/<pack>/<type>/<slug>.json`, merged
-  by `EntityId`. A mechanics file whose id the import lacks fails the build; an entity with no
-  mechanics carries `meta.manual: true`. Foundry dnd5e's `packs/_source` is the reference for
-  effects (MIT code, CC-BY-4.0 content).
 - **CONT-17** — pure code in `packages/engine`, over `name.en`, `name.ru` and `aliases` (ADR 014
   item 4, SPEC §9): case and ё = е, prefix, typos. Gate line: a typo search, "fireb", finds
   Fireball. The gate's "огнен" line needs Russian names, which come with the Russian phase (OPS-35
