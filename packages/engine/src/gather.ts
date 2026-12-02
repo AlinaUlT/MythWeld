@@ -204,6 +204,11 @@ export interface ReachedGrant<E extends GatherableEntity> {
   level: number;
   grant: GrantOf<E>;
   chosen: readonly string[];
+  /**
+   * CONT-66: which take of a repeatable entity this grant belongs to, from the second; the first
+   * take, and any entity that is not repeatable, has none. A take's `part` ends `-take-<n>`.
+   */
+  take?: number;
 }
 
 /** One key a `proficiency` grant gives. `level` as the grant has it; its default is the system's. */
@@ -336,6 +341,22 @@ function matches<E extends GatherableEntity>(
   );
 }
 
+/**
+ * CONT-66: the most times one entity is taken, so entities that give each other cannot go on for
+ * ever.
+ */
+export const MAX_TAKES = 50;
+
+/** Whether the entity may be taken more than once: its `repeatable`, a feat's own field. */
+function isRepeatable(entity: GatherableEntity): boolean {
+  return (entity as { readonly repeatable?: unknown }).repeatable === true;
+}
+
+/** A grant's part: `<entityId>#<grantId>`, and for the take `n` after the first, `-take-<n>`. */
+function partOf(entity: string, grant: string, take: number): EntityPartId {
+  return `${entity}#${grant}${take > 1 ? `-take-${take}` : ''}` as EntityPartId;
+}
+
 /** A condition's highest level: its `maxLevel`, or 1 when it has no levels. */
 export function maxLevelOf(entity: GatherableEntity): number {
   const max = (entity as { readonly maxLevel?: unknown }).maxLevel;
@@ -435,12 +456,29 @@ export function gather<E extends GatherableEntity>(
       (condition): Step => ({ id: condition.id, level, from: CHARACTER }),
     ),
   ];
+  // CONT-66: how many times each repeatable entity has been taken, from the second.
+  const taken = new Map<string, number>();
   const stack = roots.reverse();
   for (let step = stack.pop(); step !== undefined; step = stack.pop()) {
     const { id, from } = step;
     const known = had.get(id) ?? withheld.get(id);
     if (known !== undefined) {
-      if (!known.from.includes(from)) known.from.push(from);
+      const another = !known.from.includes(from);
+      if (another) known.from.push(from);
+      // CONT-66: a repeatable entity given again from somewhere new is taken again: its grants
+      // are reached once more, with parts of their own. Its effects and its entry stay single.
+      const kept = had.get(id);
+      const takes = (taken.get(id) ?? 1) + 1;
+      if (
+        another &&
+        kept !== undefined &&
+        isRepeatable(kept.entity) &&
+        !from.startsWith(`${id}#`) &&
+        takes <= MAX_TAKES
+      ) {
+        taken.set(id, takes);
+        stack.push(...reach(kept.entity, step, takes).reverse());
+      }
       continue;
     }
     const entity = find(id);
@@ -469,13 +507,29 @@ export function gather<E extends GatherableEntity>(
       });
     }
 
+    stack.push(...reach(entity, step, 1).reverse());
+  }
+
+  /**
+   * CONT-66: the grants of one take of an entity, each with the choices stored for its part, and
+   * the entities they give, to be walked. The first take's part is `<entityId>#<grantId>`; a later
+   * one's ends `-take-<n>`, so each take of a repeatable entity has choices of its own.
+   */
+  function reach(entity: E, step: Step, take: number): Step[] {
     // ENG-44: a dormant entity's grants are not reached.
     const given: Step[] = [];
     for (const grant of step.dormant === true ? [] : grantsOf(entity)) {
       if (grant.atLevel !== undefined && grant.atLevel > step.level) continue;
-      const part: EntityPartId = `${entity.id}#${grant.id}`;
+      const part = partOf(entity.id, grant.id, take);
       const chosen = chosenFor(grant, part);
-      const reached = { part, source: entity.id, level: step.level, grant, chosen };
+      const reached = {
+        part,
+        source: entity.id,
+        level: step.level,
+        grant,
+        chosen,
+        ...(take > 1 && { take }),
+      };
       grants.push(reached);
       if (
         (grant.choose !== undefined && chosen.length < grant.choose.count) ||
@@ -506,7 +560,7 @@ export function gather<E extends GatherableEntity>(
         }
       }
     }
-    stack.push(...given.reverse());
+    return given;
   }
 
   /**

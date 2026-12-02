@@ -398,7 +398,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-63 | A spell grant takes its casting stat from the person's pick | S | ✅ 2026-12-02 |
 | CONT-64 | A choice's filter keeps what the character is proficient with | S | ✅ 2026-12-02 |
 | CONT-65 | A spell's growth and healing fields reach the cast panel's dice | M | 🔲 |
-| CONT-66 | A feat taken twice has choices of its own for each take | S | 🔲 |
+| CONT-66 | A feat taken twice has choices of its own for each take | S | ✅ 2026-12-02 |
 | CONT-67 | A magic weapon counts as the weapon it is a kind of | S | 🔲 |
 | CONT-68 | The key and proficiency helpers live in the import frame | S | 🔲 |
 | CONT-69 | Alignments and poisons have a place in the packs | S | 🔲 |
@@ -528,9 +528,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     `healingEachTurn` (§8 of CONT-05 has each value). ENG-50's `spell-dice.ts` and ENG-53's
     healing read them; `applyHealing` has no action for a maximum; the cast panel names `maxHp` as
     plain healing until then.
-  - **CONT-66** — `feat.repeatable` (SRD 5.2.1 Ability Score Improvement, Magic Initiate, Skilled;
-    ENG-33 §11): an entity two grants give is gathered once with one choice per grant (ENG-11), so
-    each take of a repeatable feat needs its own choices.
   - **CONT-67** — a weapon's `baseKey` (dnd5e `type.baseItem`): a proficiency and a mastery find a
     "Longsword, +1" by `longsword` (ENG-16).
   - **CONT-74** — found by CONT-63: `sheet-cast.ts`' `spellCastingStat` finds a stat only from the

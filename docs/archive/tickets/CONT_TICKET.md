@@ -1707,3 +1707,86 @@ Not a screen. When a pack's mastery choice carries the flag, the choices panel l
 - An option of a pending `entity` choice for a filter with `proficient` can change when a later proficiency arrives; a pick made earlier stays used. That is the same as for any other option list.
 
 **Changelog:** nothing for the changelog; no built-in pack writes the flag yet.
+
+---
+
+### CONT-66 A feat taken twice has choices of its own for each take
+
+**Hat:** Each take of a repeatable entity reaches its grants with choices of its own
+**Depends on:** CONT-05, CONT-63
+**Size:** S
+**Screen:** No
+**SPEC:** §5.5 (grants), §6.1 steps 1–2; ADR 004; ENG-11, ENG-33
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/engine/src/gather.ts` — changes: the walk's grants step is a function of the take; a repeatable entity given again is taken again; `ReachedGrant.take`.
+- `packages/system-5e/src/casting-pick.ts` — CONT-63's pick is one for each take.
+
+#### 2. What is missing now
+
+Measured on `13e3538`: `gather` visits each entity once, so a feat given at levels 4 and 8 has one set of grants and one choice key (`<feat id>#<grant id>`). The second take's picks cannot be stored: ENG-33 §11 and CONT-05 §11 name it.
+
+#### 3. What it should look like when done
+
+1. An entity with `repeatable: true` that is given again from a place it was not given from is taken again: its grants are reached again, each with the part `<entityId>#<grantId>-take-<n>` (n from 2), and `take: n` on the reached grant. The first take keeps `<entityId>#<grantId>`, so no stored choice moves.
+2. Its entry in `entities` stays single, with both places in `from`; its effects apply once.
+3. Each take is asked for, and stored, on its own: the first take's picks do not change when the second's do.
+4. An entity that is not repeatable is gathered once, as before.
+5. An entity does not take itself again from its own grant; entities that give each other stop at `MAX_TAKES` (50).
+6. The real SRD 5.2.1 Ability Score Improvement, given by a fighter at levels 4 and 8: two pending choices, and +2 to one score and +1 to each of two others for the two takes. Magic Initiate taken twice casts with the stat picked for each take.
+
+#### 4. How to do it
+
+1. The walk's grant loop moves into `reach(entity, step, take)`, which returns the entities its grants give. The first reach calls it with take 1.
+2. When an entity already had is reached from a new place and reads as repeatable (`repeatable === true`, a feat's own field, read structurally as `category` is), `reach` runs again with the next take, and the entities it gives are walked.
+3. CONT-63's pick groups by entity and take, so each take of Magic Initiate has its own `…-take-2-ability` key.
+4. A grant's part for a take is made in one function (`partOf`).
+
+#### 5. Stored data
+
+Nothing stored changes. A take after the first is a new key in `choices`, `<entityId>#<grantId>-take-<n>`, a valid `entityPartId`. A character that takes no feat twice has no such key.
+
+#### 6. What a person will see
+
+Not a screen. The choices panel lists each take as its own choice, under the feat's name; no built-in pack gives a feat twice until the mechanics rows.
+
+#### 7. Tests
+
+- `packages/engine/test/cont-66.test.ts` — 6: the parts and `take` of two takes; one entry with two places in `from`; each take's own picks and the first one unchanged; an entity not repeatable once; a self-giving one; two that give each other.
+- `packages/content/test/engine-cont-66.test.ts` — 6: the real imported Ability Score Improvement at fighter 4 and 8 (one take, then two), asked for separately, +2 str and +1 dex and con, the first take's gain kept when the second's picks change; the real Magic Initiate taken twice, WIS and CHA, DC 12 and 11, attack 4 and 3 at level 8. A mutation (`repeatable` not read) fails 8 of the 12.
+- Control numbers from: SRD 5.2.1's Ability Score Improvement (+2 to one score, or +1 to two) and golden B's scores (WIS 12 → +1, CHA 10 → +0) with the proficiency bonus +3 at level 8: DC = 8 + modifier + 3, attack = modifier + 3.
+
+#### 8. Checked against the source
+
+- SRD 5.2.1 (the imported text of the feat): "Increase one ability score of your choice by 2, or increase two ability scores of your choice by 1. This feat can't increase an ability score above 20." The imported feat has `repeatable: true` and a level 4 prerequisite (CONT-11).
+- Magic Initiate, Skilled and Ability Score Improvement are the SRD 5.2.1's repeatable feats (CONT-05 §3 item 10, CONT-11).
+- No `[ПРОВЕРИТЬ]` is involved.
+
+#### 9. Not in this ticket
+
+- Writing the class grants that give the feat at levels 4, 8, 12 and 16, and the feats' own grants: the mechanics rows. The importer's class already has `ability-scores-<level>` grants of its own, which are not this.
+- The 20 cap on a score: it is the house rule `abilityMax`, as before.
+
+#### 10. Rake check
+
+- **The core names no game:** a take is "an entity given again". The one field read is `repeatable`, read structurally like `category`.
+- **Ids are stable / stored choices do not move:** the first take's part is the old one.
+- **Missing is not broken:** a take with no picks is a pending choice.
+- **`compute()` is pure:** the walk only grows `grants`; a cap ends cycles.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-02:** `pnpm lint` 542 files, no fixes; `pnpm typecheck` clean; `pnpm test` 166 files, 2034 passed, 0 failed, 30.0 s (12 new, from 2022), then speed 2 passed; coverage statements 99.01 % (4224/4266), lines 99.78 % (3699/3707). No `pnpm e2e`: `apps/web` is not touched. No golden value moved.
+
+**Decision (ADR 002, technical):** a take is a new place the entity is given from, not a second entry. The entry, the effects and the prerequisite check stay single; only the grants (and so the choices) repeat. A repeatable feat with an effect would apply it once; none of the three has one.
+
+**What the mechanics rows can rely on:** write a feat's grants once; each take gets them again with its own parts. The class grants `{ kind: 'entity', fixed: [feat], atLevel }` at levels 4, 8, 12 and 16, each a place. A stored choice for take 2 and later is under `<feat id>#<grant id>-take-<n>`; take numbers follow the order the walk meets the places (the class's grant order). A grant id on a repeatable feat must not itself end in `-take-<n>`.
+
+**Found, not fixed:**
+- Two takes from one place (the same feat twice in `systemData.feats`, or given twice by one grant) are one take; the cap on distinct places is the rule.
+- A first reach through a dormant entity does not walk its grants, so a later reach is counted as take 2 and the first take's part stays unused. No repeatable feat is given by a dormant entity.
+
+**Changelog:** nothing for the changelog; no built-in pack gives a feat twice yet.
