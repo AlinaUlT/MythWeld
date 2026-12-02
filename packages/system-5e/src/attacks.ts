@@ -64,6 +64,17 @@ export const WEAPON_PROFICIENCY = 'weapon';
 /** The proficiency category whose keys are the kinds of weapons whose mastery is used (2024). */
 export const MASTERY_PROFICIENCY = 'mastery';
 
+/**
+ * CONT-67: the keys a proficiency or a mastery finds a weapon by: its own `key`, and the `baseKey`
+ * of the kind of weapon it is ("Longsword, +1" is a `longsword`), each once.
+ */
+export function weaponKeys(
+  key: string,
+  weapon: { readonly baseKey?: string | undefined },
+): string[] {
+  return weapon.baseKey === undefined || weapon.baseKey === key ? [key] : [key, weapon.baseKey];
+}
+
 /** A weapon's kind: melee or ranged. */
 export type WeaponKind = keyof typeof ATTACK_STATS;
 
@@ -146,7 +157,7 @@ function weaponSteps(
   const steps: Record<string, DerivedStep> = {
     [`${path}.prof`]: levelOf([
       ...sources(WEAPON_PROFICIENCY, weapon.group),
-      ...sources(WEAPON_PROFICIENCY, key),
+      ...weaponKeys(key, weapon).flatMap((each) => sources(WEAPON_PROFICIENCY, each)),
     ]),
     [`${path}.hit`]: (read, ...rest) =>
       sumOf([
@@ -189,7 +200,9 @@ function weaponSteps(
   }
 
   if (weapon.mastery !== undefined) {
-    steps[`${path}.mastery`] = masteryOf(sources(MASTERY_PROFICIENCY, key));
+    steps[`${path}.mastery`] = masteryOf(
+      weaponKeys(key, weapon).flatMap((each) => sources(MASTERY_PROFICIENCY, each)),
+    );
   }
   return steps;
 }

@@ -414,8 +414,8 @@ const weaponSchema = z.strictObject({
     .optional(),
   mastery: entityKeySchema.optional(),
   // CONT-05: the kind of weapon a magic weapon is, a weapon's `key` ("Longsword, +1" has `longsword`;
-  // dnd5e `type.baseItem`), so a proficiency or a mastery by that key still finds it. The engine
-  // reads it from CONT-67 on.
+  // dnd5e `type.baseItem`), so a proficiency or a mastery by that key still finds it. CONT-67: the
+  // weapon's proficiency, its mastery and a filter's `proficient` read it (`weaponKeys`).
   baseKey: entityKeySchema.optional(),
 });
 

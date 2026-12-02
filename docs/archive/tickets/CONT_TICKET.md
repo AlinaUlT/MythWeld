@@ -1790,3 +1790,79 @@ Not a screen. The choices panel lists each take as its own choice, under the fea
 - A first reach through a dormant entity does not walk its grants, so a later reach is counted as take 2 and the first take's part stays unused. No repeatable feat is given by a dormant entity.
 
 **Changelog:** nothing for the changelog; no built-in pack gives a feat twice yet.
+
+---
+
+### CONT-67 A magic weapon counts as the weapon it is a kind of
+
+**Hat:** A weapon's `baseKey` is read where a proficiency, a mastery and a filter look a weapon up by key
+**Depends on:** CONT-05, CONT-64
+**Size:** S
+**Screen:** No
+**SPEC:** §5.3 (`ItemDef`), §6.1 step 5; ADR 004; ENG-16
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/attacks.ts` — changes: `weaponKeys`, read by `attacks.<key>.prof` and `attacks.<key>.mastery`.
+- `packages/system-5e/src/proficient-with.ts` — CONT-64's filter test reads it too.
+- `packages/system-5e/src/entity-types.ts` — the field's comment only.
+
+#### 2. What is missing now
+
+Measured on `35324be`: `attacks.<key>.prof` looks for a `weapon` proficiency by the weapon's group and its own `key`, and `.mastery` for a `mastery` proficiency by its own `key`. A "Longsword, +1" has a key of its own, so a proficiency or a mastery of the longsword does not find it.
+
+#### 3. What it should look like when done
+
+1. A weapon with `baseKey` is found by its own `key` and by its `baseKey`, each once; a `baseKey` equal to its key adds nothing.
+2. `attacks.<key>.prof` is the highest proficiency found by the group, the key or the base; `attacks.<key>.mastery` is 1 when a `mastery` proficiency names the key or the base. Their breakdowns name the grant that gave it.
+3. CONT-64's `proficient` filter counts a weapon proficient by its base, including a weapon that has a `baseKey` and no key.
+4. On the real SRD 5.2.1 Weapon +1 given the longsword's block and `baseKey: 'longsword'`, held by a wizard trained in the longsword: `prof` 1 and `mastery` 1; without `baseKey`, or without the training, 0 and 0.
+
+#### 4. How to do it
+
+1. `weaponKeys(key, weapon)` gives `[key]` or `[key, baseKey]`.
+2. The proficiency step and the mastery step look every one of them up with `sources`, as they looked up the key.
+3. `isProficientWith` reads the item's key and its `baseKey`, each when present.
+
+#### 5. Stored data
+
+Nothing stored changes. `baseKey` was added by CONT-05.
+
+#### 6. What a person will see
+
+Not a screen. A magic weapon whose pack writes `baseKey` shows the proficiency and the mastery of the weapon it is a kind of; no built-in pack writes it until CONT-39.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-67.test.ts` — 4: the real imported Weapon +1 (a variant, `magic.bonus` 1) with the real longsword's block and a `baseKey`; `prof` 1 and `mastery` 1 for a wizard trained in the longsword; 0 and 0 without the base and without the training; the filter's test true and false. A mutation (`baseKey` not read) fails the first of them.
+- The golden characters are untouched; `weaponKeys` gives the key alone for every weapon without `baseKey`, so no golden number can move (the goldens' 2038-test run is green).
+- Control numbers from: ENG-16's rule (`attacks.<key>.prof` is 0 without a source, 1 from a `weapon` proficiency) and the SRD's longsword (a martial weapon, so a wizard who has simple weapons only is not proficient by group).
+
+#### 8. Checked against the source
+
+- SRD 5.2.1 Weapon Mastery: a character uses the mastery property of a weapon they have chosen the kind of; a magic weapon is the weapon it is "any sword" and the like. dnd5e `type.baseItem` is the kind a magic weapon is (CONT-05 §8; ENG-16 §11).
+- The SRD's magic items "Weapon, +1/+2/+3" are generic; they name no kind. The kind is written by the mechanics row (CONT-39).
+- No `[ПРОВЕРИТЬ]` is involved.
+
+#### 9. Not in this ticket
+
+- Writing a weapon block and `baseKey` into the magic weapons: CONT-39.
+- A magic weapon's own mastery: the item's `weapon.mastery` must be written beside `baseKey` (the mastery step exists only for a weapon that has the property).
+
+#### 10. Rake check
+
+- **Everything is data:** the keys are the pack's; nothing names a weapon.
+- **Golden tests:** no golden weapon has `baseKey`, so none can change.
+- **Missing is not broken:** a weapon with no base is read as before.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-02:** `pnpm lint` 543 files, no fixes; `pnpm typecheck` clean; `pnpm test` 167 files, 2038 passed, 0 failed, 29.8 s (4 new, from 2034), then speed 2 passed; coverage statements 99.01 % (4229/4271), lines 99.78 % (3703/3711). No `pnpm e2e`: `apps/web` is not touched. No golden value moved.
+
+**What the mechanics rows can rely on:** a magic weapon of kind X (CONT-39) writes `weapon: { group, kind, damage, mastery, …, baseKey: 'x' }` copied from the plain weapon, and a key of its own. Attack, proficiency, mastery and a `proficient` filter then treat it as the plain weapon. A magic weapon without a `weapon` block has no attack at all, as before.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** nothing for the changelog; no built-in pack writes `baseKey` yet.

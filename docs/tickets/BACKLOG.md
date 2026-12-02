@@ -399,7 +399,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-64 | A choice's filter keeps what the character is proficient with | S | ✅ 2026-12-02 |
 | CONT-65 | A spell's growth and healing fields reach the cast panel's dice | M | 🔲 |
 | CONT-66 | A feat taken twice has choices of its own for each take | S | ✅ 2026-12-02 |
-| CONT-67 | A magic weapon counts as the weapon it is a kind of | S | 🔲 |
+| CONT-67 | A magic weapon counts as the weapon it is a kind of | S | ✅ 2026-12-02 |
 | CONT-68 | The key and proficiency helpers live in the import frame | S | 🔲 |
 | CONT-69 | Alignments and poisons have a place in the packs | S | 🔲 |
 | CONT-70 | The item schema holds the equipment values the import left out | M | 🔲 |
@@ -528,8 +528,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     `healingEachTurn` (§8 of CONT-05 has each value). ENG-50's `spell-dice.ts` and ENG-53's
     healing read them; `applyHealing` has no action for a maximum; the cast panel names `maxHp` as
     plain healing until then.
-  - **CONT-67** — a weapon's `baseKey` (dnd5e `type.baseItem`): a proficiency and a mastery find a
-    "Longsword, +1" by `longsword` (ENG-16).
   - **CONT-74** — found by CONT-63: `sheet-cast.ts`' `spellCastingStat` finds a stat only from the
     character's classes, so a spell a `spell` grant gives (a feat's, a lineage's) names no stat
     and its `@mod` reads 0. It reads the grant's `ability`, or its picked stat
