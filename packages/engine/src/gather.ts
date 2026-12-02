@@ -41,7 +41,18 @@ export interface ChooseFilter {
   readonly type?: string;
   readonly tag?: string;
   readonly category?: string;
+  /** CONT-64: only the entries the character is (`true`) or is not (`false`) proficient with. */
+  readonly proficient?: boolean;
 }
+
+/**
+ * CONT-64: whether the character is proficient with an entry, by what its grants gave. The module
+ * says what that means for its entities (a fifth-edition weapon, by its group or its own key).
+ */
+export type ProficientWith<E extends GatherableEntity> = (
+  entity: E,
+  given: readonly ProficiencyGiven[],
+) => boolean;
 
 /** A choice: `count` items from a list, or from what a filter finds. Every kind's has this shape. */
 export interface ChooseView {
@@ -305,13 +316,23 @@ function isFilter(from: ChooseView['from']): from is ChooseFilter {
   return !Array.isArray(from);
 }
 
-/** The entry has every field the filter names. `category` is a module type's own field. */
-function matches(entity: GatherableEntity, filter: ChooseFilter): boolean {
+/**
+ * The entry has every field the filter names. `category` is a module type's own field. `proficient`
+ * is the module's to say (`proficientWith`); a system that gives none leaves it out of the match.
+ */
+function matches<E extends GatherableEntity>(
+  entity: E,
+  filter: ChooseFilter,
+  proficient?: (entity: E) => boolean,
+): boolean {
   const category = (entity as { readonly category?: unknown }).category;
   return (
     (filter.type === undefined || entity.type === filter.type) &&
     (filter.tag === undefined || (entity.tags ?? []).includes(filter.tag)) &&
-    (filter.category === undefined || category === filter.category)
+    (filter.category === undefined || category === filter.category) &&
+    (filter.proficient === undefined ||
+      proficient === undefined ||
+      proficient(entity) === filter.proficient)
   );
 }
 
@@ -337,8 +358,9 @@ function namesNone(): readonly string[] {
  * with its own level when its grants count one. `grantsOf` gives the grants an entity gives this
  * character, its own by default; `namedIds`, the ids a grant of a module's own kind names, which
  * are looked up and not gathered (none by default); `without`, the ids gathering leaves out where
- * it meets them (SHEET-61), each found as any id is, so a missing one still warns. Pure: nothing
- * passed in is changed.
+ * it meets them (SHEET-61), each found as any id is, so a missing one still warns; `proficientWith`,
+ * what a filter's `proficient` means for an entry (CONT-64; none by default: the flag is left out).
+ * Pure: nothing passed in is changed.
  */
 export function gather<E extends GatherableEntity>(
   character: CharacterCore<E>,
@@ -348,6 +370,7 @@ export function gather<E extends GatherableEntity>(
   grantsOf: (entity: E) => readonly GrantOf<E>[] = ownGrants,
   namedIds: (grant: GrantOf<E>) => readonly string[] = namesNone,
   without: ReadonlySet<string> = new Set(),
+  proficientWith?: ProficientWith<E>,
 ): Gathered<E> {
   const warnings: GatherWarning[] = [];
   const warnedMissing = new Map<Origin, Set<string>>();
@@ -393,6 +416,11 @@ export function gather<E extends GatherableEntity>(
   const proficiencies: ProficiencyGiven[] = [];
   const resources: ResourceGiven[] = [];
   const unmade: ReachedGrant<E>[] = [];
+  // CONT-64: a filter's `proficient` reads what the grants gave, so what is checked against it
+  // waits until the walk has gathered every proficiency.
+  const proficient =
+    proficientWith === undefined ? undefined : (entity: E) => proficientWith(entity, proficiencies);
+  const later: (() => void)[] = [];
   const roots: Step[] = [
     ...named.map(
       (entity): Step => ({
@@ -492,34 +520,40 @@ export function gather<E extends GatherableEntity>(
     if (choose === undefined) return [];
     tooMany(part, choose.count, stored.length);
     const takesKeys = isCoreKind(grant, 'proficiency');
-    const keysFound = isFilter(choose.from) ? keysMatching(choose.from) : undefined;
+    const filter = isFilter(choose.from) ? choose.from : undefined;
+    const waits = filter?.proficient !== undefined && proficient !== undefined;
+    const keysFound = filter === undefined ? undefined : keysMatching(filter);
     const used: string[] = [];
     for (const item of stored.slice(0, choose.count)) {
-      let offered: boolean;
-      if (!isFilter(choose.from)) {
-        offered = choose.from.includes(item);
+      let offered: () => boolean;
+      if (filter === undefined) {
+        const list = choose.from as readonly string[];
+        offered = () => list.includes(item);
         if (!takesKeys && find(item) === undefined) {
           warnMissing(item, part);
           continue;
         }
       } else if (takesKeys) {
-        offered = keysFound?.has(item) ?? false;
+        offered = () => (waits ? keysMatching(filter) : keysFound)?.has(item) ?? false;
       } else {
         const found = find(item);
         if (found === undefined) {
           warnMissing(item, part);
           continue;
         }
-        offered = matches(found, choose.from);
+        offered = () => matches(found, filter, proficient);
       }
-      if (!offered) {
+      const warnNotOffered = () => {
+        if (offered()) return;
         warnings.push({
           code: 'notAnOption',
           part,
           item,
           message: `"${item}" is not among the options of "${part}"; it is used.`,
         });
-      }
+      };
+      if (waits) later.push(warnNotOffered);
+      else warnNotOffered();
       used.push(item);
     }
     return used;
@@ -574,12 +608,14 @@ export function gather<E extends GatherableEntity>(
   function keysMatching(filter: ChooseFilter): Set<string> {
     const keys = new Set<string>();
     for (const entity of everyEntry) {
-      if (entity.key !== undefined && usable(entity) && matches(entity, filter)) {
+      if (entity.key !== undefined && usable(entity) && matches(entity, filter, proficient)) {
         keys.add(entity.key);
       }
     }
     return keys;
   }
+
+  for (const check of later) check();
 
   // The options of each pending choice, now that every entity the character has is known.
   const pendingChoices: PendingChoice<E>[] = unmade.map(({ part, grant, chosen }) => {
@@ -606,7 +642,9 @@ export function gather<E extends GatherableEntity>(
     } else {
       const filter = choose.from;
       options = everyEntry
-        .filter((entity) => usable(entity) && matches(entity, filter) && offered(entity.id))
+        .filter(
+          (entity) => usable(entity) && matches(entity, filter, proficient) && offered(entity.id),
+        )
         .map((entity) => entity.id);
     }
     const needed = choose.count - chosen.length;

@@ -30,6 +30,7 @@ import {
   type NamedEntity,
   ownGrants,
   type PendingChoice,
+  type ProficiencyGiven,
 } from './gather';
 import { type PhaseWarning, phasesOf } from './phases';
 import { type PrerequisiteWarning, prerequisiteWarnings } from './prerequisites';
@@ -107,6 +108,12 @@ export interface SystemModule<C, E extends GatherableEntity = GatherableEntity> 
    * Each is warned as `characterRule`.
    */
   ruleWarnings?(input: DeriveInput<C, E>): readonly RuleWarning[];
+  /**
+   * CONT-64: whether the character is proficient with an entry, by the proficiencies its grants
+   * gave, for a choice filter's `proficient` (a fifth-edition weapon, by its group or its own
+   * key). Without it a filter's `proficient` is left out of the match.
+   */
+  proficientWith?(entity: E, given: readonly ProficiencyGiven[]): boolean;
   /**
    * CONT-63: the choices a rule of the system asks for beside the grants' own (a fifth-edition
    * `spell` grant's casting stat, picked from its `abilityFrom`), each one not yet made or made
@@ -288,6 +295,7 @@ function computeOnce<C extends CharacterCore<E>, E extends GatherableEntity>(
     grantsOf === undefined ? ownGrants : (entity) => grantsOf(character, entity, find),
     system.namedIds,
     left,
+    system.proficientWith,
   );
   const defaults = system.statDefaults(character);
   // The stats are the stat entities had; suppressing an effect changes none of them.

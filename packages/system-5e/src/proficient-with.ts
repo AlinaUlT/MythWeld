@@ -1,0 +1,23 @@
+import type { ProficiencyGiven } from '@grimoire/engine';
+import { WEAPON_PROFICIENCY } from './attacks';
+import type { FifthEditionEntity } from './entity-types';
+
+// CONT-64: what a choice filter's `proficient` means in fifth edition (SRD 5.2.1's weapon mastery
+// of the paladin, ranger and rogue: weapons "with which you have proficiency"). A weapon is one the
+// character is proficient with when a `weapon` proficiency names its group (`simple`, `martial`) or
+// its own `key`, the two ways ENG-16 reads (`attacks.<key>.prof`). Nothing else has a proficiency
+// a filter can ask about yet, so any other entry is one the character is not proficient with.
+
+/** Whether the character, by what its grants gave, is proficient with `entity`. */
+export function isProficientWith(
+  entity: FifthEditionEntity,
+  given: readonly ProficiencyGiven[],
+): boolean {
+  if (entity.type !== 'item' || entity.weapon === undefined) return false;
+  const { group } = entity.weapon;
+  return given.some(
+    ({ category, key }) =>
+      category === WEAPON_PROFICIENCY &&
+      (key === group || (entity.key !== undefined && key === entity.key)),
+  );
+}

@@ -39,6 +39,7 @@ export * from './manual-ability-bonus';
 export * from './module';
 export * from './origin';
 export * from './pack';
+export * from './proficient-with';
 export * from './rests';
 export * from './rolls';
 export * from './rulesets';

@@ -1624,3 +1624,86 @@ Not a screen. When a pack has a grant with `abilityFrom`, the choices badge coun
 - A later grant of the entity with an `abilityFrom` list that differs from the first's shares the first's pick; no SRD entity does this.
 
 **Changelog:** nothing for the changelog; no built-in pack writes the field yet, so a person sees nothing.
+
+---
+
+### CONT-64 A choice's filter keeps what the character is proficient with
+
+**Hat:** A choice filter's `proficient` keeps the entries the character is proficient with
+**Depends on:** CONT-05
+**Size:** S
+**Screen:** No
+**SPEC:** §5.5 (grants, `Choose`), §6.1 steps 1–2; ADR 004; ENG-11, ENG-16
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/engine/src/gather.ts` — changes: `matches` reads `proficient`; a pick's check waits for every proficiency.
+- `packages/engine/src/compute.ts` — one optional hook, `proficientWith`, passed to `gather`.
+- `packages/system-5e/src/proficient-with.ts` — new: what "proficient" means for a fifth-edition entry; `module.ts` registers it, `index.ts` exports it.
+- `packages/schema/src/grant.ts` — the field's comment only.
+
+#### 2. What is missing now
+
+Measured on `26603f7`: `matches` reads `type`, `tag` and `category` only, so a filter `{ type: 'item', category: 'weapon', proficient: true }` offers all 38 weapons of SRD 5.2.1 to a wizard, who is proficient with 14.
+
+#### 3. What it should look like when done
+
+1. A filter with `proficient: true` offers the entries the character is proficient with; with `false`, the others. A system that gives no rule leaves the flag out of the match.
+2. A weapon counts when a `weapon` proficiency names its group (`simple`, `martial`) or its own key, as `attacks.<key>.prof` reads (ENG-16). Any other entry is not one the character is proficient with.
+3. This holds for a choice of ids (`entity` grants) and for a choice of keys (`proficiency` grants, such as the mastery choice).
+4. A stored pick is checked against the filter after every proficiency is gathered, so a proficiency a grant gives later in the walk still counts; a pick not offered is used and warned `notAnOption`, as before.
+5. On the real SRD 5.2.1 import with a mastery choice written by hand: the paladin is offered 38 weapons, the wizard 14, and a wizard trained with the longsword 15.
+
+#### 4. How to do it
+
+1. `ChooseFilter` gains `proficient`; `matches` takes the module's test as an argument and applies it when the filter names the flag.
+2. `System.proficientWith(entity, given)` is the module's test; gathering passes it the proficiencies gathered by then.
+3. `chosenFor` runs while the walk is still going. For a filter with `proficient` it queues the check and runs it after the walk (`later`); every other check runs where it did.
+4. `isProficientWith` (fifth edition): a weapon item whose group or key is named by a `weapon` proficiency.
+
+#### 5. Stored data
+
+Nothing stored changes. `proficient` was added to the schemas by CONT-05.
+
+#### 6. What a person will see
+
+Not a screen. When a pack's mastery choice carries the flag, the choices panel lists only the weapons the character is proficient with; no built-in pack writes it until the mechanics rows.
+
+#### 7. Tests
+
+- `packages/engine/test/cont-64.test.ts` — 3: no rule given (flag left out); `true` and `false`, with the grant that makes a card proficient coming last; a wrong pick warned once every proficiency is gathered, a right one not.
+- `packages/content/test/engine-cont-64.test.ts` — 5: the real paladin and wizard (their weapon grants), 38 for the paladin, 14 for the wizard, 15 with a weapon's own key, a pick not proficient warned and used. A mutation (the hook removed) fails three of the five.
+- Control numbers from: the source file `5e-SRD-Equipment.json` of 2024, measured by a script: 38 weapons, 14 in `simple-weapons` and 24 in `martial-weapons`.
+
+#### 8. Checked against the source
+
+- SRD 5.2.1 classes' tables (the PDF text): Paladin "Simple and Martial weapons"; Wizard "Simple weapons". Weapon Mastery of the Paladin, Ranger and Rogue picks "weapons with which you have proficiency" (CONT-05 §8).
+- 5e-database 2024 `5e-SRD-Equipment.json`: each weapon is in `weapons` and in `simple-weapons` or `martial-weapons`.
+- No `[ПРОВЕРИТЬ]` is involved.
+
+#### 9. Not in this ticket
+
+- A weapon's `baseKey`, so a "Longsword, +1" is found by `longsword`: CONT-67.
+- A proficiency of a tool or an armor behind the flag: none of the SRD's choices asks; the module gives `false` for them.
+- Writing the mastery choices into the classes: the mechanics rows.
+
+#### 10. Rake check
+
+- **The core names no game:** it passes the entry and the gathered proficiencies to the module; "weapon", "group" and "simple" are in `system-5e`.
+- **Missing is not broken:** a pick not offered is warned and used.
+- **`compute()` is pure:** the queued checks only read; nothing outside `gather` is changed.
+- **Everything is data:** the categories and groups are the pack's values, read from the entity.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-02:** `pnpm lint` 540 files, no fixes; `pnpm typecheck` clean; `pnpm test` 164 files, 2022 passed, 0 failed, 30.5 s (8 new, from 2014), then speed 2 passed; coverage statements 99.01 % (4210/4252), lines 99.78 % (3686/3694). No `pnpm e2e`: `apps/web` is not touched.
+
+**What the mechanics rows can rely on:** a `proficiency` grant of category `mastery` with `choose.from` = `{ type: 'item', category: 'weapon', proficient: true }` offers exactly the weapons the class's weapon grants name by group or by key. The filter needs `type`, `tag` or `category` as before ("Melee weapons" is `tag: 'melee'`; both can be combined).
+
+**Found, not fixed:**
+- SRD 5.2.1's Rogue (class table, "Weapon Proficiencies"): "Simple weapons and Martial weapons that have the Finesse or Light property". The import (5e-database `proficiencies` of the rogue) lists `longsword`, `rapier`, `scimitar`, `shortsword`, `whip`, `hand-crossbow`. The longsword has neither property in SRD 5.2.1's weapons table, so the source and the SRD text disagree. It is the owner's decision (source against SRD text); new row CONT-75. The test above does not depend on the rogue.
+- An option of a pending `entity` choice for a filter with `proficient` can change when a later proficiency arrives; a pick made earlier stays used. That is the same as for any other option list.
+
+**Changelog:** nothing for the changelog; no built-in pack writes the flag yet.

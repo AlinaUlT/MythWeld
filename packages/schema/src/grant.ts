@@ -48,7 +48,8 @@ export type UsesDef = z.infer<typeof usesDefSchema>;
  * Picks entities by their fields instead of listing them. CONT-05: `proficient` keeps only those
  * the character is proficient with (SRD 5.2.1's weapon mastery choices of the paladin, ranger and
  * rogue). A tag such as `melee` says "Melee weapons" (the barbarian's choice), the import tagging
- * each weapon. The engine reads `proficient` from CONT-64 on; before it a filter ignores it.
+ * each weapon. CONT-64: gathering reads `proficient` through the module's `proficientWith`; a
+ * system that gives none leaves the flag out of the match.
  */
 const chooseFilterSchema = z
   .strictObject({

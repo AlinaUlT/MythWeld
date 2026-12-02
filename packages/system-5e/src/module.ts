@@ -33,6 +33,7 @@ import {
   startingLanguageSideOf,
 } from './languages';
 import { originSideOf } from './origin';
+import { isProficientWith } from './proficient-with';
 import { rollModeSteps } from './rolls';
 import { sizeKeys } from './size';
 import { spellDiceSteps } from './spell-dice';
@@ -228,6 +229,9 @@ export const fifthEditionModule: SystemModule<FifthEditionCharacter, FifthEditio
     ...attunementWarnings(input),
     ...immuneConditionWarnings(input),
   ],
+
+  // CONT-64: a choice filter's `proficient`: a weapon the character is proficient with.
+  proficientWith: isProficientWith,
 
   // CONT-63: the casting stat a spell grant leaves to a pick, until it is picked.
   pendingChoices: castingPickChoices,
