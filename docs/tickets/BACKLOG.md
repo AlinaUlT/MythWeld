@@ -406,7 +406,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-71 | The schemas hold the class and background values the imports left out | M | 🔲 |
 | CONT-72 | SRD 5.2.1's spell areas and the damages the source lists no field for are imported | M | 🔲 |
 | CONT-73 | SRD 5.2.1's rules chapters are imported as rules with topics | M | ✅ 2026-11-11 |
-| CONT-74 | The cast panel casts a granted spell with its grant's stat | S | 🔲 |
+| CONT-74 | The cast panel casts a granted spell with its grant's stat | S | ✅ 2026-12-02 |
 | CONT-75 | The rogue's martial weapons follow SRD 5.2.1's text | S | 🔲 |
 
 - **CONT-18** — ADR 012 items 2, 3 and 5; board `Library` (BRIEF P7): the topic picker, the search
@@ -520,10 +520,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     `healingEachTurn` (§8 of CONT-05 has each value). ENG-50's `spell-dice.ts` and ENG-53's
     healing read them; `applyHealing` has no action for a maximum; the cast panel names `maxHp` as
     plain healing until then.
-  - **CONT-74** — found by CONT-63: `sheet-cast.ts`' `spellCastingStat` finds a stat only from the
-    character's classes, so a spell a `spell` grant gives (a feat's, a lineage's) names no stat
-    and its `@mod` reads 0. It reads the grant's `ability`, or its picked stat
-    (`grantCastingStat`), for a spell the grant names.
   - **CONT-75** — found by CONT-64: SRD 5.2.1's Rogue is proficient with "Simple weapons and Martial
     weapons that have the Finesse or Light property". The import lists `longsword`, `rapier`,
     `scimitar`, `shortsword`, `whip`, `handCrossbow` (5e-database); the longsword has neither

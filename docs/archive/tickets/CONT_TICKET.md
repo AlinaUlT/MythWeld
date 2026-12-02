@@ -2040,3 +2040,75 @@ Not yet a screen. CONT-18 puts the search field on the library page.
 - `tags` are not searched. CONT-18 decides whether a topic filter or a search needs them.
 
 **Changelog:** nothing for the changelog; not a screen yet.
+
+---
+
+### CONT-74 The cast panel casts a granted spell with its grant's stat
+
+**Hat:** The cast panel's stat for a spell reads the `spell` grant that gives it
+**Depends on:** CONT-63 (the pick), SHEET-47 (the cast panel's stat)
+**Size:** S
+**Screen:** No (the panel already asks `spellCastingStat`; its answer changes)
+**SPEC:** §6.8; ADR 002
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/sheet-cast.ts` — `spellCastingStat`.
+- `apps/web` is not touched: `CastPanel.tsx` already passes the whole `Computed`, which carries the reached grants.
+
+#### 2. What is missing now
+
+Measured on `70ebffe`: `spellCastingStat` finds a stat only from the character's classes (the class whose list holds the spell, else the one casting class). For a spell a feat or lineage gives, it names the class's stat, or none for a character who casts nothing, whatever the grant says or the person picked.
+
+#### 3. What it should look like when done
+
+The stat of a spell is the first of these that holds:
+1. the stat of the class or subclass whose list holds the spell (as before);
+2. the stat of a reached `spell` grant that names the spell, in `fixed` or among the person's picks: the grant's `ability`, else the stat picked for the entity (`grantCastingStat`, CONT-63). A grant that offers stats and has none picked names none, and the spell then has none;
+3. the stat of the one class that casts (as before).
+
+A grant with no stat of its own (neither `ability` nor `abilityFrom`) falls through to the class, as ENG-51 §4 says its spells are the class's. A grant not yet reached names nothing.
+
+#### 4. How to do it
+
+1. Read `computed.grants` (already in `Computed`); the parameter type widens from `'entities'` to `'entities' | 'grants'`.
+2. Use `castingPicksOf` and `pickedStatOf` from CONT-63, so the cast panel and `spellcastingSteps` read the same pick.
+3. Decided under ADR 002: a class list comes first, so a spell that is both on a class list and granted is cast with the class's stat; the rule does not say, and this changes no number that exists today.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+A spell from a feat or lineage shows its dice with the stat the person picked (`@mod`), not 0 or the class's stat. This needs a mechanics row to write the grant; none exists yet.
+
+#### 7. Tests
+
+- `packages/system-5e/test/cont-74.test.ts` — 7, on golden A (cleric 1, WIS): picked CHA beats the one caster's WIS; none while the pick is unmade; a grant's own `ability`; a grant with no stat falls to the class; a class list wins over a grant; a spell chosen from a grant's list; an unreached grant. Four fail without the change; three guard what stays.
+- `packages/content/test/engine-cont-74.test.ts` — 2: the real imported SRD 5.2.1 Magic Initiate on golden B (a fighter): `wis`, `int`, `cha` for the picked stat on both its spells; none while unpicked and none for a spell it does not give.
+
+#### 8. Checked against the source
+
+- SRD 5.2.1's elven lineage, gnomish lineage and Magic Initiate: the chosen stat is the spellcasting ability "for the spells you cast with this trait" (the same text CONT-63 read). No `[ПРОВЕРИТЬ]` is involved.
+
+#### 9. Not in this ticket
+
+- Writing the spell grants into the features: the mechanics rows.
+- A stat for a granted spell cast through the character's own class slots.
+
+#### 10. Rake check
+
+- **Everything is data:** the stat comes from the grant and the pick; no stat name is in code.
+- **Missing is not broken:** an unmade pick gives no stat; the roll reads 0 and warns, as before.
+- **The engine is pure:** the change is in the module.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-02:** `pnpm lint` 552 files, no fixes; `pnpm typecheck` clean; `pnpm test` 172 files, 2083 passed, 0 failed, 34.6 s (9 new, from 2074), then speed 2 passed; coverage statements 98.97 % (4332/4377), lines 99.78 % (3785/3793). No `pnpm e2e`: `apps/web` is not touched. No golden value moved.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** nothing for the changelog; no feature carries a spell grant yet.
