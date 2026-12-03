@@ -3536,3 +3536,101 @@ Read from the import of 5e-database `e6edf9a` (the pinned source) in `packages/c
 **Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
 
 ---
+
+### CONT-26 The Fighter's levels 1 to 5 have mechanics in both SRDs
+
+**Hat:** The Fighter's features of levels 1 to 5 carry the effects and grants their words give
+**Depends on:** CONT-16 (the merge), CONT-64 (the `proficient` filter), CONT-28 (the SRD 5.1 style files it shares the shape of)
+**Size:** S
+**Screen:** No
+**SPEC:** §6.8 (mechanics), §5.3 (`UsesDef`), §5.4 (effects), §5.5 (grants); ADR 002, ADR 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/<pack>/feature/<slug>.json` — 6 new files for SRD 5.1 and 6 for SRD 5.2.1 (§3).
+- `packages/content/test/engine-cont-26.test.ts` — new: the real built Fighter, computed.
+
+#### 2. What is missing now
+
+Measured on `e3bf62e`: every Fighter feature of levels 1 to 5 carries `meta.manual: true`, except what the hand-written fixtures of golden B and B4 (ENG-10) hold in the mini-packs. A built Fighter has no `resources.secondWind` or `actionSurge`, no weapon mastery choice, and the three Fighter style options of SRD 5.1 and the Champion's Improved Critical do nothing.
+
+#### 3. What it should look like when done
+
+1. **Second Wind, SRD 5.1:** the resource `secondWind`, 1 use, back on a short rest (a long rest gives back what a short one does). A bonus action.
+2. **Second Wind, SRD 5.2.1:** `secondWind` with `@classes.fighter.table.secondWindUses` uses (2 at levels 1 to 3, 3 at 4 and 5), a short rest gives back one, a long rest all. A bonus action.
+3. **Action Surge, both SRDs** (level 2): `actionSurge`, 1 use, back on a short rest. SRD 5.1 reads its maximum from `@classes.fighter.table.actionSurges`. A free activation.
+4. **Fighting Style, SRD 5.1:** the Archery option gives `+2` to `attack.weapon.ranged.bonus`; Defense gives `+1` to `ac.bonus` while armor is worn; Dueling gives `+2` to `damage.weapon.melee.bonus` behind a switch that starts off.
+5. **Fighting Style, SRD 5.2.1** (level 1): a choice of one feat of the category `fightingStyle` (4 feats).
+6. **Weapon Mastery, SRD 5.2.1:** a `mastery` choice of 3 from the weapons the character is proficient with (38) at level 1, and one more at level 4.
+7. **Improved Critical, both SRDs** (the Champion, level 3): `crit.range` at most 19.
+8. **Remarkable Athlete, SRD 5.2.1** (the Champion, level 3): advantage on initiative and on Strength (Athletics) checks.
+9. `buildEntities` gives 0 problems for both rulesets.
+10. The quality gate is green.
+
+#### 4. How to do it
+
+1. Write the files; a file holds only `activation`, `effects` or `grants`, with ids the mini-pack's fixtures already use, so golden B and B4 name the same choice keys.
+2. The test builds both rulesets and computes a Fighter of each edition at the levels that change a number.
+
+Technical choices (ADR 002):
+- **SRD 5.1's Fighter style files are their own.** The import names them `fighter-fighting-style-*`; CONT-28's Defense and Dueling files are the Paladin's entities, so the Fighter's three are copies of the same effects.
+- **Weapon Mastery follows the fixture's grant ids** (`kinds`, `kinds-4`) and the Paladin's filter (`proficient: true`). Levels 10 and 16 add a kind each and are beyond this row.
+- **Action Surge of SRD 5.2.1 has a literal 1:** the class table has no column for it and level 17's second use is beyond this row.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. The built-in packs are still the mini-packs until CONT-61.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-26.test.ts` — 13 (6 for SRD 5.1, 7 for SRD 5.2.1): Second Wind at levels 1 to 5 and its rests; Action Surge at levels 1 to 5, its rest and its activation; Defense (+1, only that pick, with the part that gave it); Archery and Dueling (off, then on); the Champion's critical range at levels 2 and 3, with and without the subclass; the style feats at level 1; the weapon mastery offer (38) at levels 1, 3 and 4 and four picks; Remarkable Athlete's two advantages and an unaffected skill; the mechanized ids.
+- Mutations: with SRD 5.1's Defense file removed 2 fail; with SRD 5.2.1's Second Wind file removed 2 fail; with SRD 5.2.1's Improved Critical file removed 2 fail.
+- Control numbers from the SRD text (§8) and the class table; the 38 weapons counted from the source's equipment file.
+
+#### 8. Checked against the source
+
+Read from the import of 5e-database `e6edf9a` (the pinned source):
+- SRD 5.1 Second Wind: "a bonus action to regain hit points equal to 1d10 + your fighter level. Once you use this feature, you must finish a short or long rest". SRD 5.2.1: "twice. You regain one expended use when you finish a Short Rest, and you regain all expended uses when you finish a Long Rest"; the table's `second_wind_uses` is 2, 2, 2, 3, 3 (measured).
+- Action Surge: "you must finish a short or long rest" (SRD 5.1) and "a Short or Long Rest" (SRD 5.2.1); SRD 5.1's table `action_surges` is 0 at level 1 and 1 at levels 2 to 5 (measured).
+- Weapon Mastery: three kinds; the table's `weapon_mastery` is 3, 3, 3, 4, 4 (measured).
+- Improved Critical: "critical hit on a roll of 19 or 20" (both). Remarkable Athlete (SRD 5.2.1): "Advantage on Initiative rolls and Strength (Athletics) checks". SRD 5.1's Remarkable Athlete is level 7, beyond this row.
+- Defense, Dueling, Archery: the same wording as CONT-28 §8, and "+2 bonus to attack rolls you make with ranged weapons".
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Extra Attack (CONT-89); Great Weapon Fighting and Protection (CONT-94); Two-Weapon Fighting (CONT-91).
+- Second Wind's healing, Tactical Mind, Tactical Shift and Remarkable Athlete's move (CONT-97).
+- Fighter Subclass, Martial Archetype, Ability Score Improvement: the class's own fields and grants (CONT-08).
+- Weapon Mastery's kinds at levels 10 and 16; Action Surge's second use; Indomitable and levels 6 to 20.
+- The other classes: CONT-22, 27, 30, 32, 33.
+
+#### 10. Rake check
+
+- **Golden tests are the truth:** no golden file or value changed; the golden suites still pass.
+- **Everything is data / the core names no game:** no engine code changed.
+- **Missing is not broken:** a Fighter without picks has pending choices, no error.
+- **Only open content:** the files hold effects and grants, never the SRD's words.
+- **Manual overrides win / `compute()` is pure:** nothing in their path changed.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 660 files, no fixes; `pnpm typecheck` clean; `pnpm test` 187 files, 2300 passed, 0 failed, 36.8 s (13 new). No `pnpm e2e`: `apps/web` is not touched.
+
+**Differences from §3:** none.
+
+**What the other mechanics rows can rely on:**
+- A feature file can reuse the mini-pack fixture's grant ids, so a golden character's choice keys still match the built entity.
+- A Fighter feature with no file stays `meta.manual: true`: Fighting Style options Great Weapon Fighting, Protection and Two-Weapon Fighting, Martial Archetype, Ability Score Improvement, Extra Attack (SRD 5.1); Tactical Mind, Subclass, Ability Score Improvement, Extra Attack, Tactical Shift (SRD 5.2.1). CONT-60 marks them.
+
+**Found, not fixed:** CONT-97 (Second Wind's heal, Tactical Mind's die, a move that does not provoke). Not checked here: whether SRD 5.2.1's Improved Critical also reaches Unarmed Strikes through `crit.range`.
+
+**Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
+
+---

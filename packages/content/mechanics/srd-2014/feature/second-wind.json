@@ -1,0 +1,12 @@
+{
+  "activation": "bonus",
+  "grants": [
+    {
+      "id": "uses",
+      "kind": "resource",
+      "key": "secondWind",
+      "label": { "en": "Second Wind" },
+      "uses": { "max": "1", "recovery": [{ "on": "short", "amount": "all" }] }
+    }
+  ]
+}

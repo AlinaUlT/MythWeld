@@ -1,0 +1,14 @@
+{
+  "effects": [
+    {
+      "id": "damage",
+      "target": "damage.weapon.melee.bonus",
+      "op": "add",
+      "value": 2,
+      "toggle": {
+        "label": { "en": "One melee weapon in one hand, no other weapon" },
+        "default": false
+      }
+    }
+  ]
+}

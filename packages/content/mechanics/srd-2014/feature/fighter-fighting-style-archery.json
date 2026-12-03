@@ -1,0 +1,5 @@
+{
+  "effects": [
+    { "id": "ranged-attack", "target": "attack.weapon.ranged.bonus", "op": "add", "value": 2 }
+  ]
+}

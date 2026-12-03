@@ -358,7 +358,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-23 | The Bard's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-24 | The Cleric's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-25 | The Druid's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
-| CONT-26 | The Fighter's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
+| CONT-26 | The Fighter's levels 1 to 5 have mechanics in both SRDs | S | ✅ 2026-12-03 |
 | CONT-27 | The Monk's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
 | CONT-28 | The Paladin's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-29 | The Ranger's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
@@ -429,12 +429,12 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-94 | A feature adds to the attack or damage of one chosen weapon, or of a hit that spends a slot | M | 🔲 |
 | CONT-95 | A choice of spells can name another class's list (SRD 5.2.1's Blessed Warrior) | S | 🔲 |
 | CONT-96 | A feature can make the character immune to a disease (SRD 5.1's Divine Health) | S | 🔲 |
+| CONT-97 | A feature's one-off boost has a path: Second Wind's healing, a bonus to a failed check, a move after a critical hit | M | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
   gate) and runs every entity through the pack schema.
 - **CONT-22** — ENG-16: the mastery choice's filter "Melee weapons" (the field CONT-05 made).
-- **CONT-26** — golden B and B4's hand-written fixtures (ENG-10) are the reference for its entries.
 - **CONT-27** — its pool of points is a `resource` grant with its recovery (SPEC §6.8 item 2); the
   row's §8 reads the pool's name in each edition.
 - **CONT-30** — ENG-16: the mastery choice's filter "with which you have proficiency".
@@ -605,6 +605,11 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     `defenses.conditionImmune` names a condition and the SRD 5.1 has no disease among its 15; a
     disease is no entity. The row decides where it is said (a condition, or a rule note) and
     writes the file.
+  - **CONT-97** — found by CONT-26: Second Wind (both SRDs) heals 1d10 plus the Fighter level,
+    SRD 5.2.1's Tactical Mind adds 1d10 to a failed ability check and spends a use of Second Wind,
+    and Tactical Shift and the Champion's Remarkable Athlete let the character move up to half the
+    Speed without provoking. Each gives its resource only; the heal, the added die and the move have
+    no effect target. The row decides how a feature says what its use does, and writes the files.
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where

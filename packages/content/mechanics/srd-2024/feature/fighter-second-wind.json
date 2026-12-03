@@ -1,0 +1,15 @@
+{
+  "activation": "bonus",
+  "grants": [
+    {
+      "id": "uses",
+      "kind": "resource",
+      "key": "secondWind",
+      "label": { "en": "Second Wind" },
+      "uses": {
+        "max": "@classes.fighter.table.secondWindUses",
+        "recovery": [{ "on": "short", "amount": "1" }, { "on": "long", "amount": "all" }]
+      }
+    }
+  ]
+}

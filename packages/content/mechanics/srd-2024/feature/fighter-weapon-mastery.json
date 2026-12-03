@@ -1,0 +1,17 @@
+{
+  "grants": [
+    {
+      "id": "kinds",
+      "kind": "proficiency",
+      "category": "mastery",
+      "choose": { "count": 3, "from": { "type": "item", "category": "weapon", "proficient": true } }
+    },
+    {
+      "id": "kinds-4",
+      "kind": "proficiency",
+      "category": "mastery",
+      "atLevel": 4,
+      "choose": { "count": 1, "from": { "type": "item", "category": "weapon", "proficient": true } }
+    }
+  ]
+}

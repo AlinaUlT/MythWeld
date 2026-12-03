@@ -1,0 +1,15 @@
+{
+  "activation": "free",
+  "grants": [
+    {
+      "id": "uses",
+      "kind": "resource",
+      "key": "actionSurge",
+      "label": { "en": "Action Surge" },
+      "uses": {
+        "max": "@classes.fighter.table.actionSurges",
+        "recovery": [{ "on": "short", "amount": "all" }]
+      }
+    }
+  ]
+}
