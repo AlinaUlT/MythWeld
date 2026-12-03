@@ -1,0 +1,26 @@
+{
+  "activation": "action",
+  "grants": [
+    {
+      "id": "uses",
+      "kind": "resource",
+      "key": "wildShape",
+      "label": {
+        "en": "Wild Shape"
+      },
+      "uses": {
+        "max": "2",
+        "recovery": [
+          {
+            "on": "short",
+            "amount": "all"
+          },
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ]
+}

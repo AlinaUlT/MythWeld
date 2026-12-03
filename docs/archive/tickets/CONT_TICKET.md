@@ -2948,3 +2948,103 @@ Not a screen.
 **Found, not fixed:** SRD 5.2.1's `ammunition` (a weapon's ammunition item: 9 weapons) and `storage` (a bundle's container: 5 bundles) have no field: new row CONT-82.
 
 **Changelog:** nothing for the changelog; a person sees nothing yet.
+
+---
+
+### CONT-25 The Druid's levels 1 to 5 have mechanics in both SRDs
+
+**Hat:** The Druid's features of levels 1 to 5 get hand-written mechanics in both SRDs
+**Depends on:** CONT-16 (the merge), CONT-24 (the first mechanics files), CONT-08 (the imported class and features)
+**Size:** M
+**Screen:** No
+**SPEC:** §6.8 (mechanics), §5.3 (`UsesDef`), §5.5 (grants); ADR 002, ADR 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/src/import/spells.ts` — three tables: `AREAS_2024`, `DAMAGES`, `GROWTHS`, and the three lines that read them.
+- `packages/content/test/import-spells-cont-72.test.ts` — new.
+- `packages/content/test/import-spells.test.ts` — the counts and lists CONT-07 measured, moved by this row.
+
+#### 2. What is missing now
+
+Measured on `4e89430` from the fetched source:
+- SRD 5.2.1 has `area_of_effect` on 0 of 339 spells; SRD 5.1 has it on 88. The 2024 words name an area (shape and size) in 72 or more.
+- `damage` is missing or half empty in both SRDs: SRD 5.1's Glyph of Warding and Spirit Guardians list none, SRD 5.2.1's Flame Strike lists fire and not radiant, its Chromatic Orb and Disintegrate list none.
+- A growth that joins an unlisted damage was left out: Spirit Guardians' and Glyph of Warding's 1d8, SRD 5.2.1's Chromatic Orb, Conjure Elemental, Disintegrate and Dragon's Breath.
+
+#### 3. What it should look like when done
+
+1. SRD 5.2.1: 74 spells have `range.area`; SRD 5.1 keeps its 88.
+2. Every area's size and shape is in its spell's words (a test looks each one up).
+3. Where SRD 5.1 has the spell, the two editions give the same area, but for five spells where the words win over the field (Sleep, Spike Growth, Sunburst, Sleet Storm, Flame Strike).
+4. SRD 5.1 has 68 spells with `damage` (64 and 4: Contact Other Plane, Geas, Glyph of Warding, Spirit Guardians); SRD 5.2.1 has 98 (89 and 9).
+5. Every damage this row adds is in its spell's words, roll and type: 10 added entries in SRD 5.1, 40 in SRD 5.2.1.
+6. A damage the caster picks (Glyph of Warding, Chromatic Orb, Spirit Guardians, Sorcerous Burst) is one entry per type, and its growth is `pickOne` over all of them.
+7. Wall of Ice grows by 2d6 in both editions.
+
+#### 4. How to do it
+
+1. Read the areas of SRD 5.2.1 from the words: every phrase "N-foot[-radius] Shape". Compare each with SRD 5.1's field for the same spell.
+2. Read the damage rolls of every spell's words and compare them with `damage`; list each spell with a roll the field does not hold.
+3. Put the area, the unlisted damages and the growths the words name in three tables by ruleset and spell index. The tables are data of the importer; the words are the truth, and a test checks each entry against them.
+4. `rangeOf` takes the source's field and falls back to the table. `spellOf` appends the table's damages to the listed ones, takes a table growth before the words' one, and gives a `choice` spell's growth `damageTypes` and `pickOne`.
+
+#### 5. Stored data
+
+Nothing stored changes. The fields were made by CONT-05; this row only fills them. A built pack gets bigger by 74 areas and 30 damage entries.
+
+#### 6. What a person will see
+
+Not a screen. The cast panel (CONT-65) rolls the added damage and the Library's cards show the area once CONT-43 to CONT-52 show `range.area`.
+
+#### 7. Tests
+
+- `packages/content/test/import-spells-cont-72.test.ts` — 11: the area count; each area in its words; the editions agree but for five; examples; what is left out; each added damage in its words; which spells gain a damage; the other edition's data for Contact Other Plane, Geas and Magic Missile; the added damage and growth of Flame Strike, Ice Knife, Meteor Swarm, Disintegrate, Finger of Death, Wall of Thorns; the choices; what stays out.
+- `packages/content/test/import-spells.test.ts` — the CONT-07 counts moved: area 2024 0 to 74, damage 64 to 68 and 89 to 98, the lists of slot growth and of `damageTypes`; Wall of Ice and Ice Knife now have a growth.
+- Control numbers from: the fetched spells' words (§8). No rules text is written in a test.
+
+#### 8. Checked against the source
+
+- SRD 5.2.1's words, from the fetched `5e-SRD-Spells.json`: each area and each added damage, by spell. No second source was needed; the PDF was not opened, since the file holds the same words.
+- The size of an area follows SRD 5.1's field: a sphere's or cylinder's radius, a cube's side, a cone's or line's length; an emanation's is its distance. SRD 5.1's field is not one rule for a cylinder (Flame Strike's 40 is its height, Moonbeam's 5 its radius); the radius is used in both.
+- Contact Other Plane (6d6 psychic) and Geas (5d10 psychic): SRD 5.2.1's `damage` field lists them, and SRD 5.1's words give the same.
+- Magic Missile: SRD 5.1's field is "3d4 + 3" (three darts of 1d4 + 1); SRD 5.2.1's words say three darts of 1d4 + 1 and list none.
+- Wall of Ice: SRD 5.1's table for the listed 10d6 is 10d6, 12d6, 14d6, 16d6 at slots 6 to 9: 2d6 a level.
+
+#### 9. Not in this ticket
+
+- Damage in shapes the spell schema cannot hold (a random color, one per option, a repeat on a later turn, two growth dice): CONT-83.
+- Showing the area on the Library's cards: CONT-43 to CONT-52.
+- Areas for sizes that only cap an object or an image (Druidcraft, Minor Illusion, Fabricate), a sense's range (Detect Magic) or a side effect: not read, by the rule in `spells.ts`.
+
+#### 10. Rake check
+
+- **Everything is data / no rules text:** the tables hold keys, sizes and formulas, no sentences.
+- **Missing is not broken:** a spell with no table entry imports as before.
+- **Golden tests:** none touched. No expected value of a golden was changed.
+- **Stored data:** unchanged; no migration.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` clean, no fixes; `pnpm typecheck` clean; `pnpm test` 178 files, 2147 passed, 0 failed (unit) and 2 passed (speed), lint + typecheck + test 59.4 s; `pnpm e2e` not run, `apps/web` is not touched. 11 new tests in `import-spells-cont-72.test.ts`; the CONT-07 counts and lists moved.
+
+**Differences from the row:**
+- The row said about 19 spells of each SRD roll an unlisted damage. By the words, 5 spells of SRD 5.1 and 15 of SRD 5.2.1 gain one (17 different spells); the rest of the 19 are the shapes in "Found, not fixed" and two that are no damage.
+- Sleep and Color Spray roll hit points the spell can affect, not damage. They get none. The row named them with the damages; the source's roll with no type is a hit-point roll.
+- No second source and no PDF read: the fetched file's words were enough.
+
+**Decisions (ADR 002):**
+- The tables are in `spells.ts`, by spell index, and a test reads each entry in its words, so a wrong entry fails a test.
+- "The damage when the spell takes effect": a damage of a second turn, a side effect, one option of a list, a random color, a weapon hit's extra damage or a monster's attack is left out (listed in the comment of `DAMAGES`).
+- `choice` damages: one entry per type and `pickOne` on the growth, as Flame Strike of SRD 5.1 already was.
+- SRD 5.1 gets no new area: its field is the source's.
+- Magic Missile's "3d4 + 3" for SRD 5.2.1 follows SRD 5.1's own field; there the growth is one more dart, not a die, so it has none.
+
+**Found, not fixed:**
+- Prismatic Spray and Prismatic Wall list `acid` 12d6 alone in SRD 5.2.1; the words say a color picked at random. Left as the source has it.
+- The shapes of damage the schema cannot hold, with the spells (a new row, CONT-83).
+- SRD 5.1 has areas that the 2024 words do not state as "N-foot Shape" (Black Tentacles was read from "20-foot square", but Call Lightning, Earthquake, Fire Storm, Control Water's neighbours, Detect Magic and others were not); about 20 spells of SRD 5.1's 88 have no 2024 area. Read where the words give a shape and a size; the rest wait for a source that states it.
+
+**Changelog:** one line.

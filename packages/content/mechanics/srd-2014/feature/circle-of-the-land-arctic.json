@@ -1,0 +1,20 @@
+{
+  "grants": [
+    {
+      "id": "circle-spells-3",
+      "atLevel": 3,
+      "kind": "spell",
+      "fixed": ["srd-2014:spell/hold-person", "srd-2014:spell/spike-growth"],
+      "ability": "wis",
+      "alwaysPrepared": true
+    },
+    {
+      "id": "circle-spells-5",
+      "atLevel": 5,
+      "kind": "spell",
+      "fixed": ["srd-2014:spell/sleet-storm", "srd-2014:spell/slow"],
+      "ability": "wis",
+      "alwaysPrepared": true
+    }
+  ]
+}

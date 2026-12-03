@@ -1,0 +1,10 @@
+{
+  "grants": [
+    {
+      "id": "terrain",
+      "atLevel": 2,
+      "kind": "entity",
+      "fixed": ["srd-2014:feature/circle-of-the-land"]
+    }
+  ]
+}

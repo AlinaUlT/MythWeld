@@ -1,0 +1,20 @@
+{
+  "grants": [
+    {
+      "id": "circle-spells-3",
+      "atLevel": 3,
+      "kind": "spell",
+      "fixed": ["srd-2014:spell/mirror-image", "srd-2014:spell/misty-step"],
+      "ability": "wis",
+      "alwaysPrepared": true
+    },
+    {
+      "id": "circle-spells-5",
+      "atLevel": 5,
+      "kind": "spell",
+      "fixed": ["srd-2014:spell/water-breathing", "srd-2014:spell/water-walk"],
+      "ability": "wis",
+      "alwaysPrepared": true
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "grants": [
+    {
+      "id": "language",
+      "kind": "proficiency",
+      "category": "language",
+      "fixed": ["druidic"]
+    },
+    {
+      "id": "spell",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/speak-with-animals"],
+      "ability": "wis",
+      "alwaysPrepared": true
+    }
+  ]
+}

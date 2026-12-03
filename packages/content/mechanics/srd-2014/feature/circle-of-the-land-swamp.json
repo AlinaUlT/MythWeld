@@ -1,0 +1,20 @@
+{
+  "grants": [
+    {
+      "id": "circle-spells-3",
+      "atLevel": 3,
+      "kind": "spell",
+      "fixed": ["srd-2014:spell/acid-arrow", "srd-2014:spell/darkness"],
+      "ability": "wis",
+      "alwaysPrepared": true
+    },
+    {
+      "id": "circle-spells-5",
+      "atLevel": 5,
+      "kind": "spell",
+      "fixed": ["srd-2014:spell/water-walk", "srd-2014:spell/stinking-cloud"],
+      "ability": "wis",
+      "alwaysPrepared": true
+    }
+  ]
+}

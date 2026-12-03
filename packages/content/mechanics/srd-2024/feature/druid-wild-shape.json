@@ -1,0 +1,26 @@
+{
+  "activation": "bonus",
+  "grants": [
+    {
+      "id": "uses",
+      "kind": "resource",
+      "key": "wildShape",
+      "label": {
+        "en": "Wild Shape"
+      },
+      "uses": {
+        "max": "@classes.druid.table.wildShapeUses",
+        "recovery": [
+          {
+            "on": "short",
+            "amount": "1"
+          },
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ]
+}

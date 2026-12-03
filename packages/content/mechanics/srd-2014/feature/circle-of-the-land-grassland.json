@@ -1,0 +1,20 @@
+{
+  "grants": [
+    {
+      "id": "circle-spells-3",
+      "atLevel": 3,
+      "kind": "spell",
+      "fixed": ["srd-2014:spell/invisibility", "srd-2014:spell/pass-without-trace"],
+      "ability": "wis",
+      "alwaysPrepared": true
+    },
+    {
+      "id": "circle-spells-5",
+      "atLevel": 5,
+      "kind": "spell",
+      "fixed": ["srd-2014:spell/daylight", "srd-2014:spell/haste"],
+      "ability": "wis",
+      "alwaysPrepared": true
+    }
+  ]
+}

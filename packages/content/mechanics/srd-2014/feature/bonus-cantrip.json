@@ -1,0 +1,21 @@
+{
+  "grants": [
+    {
+      "id": "cantrip",
+      "kind": "spell",
+      "choose": {
+        "count": 1,
+        "from": [
+          "srd-2014:spell/druidcraft",
+          "srd-2014:spell/guidance",
+          "srd-2014:spell/mending",
+          "srd-2014:spell/poison-spray",
+          "srd-2014:spell/produce-flame",
+          "srd-2014:spell/resistance",
+          "srd-2014:spell/shillelagh"
+        ]
+      },
+      "ability": "wis"
+    }
+  ]
+}

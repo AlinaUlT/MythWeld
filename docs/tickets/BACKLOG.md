@@ -357,7 +357,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-22 | The Barbarian's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
 | CONT-23 | The Bard's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-24 | The Cleric's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
-| CONT-25 | The Druid's levels 1 to 5 have mechanics in both SRDs | M | 🔲 |
+| CONT-25 | The Druid's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-26 | The Fighter's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
 | CONT-27 | The Monk's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
 | CONT-28 | The Paladin's levels 1 to 5 have mechanics in both SRDs | M | 🔲 |
@@ -415,13 +415,13 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-80 | A feature can spend a spell slot to regain one use of a resource | S | 🔲 |
 | CONT-81 | An effect can name every skill or every stat at once | M | 🔲 |
 | CONT-82 | A weapon names its ammunition and a bundle its container | S | 🔲 |
+| CONT-83 | A spell list picked at each long rest is a choice a pack can say (SRD 5.2.1's Circle of the Land Spells) | M | 🔲 |
+| CONT-84 | A language the source lists no entry for has a place in the pack (SRD 5.1's Druidic) | S | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
   gate) and runs every entity through the pack schema.
 - **CONT-22** — ENG-16: the mastery choice's filter "Melee weapons" (the field CONT-05 made).
-- **CONT-25** — Wild Shape is a tracked use (SPEC §6.8 item 2); the row's §8 reads what each SRD
-  gives at levels 1 to 5.
 - **CONT-26** — golden B and B4's hand-written fixtures (ENG-10) are the reference for its entries.
 - **CONT-27** — its pool of points is a `resource` grant with its recovery (SPEC §6.8 item 2); the
   row's §8 reads the pool's name in each edition.
@@ -539,6 +539,15 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     on the skills and, in SRD 5.1, 6 on the checks, and a homebrew skill or stat does not get it.
     The row lets an effect name every skill or stat the character has at once, and CONT-23's two
     files then shrink to one effect each.
+  - **CONT-83** — found by CONT-25: SRD 5.2.1's Circle of the Land Spells (Druid level 3) says that on
+    each Long Rest the person picks one of four lands (arid, polar, temperate, tropical) and has
+    that land's spells prepared. The import has no entity per land, a mechanics file cannot add one
+    (CONT-16), and a spell grant is not conditional on a choice. The row decides how a pack says it
+    (CONT-77's answer may serve) and writes the four lists of levels 3 and 5.
+  - **CONT-84** — found by CONT-25: SRD 5.1's Druidic is a language the druid knows, but the source's
+    `Languages` file has no Druidic, so the `language` grant has nothing to name (SRD 5.2.1 has
+    `srd-2024:language/druidic`). The row decides where the entry comes from and gives it to the
+    SRD 5.1 Druid.
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where

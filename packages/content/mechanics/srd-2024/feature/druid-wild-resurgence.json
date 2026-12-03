@@ -1,0 +1,22 @@
+{
+  "activation": "free",
+  "grants": [
+    {
+      "id": "uses",
+      "kind": "resource",
+      "key": "wildResurgenceSlot",
+      "label": {
+        "en": "Wild Resurgence: level 1 slot"
+      },
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ]
+}
