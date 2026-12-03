@@ -70,6 +70,7 @@ function SpellCast({
   const [confirming, setConfirming] = useState(false);
   const [failed, setFailed] = useState<string | undefined>(undefined);
   const [rolled, setRolled] = useState<string | undefined>(undefined);
+  const [pick, setPick] = useState<string | undefined>(undefined);
 
   const columns = system
     .spells(character, computed)
@@ -114,7 +115,10 @@ function SpellCast({
   const dice = system.spellDice(spell, computed.values, {
     ...(!noSlot && picked !== undefined && spell.level > 0 && { slot: picked.level }),
     ...(stat !== undefined && { stat }),
+    ...(pick !== undefined && { pick }),
   });
+  const pickTypes = spell.scaling?.pickOne === true ? (spell.scaling.damageTypes ?? []) : [];
+  const pickedType = dice.scaled?.[0];
   const typeName = (type: string) => {
     const entity = computed.byKey.damageType?.[type];
     return entity === undefined ? type : nameIn(entity.name);
@@ -225,7 +229,11 @@ function SpellCast({
   const healingNamed = dice.healing === undefined ? [] : [{ formula: dice.healing.formula }];
   const damageFields = fieldsOf(damageNamed);
   const healingFields = fieldsOf(healingNamed);
-  const healingKey = dice.healing?.kind === 'tempHp' ? 'healingTemp' : 'healing';
+  const healingKey = (kind: 'hp' | 'tempHp' | 'maxHp') =>
+    kind === 'tempHp' ? 'healingTemp' : kind === 'maxHp' ? 'healingMax' : 'healing';
+  const hitDiceNote = (hitDice: number | undefined) =>
+    hitDice === undefined ? '' : t('healingHitDice', { count: hitDice });
+  const grows = dice.beams ?? dice.die ?? dice.range;
 
   return (
     <BottomSheet title={nameIn(spell.name)} onClose={onClose}>
@@ -273,7 +281,10 @@ function SpellCast({
           </div>
         ))}
 
-        {(dice.damage.length > 0 || dice.healing !== undefined) && (
+        {(dice.damage.length > 0 ||
+          dice.healing !== undefined ||
+          dice.healingEachTurn !== undefined ||
+          grows !== undefined) && (
           <section className="flex flex-col gap-1" aria-label={t('diceHeading')}>
             <h3 className={`m-0 ${small}`}>{t('diceHeading')}</h3>
             {dice.damage.map(({ formula, type }) => (
@@ -281,10 +292,50 @@ function SpellCast({
                 {t('damage', { formula: shown(formula), type: typeName(type) })}
               </p>
             ))}
+            {pickTypes.length > 0 && (
+              <section className="flex flex-wrap gap-2" aria-label={t('pickHeading')}>
+                {pickTypes.map((type) => (
+                  <Part
+                    key={type}
+                    as="button"
+                    type="button"
+                    name="chip"
+                    aria-pressed={type === pickedType}
+                    onClick={() => setPick(type)}
+                    className={`flex min-h-control items-center px-3 text-15 font-semibold ${type === pickedType ? 'bg-strong text-on-strong' : 'bg-soft'}`}
+                  >
+                    {typeName(type)}
+                  </Part>
+                ))}
+              </section>
+            )}
             <TypedFaces fields={damageFields} typed={damageTyped} onChange={setDamageTyped} />
+            {dice.beams !== undefined && (
+              <p className="m-0 text-15" data-testid="cast-beams">
+                {t('beams', { count: dice.beams })}
+              </p>
+            )}
+            {dice.die !== undefined && (
+              <p className="m-0 text-15" data-testid="cast-die">
+                {t('die', { die: dice.die })}
+              </p>
+            )}
+            {dice.range !== undefined && (
+              <p className="m-0 text-15" data-testid="cast-range">
+                {t('range', { feet: dice.range })}
+              </p>
+            )}
             {dice.healing !== undefined && (
               <p className="m-0 text-15" data-testid="cast-healing">
-                {t(healingKey, { formula: shown(dice.healing.formula) })}
+                {t(healingKey(dice.healing.kind), { formula: shown(dice.healing.formula) })}
+                {hitDiceNote(dice.healing.hitDice)}
+              </p>
+            )}
+            {dice.healingEachTurn !== undefined && (
+              <p className="m-0 text-15" data-testid="cast-healing-each-turn">
+                {t(`${healingKey(dice.healingEachTurn.kind)}EachTurn`, {
+                  formula: shown(dice.healingEachTurn.formula),
+                })}
               </p>
             )}
             <TypedFaces fields={healingFields} typed={healingTyped} onChange={setHealingTyped} />

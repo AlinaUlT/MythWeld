@@ -1710,6 +1710,85 @@ Not a screen. When a pack's mastery choice carries the flag, the choices panel l
 
 ---
 
+### CONT-65 A spell's growth and healing fields reach the cast panel's dice
+
+**Hat:** The spell dice read the growth and healing fields CONT-05 added
+**Depends on:** CONT-05 (the fields), CONT-74 (the cast panel's stat)
+**Size:** M
+**Screen:** Yes — the cast panel (SHEET-47); no new board: it gains lines and one row of chips in its "At this level" section
+**SPEC:** §5.3, §6.1; ADR 014 items 6 and 7
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/spell-dice.ts` — changes: `spellDice` reads `scaling.every`, `scaling.damageTypes`, `scaling.pickOne`, `upgrades`, `healing.hitDice` and `healingEachTurn`.
+- `apps/web/src/sheet/panels/CastPanel.tsx` and `apps/web/src/locales/en/cast.json` — the lines and the chips.
+- `packages/system-5e/test/cont-65.test.ts` (new), `apps/web/test/cast.test.tsx`.
+- `packages/system-5e/src/system.ts` — one comment names the new row.
+
+#### 2. What is missing now
+
+Measured on `3552849`: `spellDice` read only `scaling.kind` and `scaling.formula`. A Flame Blade at slot 4 gave 5d6 (one step for each slot level) where the SRD gives 4d6. Flame Strike grew its first damage only. A cantrip's `upgrades` and a spell's `healingEachTurn` were never read.
+
+#### 3. What it should look like when done
+
+1. `scaling.every`: a slot scaling joins once for every `every` slot levels above the spell's own, rounded down. Flame Blade (3d6, 1d6 every 2): slot 2 and 3 give 3d6, 4 and 5 give 4d6, 6 gives 5d6, 8 and 9 give 6d6.
+2. `scaling.damageTypes`: only the damages of those types gain the scaling, and the healing does not. With `pickOne`, only the picked type (`SpellCast.pick`), the first listed one when none is picked or the pick is not listed. Flame Strike (4d6 fire, 4d6 radiant) at slot 7: fire 6d6, or radiant 6d6 when picked. Without `pickOne` (SRD 5.2.1) both grow.
+3. `upgrades`: the steps whose `atLevel` the character's level has reached, in the order of their levels, each field from the last step that has it. `SpellDice` has `beams`, `die`, `range`; a step's `extraDamage` is one more damage after the spell's own. Eldritch Blast: 2, 3, 4 beams at 5, 11, 17, none before 5. True Strike: radiant 1d6, 2d6, 3d6.
+4. `healing.hitDice` passes through; `healing.kind` `maxHp` passes through and takes no hit point bonus (`healing.spell.*` and `healing.slot.*` are for `hp`, as before). Aid (5 a slot level from 2nd): 5, 10, 15, 40 at slots 2, 3, 4, 9.
+5. `healingEachTurn` is a second healing, with `@mod` written as the cast stat's modifier like every other formula: Heroism's modifier as temporary hit points, Regenerate's 1 hit point.
+6. The cast panel draws, in "At this level": a chip for each type the caster picks from (the first pressed), "Beams: N", "Damage die: …", "Range: N feet", "Hit point maximum and hit points: …" for `maxHp`, "(and up to N unexpended Hit Dice, rolled)", and "Each turn, …" for the healing each turn.
+
+#### 4. How to do it
+
+1. `timesOf` divides the slot steps by `every`; `scaledTypes` picks the damages that gain the scaling; `upgradesOf` reads the character's `level` (`LEVEL_PATH`) from the computed values, and warns `missingPath` when it has none.
+2. `SpellCast.pick` and `SpellDice.scaled` are new; every other new `SpellDice` field is omitted when it has no value.
+3. The panel keeps the picked type in its own state and passes it to `spellDice`.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The cast panel (SHEET-47) at 360×800, for a spell that has the new fields. No built-in pack spell has them yet (the packs are the mini-packs until CONT-61), so a person sees it only on a spell of their own. States: with `pickOne`, a row of chips under the damage lines; with upgrades reached, one line each; with none reached, nothing new. English keys in `cast.json`: `pickHeading`, `beams`, `die`, `range`, `healingMax`, `healingHitDice`, `healingEachTurn`, `healingTempEachTurn`, `healingMaxEachTurn`.
+
+#### 7. Tests
+
+- `packages/system-5e/test/cont-65.test.ts` — 16: `every`, `damageTypes` and `pickOne` (both SRDs' Flame Strike), each upgrade field, the level order, no level, Aid, hit dice, Regenerate and Heroism.
+- `apps/web/test/cast.test.tsx` — 2: the chips and the lines.
+- Control numbers from: §8, worked out by hand, never from a run.
+
+#### 8. Checked against the source
+
+CONT-05 §8 (5e-database `e6edf9a`; SRD 5.2.1 words), not read again: Flame Blade 3d6, 4d6, 5d6, 6d6 at slots 2, 4, 6, 8; Flame Strike "the fire damage or the radiant damage (your choice)" in SRD 5.1, both in SRD 5.2.1; Eldritch Blast, Shillelagh, Spare the Dying and True Strike at levels 5, 11, 17; Aid 5 at slot 2 to 40 at slot 9; Regenerate 1 hit point each turn; Heroism's modifier as temporary hit points. No `[ПРОВЕРИТЬ]` is involved.
+
+#### 9. Not in this ticket
+
+- An action that raises the hit point maximum: CONT-76 (new). The panel shows the amount.
+- Writing the SRD's spells into these fields: CONT-07 did it for the import; the hand-written mechanics rows own the rest.
+- Replacing a damage die inside a damage formula: `die` is shown as its own line, since Shillelagh has no damage roll of its own in the import.
+
+#### 10. Rake check
+
+- **Everything is data:** no stat, type or spell is named in code; the types come from the spell's own fields.
+- **Missing is not broken:** no level gives no upgrade and a warning; a pick not listed is the first; nothing throws.
+- **No look in a component:** the chips use the same parts as the slot chips; every string is an i18next key.
+- **A stored-shape change needs a migration:** none changes.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 557 files, no fixes; `pnpm typecheck` clean; `pnpm test` 174 files, 2115 passed, 0 failed, 36.2 s (18 new: 16 in `cont-65.test.ts`, 2 in `cast.test.tsx`); `pnpm e2e` 113 passed, 0 failed, 1.9 min.
+
+**Difference from the row:** the row's `maxHp` action is not done. A raised maximum needs a stored amount and a way to end it, a stored-shape change and a migration, which is its own row: CONT-76. Everything else in the row is done.
+
+**Found, not fixed:** CONT-76 above. `die` is shown as a line and not put into a damage formula, since the one spell that has it (Shillelagh) has no damage roll; a spell with both would need a rule for which die term is replaced. No screenshot is sent: no built-in spell has the fields yet.
+
+**Changelog:** one line.
+
+---
+
 ### CONT-66 A feat taken twice has choices of its own for each take
 
 **Hat:** Each take of a repeatable entity reaches its grants with choices of its own

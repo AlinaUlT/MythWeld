@@ -397,7 +397,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-62 | The phase 3 gate is shown on the built packs | M | 🔲 |
 | CONT-63 | A spell grant takes its casting stat from the person's pick | S | ✅ 2026-12-02 |
 | CONT-64 | A choice's filter keeps what the character is proficient with | S | ✅ 2026-12-02 |
-| CONT-65 | A spell's growth and healing fields reach the cast panel's dice | M | 🔲 |
+| CONT-65 | A spell's growth and healing fields reach the cast panel's dice | M | ✅ 2026-12-03 |
 | CONT-66 | A feat taken twice has choices of its own for each take | S | ✅ 2026-12-02 |
 | CONT-67 | A magic weapon counts as the weapon it is a kind of | S | ✅ 2026-12-02 |
 | CONT-68 | The key and proficiency helpers live in the import frame | S | 🔲 |
@@ -408,6 +408,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-73 | SRD 5.2.1's rules chapters are imported as rules with topics | M | ✅ 2026-11-11 |
 | CONT-74 | The cast panel casts a granted spell with its grant's stat | S | ✅ 2026-12-02 |
 | CONT-75 | The rogue's martial weapons follow SRD 5.2.1's text | S | ✅ 2026-12-03 |
+| CONT-76 | A spell that raises the hit point maximum changes the character's maximum | S | 🔲 |
 
 - **CONT-19** — ADR 012 items 1 and 4, ADR 013 item 6; board `Entry`: the other-language name under
   the name, a small top part (type line, source, properties box), the full text with tappable dice
@@ -508,13 +509,13 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   each screen's screenshot at 360×800 in the chat.
 - **CONT-63..67** — found by CONT-05 (§11 there). It made the fields; no engine code reads them yet,
   and a field the engine ignores gives a quiet wrong number, so each row is wave 2 and comes before
-  the mechanics row that writes data in its field (CONT-22 to 33, 37, 38). `CONT-65` is likely to
-  split when it is taken.
-  - **CONT-65** — `scaling.every`, `scaling.damageTypes`, `scaling.pickOne`, a cantrip's `upgrades`
-    (`beams`, `die`, `range`, `extraDamage`), a healing's `hitDice` and kind `maxHp`, a spell's
-    `healingEachTurn` (§8 of CONT-05 has each value). ENG-50's `spell-dice.ts` and ENG-53's
-    healing read them; `applyHealing` has no action for a maximum; the cast panel names `maxHp` as
-    plain healing until then.
+  the mechanics row that writes data in its field (CONT-22 to 33, 37, 38).
+  - **CONT-76** — found by CONT-65: a spell with `healing.kind` `maxHp` (Aid, Heroes' Feast) raises
+    the hit point maximum and the current hit points together, until the spell ends. The cast panel
+    shows the amount (CONT-65), and no action applies it: a raised maximum needs a stored amount
+    and a way for it to end, which is a stored-shape change (SPEC §5.8, a migration) and a rest or
+    a duration that takes it away. The dice are CONT-65's; this row is the action and the stored
+    amount.
   - **CONT-68** — found by CONT-14 and CONT-09: `keyOf` (a slug in camelCase, `deep-speech` to
     `deepSpeech`) is not in `frame.ts`, and wave 2 may not edit the frame. It is exported from
     `smallTypes.ts`, and the later importers import it from there. `species.ts` keeps a private

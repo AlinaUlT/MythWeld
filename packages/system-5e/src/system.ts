@@ -48,7 +48,7 @@ export const ARMOR_GROUPS = ['light', 'medium', 'heavy'] as const;
  * What a spell's healing gives (ENG-53): hit points regained, or temporary hit points. ENG-20
  * changes each with its own action (`applyHealing`, `setTempHp`). CONT-05: `maxHp` raises the hit
  * point maximum and the current hit points by the same amount (Aid, both SRDs; Heroes' Feast,
- * SRD 5.1 and 5.2.1); no action changes a maximum yet (CONT-65).
+ * SRD 5.1 and 5.2.1); no action changes a maximum yet (CONT-76).
  */
 export const HEALING_KINDS = ['hp', 'tempHp', 'maxHp'] as const;
 

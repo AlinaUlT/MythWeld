@@ -86,6 +86,8 @@ export interface SpellDamage {
 export interface SpellHealing {
   formula: string;
   kind: (typeof HEALING_KINDS)[number];
+  /** CONT-65: the most unexpended Hit Dice rolled and added, as the spell's `healing.hitDice`. */
+  hitDice?: number;
 }
 
 /**
@@ -101,6 +103,11 @@ export const CASTING_MOD_PATH = 'mod';
 export interface SpellCast {
   slot?: number;
   stat?: string;
+  /**
+   * CONT-65: the damage type the caster picks where `scaling.pickOne` says so; the first of
+   * `scaling.damageTypes` when none is named, or when the name is not among them.
+   */
+  pick?: string;
 }
 
 /**
@@ -136,10 +143,29 @@ export interface SpellDice {
   damage: SpellDamage[];
   /** Its healing, with the scaling joined and its bonuses added; none when it heals nothing. */
   healing?: SpellHealing;
+  /**
+   * CONT-65: what it heals at the start of each of the target's turns (`healingEachTurn`), with
+   * `@mod` written in; none when it has none.
+   */
+  healingEachTurn?: SpellHealing;
+  /** CONT-65: how many beams it makes, from the last `upgrades` step reached with `beams`. */
+  beams?: number;
+  /** CONT-65: the die that replaces its damage die, from the last step reached with `die`. */
+  die?: string;
+  /** CONT-65: its range in feet, from the last step reached with `range`. */
+  range?: number;
+  /**
+   * CONT-65: the damage types of the first damage that gained the scaling when the spell names
+   * them (`scaling.damageTypes`), and the picked one when the caster picks; none otherwise.
+   */
+  scaled?: string[];
   warnings: SpellDiceWarning[];
 }
 
-/** How many times a spell's scaling joins: whole, 0 at least; 0 without a scaling. */
+/**
+ * How many times a spell's scaling joins: whole, 0 at least; 0 without a scaling. CONT-65: a slot
+ * scaling with `every` joins once for each `every` slot levels above the spell's own.
+ */
 function timesOf(
   spell: Pick<SpellDef, 'id' | 'level' | 'scaling'>,
   values: Readonly<Record<string, FormulaValue>>,
@@ -150,7 +176,7 @@ function timesOf(
   if (scaling === undefined) return 0;
   let steps = 0;
   if (scaling.kind === 'slot') {
-    steps = slot === undefined ? 0 : slot - spell.level;
+    steps = slot === undefined ? 0 : (slot - spell.level) / (scaling.every ?? 1);
   } else {
     const upgrades = values[CANTRIP_UPGRADES_PATH];
     if (typeof upgrades === 'number') {
@@ -171,19 +197,31 @@ function timesOf(
  * says. `times` counts as a whole number, rounded down, and as 0 below 0. Pure; never throws.
  */
 export function spellDice(
-  spell: Pick<SpellDef, 'id' | 'level' | 'damage' | 'healing' | 'scaling'>,
+  spell: Pick<
+    SpellDef,
+    'id' | 'level' | 'damage' | 'healing' | 'healingEachTurn' | 'scaling' | 'upgrades'
+  >,
   values: Readonly<Record<string, FormulaValue>>,
   cast: SpellCast = {},
 ): SpellDice {
   const warnings: SpellDiceWarning[] = [];
   const times = timesOf(spell, values, cast.slot, warnings);
   const damage = (spell.damage ?? []).map(({ formula, type }) => ({ formula, type }));
-  const healing = spell.healing && { formula: spell.healing.formula, kind: spell.healing.kind };
+  const healing = healingOf(spell.healing);
+  const eachTurn = healingOf(spell.healingEachTurn);
+  const upgraded = upgradesOf(spell, values, warnings);
+  // CONT-65: an upgrade's extra damage is one more damage, after the spell's own.
+  if (upgraded.extraDamage !== undefined) damage.push({ ...upgraded.extraDamage });
 
-  // The scaling joins the first damage and the healing (ENG-53 §8).
+  // The scaling joins the first damage and the healing (ENG-53 §8). CONT-65: where it names the
+  // damage types that gain it, it joins those damages, or the picked one, and not the healing.
   const scaling = spell.scaling;
+  const scaled = scaledTypes(scaling, cast.pick);
   if (scaling !== undefined) {
-    const grown = [damage[0], healing].flatMap((roll) => roll ?? []);
+    const grown =
+      scaled === undefined
+        ? [damage[0], healing].flatMap((roll) => roll ?? [])
+        : damage.filter((roll) => scaled.includes(roll.type));
     if (grown.length === 0) {
       warnings.push({
         code: 'scalingWithoutRoll',
@@ -212,7 +250,7 @@ export function spellDice(
   // `@mod`: the modifier of the stat the spell is cast with, in every formula.
   const { stat } = cast;
   let unnamed = false;
-  for (const roll of [...damage, healing].flatMap((each) => each ?? [])) {
+  for (const roll of [...damage, healing, eachTurn].flatMap((each) => each ?? [])) {
     if (stat === undefined) {
       unnamed ||= readsCastingMod(roll.formula);
       continue;
@@ -239,7 +277,79 @@ export function spellDice(
       message: `"${spell.id}" reads @${CASTING_MOD_PATH} and is cast with no stat; @${CASTING_MOD_PATH} stays.`,
     });
   }
-  return healing === undefined ? { times, damage, warnings } : { times, damage, healing, warnings };
+  const { beams, die, range } = upgraded;
+  return {
+    times,
+    damage,
+    ...(healing !== undefined && { healing }),
+    ...(eachTurn !== undefined && { healingEachTurn: eachTurn }),
+    ...(beams !== undefined && { beams }),
+    ...(die !== undefined && { die }),
+    ...(range !== undefined && { range }),
+    ...(scaled !== undefined && { scaled }),
+    warnings,
+  };
+}
+
+/** A spell's healing as it rolls before anything joins it; none when the spell has none. */
+function healingOf(healing: SpellDef['healing']): SpellHealing | undefined {
+  if (healing === undefined) return undefined;
+  const { formula, kind, hitDice } = healing;
+  return { formula, kind, ...(hitDice !== undefined && { hitDice }) };
+}
+
+/**
+ * The damage types a scaling grows, when it names them (CONT-05's `damageTypes`): all of them, or
+ * the one picked when the caster picks (`pickOne`), the first when none is picked or the pick is
+ * not among them. None when the scaling names no types: it grows the first damage and the healing.
+ */
+function scaledTypes(scaling: SpellDef['scaling'], pick: string | undefined): string[] | undefined {
+  const types = scaling?.damageTypes;
+  if (types === undefined) return undefined;
+  if (scaling?.pickOne !== true) return [...types];
+  const chosen = pick !== undefined && types.includes(pick) ? pick : types[0];
+  return chosen === undefined ? [] : [chosen];
+}
+
+/** What a cantrip's `upgrades` have given at the character's level. */
+interface Upgraded {
+  beams?: number;
+  die?: string;
+  range?: number;
+  extraDamage?: SpellDamage;
+}
+
+/**
+ * CONT-65: each of a cantrip's `upgrades` steps the character's level has reached, in the order of
+ * their levels; for each field the last step that has it wins (a step names only what it changes).
+ * Nothing before the first step. A character with no level reads none, and warns.
+ */
+function upgradesOf(
+  spell: Pick<SpellDef, 'upgrades'>,
+  values: Readonly<Record<string, FormulaValue>>,
+  warnings: SpellDiceWarning[],
+): Upgraded {
+  if (spell.upgrades === undefined) return {};
+  const level = values[LEVEL_PATH];
+  if (typeof level !== 'number') {
+    warnings.push({
+      code: 'missingPath',
+      path: LEVEL_PATH,
+      message: `Missing: @${LEVEL_PATH}; a cantrip's upgrades are not applied.`,
+    });
+    return {};
+  }
+  const reached = [...spell.upgrades]
+    .filter((step) => step.atLevel <= level)
+    .sort((a, b) => a.atLevel - b.atLevel);
+  const upgraded: Upgraded = {};
+  for (const step of reached) {
+    if (step.beams !== undefined) upgraded.beams = step.beams;
+    if (step.die !== undefined) upgraded.die = step.die;
+    if (step.range !== undefined) upgraded.range = step.range;
+    if (step.extraDamage !== undefined) upgraded.extraDamage = step.extraDamage;
+  }
+  return upgraded;
 }
 
 /**

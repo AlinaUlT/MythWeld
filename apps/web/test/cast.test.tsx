@@ -151,6 +151,44 @@ describe('SHEET-47 the cast panel', () => {
   });
 });
 
+// CONT-65: made-up spells in the character's own entities, golden C at level 6 (upgrades at 5).
+const growing = {
+  ...flicker,
+  id: 'character:spell/split-flame',
+  level: 1,
+  damage: [
+    { formula: '2d6', type: 'fire' },
+    { formula: '2d6', type: 'cold' },
+  ],
+  scaling: { kind: 'slot', formula: '1d6', damageTypes: ['fire', 'cold'], pickOne: true },
+} as const;
+const upgraded = {
+  ...flicker,
+  id: 'character:spell/split-beam',
+  damage: [{ formula: '1d10', type: 'force' }],
+  upgrades: [
+    { atLevel: 5, beams: 2, range: 30 },
+    { atLevel: 11, beams: 3 },
+  ],
+  healingEachTurn: { formula: '@mod', kind: 'tempHp' },
+} as const;
+
+describe('CONT-65 the cast panel reads growth and healing fields', () => {
+  it('draws a chip for each damage type the caster picks from, the first pressed', () => {
+    const html = drawn(growing.id, { localEntities: [growing] });
+    expect(html).toContain('aria-label="Damage that grows"');
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Fire</);
+    expect(html).toMatch(/aria-pressed="false"[^>]*>Cold</);
+  });
+
+  it("draws a cantrip's beams and range at level 6, and a healing each turn", () => {
+    const html = text(drawn(upgraded.id, { localEntities: [upgraded] }));
+    expect(html).toContain('|Beams: 2|');
+    expect(html).toContain('|Range: 30 feet|');
+    expect(html).toContain('Each turn, temporary hit points:');
+  });
+});
+
 describe('SHEET-74 the cast panel counts the faces a person types', () => {
   afterEach(() => {
     settings.rollMyself = false;

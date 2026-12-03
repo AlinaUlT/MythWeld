@@ -17,6 +17,14 @@
   "damage": "Damage: {{formula}} {{type}}",
   "healing": "Healing: {{formula}}",
   "healingTemp": "Temporary hit points: {{formula}}",
+  "healingMax": "Hit point maximum and hit points: {{formula}}",
+  "healingHitDice": " (and up to {{count}} unexpended Hit Dice, rolled)",
+  "healingEachTurn": "Each turn, healing: {{formula}}",
+  "healingTempEachTurn": "Each turn, temporary hit points: {{formula}}",
+  "healingMaxEachTurn": "Each turn, hit point maximum and hit points: {{formula}}",
+  "die": "Damage die: {{die}}",
+  "range": "Range: {{feet}} feet",
+  "pickHeading": "Damage that grows",
   "rollDamage": "Damage",
   "rollHealing": "Healing",
   "rolledDamage": "{{name}} damage",
@@ -38,5 +46,6 @@
     "noSlotLeft": "No slot of that level is left.",
     "noUseLeft": "No use of this feature is left.",
     "slotTooLow": "That slot is lower than the spell."
-  }
+  },
+  "beams": "Beams: {{count}}"
 }
