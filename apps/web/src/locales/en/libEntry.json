@@ -1,1 +1,9 @@
-{}
+{
+  "share": "Share",
+  "linkCopied": "Link copied.",
+  "shareFailed": "The link could not be shared.",
+  "notFoundTitle": "Not found",
+  "notFound": "This entry is not in the library.",
+  "rollDice": "Roll {{formula}}",
+  "rollFailed": "That is not a roll the app can make."
+}

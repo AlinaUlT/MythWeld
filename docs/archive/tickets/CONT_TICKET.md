@@ -2360,3 +2360,100 @@ At 360×800, dark and light: the page of §3. States: a topic with nothing in it
 - The cards are not links yet, so the page has no way into an entry until CONT-19.
 
 **Changelog:** one line.
+
+### CONT-19 An entry opens in a floating window over its list
+
+**Hat:** An entry opens in a floating window over its list
+**Depends on:** CONT-18 (the list), SHEET-39 (the roll dialog)
+**Size:** M
+**Screen:** Yes — board `V3-Entry` (`docs/design/mockups/`), BRIEF P7
+**SPEC:** §7.3, §9; ADR 011 item 2, ADR 012 items 1 and 4, ADR 013 item 6
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/library/windows/EntryWindow.tsx` — the window (was an empty file from CONT-03).
+- `apps/web/src/library/windows/FormulaRoll.tsx` — new: the roll dialog for a die in a text.
+- `apps/web/src/library/dice-text.ts` — new, pure: cuts a text into plain pieces and dice.
+- `apps/web/src/library/SourceBadge.tsx` — new: the badge the cards and the window share.
+- `apps/web/src/library/topic.ts` — `TopicDef` gets `typeLine` and `properties`.
+- `apps/web/src/pages/LibraryPage.tsx` — a card is a link; the page draws the window.
+- `apps/web/src/locales/en/libEntry.json` — the window's texts.
+
+#### 2. What is missing now
+
+Measured on `3552849`: the cards of CONT-18 are not links, `EntryWindow.tsx` is `export {};`, and `libEntry.json` is `{}`. No code finds a die in a text.
+
+#### 3. What it should look like when done
+
+1. **A card opens its entry's window over the list.** The address gets `entry=<id>`, next to every choice of the list (`q`, `group`, `sort`, `edition`, `off`, `f.*`). A link with `entry` opens the window straight away.
+2. **The window, top to bottom (ADR 012 item 4):** the name; the name in the other language under it, when the entry has one; the source badge; Share and Close (44 px or more); the small top part (type line, then the properties box); the text; "See full description"; the text's source named, with its attribution (ADR 011).
+3. **The top part is the topic's.** `TopicDef.typeLine` and `TopicDef.properties` give it; a topic that gives neither shows no box. No "Damage dice" list.
+4. **Dice in the text are buttons.** `1d10`, `2d6 + 3`, `d20`, `1к6`; only what the engine's `parseRoll` accepts. A tap opens the roll dialog with the formula; Roll shows the dice and the total; the roll goes to the roll log, as the dice page's rolls do. "I roll myself" asks for the faces.
+5. **Text and summary.** With both, the summary shows first and the full text under "See full description" (open when the window opens). With only one of them, that one shows. With none, "Its source has no full text for this entry." (ADR 011 item 3).
+6. **Closing returns to the same list.** Close, the dim, Escape and the back arrow close the window. A window a card opened closes by stepping back in history; one a link opened replaces the address. Focus returns to the card.
+7. **An entry the library does not hold** (a stale link) shows "Not found" and a line saying so; Close works.
+8. **Share** gives the window's address to the device's share sheet; with none, it copies it and says "Link copied."
+
+#### 4. How to do it
+
+1. The window is part of the list page, not a route: the list stays mounted under it, so its search, its choices and its place do not move.
+2. The open entry is looked up among all the entries the topic lists, not only the ones the choices leave visible, so a link works under any filter.
+3. The window takes its text through `descriptionOf` (SHEET-31), with the entry's own pack as the source, so the source line is the one the sheet's descriptions show.
+4. The roll dialog is SHEET-39's shell and wording (`roll` keys) with `rollWith`, `panelDie`/`typedDie` and `logRoll` of the dice page; it has no character, no advantage and no situational effects.
+5. Parts, slots, tokens and i18n keys only.
+
+#### 5. Stored data
+
+Nothing stored changes. A free roll goes to the existing roll log.
+
+#### 6. What a person will see
+
+At 360×800, dark and light: the window of `V3-Entry` over the list, starting 56 px from the top. States: with text; with no text; not found; the roll dialog before and after a roll; "Link copied." Keys: `libEntry.*`; "See full description" and its source line are the `description` keys of SHEET-31.
+
+#### 7. Tests
+
+- `apps/web/test/dice-text.test.ts` — 4: which pieces are dice (counts, flat part, `d`, `к`), what only looks like a die, the pieces join back to the text.
+- `apps/web/test/entry-window.test.tsx` — 5: the header; the top part; no box without a topic's part; the text with its dice as buttons and the source named; no text and not found.
+- `apps/web/e2e/library-entry.spec.ts` — 6, Chromium 360×800: open and Close with focus back; the search kept under the window and Escape; the back arrow and the dim; a link opens it; a stale link; Share and the copy.
+- Control numbers from: the mini-pack files (SHEET-08) and `V3-Entry`. The texts in the tests are invented, never rules text.
+
+#### 8. Checked against the source
+
+- ADR 012 items 1 and 4, ADR 013 item 6, `V3-Entry`: the order of the parts, no "Damage dice", Share and Close in the header.
+- ADR 011 items 2 and 3: "See full description" with the source named; a line when there is no text.
+- No rules fact is used.
+
+#### 9. Not in this ticket
+
+- The type line and properties of each topic (a spell's range, casting time): CONT-43 to CONT-52 fill `typeLine` and `properties`. Until then the built-in packs have none, and no text (CONT-61), so the real app shows the "no full text" line.
+- Tappable terms and conditions, and "classes per edition": CONT-44 and later.
+- The bookmark button: CONT-55. The homebrew copy and edit in "⋯": phase 5.
+
+#### 10. Rake check
+
+- **No look in a component, no visible literal:** tokens, parts and i18n keys; lint passes.
+- **The engine is pure:** nothing changes there; the window calls `parseRoll` and the dice page's helpers.
+- **Missing is not broken:** an unknown entry and an entry with no text are states, not errors.
+- **No external request:** Share is the person's own tap; nothing is sent by the app.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 562 files, no fixes; `pnpm typecheck` clean; `pnpm test` 175 files, 2106 passed, 0 failed, 41.4 s; coverage statements 98.97 % (4332/4377), lines 99.78 % (3785/3793); `pnpm e2e` 119 passed, 0 failed, 2.1 min. Screenshots of the window (`entry-dark.png`, `entry-light.png`, 360×800) were sent in the chat; they are not committed.
+
+**Checked by hand, then reverted:** the built-in packs hold no text yet, so no committed test taps a die in the real app. One run with invented text added to a spell (file reverted, not committed) tapped `2d6+3`: the dialog read `2d6+3 (Bless)`, the total was 11 (within 5 to 15), Escape closed the dialog and then the window, and the dice page's history listed "Bless: 2d6+3". The e2e rows for this wait for CONT-61's real text.
+
+**Decisions (ADR 002):**
+- The window is part of the list page, with `entry` in the address, not a route: the list stays mounted, so closing returns to it exactly.
+- A card pushes history and Close steps back, so Back and Close agree; a link that opened the window replaces the address.
+- The roll dialog is a small new component, not SHEET-39's `RollDialog`, because that one reads a character from the sheet; it shares the wording and the dice helpers.
+- A free roll is logged as "<entry name>: <formula>" with the roller "Player", as the dice page does.
+
+**Differences from the row:** the tappable terms of ADR 013 item 6 and the classes per edition are left to CONT-44 and later (§9); the row asked only for dice.
+
+**Found, not fixed:**
+- The e2e "place in the list" check cannot show a scroll position yet: two cards do not scroll. It starts to mean something with the real SRD lists (CONT-61).
+- `TopicDef.typeLine` and `properties` are unused by every topic until CONT-43 to CONT-52; the real app shows the window without its top part until then.
+
+**Changelog:** one line.

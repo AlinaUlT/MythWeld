@@ -4,11 +4,13 @@
 // kind's icon, name, source badge (ADR 009 item 12), second line and markers. The topic picker is
 // on top (ADR 010 item 3). Everything the person chooses is in the address (`q`, `group`, `sort`,
 // `edition`, `off`, `f.<filter>`), so a window that opens over the list (CONT-19) and closes again
-// leaves it as it was. The Export button waits for phase 5's `.gmpack` export (ADR 003 item A5).
+// leaves it as it was. CONT-19: a card opens its entry in a floating window over the list; the
+// entry is `entry` in the address, so the list underneath keeps its choices and its place. The
+// Export button waits for phase 5's `.gmpack` export (ADR 003 item A5).
 import { Funnel, Library, Search, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, useParams, useSearchParams } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { installedPacks } from '../content/packs';
 import {
   type Choices,
@@ -24,7 +26,9 @@ import {
   SORT_SOURCE,
   sectionsOf,
 } from '../library/list';
+import { SourceBadge } from '../library/SourceBadge';
 import { type TopicDef, type TopicText, topicDef } from '../library/topic';
+import { EntryWindow } from '../library/windows/EntryWindow';
 import { BottomSheet } from '../shared/BottomSheet';
 import { Page } from '../shell/Page';
 import { type LibraryTopic, libraryPath, libraryTopics, paths } from '../shell/routes';
@@ -47,6 +51,10 @@ function choicesOf(params: URLSearchParams, def: TopicDef): Choices {
   };
 }
 
+/** The address's name for the entry that is open (CONT-19). */
+const ENTRY = 'entry';
+const OPENED_FROM_LIST = { openedFromList: true } as const;
+
 const control = 'flex h-control items-center gap-2 px-3 text-14 font-semibold';
 
 type Sheet = 'filter' | 'sources';
@@ -54,6 +62,8 @@ type Sheet = 'filter' | 'sources';
 function Topic({ topic }: { topic: LibraryTopic }) {
   const { t, i18n } = useTranslation('library');
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [sheet, setSheet] = useState<Sheet | undefined>();
   const def = topicDef(topic);
   const packs = installedPacks().packs;
@@ -76,6 +86,27 @@ function Topic({ topic }: { topic: LibraryTopic }) {
         return next;
       },
       { replace: true },
+    );
+  }
+
+  /** The address that opens `id` over the list as it is: every choice stays in it. */
+  const entryHref = (id: string) => {
+    const next = new URLSearchParams(params);
+    next.set(ENTRY, id);
+    return `?${next.toString()}`;
+  };
+  const openId = params.get(ENTRY) ?? '';
+  const open = openId === '' ? undefined : listed.find((each) => each.entity.id === openId);
+  /**
+   * Closing steps back when the card pushed the window, so Back and the close button agree and
+   * the history holds no copy of the list; a link that opened it straight replaces the address.
+   */
+  function closeEntry() {
+    if ((location.state as { openedFromList?: boolean } | null)?.openedFromList === true) {
+      navigate(-1);
+    } else change({ [ENTRY]: '' });
+    window.requestAnimationFrame(() =>
+      document.querySelector<HTMLElement>(`[data-entry="${CSS.escape(openId)}"]`)?.focus(),
     );
   }
 
@@ -217,13 +248,17 @@ function Topic({ topic }: { topic: LibraryTopic }) {
             <ul className="flex flex-col gap-2">
               {section.items.map((each) => (
                 <li key={each.entity.id}>
-                  <Card each={each} def={def} say={say} />
+                  <Card each={each} def={def} say={say} to={entryHref(each.entity.id)} />
                 </li>
               ))}
             </ul>
           </section>
         ))}
       </div>
+
+      {openId !== '' && (
+        <EntryWindow key={openId} entry={open} def={def} say={say} onClose={closeEntry} />
+      )}
 
       {sheet === 'filter' && (
         <FilterSheet
@@ -287,20 +322,23 @@ function Card({
   each,
   def,
   say,
+  to,
 }: {
   each: Listed;
   def: TopicDef;
   say: (text: TopicText) => string;
+  to: string;
 }) {
-  const { t } = useTranslation('library');
   const { entity, pack } = each;
   const Icon = def.icon(entity);
   const second = def.secondLine?.(entity);
   const carried = new Set(def.markersOf?.(entity) ?? []);
   const marks = (def.markers ?? []).filter((marker) => carried.has(marker.id));
-  const badge = pack.origin === 'builtIn' ? pack.pack.ruleset : t('badgePack');
   return (
     <Part
+      as={Link}
+      to={to}
+      state={OPENED_FROM_LIST}
       name="card"
       fill="card"
       data-entry={entity.id}
@@ -317,14 +355,7 @@ function Card({
       <span className="flex min-w-0 grow flex-col gap-0.5">
         <span className="flex items-center gap-2">
           <b className="truncate text-17 font-bold">{nameOf(entity)}</b>
-          <Part
-            as="span"
-            name="chip"
-            title={pack.pack.title.en ?? pack.pack.id}
-            className="flex h-5 shrink-0 items-center bg-soft px-2 text-12 font-semibold text-muted"
-          >
-            {badge}
-          </Part>
+          <SourceBadge pack={pack} />
         </span>
         {(second !== undefined || marks.length > 0) && (
           <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-13 text-muted">

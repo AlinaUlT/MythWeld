@@ -1,3 +1,241 @@
-// CONT-03: empty until CONT-19 fills it. The window an entry opens in over its list.
-// Its text: the `libEntry` namespace.
-export {};
+// CONT-19: the window an entry opens in over its list (ADR 012 items 1 and 4, ADR 013 item 6, board
+// `V3-Entry`), top to bottom: the name, the name in the other language under it, the source badge,
+// Share and Close; a small top part with the type line and the properties box (the topic gives
+// both); the full text, where each die ("1d10") is tappable and rolls (SHEET-39's dialog, for no
+// character); "See full description" with the text's source named (ADR 011). There is no "Damage
+// dice" list: the text already says how an entry grows. The list under the window is not touched, so
+// closing it returns to the same place. The bookmark button is CONT-55; the homebrew copy and edit
+// in "⋯" are phase 5. Its text: the `libEntry` namespace.
+import { Share2, X } from 'lucide-react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { descriptionOf, type EntryDescription } from '../../content/descriptions';
+import { Chevron } from '../../shared/Chevron';
+import { sourceLine } from '../../shared/Description';
+import { useEscapeClose } from '../../shared/escape';
+import { Part } from '../../theme/Part';
+import { splitDice } from '../dice-text';
+import { type Listed, nameOf } from '../list';
+import { SourceBadge } from '../SourceBadge';
+import type { TopicDef, TopicText } from '../topic';
+import { FormulaRoll } from './FormulaRoll';
+
+/** The name in a language other than the app's, when the entry has one. */
+function otherName(name: Readonly<Partial<Record<string, string>>>, language: string) {
+  const shown = name[language] !== undefined ? language : 'en';
+  return Object.entries(name).find(([key, value]) => key !== shown && value !== undefined)?.[1];
+}
+
+/** One paragraph with its dice as buttons. */
+function Paragraph({ text, onRoll }: { text: string; onRoll: (formula: string) => void }) {
+  const { t } = useTranslation('libEntry');
+  return (
+    <p className="text-16 leading-relaxed">
+      {splitDice(text).map((piece, at) =>
+        piece.kind === 'text' ? (
+          // The pieces are cut from one string and never reorder, so a piece's place is its key.
+          // biome-ignore lint/suspicious/noArrayIndexKey: the pieces never change order.
+          <span key={at}>{piece.text}</span>
+        ) : (
+          <Part
+            as="button"
+            type="button"
+            // biome-ignore lint/suspicious/noArrayIndexKey: the pieces never change order.
+            key={at}
+            name="chip"
+            aria-label={t('rollDice', { formula: piece.formula })}
+            data-dice={piece.formula}
+            onClick={() => onRoll(piece.formula)}
+            className="mx-0.5 bg-soft px-1.5 font-bold underline decoration-dashed underline-offset-4"
+          >
+            {piece.text}
+          </Part>
+        ),
+      )}
+    </p>
+  );
+}
+
+/** The entry's text: a paragraph for each line, each die tappable. */
+function Text({ text, onRoll }: { text: string; onRoll: (formula: string) => void }) {
+  return (
+    <div className="flex flex-col gap-3">
+      {text
+        .split('\n')
+        .filter((line) => line.trim() !== '')
+        .map((line, at) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: the lines never change order.
+          <Paragraph key={at} text={line} onRoll={onRoll} />
+        ))}
+    </div>
+  );
+}
+
+/** The text of the entry, and "See full description": the source it was taken from, named. */
+function Body({
+  description,
+  onRoll,
+}: {
+  description: EntryDescription;
+  onRoll: (formula: string) => void;
+}) {
+  const { t } = useTranslation('description');
+  const [full, setFull] = useState(true);
+  const id = useId();
+  const { summary, text, source } = description;
+  return (
+    <div className="flex flex-col gap-3">
+      {summary !== undefined && text !== undefined && <Text text={summary} onRoll={onRoll} />}
+      {text === undefined && summary !== undefined && <Text text={summary} onRoll={onRoll} />}
+      {text === undefined && summary === undefined && (
+        <p className="text-14 text-muted">{t('noText')}</p>
+      )}
+      <button
+        type="button"
+        aria-expanded={full}
+        aria-controls={id}
+        onClick={() => setFull(!full)}
+        className="flex min-h-control items-center gap-3 bg-soft px-4 text-left text-15 font-semibold"
+      >
+        <span className="grow">{t('seeFull')}</span>
+        <Chevron open={full} />
+      </button>
+      <div id={id} className="flex flex-col gap-3">
+        {full && text !== undefined && <Text text={text} onRoll={onRoll} />}
+        {full && (
+          <>
+            <p className="text-12 text-muted">{sourceLine(source, t)}</p>
+            {source.kind === 'pack' && source.attribution !== undefined && (
+              <p className="wrap-anywhere text-12 text-muted">{source.attribution}</p>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export interface EntryWindowProps {
+  /** The entry; none when the address names one the library does not hold (SPEC §8.2). */
+  entry: Listed | undefined;
+  def: TopicDef;
+  say: (text: TopicText) => string;
+  onClose: () => void;
+}
+
+export function EntryWindow({ entry, def, say, onClose }: EntryWindowProps) {
+  const { t, i18n } = useTranslation('libEntry');
+  const { t: tCommon } = useTranslation();
+  const titleId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [rolling, setRolling] = useState<string>();
+  const [shared, setShared] = useState<'' | 'copied' | 'failed'>('');
+  useEscapeClose(onClose, rolling === undefined);
+  useEffect(() => rootRef.current?.querySelector<HTMLElement>('[data-close]')?.focus(), []);
+
+  const description =
+    entry === undefined ? undefined : descriptionOf(entry.entity, i18n.language, [entry.pack]);
+  const name = entry === undefined ? t('notFoundTitle') : nameOf(entry.entity);
+  const other = entry === undefined ? undefined : otherName(entry.entity.name, i18n.language);
+  const typeLine = entry === undefined ? undefined : def.typeLine?.(entry.entity);
+  const properties = entry === undefined ? [] : (def.properties?.(entry.entity) ?? []);
+
+  async function share() {
+    const data = { title: name, url: window.location.href };
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share(data);
+        setShared('');
+      } else {
+        await navigator.clipboard.writeText(data.url);
+        setShared('copied');
+      }
+    } catch (error) {
+      // Closing the share sheet is a choice, not a failure.
+      setShared(error instanceof DOMException && error.name === 'AbortError' ? '' : 'failed');
+    }
+  }
+
+  const button = (label: string, icon: ReactNode, onClick: () => void, closes = false) => (
+    <Part
+      as="button"
+      type="button"
+      name="icon-button"
+      data-close={closes ? '' : undefined}
+      aria-label={label}
+      onClick={onClick}
+      className="flex size-control shrink-0 items-center justify-center text-text"
+    >
+      {icon}
+    </Part>
+  );
+
+  return (
+    <div ref={rootRef} className="fixed inset-0 z-10 flex flex-col justify-end">
+      <button
+        type="button"
+        aria-label={tCommon('close')}
+        tabIndex={-1}
+        onClick={onClose}
+        className="absolute inset-0 bg-scrim"
+      />
+      <Part
+        name="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        data-testid="entry-window"
+        className="relative flex max-h-[calc(100dvh-3.5rem)] min-h-[calc(100dvh-3.5rem)] flex-col bg-surface"
+      >
+        <header className="flex shrink-0 items-start gap-0.5 py-2 pr-1 pl-5">
+          <span className="flex min-w-0 grow flex-col gap-0.5 pt-1">
+            <h2 id={titleId} className="font-heading text-28 leading-tight font-bold">
+              {name}
+            </h2>
+            {other !== undefined && <span className="text-14 text-muted">{other}</span>}
+            {entry !== undefined && <SourceBadge pack={entry.pack} className="mt-1 self-start" />}
+          </span>
+          {entry !== undefined &&
+            button(t('share'), <Share2 aria-hidden className="size-5" />, share)}
+          {button(tCommon('close'), <X aria-hidden className="size-[22px]" />, onClose, true)}
+        </header>
+
+        <div className="flex min-h-0 grow flex-col gap-4 overflow-y-auto px-5 pt-1 pb-6">
+          {shared !== '' && (
+            <p role="status" className="text-13 text-muted">
+              {t(shared === 'copied' ? 'linkCopied' : 'shareFailed')}
+            </p>
+          )}
+          {entry === undefined && <p className="text-15 text-muted">{t('notFound')}</p>}
+
+          {(typeLine !== undefined || properties.length > 0) && (
+            <Part name="card" fill="card" className="flex flex-col overflow-hidden bg-soft">
+              {typeLine !== undefined && (
+                <p className="px-3 py-2 text-14 italic">{say(typeLine)}</p>
+              )}
+              {properties.length > 0 && (
+                <dl className="grid grid-cols-2 border-t border-line">
+                  {properties.map((property, at) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: a topic's properties are a fixed list.
+                    <div key={at} className="flex flex-col px-3 py-1.5">
+                      <dt className="text-11 tracking-wide text-muted uppercase">
+                        {say(property.label)}
+                      </dt>
+                      <dd className="text-14 font-semibold">{say(property.value)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </Part>
+          )}
+
+          {description !== undefined && <Body description={description} onRoll={setRolling} />}
+        </div>
+      </Part>
+
+      {rolling !== undefined && (
+        <FormulaRoll formula={rolling} label={name} onClose={() => setRolling(undefined)} />
+      )}
+    </div>
+  );
+}

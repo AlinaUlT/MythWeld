@@ -66,6 +66,12 @@ export interface TopicFilter {
   readonly of: (entity: AppEntity) => TopicFilterValue | undefined;
 }
 
+/** One property of an entry in its window's small box: spells' range, casting time, duration. */
+export interface TopicProperty {
+  readonly label: TopicText;
+  readonly value: TopicText;
+}
+
 export interface TopicDef {
   /** The namespace of the topic's own text. */
   readonly ns: string;
@@ -75,6 +81,10 @@ export interface TopicDef {
   readonly icon: (entity: AppEntity) => LucideIcon;
   /** The card's second line (spells: the school). */
   readonly secondLine?: (entity: AppEntity) => TopicText | undefined;
+  /** The window's type line, under the name (a spell: "Cantrip, Evocation"). */
+  readonly typeLine?: (entity: AppEntity) => TopicText | undefined;
+  /** The window's properties box; none, no box. */
+  readonly properties?: (entity: AppEntity) => readonly TopicProperty[];
   /** The marks the legend explains; the card carries the ones `markersOf` names. */
   readonly markers?: readonly TopicMarker[];
   readonly markersOf?: (entity: AppEntity) => readonly string[];

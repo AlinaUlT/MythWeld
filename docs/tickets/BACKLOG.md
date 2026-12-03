@@ -351,7 +351,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-16 | The build merges hand-written mechanics into the imports by id | S | ✅ 2026-12-02 |
 | CONT-17 | Search finds a name by prefix, case, accent or typo | M | ✅ 2026-12-02 |
 | CONT-18 | The library page lists one topic under a search field | M | ✅ 2026-12-03 |
-| CONT-19 | An entry opens in a floating window over its list | M | 🔲 |
+| CONT-19 | An entry opens in a floating window over its list | M | ✅ 2026-12-03 |
 | CONT-20 | Monsters are imported from both SRDs | M | 🔲 |
 | CONT-21 | The import's entry counts match the sources | S | 🔲 |
 | CONT-22 | The Barbarian's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
@@ -410,11 +410,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-75 | The rogue's martial weapons follow SRD 5.2.1's text | S | ✅ 2026-12-03 |
 | CONT-76 | A spell that raises the hit point maximum changes the character's maximum | S | 🔲 |
 
-- **CONT-19** — ADR 012 items 1 and 4, ADR 013 item 6; board `Entry`: the other-language name under
-  the name, a small top part (type line, source, properties box), the full text with tappable dice
-  that roll (SHEET-39's dialog), "See full description" (ADR 011). No "Damage dice" list. Closing
-  returns to the same place in the list. Share is here; the bookmark button is CONT-55, the homebrew
-  copy and edit in "⋯" are phase 5.
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
   gate) and runs every entity through the pack schema.
