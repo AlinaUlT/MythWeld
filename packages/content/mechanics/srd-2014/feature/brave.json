@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "id": "fear-saves",
+      "target": "roll.save.all",
+      "op": "advantage",
+      "value": true,
+      "situational": {
+        "en": "Against being frightened"
+      }
+    }
+  ]
+}

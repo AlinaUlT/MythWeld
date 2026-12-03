@@ -1,0 +1,28 @@
+{
+  "grants": [
+    {
+      "id": "cantrip",
+      "kind": "spell",
+      "choose": {
+        "count": 1,
+        "from": [
+          "srd-2014:spell/light",
+          "srd-2014:spell/mage-hand",
+          "srd-2014:spell/mending",
+          "srd-2014:spell/message",
+          "srd-2014:spell/minor-illusion",
+          "srd-2014:spell/acid-splash",
+          "srd-2014:spell/prestidigitation",
+          "srd-2014:spell/ray-of-frost",
+          "srd-2014:spell/shocking-grasp",
+          "srd-2014:spell/true-strike",
+          "srd-2014:spell/chill-touch",
+          "srd-2014:spell/dancing-lights",
+          "srd-2014:spell/fire-bolt",
+          "srd-2014:spell/poison-spray"
+        ]
+      },
+      "ability": "int"
+    }
+  ]
+}

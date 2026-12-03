@@ -1,0 +1,31 @@
+{
+  "effects": [
+    {
+      "id": "int-saves",
+      "target": "roll.save.int",
+      "op": "advantage",
+      "value": true,
+      "situational": {
+        "en": "Against magic"
+      }
+    },
+    {
+      "id": "wis-saves",
+      "target": "roll.save.wis",
+      "op": "advantage",
+      "value": true,
+      "situational": {
+        "en": "Against magic"
+      }
+    },
+    {
+      "id": "cha-saves",
+      "target": "roll.save.cha",
+      "op": "advantage",
+      "value": true,
+      "situational": {
+        "en": "Against magic"
+      }
+    }
+  ]
+}

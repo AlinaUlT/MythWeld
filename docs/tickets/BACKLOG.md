@@ -366,7 +366,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-31 | The Sorcerer's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-32 | The Warlock's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-33 | The Wizard's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
-| CONT-34 | The 2014 races have mechanics | S | 🔲 |
+| CONT-34 | The 2014 races have mechanics | S | ✅ 2026-12-03 |
 | CONT-35 | The 2024 species have mechanics | S | ✅ 2026-12-03 |
 | CONT-36 | The backgrounds have mechanics | S | 🔲 |
 | CONT-37 | The feats have mechanics | S | ✅ 2026-12-03 |
@@ -440,13 +440,13 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-105 | A Monk with only a shield gets Armor Class from it, or the reason is written | XS | 🔲 |
 | CONT-106 | The epic boons have mechanics | S | 🔲 |
 | CONT-107 | A feat's choice keeps to one list and its uses count per take | S | 🔲 |
+| CONT-108 | A trait's tool proficiency that the source lists becomes a grant (the Rock Gnome's Tinker) | XS | 🔲 |
+| CONT-109 | A check about one thing can add double the proficiency bonus (Stonecunning, Artificer's Lore) | S | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
   gate) and runs every entity through the pack schema.
 - **CONT-30** — ENG-16: the mastery choice's filter "with which you have proficiency".
-- **CONT-34** — the races and their subraces. ENG-57: SRD 5.1 Infernal Legacy casts spells with no
-  slot: one `spell` grant per spell, each with its `atLevel`, `uses` and `key`.
 - **CONT-36** — CONT-10 imported each background's stats, origin feat, skills, tool and languages
   (Common and two Standard Languages for 2024); this row adds what they do. Found by CONT-10: the
   Acolyte's feat is Magic Initiate (Cleric) and the Sage's Magic Initiate (Wizard), and the `feat`
@@ -646,6 +646,13 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     level 1 spell once, but both takes share the resource `magicInitiate`, so one use serves both.
     The row decides how a choice depends on an earlier pick and how a repeated take keeps its own
     resource key, and narrows the files.
+  - **CONT-108** — found by CONT-34: SRD 5.1's Tinker lists `tinkers-tools` among its
+    `proficiencies` and the import makes no grant of it (its feature has none). The row decides
+    whether the import or the mechanics file gives it, and writes it.
+  - **CONT-109** — found by CONT-34: Stonecunning and Artificer's Lore (SRD 5.1) add double the
+    proficiency bonus to an Intelligence (History) check about stonework or magic items. No effect
+    target limits a bonus to a check "about" something. The row decides how a check names its
+    subject, and writes both files.
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where

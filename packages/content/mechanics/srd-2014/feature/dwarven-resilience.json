@@ -1,0 +1,19 @@
+{
+  "effects": [
+    {
+      "id": "poison-resistance",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "poison"
+    },
+    {
+      "id": "poison-saves",
+      "target": "roll.save.all",
+      "op": "advantage",
+      "value": true,
+      "situational": {
+        "en": "Against poison"
+      }
+    }
+  ]
+}

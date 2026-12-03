@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "hit-points",
+      "target": "hp.max.bonus",
+      "op": "add",
+      "value": "@level"
+    }
+  ]
+}

@@ -4260,3 +4260,103 @@ SRD 5.2.1, "Character Species", read from the imported trait texts: the traits a
 - The High Elf's Prestidigitation is fixed; the swap for another Wizard cantrip after a long rest has no way to be said. CONT-104.
 
 **Changelog:** one line.
+
+---
+
+### CONT-34 The 2014 races have mechanics
+
+**Hat:** The races' and subraces' traits of SRD 5.1 carry the effects, resources and spells their words give
+**Depends on:** CONT-16 (the merge), CONT-09 (the traits as features), ENG-57 (a spell grant's own uses)
+**Size:** S
+**Screen:** No
+**SPEC:** §6.8 (mechanics), §5.3 (`UsesDef`), §5.4 (effects), §5.5 (grants); ADR 002, ADR 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/srd-2014/feature/<slug>.json` — 21 new files (§3).
+- `packages/content/test/engine-cont-34.test.ts` — new: the real built races, computed.
+
+#### 2. What is missing now
+
+Measured on `65a7c8b` (after the pull): every trait of the nine races and four subraces carries only its words, apart from the grants the import made from the source's structure (proficiencies, languages, the trait lists). A built Hill Dwarf has no `hp.max.bonus`, a Tiefling has no Infernal Legacy spells and no resistance to fire, a Dragonborn has no Breath Weapon resource and no resistance to the damage type of its ancestry.
+
+#### 3. What it should look like when done
+
+1. **Dwarven Resilience:** poison resistance, and advantage on saves against poison as a situational effect on `roll.save.all`.
+2. **Dwarven Toughness** (Hill Dwarf): `hp.max.bonus` adds `@level`.
+3. **Fey Ancestry, Brave:** a situational advantage on `roll.save.all` ("Against being charmed", "Against being frightened"). **Gnome Cunning:** the same on the Intelligence, Wisdom and Charisma saves ("Against magic").
+4. **Hellish Resistance:** fire resistance. **Draconic Ancestry** (10 options): resistance to the damage type of the dragon, as the source's `damage_type` names it.
+5. **Relentless Endurance:** the resource `relentlessEndurance`, 1 use, back on a long rest.
+6. **Breath Weapon:** the resource `breathWeapon`, 1 use, back on a short rest (a long rest gives back what a short one does). An action.
+7. **Infernal Legacy:** Thaumaturgy from level 1; Hellish Rebuke from level 3 and Darkness from level 5, each its own `spell` grant with Charisma, 1 use and a long-rest recovery.
+8. **High Elf Cantrip:** a choice of 1 of the source's 14 cantrips, cast with Intelligence.
+9. Darkvision has no file (§11); no built race gives a warning on its sheet.
+10. `buildEntities` gives 0 problems. The quality gate is green.
+
+#### 4. How to do it
+
+1. Write the files; a file holds only `activation`, `effects` or `grants`, reusing the mini-pack's ids (`srd-2014:feature/…`).
+2. The test builds SRD 5.1 and computes golden A's person with the species swapped, so the grants' choice keys stay the ones golden A already uses.
+
+Technical choices (ADR 002):
+- **A race's trait is a feature, so its file is `feature/<slug>.json`;** the subraces need none: their only mechanics are in their traits.
+- **The draconic ancestry's resistance sits on each of the ten `draconic-ancestry-<color>` features,** the options the person picks; the shared `damage-resistance` feature has no file, because it names no damage type.
+- **The Hill Dwarf's hit points read `@level`** (the character's whole level), as the Draconic Sorcerer's read `@classes.sorcerer.level` for its class.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. The built-in packs are still the mini-packs until CONT-61.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-34.test.ts` — 32: the merge and its mechanized list; no warning on 7 built races at level 5; Darkvision left bare; Dwarven Resilience and Dwarven Toughness at levels 1, 3 and 5 (and a dwarf with no subrace); the three situational saves; Hellish Resistance and the ten ancestries (the one type, and no other); Relentless Endurance and Breath Weapon with their rests and the action; Infernal Legacy at levels 1 to 5, its keys and a long rest; the High Elf cantrip's 14 options and its pick.
+- Mutations: with `dwarven-toughness.json` removed 2 fail; with `infernal-legacy.json` removed 3 fail; with `draconic-ancestry-red.json` removed 2 fail.
+- Control numbers from the SRD text (§8) and from the source's traits file.
+
+#### 8. Checked against the source
+
+Read from 5e-database `e6edf9a` (the pinned source), `2014/5e-SRD-Traits.json`:
+- Dwarven Resilience: "advantage on saving throws against poison, and you have resistance against poison damage". Dwarven Toughness: "hit point maximum increases by 1, and it increases by 1 every time you gain a level". Fey Ancestry: "advantage on saving throws against being charmed". Brave: "advantage on saving throw against being frightened". Gnome Cunning: "advantage on all Intelligence, Wisdom, and Charisma saving throws against magic". Hellish Resistance: "resistance to fire damage".
+- Relentless Endurance: "you cannot use this feature again until you finish a long rest". Breath Weapon: "can't use it again until you complete a short or long rest" (the trait's `usage` is `per rest`, 1).
+- Infernal Legacy: thaumaturgy; "When you reach 3rd level … hellish rebuke … as a 2nd-level spell once … a long rest"; "5th level … darkness … once … a long rest. Charisma is your spellcasting ability". The three spells exist in `2014/5e-SRD-Spells.json`.
+- Draconic ancestry: each `draconic-ancestry-<color>`'s `trait_specific.damage_type` — black acid, blue lightning, brass fire, bronze lightning, copper acid, gold fire, green poison, red fire, silver cold, white cold (measured).
+- High Elf Cantrip: `trait_specific.spell_options` lists 14 cantrips; "Intelligence is your spellcasting ability for it".
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Darkvision's range: no path computes it (§11, CONT-103).
+- Stonecunning and Artificer's Lore (a doubled proficiency on a check about one thing, CONT-109); the Tinker's tools proficiency (CONT-108).
+- Lucky, Savage Attacks, Halfling Nimbleness, Naturally Stealthy, Trance: effects with no rule the engine computes; they stay `meta.manual: true` (CONT-60 marks them).
+- Breath Weapon's damage, save and area; Hellish Rebuke's 2nd level; Dwarven Combat Training and Elf Weapon Training are already grants of the import.
+- The 2024 species: CONT-35.
+
+#### 10. Rake check
+
+- **Golden tests are the truth:** no golden file or value changed; the golden suites still pass.
+- **Everything is data / the core names no game:** no engine code changed; the files hold keys, not code.
+- **Missing is not broken:** a Dragonborn with no ancestry has no resistance and no error; the High Elf's cantrip is a pending choice.
+- **Only open content:** the files hold effects, resources and grants, never the SRD's words.
+- **Manual overrides win / `compute()` is pure:** nothing in their path changed.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 757 files, no fixes; `pnpm typecheck` clean; `pnpm test` 194 files, 2419 passed, 0 failed, 44.5 s (32 new). No `pnpm e2e`: `apps/web` is not touched.
+
+**Differences from §3:** Darkvision has no file. SPEC §5.4 lists `senses.<kind>` as a derived path, but the engine computes none: a file with `max 60` on `senses.darkvision` made every dwarf, elf, gnome, half-elf, half-orc and tiefling sheet carry the warning `noTarget` ("which the character has no value for; it is not applied"), measured. The test keeps the warnings of seven built races at none, so a file added before the path exists fails it.
+
+**What the other mechanics rows can rely on:**
+- A trait of a race that has no file stays `meta.manual: true`: Darkvision, Stonecunning, Dwarven Combat Training (a grant only), Tool Proficiency, Keen Senses, Trance, Elf Weapon Training, Extra Language, Lucky, Halfling Nimbleness, Naturally Stealthy, Draconic Ancestry (the choice), Damage Resistance, Artificer's Lore, Tinker, Skill Versatility, Menacing, Savage Attacks.
+- A situational advantage on `roll.save.all` is an effect with `situational` and no toggle, as Danger Sense's.
+
+**Found, not fixed:** CONT-103 (Darkvision's path, a row CONT-35 had already added), CONT-108 (Tinker's tools are in the source and no grant), CONT-109 (a doubled proficiency on a check about one thing).
+
+**Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
+
+---

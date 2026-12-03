@@ -1,0 +1,44 @@
+{
+  "grants": [
+    {
+      "id": "thaumaturgy",
+      "kind": "spell",
+      "fixed": ["srd-2014:spell/thaumaturgy"],
+      "ability": "cha"
+    },
+    {
+      "id": "hellish-rebuke",
+      "kind": "spell",
+      "atLevel": 3,
+      "fixed": ["srd-2014:spell/hellish-rebuke"],
+      "ability": "cha",
+      "key": "infernalLegacyHellishRebuke",
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    },
+    {
+      "id": "darkness",
+      "kind": "spell",
+      "atLevel": 5,
+      "fixed": ["srd-2014:spell/darkness"],
+      "ability": "cha",
+      "key": "infernalLegacyDarkness",
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ]
+}
