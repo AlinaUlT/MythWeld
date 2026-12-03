@@ -91,6 +91,7 @@ import {
   type PendingKeyAnswer,
   pinAcCalc,
   pinnedAcCalc,
+  proficiencyBonus,
   type RestHitDie,
   type RestLine,
   type RollTest,
@@ -127,6 +128,9 @@ export type AppCharacter = FifthEditionCharacter;
 
 /** A content pack of any system the app carries. */
 export type AppPack = FifthEditionPack;
+
+/** CONT-45: the proficiency bonus at a class level, for the library's level table. */
+export const proficiencyBonusAt: (level: number) => number = proficiencyBonus;
 
 /** What `compute()` gives for a character of any system the app carries. */
 export type AppComputed = Computed<FifthEditionEntity>;

@@ -1,1 +1,12 @@
-{}
+{
+  "secondLine": "{{die}} hit die",
+  "typeLine": "Class, {{die}} hit die",
+  "hitDie": "{{die}}",
+  "hitDieLabel": "Hit die",
+  "primary": "Primary ability",
+  "saves": "Saving throws",
+  "subclassLevel": "Subclass",
+  "level": "Level {{level}}",
+  "casting": "Spellcasting",
+  "list": "{{names}}"
+}

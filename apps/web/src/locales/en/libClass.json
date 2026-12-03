@@ -1,1 +1,17 @@
-{}
+{
+  "subclasses": "Subclasses",
+  "noSubclasses": "This class has no subclass in its source.",
+  "levelTable": "Level table",
+  "level": "Level",
+  "proficiencyBonus": "Proficiency bonus",
+  "features": "Features",
+  "column": "{{name}}",
+  "cantripsKnown": "Cantrips known",
+  "spellsKnown": "Spells known",
+  "prepared": "Prepared spells",
+  "pactSlots": "Spell slots",
+  "pactLevel": "Slot level",
+  "slotLevel": "Slots, level {{level}}",
+  "noValue": "–",
+  "missing": "Missing: {{id}}"
+}

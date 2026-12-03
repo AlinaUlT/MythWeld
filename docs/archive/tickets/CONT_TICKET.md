@@ -3901,3 +3901,89 @@ ADR 013 item 18: "the title and a search field; topics as cards". Board `V3-Quic
 **Changelog:** one line.
 
 ---
+
+### CONT-45 The Classes topic opens a class with its level table
+
+**Hat:** A class's window shows its level table
+**Depends on:** CONT-18 (the list), CONT-19 (the window)
+**Size:** M
+**Screen:** Yes — no `Classes` board exists in `V3-*`; the window follows `V3-Entry` (BRIEF P7, ADR 012 item 4, ADR 013); `V2-Classes` is a sample list only
+**SPEC:** §3, §7.3; ADR 012 items 1 and 4, ADR 013 (a class is one entry per ruleset)
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/library/windows/ClassWindow.tsx` — the part under the window's text (changes: it was empty).
+- `apps/web/src/library/class-table.ts` — new, pure: the columns and rows of a class's table, and its subclasses.
+- `apps/web/src/library/topics/classes.ts` — the topic: second line, type line, properties box, `extra`.
+- `apps/web/src/library/topic.ts`, `windows/EntryWindow.tsx` — `TopicDef.extra` (a topic's own part under the text) and a second argument of `properties` (the entries of the entry's pack, to name abilities).
+- `apps/web/src/systems.ts` — `proficiencyBonusAt`, the facade over the module's rule.
+- `locales/en/libClasses.json`, `libClass.json` — the texts.
+
+#### 2. What is missing now
+
+Measured on `e3bf62e`: the Classes topic lists its cards, and a card's window shows only the name, badge and text. `topics/classes.ts` and `ClassWindow.tsx` export nothing.
+
+#### 3. What it should look like when done
+
+1. A class's card has the second line "d8 hit die".
+2. The window's type line is "Class, d8 hit die"; its box holds Hit die, Primary ability (when the class has it), Saving throws, Subclass level and Spellcasting (when it casts), with the abilities named from the entry's own pack ("Wisdom, Charisma").
+3. Under the text: the subclasses the class has in its own pack and ruleset, or "This class has no subclass in its source."
+4. Under them, the level table: 20 rows; Level (fixed at the left), Proficiency bonus, Features (the names of that level's `entity` grants, a dash for none, "Missing: <id>" for an entry the pack lacks), the class's own columns, and its spellcasting columns.
+5. Spellcasting columns: cantrips known, spells known, prepared (only when the class gives it as a list), and one "Slots, level N" per spell level the class reaches; a pact class has "Spell slots" and "Slot level" instead. A zero is a dash.
+6. The table scrolls sideways inside its box; the page never does (`scrollWidth` 360).
+
+#### 4. How to do it
+
+1. `classTableOf(class, packEntities)` builds the columns from the class's data only: own columns are the `levels[].table` keys in first-seen order, their headers the camelCase split into words.
+2. The proficiency bonus is the module's rule, through the facade.
+3. `ClassWindow` draws a native `table` with `th scope`, in a `card` part with `overflow-x-auto`; the level column is `sticky`.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+At 360×800, dark and light: the window of §3; screenshots were sent in the chat. States: a class with no subclass; a feature the pack lacks. Keys: `libClasses.*`, `libClass.*`.
+
+#### 7. Tests
+
+- `apps/web/test/library-classes.test.tsx` — 16: what the topic lists; the card's line, type line and box; the 20 rows and proficiency bonus (+2, +3 at 5, +4 at 9, +5 at 13, +6 at 17); the Fighter's own columns; feature names; the Cleric's and the Paladin's slot columns; the Wizard's prepared column; a pact class; a missing feature; the subclasses; the window's markup.
+- `apps/web/e2e/library-classes.spec.ts` — 3, Chromium 360×800: the Cleric's window; the table scrolling inside its box with the level in view; a 2024 card and its own columns.
+- Control numbers from: the mini-pack files' own values (SHEET-08), read by hand (the Cleric's slots at level 3 are 4 and 2, at level 20 4, 3, 3, 3, 3, 2, 2, 1, 1; the Fighter's Weapon Mastery is 6 at level 16; the Wizard's 2024 prepared spells are 4, 9 and 22 at levels 1, 5 and 20).
+
+#### 8. Checked against the source
+
+Nothing to check: no rules fact is used beyond the proficiency bonus the module already computes (`proficiencyBonus`, tested in ENG).
+
+#### 9. Not in this ticket
+
+- A subclass's own window, and links from a word to an entry: CONT-42.
+- Features' texts inside the table: they are in the feature entries, which the library lists with CONT-61's real packs.
+- Which spells a class can cast: CONT-44 shows it from the spell's side.
+
+#### 10. Rake check
+
+- **Everything is data:** no class, column or spell level is named in code; columns come from the class's data.
+- **Rules in `engine` or `content`:** the one rule used, the proficiency bonus, comes from the module through `systems.ts`.
+- **No look in a component, no visible literal:** parts, tokens and i18n keys only; lint passes.
+- **Missing is not broken:** a missing feature reads "Missing: <id>".
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 650 files, no fixes; `pnpm typecheck` clean; `pnpm test` 187 files, 2303 passed, 0 failed, 47.8 s, then speed 2 passed; coverage statements 98.98 % (4379/4424), lines 99.79 % (3824/3832); `pnpm e2e` 122 passed, 0 failed, 1.9 min. Screenshots (`class-dark.png`, `class-light.png`, 360×800) were sent in the chat; they are not committed.
+
+**Decisions (ADR 002):**
+- The mockup folder has no `Classes` board, so the window follows `V3-Entry` and the table is the usual level table of a rulebook.
+- A column's header is its key split into words ("secondWindUses" → "Second Wind Uses"); no pack has a title field for a column yet.
+- The subclasses are a plain list; they are not links until CONT-42.
+
+**Differences from the row:** none.
+
+**Found, not fixed:**
+- A class's columns have no title of their own in the schema, so a header like "Rage Damage" depends on the key's spelling; a title field would let a pack word it.
+- The built-in packs carry no class text yet (CONT-61), so the window's text part says "no full text".
+
+**Changelog:** one line.

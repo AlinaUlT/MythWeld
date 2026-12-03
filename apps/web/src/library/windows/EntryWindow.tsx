@@ -5,7 +5,7 @@
 // character); "See full description" with the text's source named (ADR 011). There is no "Damage
 // dice" list: the text already says how an entry grows. The list under the window is not touched, so
 // closing it returns to the same place. The bookmark button is CONT-55; the homebrew copy and edit
-// in "⋯" are phase 5. Its text: the `libEntry` namespace.
+// in "⋯" are phase 5. CONT-45: a topic may add a part of its own under the text (`extra`). Its text: the `libEntry` namespace.
 import { Share2, X } from 'lucide-react';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -138,7 +138,8 @@ export function EntryWindow({ entry, def, say, onClose }: EntryWindowProps) {
   const name = entry === undefined ? t('notFoundTitle') : nameOf(entry.entity);
   const other = entry === undefined ? undefined : otherName(entry.entity.name, i18n.language);
   const typeLine = entry === undefined ? undefined : def.typeLine?.(entry.entity);
-  const properties = entry === undefined ? [] : (def.properties?.(entry.entity) ?? []);
+  const properties =
+    entry === undefined ? [] : (def.properties?.(entry.entity, entry.pack.pack.entities) ?? []);
 
   async function share() {
     const data = { title: name, url: window.location.href };
@@ -230,6 +231,7 @@ export function EntryWindow({ entry, def, say, onClose }: EntryWindowProps) {
           )}
 
           {description !== undefined && <Body description={description} onRoll={setRolling} />}
+          {entry !== undefined && def.extra !== undefined && <def.extra entry={entry} />}
         </div>
       </Part>
 

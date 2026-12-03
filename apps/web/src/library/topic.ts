@@ -16,8 +16,10 @@ import {
   Users,
   Wand,
 } from 'lucide-react';
+import type { ComponentType } from 'react';
 import type { AppEntity } from '../content/packs';
 import type { LibraryTopic } from '../shell/routes';
+import type { Listed } from './list';
 
 /** A short text: a key in a namespace, with the values it says. */
 export interface TopicText {
@@ -93,8 +95,10 @@ export interface TopicDef {
   readonly secondLine?: (entity: AppEntity) => TopicText | undefined;
   /** The window's type line, under the name (a spell: "Cantrip, Evocation"). */
   readonly typeLine?: (entity: AppEntity) => TopicText | undefined;
-  /** The window's properties box; none, no box. */
-  readonly properties?: (entity: AppEntity) => readonly TopicProperty[];
+  /** The window's properties box; none, no box. `pack` is the entries of the entry's own pack. */
+  readonly properties?: (entity: AppEntity, pack: readonly AppEntity[]) => readonly TopicProperty[];
+  /** CONT-45: a part under the window's text that is the topic's own (a class's level table). */
+  readonly extra?: ComponentType<{ readonly entry: Listed }>;
   /** The marks the legend explains; the card carries the ones `markersOf` names. */
   readonly markers?: readonly TopicMarker[];
   readonly markersOf?: (entity: AppEntity) => readonly string[];
