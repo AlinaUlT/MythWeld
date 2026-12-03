@@ -1,0 +1,17 @@
+{
+  "grants": [
+    {
+      "id": "expertise",
+      "kind": "proficiency",
+      "category": "skill",
+      "level": 2,
+      "choose": {
+        "count": 2,
+        "from": {
+          "type": "skill",
+          "proficient": true
+        }
+      }
+    }
+  ]
+}

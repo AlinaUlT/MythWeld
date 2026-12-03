@@ -355,7 +355,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-20 | Monsters are imported from both SRDs | M | 🔲 |
 | CONT-21 | The import's entry counts match the sources | S | 🔲 |
 | CONT-22 | The Barbarian's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
-| CONT-23 | The Bard's levels 1 to 5 have mechanics in both SRDs | M | 🔲 |
+| CONT-23 | The Bard's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-24 | The Cleric's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-25 | The Druid's levels 1 to 5 have mechanics in both SRDs | M | 🔲 |
 | CONT-26 | The Fighter's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
@@ -411,13 +411,14 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-76 | A spell that raises the hit point maximum changes the character's maximum | S | 🔲 |
 | CONT-77 | A choice between two bundles of features has a place in a pack (SRD 5.2.1's Divine Order) | M | 🔲 |
 | CONT-78 | A spell's damage can be one of several, repeat on a later turn, or grow in two dice | M | 🔲 |
+| CONT-79 | Song of Rest's extra healing joins a short rest's Hit Dice | S | 🔲 |
+| CONT-80 | A feature can spend a spell slot to regain one use of a resource | S | 🔲 |
+| CONT-81 | An effect can name every skill or every stat at once | M | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
   gate) and runs every entity through the pack schema.
 - **CONT-22** — ENG-16: the mastery choice's filter "Melee weapons" (the field CONT-05 made).
-- **CONT-23** — ENG-13: 2014 Jack of All Trades is half the proficiency bonus on every ability
-  check, and `skills.<key>.prof` 0.5 rounds down; the mechanics add what they need.
 - **CONT-25** — Wild Shape is a tracked use (SPEC §6.8 item 2); the row's §8 reads what each SRD
   gives at levels 1 to 5.
 - **CONT-26** — golden B and B4's hand-written fixtures (ENG-10) are the reference for its entries.
@@ -526,6 +527,17 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     Elemental's 4d8, Vitriolic Sphere's 5d4, Weird, Tsunami, Wall of Ice's 5d6), the rounds of Storm
     of Vengeance, and a growth in two dice (Arcane Hand's 2d8 and 2d6). The row adds those shapes to
     the spell schema (a migration if a stored shape changes) and reads each from the words.
+  - **CONT-79** — found by CONT-23: SRD 5.1's Song of Rest gives each friendly creature that spends
+    Hit Dice on a short rest an extra 1d6 (1d8 at level 9, 1d10 at 13, 1d12 at 17). A short rest
+    (ENG-21) spends the Hit Dice the person rolled and has no hook for a bonus to what they give.
+    The row adds one, reads the die from the class table's `songOfRestDie`, and writes the file.
+  - **CONT-80** — found by CONT-23: SRD 5.2.1's Font of Inspiration lets the Bard spend a spell
+    slot, with no action, to regain one use of Bardic Inspiration. No action turns a slot into a
+    use of a resource; the row adds it (the sheet's slot and resource trackers) and writes the file.
+  - **CONT-81** — found by CONT-23: an effect has one target, so Jack of All Trades is 18 effects
+    on the skills and, in SRD 5.1, 6 on the checks, and a homebrew skill or stat does not get it.
+    The row lets an effect name every skill or stat the character has at once, and CONT-23's two
+    files then shrink to one effect each.
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where

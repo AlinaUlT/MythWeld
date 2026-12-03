@@ -2745,3 +2745,113 @@ Not a screen. The cast panel (CONT-65) rolls the added damage and the Library's 
 - SRD 5.1 has areas that the 2024 words do not state as "N-foot Shape" (Black Tentacles was read from "20-foot square", but Call Lightning, Earthquake, Fire Storm, Control Water's neighbours, Detect Magic and others were not); about 20 spells of SRD 5.1's 88 have no 2024 area. Read where the words give a shape and a size; the rest wait for a source that states it.
 
 **Changelog:** one line.
+
+---
+
+### CONT-23 The Bard's levels 1 to 5 have mechanics in both SRDs
+
+**Hat:** The Bard's features of levels 1 to 5 carry the effects and grants their words give
+**Depends on:** CONT-16 (the merge), CONT-64 (the `proficient` filter), ENG-13 (check bonuses), ENG-29 (resources)
+**Size:** M
+**Screen:** No
+**SPEC:** §6.8 (mechanics), §5.4 (effect targets), §5.5 (grants); ADR 002, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/<pack>/feature/<slug>.json` — ten new files, five for each pack (§3).
+- `packages/system-5e/src/proficient-with.ts` — changes: a skill counts for the `proficient` filter.
+- `packages/content/test/engine-cont-23.test.ts` — new: the real built Bard, computed.
+- `packages/content/test/engine-cont-24.test.ts` — changes: its two exact lists of mechanized ids become "contain" checks, because the Bard's files are mechanized too.
+
+#### 2. What is missing now
+
+Measured on `4aa3a55`, before CONT-24's files: `packages/content/mechanics` does not exist; `buildEntities('2014')` and `('2024')` give 0 `mechanized` entities, so every Bard feature carries `meta.manual: true`. A Bard computed from the real import has no `resources.bardicInspiration.max`, a skill without proficiency has proficiency level 0, and Expertise is not a choice.
+
+#### 3. What it should look like when done
+
+1. **Bardic Inspiration** is the resource `bardicInspiration` with `max(1, @abilities.cha.mod)` uses, which come back on a long rest (SRD 5.1 `bardic-inspiration-d6`, SRD 5.2.1 `bard-bardic-inspiration`). At CHA 16 the maximum is 3; at CHA 8 and at CHA 10 it is 1.
+2. **Font of Inspiration** (level 5, both SRDs) is a second grant of the same key whose uses come back on a short rest and on a long rest. A level 5 Bard recovers on `short` and `long`, a level 4 Bard on `long` only. The key is one resource (ENG-29).
+3. **Jack of All Trades, SRD 5.2.1:** `max 0.5` on `skills.<key>.prof` for each of the 18 skills. A skill with proficiency or Expertise keeps its level (`max`), so nothing adds twice. At proficiency +3 an unskilled skill gets ⌊0.5 × 3⌋ = 1; at +2, also 1.
+4. **Jack of All Trades, SRD 5.1:** the same 18 effects, and `add ⌊@prof / 2⌋` on `checks.<stat>.total` for the six stats, so an ability check with no skill and initiative get it too: Dexterity +2 gives a check total of 3 and an initiative of 3 at +3.
+5. **Expertise** (SRD 5.1 `bard-expertise-1`, SRD 5.2.1 `bard-expertise`): a `skill` proficiency grant of level 2 choosing two skills the character is proficient with. Unmade, it offers the skills the character is proficient with and no others; a skill a College of Lore pick gave is offered once it is picked.
+6. **College of Lore, Bonus Proficiencies** (SRD 5.1 `bonus-proficiencies`, SRD 5.2.1 `lore-bonus-proficiencies`): a `skill` proficiency grant choosing three of the 18 skills, from level 3.
+7. `buildEntities` gives 0 problems for both rulesets and 5 mechanized entities in each.
+8. Level 1 has no Jack of All Trades: an unskilled skill totals 0.
+9. The quality gate is green.
+
+#### 4. How to do it
+
+1. Write the ten files; a file holds only `effects` or `grants`, with ids the import does not use (CONT-16 §11).
+2. `isProficientWith`: an entity of type `skill` is proficient when a `skill` proficiency names its key at a level above 0.
+3. `build.test.ts`: the case that expected an empty folder reads a made-up empty folder.
+4. The test builds both rulesets, indexes the built entities, and computes a Lore Bard at levels 1, 4 and 5.
+
+Technical choices (ADR 002):
+- **The resource sits on the level 1 feature only.** The class grants `bardic-inspiration-d6` at level 1 and `-d8`, `-d10`, `-d12` later, each with the same text; the d6 feature stays gathered, so the one resource is there from level 1 and the later features need none. The die itself is the class table's `bardicInspirationDie` column.
+- **Font of Inspiration is a second `resource` grant of the same key**, not a change to the first: ENG-29 folds two grants into one resource, and `recoveredOn` gives back the most either grant recovers.
+- **Half proficiency is `max 0.5` on the skill's level**, so the existing `⌊level × prof⌋` rounds down (ENG-13 §8) and a skill never gets half and full.
+- **A check with no skill gets its half on `checks.<stat>.total`, not on `checks.<stat>.bonus`**, because a skill's total reads `checks.<stat>.bonus` and would add the half twice. `init.total` reads `checks.dex.total`, so initiative follows.
+- **One effect for each skill and each stat**, as the effect schema has no wildcard target (found, §11).
+- **Level 9 Expertise is not written.** The same feature is granted again at level 9; levels 6 to 20 are a later row (BACKLOG, "Levels 6 to 20").
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. The built-in packs are still the mini-packs until CONT-61.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-23.test.ts` — 37 (16 for each edition, then 5 for SRD 5.1's checks and 1 for SRD 5.2.1's): the build has no problem and 5 mechanized; skill totals of a Lore Bard 5 (Expertise 9, proficiency 3 / 6 / 5, unskilled 1 / 1 / 3 / 3 / 1); proficiency levels 0.5, 2, 1; no warning; level 1 and level 4; Expertise offered only proficient skills, then those a Lore pick gave; Lore offers 18 skills, from level 3; Bardic Inspiration's maximum at CHA 16, 8, 10, its recovery at levels 1, 4, 5, one resource with two sources; SRD 5.1's ability checks and initiative; SRD 5.2.1's left alone.
+- Mutations: with `proficient-with.ts` reverted 6 fail; with the SRD 5.1 Jack of All Trades file removed 7 fail.
+- Control numbers worked out by hand from the SRD text (§8) and the class table's proficiency bonus (+2 to level 4, +3 at 5 to 8) with the test scores STR 10, DEX 14, CON 12, INT 10, WIS 10, CHA 16.
+
+#### 8. Checked against the source
+
+Read from the import of 5e-database `e6edf9a` (the pinned source) in `packages/content/.source`, which the importers read:
+- SRD 5.1 Bardic Inspiration: "a number of times equal to your Charisma modifier (a minimum of once). You regain any expended uses when you finish a long rest." Font of Inspiration: "you regain all of your expended uses of Bardic Inspiration when you finish a short or long rest."
+- SRD 5.2.1 Bardic Inspiration: "a number of times equal to your Charisma modifier (minimum of once), and you regain all expended uses when you finish a Long Rest." Font of Inspiration: "regain all your expended uses of Bardic Inspiration when you finish a Short or Long Rest."
+- SRD 5.1 Jack of All Trades: "half your proficiency bonus, rounded down, to any ability check you make that doesn't already include your proficiency bonus." So a check with no skill and initiative count (the second is dnd5e's reading; SRD 5.1 names no initiative).
+- SRD 5.2.1 Jack of All Trades: "to any ability check you make that uses a skill proficiency you lack and that doesn't otherwise use your Proficiency Bonus." So only skills; a check with no skill is left alone. The two editions differ here, and the files say so.
+- Expertise: SRD 5.1 "choose two of your skill proficiencies. Your proficiency bonus is doubled"; SRD 5.2.1 "Expertise in two of your skill proficiencies of your choice". College of Lore: "proficiency with three skills of your choice" (both).
+- The class's `levels` table has `bardicInspirationDie` 6 to level 4 and 8 at level 5 in both editions (measured from the import).
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Song of Rest's extra healing (SRD 5.1), Cutting Words, the spell slot that gives a use back (SRD 5.2.1 Font of Inspiration): no engine path yet (CONT-79 to 81).
+- Levels 6 to 20: Countercharm, Magical Secrets, Expertise at levels 9 and 10, Superior Inspiration.
+- Spell choices, spellcasting and the ability score improvements: the class's own fields and grants (CONT-08).
+- The other classes: CONT-22, 24 to 33.
+
+#### 10. Rake check
+
+- **Golden tests are the truth:** no golden file or value changed; the golden suites still pass.
+- **Everything is data / the core names no game:** the new engine code is one line in `system-5e`. The 18 skill keys and six stat keys in the files are fifth-edition content; §11 names the limit for a custom skill or stat.
+- **Missing is not broken:** a Bard without picks has pending choices, no error, no warning.
+- **Only open content:** the files hold effects and grants, never the SRD's words.
+- **Manual overrides win / `compute()` is pure:** nothing in their path changed.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 574 files, no fixes; `pnpm typecheck` clean; `pnpm test` 179 files, 2184 passed, 0 failed, 36.7 s (37 new, after the rebase over CONT-72). No `pnpm e2e`: `apps/web` is not touched.
+
+**Differences from §3:** none.
+
+**What the other mechanics rows can rely on:**
+- The first real mechanics files are in `packages/content/mechanics/srd-2014/feature/` and `srd-2024/feature/`. A file's slug is the entity's.
+- Effect and grant ids are slugs: a skill key such as `sleightOfHand` is written `sleight-of-hand` in an id.
+- A `proficient: true` filter now works for skills (`{ type: 'skill', proficient: true }`).
+- `build.test.ts`'s "empty folder" case reads a made-up folder (CONT-24 did it first), and `engine-cont-24.test.ts` checks that its files are among the mechanized ids, not that they are all of them, so a row that adds a file edits neither.
+- A Bard feature with no file stays `meta.manual: true`: Spellcasting, Bardic Inspiration d8, Song of Rest d6, College, Ability Score Improvement, Cutting Words (SRD 5.1); Spellcasting, Subclass, Ability Score Improvement, Cutting Words (SRD 5.2.1). CONT-60 marks them.
+
+**Found, not fixed:**
+- Song of Rest (SRD 5.1) adds extra healing to a short rest's Hit Dice: the rest has no hook for it.
+- SRD 5.2.1 Font of Inspiration's spell slot for a use has no path.
+- The effect schema has no wildcard target, so Jack of All Trades names each skill and stat; a homebrew skill or stat does not get it.
+
+**Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.

@@ -1,0 +1,25 @@
+{
+  "grants": [
+    {
+      "id": "bardic-inspiration",
+      "kind": "resource",
+      "key": "bardicInspiration",
+      "label": {
+        "en": "Bardic Inspiration"
+      },
+      "uses": {
+        "max": "max(1, @abilities.cha.mod)",
+        "recovery": [
+          {
+            "on": "short",
+            "amount": "all"
+          },
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ]
+}

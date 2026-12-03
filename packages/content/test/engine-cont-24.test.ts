@@ -134,14 +134,17 @@ describe('CONT-24 the Cleric of SRD 5.1, levels 1 to 5', () => {
     }
   });
 
-  it('mechanizes these five and no other feature of the class', () => {
-    expect([...old.built.mechanized].sort()).toEqual([
-      'srd-2014:feature/bonus-proficiency',
-      'srd-2014:feature/channel-divinity-1-rest',
-      'srd-2014:feature/channel-divinity-preserve-life',
-      'srd-2014:feature/channel-divinity-turn-undead',
-      'srd-2014:feature/disciple-of-life',
-    ]);
+  it('mechanizes these five features of the class', () => {
+    // CONT-23: other classes' rows add their own files, so the list is what must be there.
+    expect([...old.built.mechanized].sort()).toEqual(
+      expect.arrayContaining([
+        'srd-2014:feature/bonus-proficiency',
+        'srd-2014:feature/channel-divinity-1-rest',
+        'srd-2014:feature/channel-divinity-preserve-life',
+        'srd-2014:feature/channel-divinity-turn-undead',
+        'srd-2014:feature/disciple-of-life',
+      ]),
+    );
   });
 });
 
@@ -193,16 +196,18 @@ describe('CONT-24 the Cleric of SRD 5.2.1, levels 1 to 5', () => {
     });
   });
 
-  it('marks Preserve Life as an action, and mechanizes these three features only', () => {
+  it('marks Preserve Life as an action, and mechanizes these four features', () => {
     const preserve = recent.built.entities.find(
       ({ id }) => id === 'srd-2024:feature/life-preserve-life',
     );
     expect(preserve?.type === 'feature' && preserve.activation).toBe('action');
-    expect([...recent.built.mechanized].sort()).toEqual([
-      'srd-2024:feature/cleric-channel-divinity',
-      'srd-2024:feature/life-disciple-of-life',
-      'srd-2024:feature/life-domain-spells',
-      'srd-2024:feature/life-preserve-life',
-    ]);
+    expect([...recent.built.mechanized].sort()).toEqual(
+      expect.arrayContaining([
+        'srd-2024:feature/cleric-channel-divinity',
+        'srd-2024:feature/life-disciple-of-life',
+        'srd-2024:feature/life-domain-spells',
+        'srd-2024:feature/life-preserve-life',
+      ]),
+    );
   });
 });

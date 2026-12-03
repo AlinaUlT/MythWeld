@@ -7,12 +7,22 @@ import type { FifthEditionEntity } from './entity-types';
 // character is proficient with when a `weapon` proficiency names its group (`simple`, `martial`) or
 // its own `key` or its `baseKey` (CONT-67), the ways ENG-16 reads (`attacks.<key>.prof`). Nothing else has a proficiency
 // a filter can ask about yet, so any other entry is one the character is not proficient with.
+// CONT-23: a skill is one the character is proficient with when a `skill` proficiency names its key
+// (SRD 5.1 and SRD 5.2.1 Expertise: "choose two of your skill proficiencies").
+
+/** The category of a skill proficiency grant. */
+const SKILL_PROFICIENCY = 'skill';
 
 /** Whether the character, by what its grants gave, is proficient with `entity`. */
 export function isProficientWith(
   entity: FifthEditionEntity,
   given: readonly ProficiencyGiven[],
 ): boolean {
+  if (entity.type === 'skill')
+    return given.some(
+      ({ category, key, level }) =>
+        category === SKILL_PROFICIENCY && key === entity.key && (level ?? 1) > 0,
+    );
   if (entity.type !== 'item' || entity.weapon === undefined) return false;
   const { group } = entity.weapon;
   // A weapon with a `baseKey` and no key of its own is still the kind of weapon it says.
