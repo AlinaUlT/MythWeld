@@ -3739,3 +3739,84 @@ Read from the import of 5e-database `e6edf9a` (the pinned source) in `packages/c
 **Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
 
 ---
+
+### CONT-43 The Spells topic lists its spells by level with filters
+
+**Hat:** The Spells topic fills its file in the library.
+**Depends on:** CONT-18, CONT-19
+**Size:** M
+**Screen:** Yes — board `Library` in `docs/design/mockups/`; its row in `docs/design/BRIEF.md` Part 5 (P7)
+**SPEC:** §7.3; ADR 012 item 3; ADR 013 item 5
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/library/topics/spells.ts` — fills the empty file of CONT-03 with `topic`. `apps/web/src/locales/en/libSpells.json` — its text. `library/topic.ts`, `library/list.ts` and `pages/LibraryPage.tsx` — one small change each, so a filter can give several values (§4).
+
+#### 2. What is missing now
+
+`topics/spells.ts` exports nothing. The Spells list is one flat A–Z list with a default icon, no marks and no filters: `def.groupings`, `def.markers` and `def.filters` are all undefined, and `defaultGroup(topicDef('spells'))` is `none`.
+
+#### 3. What it should look like when done
+
+1. The list opens grouped by level: "Cantrips", then "Level 1", "Level 2" and on, in level order.
+2. A card has its school's icon (eight schools, one icon each, a default for any other), the school as its second line, and the marks V S M C R it carries.
+3. A legend explains the five marks.
+4. Filter has level, school, class, casting time, concentration, ritual and components (SPEC §7.3). A class or a component is many values, and a spell matches any of them.
+5. Group can take the school, Sort can take the level.
+6. The window's type line reads "Cantrip, Evocation", "Level 3, Evocation" or "Level 1, Divination (ritual)".
+7. Nothing reads the edition: each ruleset has its own entries (ADR 013 item 5).
+
+#### 4. How to do it
+
+1. `TopicFilter.of` may return one value, a list or nothing; `filterValues(filter, entity)` in `topic.ts` makes it a list, and `list.ts` and the filter sheet call it.
+2. `spells.ts` reads the spell's `level`, `school`, `castingTime`, `components`, `concentration`, `ritual` and `classes`.
+3. The text is keys of `libSpells`. A school or a class is named by its key (`school.evocation`), the type line nests it with `$t(school.{{school}})`.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The Library at Spells, 360×800, dark and light. States as CONT-18 made them. New English keys: `level.*`, `school.*`, `class.*`, `time.*`, `typeLine.*`, `marker.*`, `group.*`, `sort.level`, `filter.*`, `answer.*` in `libSpells`.
+
+#### 7. Tests
+
+- `apps/web/test/cont-43-spells.test.ts` — four made-up spells (Fire Bolt, Detect Magic, Shield, Fireball): the headings and their order, the marks of each, the icons, the second and type lines, each filter's result, each value's English name, an entry that is not a spell.
+- `apps/web/e2e/library-spells.spec.ts` — the page over the built-in mini-pack's Bless and Cure Wounds: the heading, the schools, the marks, the legend, no horizontal overflow at 360 px; filters in the address.
+- `library-list.test.ts` — the Spells topic now opens grouped by level; the magic items topic still opens with none.
+- Control numbers from: the SRD spell lines named in the test, and the two spells in `packages/content/src/packs/srd-2014.ts`.
+
+#### 8. Checked against the source
+
+Bless: level 1, enchantment, V S M, concentration, classes Cleric and Paladin; Cure Wounds: level 1, evocation, V S, no concentration, Bard, Cleric, Druid, Paladin, Ranger — both read from the pack file. No `[ПРОВЕРИТЬ]` here.
+
+#### 9. Not in this ticket
+
+- The window's properties box (range, components, duration): CONT-100.
+- The packs' own names for a school or a class: CONT-101.
+- Who can cast a spell in each ruleset: CONT-44.
+- The real SRD spells: the app carries the mini-packs until CONT-61.
+
+#### 10. Rake check
+
+- **No look in a component, no visible literal:** the file holds keys and icons only; lint and `no-visible-literals` pass.
+- **Everything is data:** no school or class is hardcoded in the page; the eight icons are a table in the topic file.
+- **Ruleset checks:** none; no `if (ruleset …)`.
+- **Missing is not broken:** an entry that is not a spell gives nothing; an unknown school gets the default icon.
+- **Stored units, ids, golden values:** untouched.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 674 files, no fixes; `pnpm typecheck` clean; `pnpm test` 189 files, 2331 passed, 0 failed, 36.6 s, coverage statements 98.98 % (4379/4424), lines 99.79 % (3824/3832); `pnpm e2e` 121 passed, 0 failed, 1.7 min. Screenshots (`spells-dark.png`, `spells-light.png`, 360×800) were sent in the chat; they are not committed.
+
+**Decisions (ADR 002):**
+- A filter can have several values, because a spell has many classes and components; this changed `TopicFilter.of`, which is the one departure from "a row edits only its own file". The change is backwards compatible: the one-value form still works.
+- A school and a class are read by key from `libSpells`, because a topic's `of(entity)` cannot reach the packs' `spellSchool` and `class` entities (CONT-101).
+- A spell's type line was filled; the properties box was not (CONT-100), because it needs the range's area, a material's text and cost, and each duration kind.
+
+**Differences from the row:** none.
+
+**Found, not fixed:** CONT-100 (the properties box) and CONT-101 (the packs' names for a school or class).

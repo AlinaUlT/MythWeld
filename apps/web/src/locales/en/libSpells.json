@@ -1,1 +1,59 @@
-{}
+{
+  "level": { "cantrip": "Cantrips", "n": "Level {{level}}" },
+  "school": {
+    "abjuration": "Abjuration",
+    "conjuration": "Conjuration",
+    "divination": "Divination",
+    "enchantment": "Enchantment",
+    "evocation": "Evocation",
+    "illusion": "Illusion",
+    "necromancy": "Necromancy",
+    "transmutation": "Transmutation"
+  },
+  "class": {
+    "bard": "Bard",
+    "cleric": "Cleric",
+    "druid": "Druid",
+    "paladin": "Paladin",
+    "ranger": "Ranger",
+    "sorcerer": "Sorcerer",
+    "warlock": "Warlock",
+    "wizard": "Wizard"
+  },
+  "time": {
+    "action_one": "{{count}} action",
+    "action_other": "{{count}} actions",
+    "bonus_one": "{{count}} bonus action",
+    "bonus_other": "{{count}} bonus actions",
+    "reaction_one": "{{count}} reaction",
+    "reaction_other": "{{count}} reactions",
+    "minute_one": "{{count}} minute",
+    "minute_other": "{{count}} minutes",
+    "hour_one": "{{count}} hour",
+    "hour_other": "{{count}} hours"
+  },
+  "typeLine": {
+    "cantrip": "Cantrip, $t(school.{{school}})",
+    "plain": "Level {{level}}, $t(school.{{school}})",
+    "ritual": "Level {{level}}, $t(school.{{school}}) (ritual)"
+  },
+  "marker": {
+    "v": { "symbol": "V", "label": "Verbal component" },
+    "s": { "symbol": "S", "label": "Somatic component" },
+    "m": { "symbol": "M", "label": "Material component" },
+    "c": { "symbol": "C", "label": "Concentration" },
+    "r": { "symbol": "R", "label": "Ritual" }
+  },
+  "group": { "level": "Level", "school": "School" },
+  "sort": { "level": "Level" },
+  "filter": {
+    "level": "Level",
+    "school": "School",
+    "class": "Class",
+    "castingTime": "Casting time",
+    "concentration": "Concentration",
+    "ritual": "Ritual",
+    "components": "Components"
+  },
+  "answer": { "yes": "Yes", "no": "No" }
+}

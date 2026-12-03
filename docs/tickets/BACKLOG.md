@@ -375,7 +375,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-40 | The conditions have mechanics | S | 🔲 |
 | CONT-41 | The device keeps the search index | S | 🔲 |
 | CONT-42 | Entry text links a word to its entry or rule | M | 🔲 |
-| CONT-43 | The Spells topic lists its spells by level with filters | M | 🔲 |
+| CONT-43 | The Spells topic lists its spells by level with filters | M | ✅ 2026-12-03 |
 | CONT-44 | A spell's window lists who can cast it in each ruleset | S | 🔲 |
 | CONT-45 | The Classes topic opens a class with its level table | M | 🔲 |
 | CONT-46 | The Species topic lists species or races by ruleset | S | 🔲 |
@@ -432,6 +432,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-97 | A feature's one-off boost has a path: Second Wind's healing, a bonus to a failed check, a move after a critical hit | M | 🔲 |
 | CONT-98 | A feature's skill choice and a rage's Strength check have a path (SRD 5.2.1's Primal Knowledge) | S | 🔲 |
 | CONT-99 | An effect can be limited to Strength attacks, and a feature can give advantage against the character | M | 🔲 |
+| CONT-100 | A spell's window shows its range, casting time, components and duration | S | 🔲 |
+| CONT-101 | A spell's school and class show their pack's names, not their keys | S | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
@@ -474,9 +476,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-42** — ADR 013 item 18: a word whose entry or rule exists is a link ("concentration" in a
   spell opens the Concentration rule); a word with no target stays plain; the link plugin of SPEC
   §4.2 reads `{@…}`.
-- **CONT-43** — ADR 012 item 3: groups by level (Cantrips, Level 1, …), the school's icon, markers V
-  S M, concentration, ritual. SPEC §7.3 filters: level, school, class, casting time, concentration,
-  ritual, components. One entry per ruleset (ADR 013 item 5).
 - **CONT-44** — ADR 013 item 4: "Wizard (2014)", "Wizard (2024)", each with its source.
 - **CONT-45** — ADR 013: classes and subclasses per ruleset, one entry per ruleset; board `Classes`.
 - **CONT-46** — the word "Race" in 2014 and "Species" in 2024 (SPEC §9).
@@ -621,6 +620,14 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     Reckless Attack also gives attack rolls against the Barbarian advantage, which no target
     says. The row decides how an effect names the stat of an attack, and the target for rolls
     against the character, and narrows the files.
+  - **CONT-100** — found by CONT-43: the topic fills the window's type line ("Level 3, Evocation") but
+    not `properties`, the small box of range, casting time, components (with a material's cost) and
+    duration. It needs the range with its area (CONT-72's `range.area`), the components' material
+    text and each duration kind in words. The row writes them in `topics/spells.ts` and its keys.
+  - **CONT-101** — found by CONT-43: a school or a class is named by a key in `libSpells`, so the eight
+    SRD schools and eight casting classes read well and any other key (a homebrew school) shows as
+    `school.<key>`. The name is the `spellSchool` or `class` entity's, and a topic's `of(entity)`
+    cannot reach it. The row decides how the page gives a topic the packs' names, and uses it.
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where

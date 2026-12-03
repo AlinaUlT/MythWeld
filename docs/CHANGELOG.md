@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-03 · CONT-43 · The Spells topic of the Library lists its spells under Cantrips, Level 1, Level 2 and so on, each card with its school's icon and the marks V S M, C for concentration and R for ritual, with a legend. Filter narrows by level, school, class, casting time, concentration, ritual and component; Group can also take the school, and Sort the level.
 - 2026-12-03 · CONT-72 · The 2024 spells in the Library have their areas (Fireball's 20-foot sphere, Burning Hands' 15-foot cone, Spirit Guardians' 15-foot emanation, 74 spells), and 17 spells of the two rulebooks roll the damage their words give, not the one half the source lists: Flame Strike's fire and radiant, Ice Storm's bludgeoning and cold, Glyph of Warding's choice of five types, Disintegrate's 10d6 + 40, Magic Missile's 3d4 + 3. Wall of Ice grows by 2d6 per slot level.
 - 2026-12-03 · CONT-65 · The cast panel shows a spell's growth and healing the way the rules give them: dice that grow every second slot level, a choice of which damage grows, a cantrip's beams, die, range and extra damage by level, Hit Dice, and healing each turn. A spell that raises the hit point maximum shows its amount; it does not change the maximum yet.
 - 2026-12-03 · CONT-19 · An entry in the Library opens in a window over its list: its name (and the other language's name), source badge, Share, the full text with every die tappable to roll, and "See full description" with its source. Close returns to the same list.

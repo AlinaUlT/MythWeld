@@ -59,11 +59,21 @@ export interface TopicFilterValue {
   readonly label: TopicText;
 }
 
-/** A property the person can narrow the list by: spells by school. An entry with none is shown. */
+/**
+ * A property the person can narrow the list by: spells by school. An entry with none is shown. An
+ * entry may have several values (CONT-43: a spell's classes, its components) and matches any.
+ */
 export interface TopicFilter {
   readonly id: string;
   readonly label: TopicText;
-  readonly of: (entity: AppEntity) => TopicFilterValue | undefined;
+  readonly of: (entity: AppEntity) => TopicFilterValue | readonly TopicFilterValue[] | undefined;
+}
+
+/** The values an entry has for a filter: none, one or several. */
+export function filterValues(filter: TopicFilter, entity: AppEntity): readonly TopicFilterValue[] {
+  const has = filter.of(entity);
+  if (has === undefined) return [];
+  return 'value' in has ? [has] : has;
 }
 
 /** One property of an entry in its window's small box: spells' range, casting time, duration. */

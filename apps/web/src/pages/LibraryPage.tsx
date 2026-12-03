@@ -27,7 +27,7 @@ import {
   sectionsOf,
 } from '../library/list';
 import { SourceBadge } from '../library/SourceBadge';
-import { type TopicDef, type TopicText, topicDef } from '../library/topic';
+import { filterValues, type TopicDef, type TopicText, topicDef } from '../library/topic';
 import { EntryWindow } from '../library/windows/EntryWindow';
 import { BottomSheet } from '../shared/BottomSheet';
 import { Page } from '../shell/Page';
@@ -414,8 +414,7 @@ function FilterSheet({
         {(def.filters ?? []).map((filter) => {
           const values = new Map<string, TopicText>();
           for (const { entity } of listed) {
-            const has = filter.of(entity);
-            if (has !== undefined) values.set(has.value, has.label);
+            for (const has of filterValues(filter, entity)) values.set(has.value, has.label);
           }
           return (
             <Choice

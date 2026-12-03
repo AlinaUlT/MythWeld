@@ -86,7 +86,8 @@ describe('CONT-18 what each topic lists', () => {
     expect(new Set(namespaces).size).toBe(libraryTopics.length);
     expect(topicDef('spells').ns).toBe('libSpells');
     expect(topicDef('magic-items').ns).toBe('libMagicItems');
-    expect(defaultGroup(topicDef('spells'))).toBe('none');
+    expect(defaultGroup(topicDef('spells'))).toBe('level');
+    expect(defaultGroup(topicDef('magic-items'))).toBe('none');
   });
 });
 

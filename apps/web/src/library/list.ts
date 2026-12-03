@@ -4,7 +4,7 @@
 // break the ranking; with no search, the entries are grouped, then ordered inside each group.
 import { buildSearchIndex, search } from '@grimoire/engine';
 import type { AppEntity, InstalledPack } from '../content/packs';
-import type { TopicDef, TopicText } from './topic';
+import { filterValues, type TopicDef, type TopicText } from './topic';
 
 /** An entry and the pack it comes from. */
 export interface Listed {
@@ -79,8 +79,8 @@ export function narrowed(def: TopicDef, listed: readonly Listed[], choices: Choi
     return (def.filters ?? []).every((filter) => {
       const wanted = choices.filters[filter.id];
       if (wanted === undefined || wanted === '') return true;
-      const has = filter.of(entity);
-      return has === undefined || has.value === wanted;
+      const has = filterValues(filter, entity);
+      return has.length === 0 || has.some((each) => each.value === wanted);
     });
   });
 }
