@@ -2725,7 +2725,7 @@ Not a screen. The cast panel (CONT-65) rolls the added damage and the Library's 
 
 #### 11. What came out of it
 
-**Gate, 2026-12-03:** `pnpm lint` clean, no fixes; `pnpm typecheck` clean; `pnpm test` 178 files, 2147 passed, 0 failed (unit) and 2 passed (speed), lint + typecheck + test 59.4 s; `pnpm e2e` not run, `apps/web` is not touched. 20 new tests in `import-spells-cont-72.test.ts` (11) and the moved CONT-07 counts.
+**Gate, 2026-12-03:** `pnpm lint` clean, no fixes; `pnpm typecheck` clean; `pnpm test` 178 files, 2147 passed, 0 failed (unit) and 2 passed (speed), lint + typecheck + test 59.4 s; `pnpm e2e` not run, `apps/web` is not touched. 11 new tests in `import-spells-cont-72.test.ts`; the CONT-07 counts and lists moved.
 
 **Differences from the row:**
 - The row said about 19 spells of each SRD roll an unlisted damage. By the words, 5 spells of SRD 5.1 and 15 of SRD 5.2.1 gain one (17 different spells); the rest of the 19 are the shapes in "Found, not fixed" and two that are no damage.
