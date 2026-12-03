@@ -380,7 +380,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-45 | The Classes topic opens a class with its level table | M | ✅ 2026-12-03 |
 | CONT-46 | The Species topic lists species or races by ruleset | S | 🔲 |
 | CONT-47 | The Backgrounds topic lists its entries | S | ✅ 2026-12-03 |
-| CONT-48 | The Feats topic lists its entries | S | 🔲 |
+| CONT-48 | The Feats topic lists its entries | S | ✅ 2026-12-03 |
 | CONT-49 | The equipment topics list their entries | M | 🔲 |
 | CONT-50 | The Magic items topic lists its entries | S | 🔲 |
 | CONT-51 | The Conditions topic lists its entries | XS | 🔲 |
@@ -474,8 +474,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   §4.2 reads `{@…}`.
 - **CONT-44** — ADR 013 item 4: "Wizard (2014)", "Wizard (2024)", each with its source.
 - **CONT-46** — the word "Race" in 2014 and "Species" in 2024 (SPEC §9).
-- **CONT-48** — grouped as SPEC §3.1 groups the 2024 feats: origin, general, fighting style, epic
-  boon.
 - **CONT-49** — ADR 010 item 3: Armor, Weapons and Items.
 - **CONT-50** — rarity and attunement as markers.
 - **CONT-51** — a condition's text, and its levels where it has them (exhaustion).

@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-03 · CONT-48 · The Feats topic of the Library lists its feats under Origin, General, Fighting Style and Epic Boon (a feat with no category last), each card with its category. A feat's window says its category, lists each prerequisite and says when it can be taken again; the list can be narrowed by category.
 - 2026-12-03 · CONT-47 · The Backgrounds topic of the Library says on each card how many skills the background gives. A background opens with the type line "Background" and a box: the ability scores it raises, its feat or feature, its skills, tools and languages, where you pick, "Choose 2". The built-in packs carry the Acolyte and the Soldier until CONT-61.
 - 2026-12-03 · CONT-35 · The 2024 species work on the sheet: Dragonborn Breath Weapon, Stonecunning, Giant Ancestry and Adrenaline Rush have uses by your proficiency bonus; damage resistances, Dwarven Toughness, Gnomish Cunning, Large Form and Resourceful (Heroic Inspiration on a long rest) apply; the Elf, Gnome and Tiefling lineages give their spells, cast once without a slot and back on a long rest. Darkvision and flight are still words.
 - 2026-12-03 · CONT-45 · A class in the Library opens with its hit die, primary abilities, saving throws and subclass level, its subclasses, and a 20-row level table: proficiency bonus, the features of each level, the class's own columns (Second Wind Uses, say) and its spell slots by spell level; the table scrolls sideways inside its box.

@@ -4702,3 +4702,78 @@ The Acolyte: skills Insight and Religion, two languages to pick, the feature She
 **Changelog:** one line.
 
 ---
+
+### CONT-48 The Feats topic lists its entries
+
+**Hat:** The Feats topic groups, shows and narrows the feats
+**Depends on:** CONT-18 (the list), CONT-19 (the window)
+**Size:** S
+**Screen:** Yes — no `Feats` list board exists (`V3-Feats` is the picker inside character creation); the list follows `V3-Library` and the window `V3-Entry` (BRIEF P7)
+**SPEC:** §3.1 (the feats of each SRD), §5.1; ADR 010 item 3, ADR 012, ADR 013
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/library/topics/feats.ts` — changes: it was empty.
+- `apps/web/src/locales/en/libFeats.json` — the texts.
+- `apps/web/test/library-feats.test.ts`, `apps/web/e2e/library-feats.spec.ts` — new.
+
+#### 2. What is missing now
+
+Measured on `1128b00`: `topics/feats.ts` exports nothing, so the Feats topic lists its entries in one flat list, with no category, no type line and no prerequisites.
+
+#### 3. What it should look like when done
+
+1. Feats are grouped by category in SPEC §3.1's order: origin, general, fighting style, epic boon; a pack's own category after them; a feat with no category (SRD 5.1's Grappler) last.
+2. A card's second line is the category; the window's type line is "Origin feat", "Fighting Style feat" and so on, "Feat" with no category, "Feat, <key>" for a category the app has no text for.
+3. The window's box has one "Prerequisite" row for each prerequisite (ability, level, entity, proficiency, text, feature named; an entity the pack lacks reads "Missing: <id>") and a "Repeatable" row when the feat can be taken again.
+4. The list can be narrowed by category.
+
+#### 4. How to do it
+
+The topic file only: `groupings`, `filters`, `secondLine`, `typeLine`, `properties`. The four category keys and their order are SPEC §3.1's own list; any other key is handled as data.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+At 360×800, dark and light: the grouped list; screenshots were sent in the chat. Keys: `libFeats.*`.
+
+#### 7. Tests
+
+- `apps/web/test/library-feats.test.ts` — 5: what the topic lists and the groups; the order of the six places; the card line and type line; the filter; the prerequisite rows and the repeat row.
+- `apps/web/e2e/library-feats.spec.ts` — 2, Chromium 360×800: the grouped list with no sideways scroll; a category in the address.
+- Control values from the mini-pack file's own feats (Alert, Savage Attacker: origin; Defense: fightingStyle).
+
+#### 8. Checked against the source
+
+SPEC §3.1 gives the four categories of SRD 5.2.1's 17 feats (4 origin, 2 general, 4 fighting style, 7 epic boon); no other rules fact is used.
+
+#### 9. Not in this ticket
+
+- A feat's text and links from a word to an entry: CONT-42, CONT-61.
+- The feat picker of character creation: its own row (`V3-Feats`).
+
+#### 10. Rake check
+
+- **Everything is data:** a category is a key on the feat; only SPEC's four have a place in the order, the rest are handled by default.
+- **No ruleset checks:** nothing reads the edition.
+- **No look in a component, no visible literal:** the file has keys only.
+- **Missing is not broken:** a missing entity reads "Missing: <id>".
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 809 files, no fixes; `pnpm typecheck` clean; `pnpm test` 200 files, 2497 passed, 0 failed, 47.3 s, then speed 2 passed; `pnpm e2e` 129 passed, 0 failed, 2.1 min. Screenshots (`feats-dark.png`, `feats-light.png`, 360×800) were sent in the chat; they are not committed.
+
+**Decisions (ADR 002):** "Repeatable" is a box row, not a second type line, so each line stays one key. The prerequisite rows are one per prerequisite, because a box row holds one text.
+
+**Differences from the row:** none.
+
+**Found, not fixed:** the built-in mini-packs hold only 3 feats and no category names for general or epic boon, so those headings come from `libFeats` keys until CONT-61's real packs.
+
+**Changelog:** one line.
+
+---

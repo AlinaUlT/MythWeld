@@ -1,1 +1,32 @@
-{}
+{
+  "category": {
+    "origin": "Origin",
+    "general": "General",
+    "fightingStyle": "Fighting Style",
+    "epicBoon": "Epic Boon",
+    "none": "No category"
+  },
+  "typeLine": {
+    "plain": "Feat",
+    "other": "Feat, {{category}}",
+    "category": {
+      "origin": "Origin feat",
+      "general": "General feat",
+      "fightingStyle": "Fighting Style feat",
+      "epicBoon": "Epic Boon feat"
+    }
+  },
+  "group": { "category": "Category" },
+  "filter": { "category": "Category" },
+  "prerequisite": {
+    "label": "Prerequisite",
+    "ability": "{{name}} {{min}} or higher",
+    "level": "Level {{min}} or higher",
+    "entity": "{{name}}",
+    "missing": "Missing: {{id}}",
+    "proficiency": "Proficiency: {{name}}",
+    "text": "{{text}}",
+    "feature": "{{name}} feature"
+  },
+  "repeatable": { "label": "Repeatable", "yes": "Can be taken more than once" }
+}
