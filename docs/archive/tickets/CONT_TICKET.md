@@ -3048,3 +3048,87 @@ Not a screen. The cast panel (CONT-65) rolls the added damage and the Library's 
 - SRD 5.1 has areas that the 2024 words do not state as "N-foot Shape" (Black Tentacles was read from "20-foot square", but Call Lightning, Earthquake, Fire Storm, Control Water's neighbours, Detect Magic and others were not); about 20 spells of SRD 5.1's 88 have no 2024 area. Read where the words give a shape and a size; the rest wait for a source that states it.
 
 **Changelog:** one line.
+
+---
+
+### CONT-33 The Wizard's levels 1 to 5 have mechanics in both SRDs
+
+**Hat:** The Wizard's features of levels 1 to 5 carry the grants their words give
+**Depends on:** CONT-16 (the merge), CONT-23 (the `proficient` filter on skills), CONT-24 (the first mechanics files), ENG-29 (resources)
+**Size:** M
+**Screen:** No
+**SPEC:** §6.8 (mechanics, item 2: a tracked use), §5.5 (grants); ADR 002, ADR 004, ADR 019
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/<pack>/feature/<slug>.json` — three new files (§3).
+- `packages/content/test/engine-cont-33.test.ts` — new: the real built Wizard, computed.
+
+#### 2. What is missing now
+
+Measured on `7e30e9d` after `pnpm fetch-source`: `buildEntities('2014')` and `('2024')` have no file for any Wizard feature, so a Wizard computed from the real import has no `resources.arcaneRecovery.max`, and SRD 5.2.1's Scholar is not a choice.
+
+#### 3. What it should look like when done
+
+1. **Arcane Recovery** (SRD 5.1 `arcane-recovery`, SRD 5.2.1 `wizard-arcane-recovery`) is the resource `arcaneRecovery`: 1 use, back on a long rest. Level 1 to 5 all show a maximum of 1.
+2. **Scholar** (SRD 5.2.1 `wizard-scholar`, level 2) is a `skill` proficiency grant of level 2 choosing one skill the character is proficient with. At level 5 with INT +3, a chosen skill totals 3 + 2 × 3 = 9; at level 4 it totals 3 + 2 × 2 = 7.
+3. `buildEntities` gives 0 problems for both rulesets and the new files are mechanized.
+4. The quality gate is green.
+
+#### 4. How to do it
+
+1. Write the three files; a file holds only `grants`.
+2. The test builds both rulesets, indexes the built entities and computes a Wizard at levels 1, 2, 4 and 5.
+
+Technical choices (ADR 002):
+- **Arcane Recovery is the use only.** How many slot levels it gives back is the class table's `arcaneRecoveryLevels` (SRD 5.1) or half the level rounded up (SRD 5.2.1); choosing slots to recover has no engine path (§9).
+- **Scholar reuses Bard Expertise's filter** (`type: skill`, `proficient: true`), so it offers the skills the class's own picks gave.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. The built-in packs are still the mini-packs until CONT-61.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-33.test.ts` — 15 (5 for each edition, 5 for SRD 5.2.1's Scholar): no problem and Arcane Recovery mechanized; the maximum of 1 at levels 1, 2, 4, 5; recovery on a long rest only; no warning; Scholar's totals 9, 6, 3 at level 5 and 7 at level 4, its options (only proficient skills), not offered at level 1.
+- Mutation: with the Scholar file and the SRD 5.1 Arcane Recovery file removed, 7 fail.
+- Control numbers worked out by hand: INT 16 is +3; proficiency +2 to level 4 and +3 at level 5.
+
+#### 8. Checked against the source
+
+Read from 5e-database `e6edf9a`, the import in `packages/content/.source`:
+- SRD 5.1 Arcane Recovery: "Once per day when you finish a short rest"; SRD 5.2.1: "Once you use this feature, you can't do so again until you finish a Long Rest." One use, back on a long rest in both.
+- SRD 5.2.1 Scholar: "Choose one of the following skills in which you have proficiency: Arcana, History, Investigation, Medicine, Nature, or Religion. You have Expertise in the chosen skill."
+- SRD 5.1 has no Scholar. The Evocation (SRD 5.1) and Evoker (SRD 5.2.1) features of levels 2 and 3 are read in §9.
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Spellcasting, the spellbook and the prepared list: the class's own fields; which spells the book holds is the person's list (ADR 019).
+- Ritual Adept, Memorize Spell, Evocation Savant, Potent Cantrip, Sculpt Spells (both editions): no engine path; they stay `meta.manual: true`.
+- Choosing the slots Arcane Recovery gives back.
+- Levels 6 to 20.
+
+#### 10. Rake check
+
+- **Golden tests are the truth:** no golden file or value changed.
+- **Everything is data:** three JSON files and a test; no engine code.
+- **Missing is not broken:** a Wizard without picks has pending choices, no error, no warning.
+- **Only open content:** the files hold grants, never the SRD's words.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 590 files, no fixes; `pnpm typecheck` clean; `pnpm test` 181 files, 2216 passed, 0 failed, 42.0 s (15 new). No `pnpm e2e`: `apps/web` is not touched.
+
+**Differences from §3:** none.
+
+**Found, not fixed:**
+- Scholar offers every proficient skill, not only the six the SRD names: a choice's `from` is a list or a filter, not both (new row CONT-85).
+
+**Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.

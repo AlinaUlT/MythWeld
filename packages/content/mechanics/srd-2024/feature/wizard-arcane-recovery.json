@@ -1,0 +1,11 @@
+{
+  "grants": [
+    {
+      "id": "arcane-recovery",
+      "kind": "resource",
+      "key": "arcaneRecovery",
+      "label": { "en": "Arcane Recovery" },
+      "uses": { "max": "1", "recovery": [{ "on": "long", "amount": "all" }] }
+    }
+  ]
+}

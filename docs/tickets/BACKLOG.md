@@ -365,7 +365,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-30 | The Rogue's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
 | CONT-31 | The Sorcerer's levels 1 to 5 have mechanics in both SRDs | M | 🔲 |
 | CONT-32 | The Warlock's levels 1 to 5 have mechanics in both SRDs | M | 🔲 |
-| CONT-33 | The Wizard's levels 1 to 5 have mechanics in both SRDs | M | 🔲 |
+| CONT-33 | The Wizard's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-34 | The 2014 races have mechanics | S | 🔲 |
 | CONT-35 | The 2024 species have mechanics | S | 🔲 |
 | CONT-36 | The backgrounds have mechanics | S | 🔲 |
@@ -417,6 +417,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-82 | A weapon names its ammunition and a bundle its container | S | 🔲 |
 | CONT-83 | A spell list picked at each long rest is a choice a pack can say (SRD 5.2.1's Circle of the Land Spells) | M | 🔲 |
 | CONT-84 | A language the source lists no entry for has a place in the pack (SRD 5.1's Druidic) | S | 🔲 |
+| CONT-85 | A choice can name its list and still keep only what the character is proficient with (SRD 5.2.1's Scholar) | S | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
@@ -432,8 +433,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   what each SRD gives at levels 1 to 5.
 - **CONT-32** — ENG-55: Agonizing Blast adds to one cantrip's damage (2014 Eldritch Blast; 2024 a
   chosen one); the mechanics add a narrower target or a condition for `when`.
-- **CONT-33** — Arcane Recovery is a tracked use (SPEC §6.8 item 2); which spells the spellbook
-  holds is the person's list, which phase 4 asks for (ADR 019).
 - **CONT-34** — the races and their subraces. ENG-57: SRD 5.1 Infernal Legacy casts spells with no
   slot: one `spell` grant per spell, each with its `atLevel`, `uses` and `key`.
 - **CONT-35** — ENG-57: Elven Lineage, Fiendish Legacy, Gnomish Lineage (one `spell` grant per
@@ -548,6 +547,11 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     `Languages` file has no Druidic, so the `language` grant has nothing to name (SRD 5.2.1 has
     `srd-2024:language/druidic`). The row decides where the entry comes from and gives it to the
     SRD 5.1 Druid.
+  - **CONT-85** — found by CONT-33: SRD 5.2.1's Scholar offers one of Arcana, History, Investigation,
+    Medicine, Nature, Religion "in which you have proficiency". A choice's `from` is a list or a
+    filter, never both, so the file uses the filter `{ type: skill, proficient: true }` and offers
+    every skill the character is proficient with, Stealth too. The row lets a choice keep a named
+    list down to what the character is proficient with, and narrows Scholar's file to the six.
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where
