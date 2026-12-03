@@ -398,20 +398,25 @@ export const spellDefSchema = base
   });
 export type SpellDef = z.infer<typeof spellDefSchema>;
 
-/** A weapon's numbers; a range in feet, the long one no shorter than the normal one. */
+/** A range in feet, the long one no shorter than the normal one. */
+const rangeSchema = z
+  .strictObject({ normal: z.int().positive(), long: z.int().positive().optional() })
+  .refine((range) => range.long === undefined || range.long >= range.normal, {
+    message: 'The long range is below the normal one.',
+    path: ['long'],
+  });
+
+/** A weapon's numbers. */
 const weaponSchema = z.strictObject({
   group: z.enum(['simple', 'martial']),
   kind: z.enum(['melee', 'ranged']),
   damage: damageSchema.optional(),
   versatile: formulaSchema.optional(),
   properties: uniqueList(entityKeySchema).optional(),
-  range: z
-    .strictObject({ normal: z.int().positive(), long: z.int().positive().optional() })
-    .refine((range) => range.long === undefined || range.long >= range.normal, {
-      message: 'The long range is below the normal one.',
-      path: ['long'],
-    })
-    .optional(),
+  range: rangeSchema.optional(),
+  // CONT-70: the range a thrown weapon has when it is thrown (a dagger 20/60), beside its `range`
+  // for the weapons that have one (a net's 5/15 stands alone).
+  throwRange: rangeSchema.optional(),
   mastery: entityKeySchema.optional(),
   // CONT-05: the kind of weapon a magic weapon is, a weapon's `key` ("Longsword, +1" has `longsword`;
   // dnd5e `type.baseItem`), so a proficiency or a mastery by that key still finds it. CONT-67: the
@@ -426,6 +431,32 @@ const armorSchema = z.strictObject({
   dexCap: z.int().nonnegative().nullable(),
   strRequirement: z.int().positive().optional(),
   stealthDisadvantage: z.boolean().optional(),
+  // CONT-70: minutes to put the armor on and to take it off (SRD 5.2.1's armor table).
+  donMinutes: z.int().positive().optional(),
+  doffMinutes: z.int().positive().optional(),
+});
+
+/**
+ * CONT-70: a mount's or vehicle's pace and load. `amount` is feet for the time named in `per`: a
+ * mount's feet each round, a vehicle's feet each hour (SRD 5.1 gives it in miles an hour, and a
+ * mile is 5,280 feet). `capacity` is the carrying capacity in pounds.
+ */
+const transportSchema = z.strictObject({
+  speed: z.strictObject({ amount: z.number().positive(), per: z.enum(['round', 'hour']) }),
+  capacity: z.number().positive().optional(),
+});
+
+/**
+ * CONT-70: what a tool does in SRD 5.2.1. `ability` is the stat its checks use (a key);
+ * `craft` the items it makes; `utilize` the actions it is used for, each with the DC of its check.
+ */
+const toolSchema = z.strictObject({
+  ability: entityKeySchema,
+  craft: uniqueList(entityIdSchema).optional(),
+  utilize: z
+    .array(z.strictObject({ name: l10nSchema, dc: z.int().positive() }))
+    .min(1)
+    .optional(),
 });
 
 /** Which block each category needs; no other category has it. */
@@ -455,8 +486,13 @@ export const itemDefSchema = base
     ]),
     weight: z.number().positive().optional(),
     cost: costSchema.optional(),
+    // CONT-70: how many pieces one item is: a bundle of 20 arrows is one item with `quantity` 20.
+    quantity: z.int().positive().optional(),
     weapon: weaponSchema.optional(),
     armor: armorSchema.optional(),
+    // CONT-70: no category rule, since SRD 5.2.1's disguise kit is gear with a tool's checks.
+    tool: toolSchema.optional(),
+    transport: transportSchema.optional(),
     magic: z
       .strictObject({
         rarity: entityKeySchema,

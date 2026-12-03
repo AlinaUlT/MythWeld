@@ -402,7 +402,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-67 | A magic weapon counts as the weapon it is a kind of | S | ✅ 2026-12-02 |
 | CONT-68 | The key and proficiency helpers live in the import frame | S | ✅ 2026-12-03 |
 | CONT-69 | Alignments and poisons have a place in the packs | S | 🔲 |
-| CONT-70 | The item schema holds the equipment values the import left out | M | 🔲 |
+| CONT-70 | The item schema holds the equipment values the import left out | M | ✅ 2026-12-03 |
 | CONT-71 | The schemas hold the class and background values the imports left out | M | 🔲 |
 | CONT-72 | SRD 5.2.1's spell areas and the damages the source lists no field for are imported | M | ✅ 2026-12-03 |
 | CONT-73 | SRD 5.2.1's rules chapters are imported as rules with topics | M | ✅ 2026-11-11 |
@@ -414,6 +414,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-79 | Song of Rest's extra healing joins a short rest's Hit Dice | S | 🔲 |
 | CONT-80 | A feature can spend a spell slot to regain one use of a resource | S | 🔲 |
 | CONT-81 | An effect can name every skill or every stat at once | M | 🔲 |
+| CONT-82 | A weapon names its ammunition and a bundle its container | S | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
@@ -542,13 +543,10 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where
     each goes, after reading the SRD's own text, and imports them.
-  - **CONT-70** — found by CONT-12: the source holds values the item schema has no field for, so the
-    import left them out: a thrown weapon's own range (`throw_range`, 8 weapons in SRD 5.1 and 7 in
-    SRD 5.2.1: 20/60 for a dagger), a bundle's `quantity` (arrows 20, needles 50: 4 and 5 items), a
-    mount's or vehicle's `speed` and `capacity` (15 and 9 items of SRD 5.1), a 2024 tool's `ability`,
-    `craft` list and `utilize` checks, and an armor's `don_time` and `doff_time`. The row is the
-    wave's schema row, so it edits the published JSON Schema (it may add a version and a migration),
-    and then fills the fields in `equipment.ts`.
+  - **CONT-82** — found by CONT-70: SRD 5.2.1's `ammunition` (9 weapons name the item they shoot:
+    the blowgun's needles, the crossbows' bolts) and `storage` (5 bundles name their container:
+    arrows in a quiver) have no item field. The row adds them to the item schema (a version step
+    and the published JSON Schema, as CONT-70 did) and fills them in `equipment.ts`.
   - **CONT-71** — found by CONT-10 and CONT-08: values of the SRDs the schemas have no field for.
     It is wave 4's schema row (it edits the published JSON Schema, and may add a version and a
     migration), and then fills the importers:

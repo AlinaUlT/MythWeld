@@ -11,8 +11,9 @@ import {
 
 // CONT-12: the equipment of both SRDs: armor, weapons, gear, tools, packs, mounts and vehicles, as
 // `item` entities. A weapon and an armor get the block the schema asks of its category; a pack
-// gives its contents; a shield gives its armor class as an effect, as SPEC §5.3 writes it. What
-// the item schema cannot hold (CONT-12 §8) is left out and named in §11.
+// gives its contents; a shield gives its armor class as an effect, as SPEC §5.3 writes it.
+// CONT-70: a thrown weapon's range, a bundle's quantity, a mount's or vehicle's speed and capacity,
+// a tool's ability, items and checks, and an armor's donning and doffing times are read as well.
 
 /** A link to another entry of the source. */
 interface Ref {
@@ -113,6 +114,7 @@ function weaponOf(entry: SourceEntry, categories: ReadonlySet<string>) {
   const range = entry.range as { normal: number; long?: number } | undefined;
   const properties = ((entry.properties as Ref[] | undefined) ?? []).map((p) => keyOf(p.index));
   const mastery = entry.mastery as Ref | undefined;
+  const thrown = entry.throw_range as { normal: number; long?: number } | undefined;
   return {
     group: categories.has('martial-weapons') ? 'martial' : 'simple',
     kind: categories.has('ranged-weapons') ? 'ranged' : 'melee',
@@ -122,8 +124,16 @@ function weaponOf(entry: SourceEntry, categories: ReadonlySet<string>) {
     ...(versatile !== undefined && { versatile: versatile.damage_dice }),
     ...(properties.length > 0 && { properties }),
     ...(range !== undefined && { range }),
+    ...(thrown !== undefined && { throwRange: thrown }),
     ...(mastery !== undefined && { mastery: keyOf(mastery.index) }),
   };
+}
+
+/** The minutes of a time the source writes as "5 minutes" or "1 minute". */
+function minutesOf(text: unknown, entry: SourceEntry): number {
+  const match = /^(\d+) minutes?$/.exec(String(text));
+  if (match?.[1] === undefined) throw new Error(`"${entry.index}" has the time "${text}".`);
+  return Number(match[1]);
 }
 
 interface ArmorClass {
@@ -151,6 +161,58 @@ function armorOf(entry: SourceEntry, categories: ReadonlySet<string>, listed: Li
     dexCap: armorClass.dex_bonus ? (armorClass.max_bonus ?? null) : 0,
     ...(strength > 0 && { strRequirement: strength }),
     ...(entry.stealth_disadvantage === true && { stealthDisadvantage: true }),
+    ...(entry.don_time !== undefined && { donMinutes: minutesOf(entry.don_time, entry) }),
+    ...(entry.doff_time !== undefined && { doffMinutes: minutesOf(entry.doff_time, entry) }),
+  };
+}
+
+// --- Tools, mounts and vehicles
+
+const FEET_IN_A_MILE = 5280;
+
+/**
+ * A mount's or vehicle's pace and load. The source writes a pace as "40 ft/round" or "3 mph" and a
+ * load as "480 lb." or "1,320 lb."; feet and pounds are what is stored (SPEC §7.5).
+ */
+function transportOf(entry: SourceEntry) {
+  const speed = entry.speed as { quantity: number; unit: string };
+  const per =
+    speed.unit === 'ft/round'
+      ? { amount: speed.quantity, per: 'round' }
+      : speed.unit === 'mph'
+        ? { amount: speed.quantity * FEET_IN_A_MILE, per: 'hour' }
+        : undefined;
+  if (per === undefined) throw new Error(`"${entry.index}" has the speed unit "${speed.unit}".`);
+  const load =
+    entry.capacity === undefined ? undefined : /^([\d,]+) lb\.$/.exec(String(entry.capacity));
+  if (entry.capacity !== undefined && load?.[1] === undefined) {
+    throw new Error(`"${entry.index}" has the capacity "${entry.capacity}".`);
+  }
+  return {
+    speed: per,
+    ...(load?.[1] !== undefined && { capacity: Number(load[1].replaceAll(',', '')) }),
+  };
+}
+
+interface Utilize {
+  name: string;
+  dc: { dc_value: number };
+}
+
+/** A tool's block (SRD 5.2.1): its ability, the items it crafts and the checks it is used for. */
+function toolOf(input: ImportInput, entry: SourceEntry) {
+  const ability = entry.ability as Ref;
+  const idOf = (index: string) => entityIdOf(input.packId, 'item', index);
+  // The source expands a focus to its kinds, so the Woodcarver's Tools list the quarterstaff and the
+  // staff twice (CONT-70 §8); an item is listed once, at its first place.
+  const craft = (entry.craft as Ref[] | undefined) ?? [];
+  const utilize = (entry.utilize as Utilize[] | undefined) ?? [];
+  return {
+    ability: keyOf(ability.index),
+    ...(craft.length > 0 && { craft: [...new Set(craft.map((c) => c.index))].map(idOf) }),
+    ...(utilize.length > 0 && {
+      utilize: utilize.map((u) => ({ name: { en: u.name }, dc: u.dc.dc_value })),
+    }),
   };
 }
 
@@ -189,10 +251,13 @@ function itemOf(
     category,
     ...(tags.length > 0 && { tags }),
     ...(weight > 0 && { weight }),
+    ...(typeof entry.quantity === 'number' && { quantity: entry.quantity }),
     // A price of 0 (SRD 5.1's seven free items) is no price: an amount is above 0.
     ...(cost !== undefined &&
       cost.quantity > 0 && { cost: { amount: cost.quantity, unit: cost.unit } }),
     ...(category === 'weapon' && { weapon: weaponOf(entry, categories) }),
+    ...(entry.speed !== undefined && { transport: transportOf(entry) }),
+    ...(entry.ability !== undefined && { tool: toolOf(input, entry) }),
     ...(category === 'armor' && { armor: armorOf(entry, categories, listed) }),
     // A shield adds its armor class while it is equipped (SPEC §5.3).
     ...(category === 'shield' &&

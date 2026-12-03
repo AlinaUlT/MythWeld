@@ -77,6 +77,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   (file) => ({ ...file }),
   // 10 → 11 (CONT-06): `monster` is a new entity type, and no version 10 file has one.
   (file) => ({ ...file }),
+  // 11 → 12 (CONT-70): an item may say `throwRange`, `quantity`, `tool` and `transport`, and an
+  // armor `donMinutes` and `doffMinutes`; all are optional, so a version 11 item is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */

@@ -638,6 +638,9 @@ const items: Of<'item'>[] = [
       dexCap: 0,
       strRequirement: 13,
       stealthDisadvantage: true,
+      // CONT-70: SRD 5.2.1's armor table, as the import reads it.
+      donMinutes: 10,
+      doffMinutes: 5,
     },
   },
   {
@@ -800,7 +803,7 @@ export const srd2024 = {
   version: '0.1.0',
   schemaVersion: 2,
   system: '5e',
-  systemSchemaVersion: 11,
+  systemSchemaVersion: 12,
   title: { en: 'SRD 5.2.1' },
   ruleset,
   // The attribution text is checked against the SRD's legal page by the import (ENG-09 §4).

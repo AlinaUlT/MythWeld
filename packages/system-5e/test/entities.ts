@@ -267,6 +267,7 @@ export const weapon = {
     versatile: '1d8',
     properties: ['longHaft'],
     range: { normal: 20, long: 60 },
+    throwRange: { normal: 10, long: 30 },
     mastery: 'nudge',
   },
   magic: { rarity: 'common', attunement: { en: 'by a lamplighter' }, bonus: 1 },
@@ -280,7 +281,15 @@ export const armor = {
   source,
   category: 'armor',
   weight: 20,
-  armor: { group: 'medium', baseAC: 13, dexCap: 2, strRequirement: 11, stealthDisadvantage: true },
+  armor: {
+    group: 'medium',
+    baseAC: 13,
+    dexCap: 2,
+    strRequirement: 11,
+    stealthDisadvantage: true,
+    donMinutes: 5,
+    doffMinutes: 1,
+  },
 };
 
 export const gear = {
@@ -292,6 +301,33 @@ export const gear = {
   category: 'consumable',
   weight: 0.5,
   cost: { amount: 1, unit: 'cp' },
+  quantity: 12,
+};
+
+/** CONT-70: a tool with the checks SRD 5.2.1 gives a tool, made up. */
+export const tool = {
+  id: 'hb-test:item/wick-kit',
+  type: 'item',
+  ruleset: '2024',
+  name: { en: 'Wick Kit' },
+  source,
+  category: 'tool',
+  tool: {
+    ability: 'dex',
+    craft: ['hb-test:item/oil-flask'],
+    utilize: [{ name: { en: 'Trim a wick' }, dc: 10 }],
+  },
+};
+
+/** CONT-70: a mount with a pace and a load, made up. */
+export const mount = {
+  id: 'hb-test:item/lantern-moth',
+  type: 'item',
+  ruleset: '2024',
+  name: { en: 'Lantern Moth' },
+  source,
+  category: 'transport',
+  transport: { speed: { amount: 30, per: 'round' }, capacity: 90 },
 };
 
 /** A simple type's entity: base fields and a key. */
@@ -376,6 +412,8 @@ export const everyEntity = [
   weapon,
   armor,
   gear,
+  tool,
+  mount,
   language,
   damageType,
   weaponProperty,
