@@ -12,15 +12,16 @@ const pages = [
   { path: 'dice', title: en.dice.title, back: 'player' },
   { path: 'settings', title: en.settings.title, back: '' },
   // CONT-03: the phase 3 pages, each with its title and a back arrow, empty until its row fills it.
-  { path: 'library', title: en.library.title, back: 'player' },
-  { path: 'library/spells', title: en.library.title, back: 'player' },
+  // CONT-18: the library's title is its topic's; `library` itself opens the first topic (library.spec.ts).
+  { path: 'library/spells', title: en.library.topics.spells, back: 'player' },
+  { path: 'library/monsters', title: en.library.topics.monsters, back: 'player' },
   { path: 'quick-rules', title: en.quickRules.title, back: 'player' },
   { path: 'bookmarks', title: en.bookmarks.title, back: 'player' },
   { path: 'sources', title: en.sources.title, back: 'player' },
   { path: 'about', title: en.aboutApp.title, back: 'settings' },
 ];
 
-const back = (page: Page) => page.getByRole('link', { name: en.common.back });
+const back = (page: Page) => page.getByRole('link', { name: en.common.back, exact: true });
 const gear = (page: Page) => page.getByRole('link', { name: en.common.settings });
 
 async function expectControlSize(page: Page, name: string) {
@@ -176,18 +177,19 @@ test('SHEET-12 the player page shows its six sections', async ({ page }, testInf
 test('CONT-03 each phase 3 tile opens its page, and the back arrow returns to the player page', async ({
   page,
 }) => {
-  for (const [name, path, title] of [
-    [en.player.sources.title, 'sources', en.sources.title],
-    [en.player.library.title, 'library', en.library.title],
-    [en.player.quickRules.title, 'quick-rules', en.quickRules.title],
-    [en.player.bookmarks.title, 'bookmarks', en.bookmarks.title],
+  for (const [name, path, title, empty] of [
+    [en.player.sources.title, 'sources', en.sources.title, true],
+    // CONT-18: the library is filled; its tile opens the first topic.
+    [en.player.library.title, 'library/spells', en.library.topics.spells, false],
+    [en.player.quickRules.title, 'quick-rules', en.quickRules.title, true],
+    [en.player.bookmarks.title, 'bookmarks', en.bookmarks.title, true],
   ] as const) {
     await page.goto('player');
     await page.getByRole('link', { name }).tap();
     await expect(page).toHaveURL(path);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
     // Empty until its row fills it: the header, and nothing in the page below it.
-    await expect(page.getByRole('main').locator('> :not(header)')).toHaveCount(0);
+    if (empty) await expect(page.getByRole('main').locator('> :not(header)')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
     await back(page).tap();
     await expect(page).toHaveURL('player');

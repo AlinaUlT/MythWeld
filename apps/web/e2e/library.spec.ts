@@ -1,0 +1,159 @@
+import { expect, type Page, test } from '@playwright/test';
+import { APP_BASE_PATH } from '../src/config/app';
+import { en } from '../src/i18n/namespaces';
+
+// CONT-18: the library page, in Chromium at 360×800, over the built-in mini-packs (SHEET-08): SRD 5.1
+// holds two spells and three items, three classes and a dwarf; SRD 5.2.1 holds three classes and
+// three feats. The names and counts are read from the pack files, not from the page.
+
+const lib = en.library;
+const main = (page: Page) => page.getByRole('main');
+const entries = (page: Page) => main(page).locator('[data-entry]');
+const search = (page: Page, topic: string) =>
+  page.getByRole('searchbox', { name: lib.search.replace('{{topic}}', topic) });
+const noOverflow = async (page: Page) =>
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+
+test('CONT-18 the library opens the first topic, with the picker, search, Filter and Sources', async ({
+  page,
+}, testInfo) => {
+  await page.goto('library');
+  await expect(page).toHaveURL('library/spells');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(lib.topics.spells);
+  await expect(page.getByRole('link', { name: en.common.back, exact: true })).toHaveAttribute(
+    'href',
+    `${APP_BASE_PATH}player`,
+  );
+
+  // The picker: eleven topics in order, the open one marked.
+  const picker = page.getByRole('navigation', { name: lib.picker });
+  await expect(picker.getByRole('link')).toHaveText(Object.values(lib.topics));
+  await expect(picker.getByRole('link', { name: lib.topics.spells })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+
+  // Two spells, both from SRD 5.1, each a card with its source badge.
+  await expect(entries(page)).toHaveCount(2);
+  await expect(entries(page).nth(0)).toContainText('Bless');
+  await expect(entries(page).nth(0)).toContainText('2014');
+  await expect(entries(page).nth(1)).toContainText('Cure Wounds');
+  await expect(main(page).getByText('2 entries')).toBeVisible();
+
+  for (const name of [lib.filter, lib.sources]) {
+    const box = await main(page).getByRole('button', { name }).boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+  }
+  // The field is the label around the input; a tap anywhere on it focuses the input.
+  const field = await search(page, lib.topics.spells).locator('..').boundingBox();
+  expect(field?.height).toBeGreaterThanOrEqual(44);
+  await noOverflow(page);
+  await page.screenshot({ path: testInfo.outputPath('library-dark.png') });
+  await page.evaluate(() => document.documentElement.classList.remove('dark'));
+  await page.screenshot({ path: testInfo.outputPath('library-light.png') });
+});
+
+test('CONT-18 an unknown topic opens the first one', async ({ page }) => {
+  await page.goto('library/no-such-topic');
+  await expect(page).toHaveURL('library/spells');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(lib.topics.spells);
+});
+
+test('CONT-18 the picker opens another topic, and an empty topic says so', async ({ page }) => {
+  await page.goto('library/spells');
+  const picker = page.getByRole('navigation', { name: lib.picker });
+  await picker.getByRole('link', { name: lib.topics.classes }).tap();
+  await expect(page).toHaveURL('library/classes');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(lib.topics.classes);
+  // Cleric, Paladin and Wizard of SRD 5.1; Fighter, Paladin and Wizard of SRD 5.2.1.
+  await expect(entries(page)).toHaveText([
+    /Cleric/,
+    /Fighter/,
+    /Paladin/,
+    /Paladin/,
+    /Wizard/,
+    /Wizard/,
+  ]);
+
+  await picker.getByRole('link', { name: lib.topics.monsters }).tap();
+  await expect(page).toHaveURL('library/monsters');
+  await expect(entries(page)).toHaveCount(0);
+  await expect(main(page).getByText(lib.noEntries)).toBeVisible();
+});
+
+test('CONT-18 a search finds a name by a slip, says when nothing is found, and clears', async ({
+  page,
+}) => {
+  await page.goto('library/spells');
+  const field = search(page, lib.topics.spells);
+  await field.fill('blss');
+  await expect(page).toHaveURL(/library\/spells\?q=blss/);
+  await expect(entries(page)).toHaveCount(1);
+  await expect(entries(page)).toContainText('Bless');
+
+  await field.fill('zzzzzz');
+  await expect(entries(page)).toHaveCount(0);
+  await expect(main(page).getByText(lib.noResults.replace('{{query}}', 'zzzzzz'))).toBeVisible();
+
+  await page.getByRole('button', { name: lib.clearSearch }).tap();
+  await expect(field).toHaveValue('');
+  await expect(entries(page)).toHaveCount(2);
+  await expect(page).toHaveURL('library/spells');
+});
+
+test('CONT-18 Sources turns a pack off, and the choice stays in the address', async ({ page }) => {
+  await page.goto('library/classes');
+  await main(page).getByRole('button', { name: lib.sources }).tap();
+  const dialog = page.getByRole('dialog', { name: lib.sourcesTitle });
+  // Each pack with its number of entries in this topic.
+  await expect(dialog.getByRole('checkbox')).toHaveCount(2);
+  await expect(dialog.getByText('SRD 5.1')).toBeVisible();
+  await expect(dialog.getByText('3 entries')).toHaveCount(2);
+
+  // The box is controlled by the address, so its state follows the navigation a moment later.
+  await dialog.getByRole('checkbox').nth(1).click();
+  await expect(dialog.getByRole('checkbox').nth(1)).not.toBeChecked();
+  await expect(page).toHaveURL(/off=srd-2024/);
+  await dialog.getByRole('button', { name: lib.done }).tap();
+  await expect(entries(page)).toHaveText([/Cleric/, /Paladin/, /Wizard/]);
+  // The Filter button says a choice is in force.
+  await expect(
+    main(page).getByRole('button', { name: lib.filterActive.replace('{{count}}', '1') }),
+  ).toBeVisible();
+
+  await page.reload();
+  await expect(entries(page)).toHaveCount(3);
+});
+
+test('CONT-18 Filter keeps one edition, and "Show everything" brings the rest back', async ({
+  page,
+}) => {
+  await page.goto('library/classes');
+  await main(page).getByRole('button', { name: lib.filter }).tap();
+  const dialog = page.getByRole('dialog', { name: lib.filterTitle });
+  await dialog.getByText('2024', { exact: true }).tap();
+  await expect(page).toHaveURL(/edition=2024/);
+  await expect(entries(page)).toHaveText([/Fighter/, /Paladin/, /Wizard/]);
+
+  await dialog.getByRole('button', { name: lib.reset }).tap();
+  await expect(entries(page)).toHaveCount(6);
+  await expect(page).toHaveURL('library/classes');
+});
+
+test('CONT-18 Group and Sort re-order the list; a search ranks and leaves them off', async ({
+  page,
+}) => {
+  await page.goto('library/classes');
+  await page.getByLabel(lib.group).selectOption({ label: lib.groupings.source });
+  await expect(page).toHaveURL(/group=source/);
+  await expect(main(page).getByRole('heading', { level: 2 })).toHaveText(['SRD 5.1', 'SRD 5.2.1']);
+
+  await page.getByLabel(lib.sort).selectOption({ label: lib.sorts.source });
+  await expect(entries(page).first()).toContainText('Cleric');
+
+  await search(page, lib.topics.classes).fill('wiz');
+  await expect(entries(page)).toHaveCount(2);
+  await expect(main(page).getByRole('heading', { level: 2 })).toHaveCount(0);
+  await expect(page.getByLabel(lib.group)).toBeDisabled();
+  await noOverflow(page);
+});

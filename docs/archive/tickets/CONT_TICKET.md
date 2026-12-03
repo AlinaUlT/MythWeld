@@ -2180,3 +2180,104 @@ Not a screen yet. A 2024 Rogue is no longer proficient with the longsword.
 **Found, not fixed:** nothing.
 
 **Changelog:** nothing for the changelog; no screen shows it yet.
+
+---
+
+### CONT-18 The library page lists one topic under a search field
+
+**Hat:** The library page lists a topic's entries under a search field
+**Depends on:** CONT-03 (the frame), CONT-17 (search)
+**Size:** M
+**Screen:** Yes — board `V3-Library` (`docs/design/mockups/`), BRIEF P7
+**SPEC:** §7.3, §9; ADR 009 item 12, ADR 010 item 3, ADR 012 items 2, 3 and 5
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/pages/LibraryPage.tsx` — the page.
+- `apps/web/src/library/topic.ts` — new: what a topic is (`TopicDef`) and the default of each of the 11 topics.
+- `apps/web/src/library/list.ts` — new, pure: narrowing, search, grouping and order.
+- `apps/web/src/locales/en/library.json` — the page's texts.
+- The 11 files in `library/topics/` stay empty: each later row fills its own (§11).
+
+#### 2. What is missing now
+
+Measured on `7eece25`: `LibraryPage` draws the header and nothing else; `/library` and `/library/<topic>` both show "Library". No code lists a pack's entries by topic; the topic files export nothing.
+
+#### 3. What it should look like when done
+
+1. **The page, top to bottom (ADR 012 item 2):** the topic's title; the topic picker (11 chips, the open one marked); a search field; the Filter and Sources buttons; Group and Sort choices; a legend when the topic has markers; the count; the list.
+2. **The list (ADR 012 item 3):** grouped when the topic has a grouping, each group under its own heading. Each entry is a card: the kind's icon, the name, the source badge (ADR 009 item 12), a second line and markers when the topic gives them.
+3. **The topic decides what is its own:** what it lists, its icon, second line, markers, groupings, sorts and filters. A topic file exports `topic`, a part of `TopicDef`; what it leaves out is the default, so every topic works before its row. The text of a topic is a key in its own namespace.
+4. **Defaults:** spells, classes, species, backgrounds, feats, conditions and monsters list their entity type; armor lists armor and shields, weapons the weapons, items the other gear, magic items every item with a `magic` block. A topic whose packs hold nothing says so.
+5. **The choices:** a search finds by CONT-17's rules and lists the best match first, as one list with no headings. Group and Sort are `none`/`source`/the topic's, and A–Z/`source`/the topic's; they are off while a search is typed. Filter: the edition (when two are present) and the topic's filters; an entry a filter has no value for is shown. Sources: each installed pack with its number of entries, turn off one or more. "Show everything" clears the narrowing; the Filter button says how many choices are on.
+6. **Everything chosen is in the address** (`q`, `group`, `sort`, `edition`, `off`, `f.<id>`), so CONT-19's window closes onto the same list.
+7. **`/library` and an unknown topic open the first topic** (`/library/spells`).
+8. **The cards do not open yet** (CONT-19). **No Export button** yet: it waits for phase 5's `.gmpack` export (ADR 003 item A5).
+
+#### 4. How to do it
+
+1. `list.ts` takes the topic, the entries and the choices and gives sections; the page only draws them. Search runs after narrowing, over the entries left.
+2. `topic.ts` finds a topic's file by `import.meta.glob('./topics/*.ts')`, so a row fills its file and edits nothing shared.
+3. The page reads its choices from the address with `useSearchParams` and writes them with `replace`, so the back arrow does not step through every keystroke.
+4. Parts, slots, tokens and i18n keys only; `Select`, the radios and the checkboxes are native controls.
+5. The badge is the pack's edition for a built-in pack, "Pack" for any other (none exists yet).
+
+#### 5. Stored data
+
+Nothing stored changes. The choices live in the address, not in storage.
+
+#### 6. What a person will see
+
+At 360×800, dark and light: the page of §3. States: a topic with nothing in it ("Nothing in this topic yet."), a filter that leaves nothing ("Nothing matches the filter."), a search with no hits ("No results for “…”."). Keys: `library.*`.
+
+#### 7. Tests
+
+- `apps/web/test/library-list.test.ts` — 15: what each topic lists; the item split; order by name and source; grouping; edition and pack off; a topic's own groups, sorts and filters; the search ranking and its narrowing. The expected lists are read from the pack files' entities and put in order by hand. Three of them fail with the edition filter and the source order broken.
+- `apps/web/test/phase3-frames.test.tsx` — the library cases now check the topic's title at all 11 topics; the others are as before.
+- `apps/web/e2e/library.spec.ts` — 7, Chromium 360×800: the first topic opens with picker, search, Filter, Sources and two cards; an unknown topic; the picker and an empty topic; a search by a slip, no results, clear; Sources; Filter; Group, Sort and a search.
+- `apps/web/e2e/navigation.spec.ts` — the library rows follow the topic title; `Back` is matched exactly now, because the picker has a chip named "Backgrounds".
+- Control numbers from: the mini-pack files (SHEET-08) and `V3-Library`.
+
+#### 8. Checked against the source
+
+- ADR 012 items 2 and 3, `V3-Library`: the order of the parts, the card's parts, the legend.
+- ADR 009 item 12: every entry shows its source.
+- ADR 010 item 3: the topic picker on top of one page.
+- No rules fact is used.
+
+#### 9. Not in this ticket
+
+- Opening an entry: CONT-19. The Export button: phase 5.
+- Any topic's markers, groups, sorts, filters or second line: CONT-43 to CONT-52 (the shape is here).
+- The real SRD entries: the app still carries the mini-packs until CONT-61.
+- A page of the sources and its licenses: CONT-57; "prefer 2014": CONT-58.
+
+#### 10. Rake check
+
+- **No look in a component, no visible literal:** classes are tokens, shapes are parts, every text is an i18n key; lint passes.
+- **Everything is data:** the topic is data; no spell field is read by the page.
+- **Missing is not broken:** an empty topic and an empty search are states, not errors.
+- **The engine is pure:** nothing changes there; the page only calls CONT-17's `search`.
+- **No external request, nothing stored.**
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 556 files, no fixes; `pnpm typecheck` clean; `pnpm test` 173 files, 2097 passed, 0 failed, 30.7 s, then speed 2 passed; coverage statements 98.97 % (4332/4377), lines 99.78 % (3785/3793); `pnpm e2e` 113 passed, 0 failed, 1.5 min. Screenshots (`library-dark.png`, `library-light.png`, 360×800) were sent in the chat; they are not committed.
+
+**How a topic row fills its file** (CONT-43 to 52): export `topic` from the file, a part of `TopicDef` in `library/topic.ts`. A grouping is `{ id, label, of(entity) → { key, heading, order } }`, so spells by level give `order = level`. A marker is `{ id, symbol, label }` with `markersOf(entity)` naming the ids a card carries. A filter's `of(entity)` gives `{ value, label }`, or nothing. The first grouping is the one the topic opens with. All texts are keys of the topic's own namespace, with values.
+
+**Decisions (ADR 002):**
+- The search is one ranked list with no headings, and Group and Sort are off while it is typed, because grouping would break the ranking.
+- The choices are in the address, not in storage, so a window over the list (CONT-19) can close onto the same state, and nothing is saved on the device.
+- `/library` opens the first topic, not a page of its own; its title is the topic's, as ADR 012 item 2 says.
+- An entry a filter has no value for stays in the list.
+
+**Differences from the row:** none. The Export button is left out, as the row says.
+
+**Found, not fixed:**
+- The Sources button here turns packs on and off for this list only; the sources page and "prefer 2014" are CONT-57 and CONT-58 and may want one shared choice.
+- The cards are not links yet, so the page has no way into an entry until CONT-19.
+
+**Changelog:** one line.

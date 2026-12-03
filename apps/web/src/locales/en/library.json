@@ -1,3 +1,49 @@
 {
-  "title": "Library"
+  "title": "Library",
+  "topics": {
+    "spells": "Spells",
+    "classes": "Classes",
+    "species": "Species",
+    "backgrounds": "Backgrounds",
+    "feats": "Feats",
+    "armor": "Armor",
+    "weapons": "Weapons",
+    "items": "Items",
+    "magic-items": "Magic items",
+    "conditions": "Conditions",
+    "monsters": "Monsters"
+  },
+  "picker": "Topics",
+  "search": "Search {{topic}}",
+  "clearSearch": "Clear search",
+  "filter": "Filter",
+  "filterActive": "Filter, {{count}} on",
+  "sources": "Sources",
+  "group": "Group",
+  "sort": "Sort",
+  "groupings": {
+    "none": "None",
+    "source": "Source"
+  },
+  "sorts": {
+    "name": "A–Z",
+    "source": "Source"
+  },
+  "legend": "Legend",
+  "filterTitle": "Filter",
+  "edition": "Edition",
+  "editionBoth": "Both",
+  "anyValue": "Any",
+  "sourcesTitle": "Sources",
+  "sourcesHint": "Entries of a source you turn off are left out of the list.",
+  "sourceEntries_one": "{{count}} entry",
+  "sourceEntries_other": "{{count}} entries",
+  "reset": "Show everything",
+  "done": "Done",
+  "count_one": "{{count}} entry",
+  "count_other": "{{count}} entries",
+  "noEntries": "Nothing in this topic yet.",
+  "noMatches": "Nothing matches the filter.",
+  "noResults": "No results for “{{query}}”.",
+  "badgePack": "Pack"
 }

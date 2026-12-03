@@ -350,7 +350,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-15 | The rules chapters are imported as rules with topics | M | ✅ 2026-11-11 |
 | CONT-16 | The build merges hand-written mechanics into the imports by id | S | ✅ 2026-12-02 |
 | CONT-17 | Search finds a name by prefix, case, accent or typo | M | ✅ 2026-12-02 |
-| CONT-18 | The library page lists one topic under a search field | M | 🔲 |
+| CONT-18 | The library page lists one topic under a search field | M | ✅ 2026-12-03 |
 | CONT-19 | An entry opens in a floating window over its list | M | 🔲 |
 | CONT-20 | Monsters are imported from both SRDs | M | 🔲 |
 | CONT-21 | The import's entry counts match the sources | S | 🔲 |
@@ -409,11 +409,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-74 | The cast panel casts a granted spell with its grant's stat | S | ✅ 2026-12-02 |
 | CONT-75 | The rogue's martial weapons follow SRD 5.2.1's text | S | ✅ 2026-12-03 |
 
-- **CONT-18** — ADR 012 items 2, 3 and 5; board `Library` (BRIEF P7): the topic picker, the search
-  field, the Filter and Sources buttons, grouping and sorting, a legend; each entry a card with its
-  kind's icon, name, source badge (ADR 009 item 12), second line and markers. A topic names its own
-  markers through the empty files of CONT-03. The Export button waits for phase 5's `.gmpack` export
-  (ADR 003 item A5).
 - **CONT-19** — ADR 012 items 1 and 4, ADR 013 item 6; board `Entry`: the other-language name under
   the name, a small top part (type line, source, properties box), the full text with tappable dice
   that roll (SHEET-39's dialog), "See full description" (ADR 011). No "Damage dice" list. Closing

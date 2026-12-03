@@ -37,8 +37,6 @@ function frame(markup: string) {
 
 describe('CONT-03 the phase 3 pages', () => {
   const cases = [
-    ['Library', '/library', paths.library, LibraryPage, '/player'],
-    ['Library at a topic', '/library/spells', paths.libraryTopic, LibraryPage, '/player'],
     ['Quick rules', '/quick-rules', paths.quickRules, QuickRulesPage, '/player'],
     ['Bookmarks', '/bookmarks', paths.bookmarks, BookmarksPage, '/player'],
     ['Sources', '/sources', paths.sources, SourcesPage, '/player'],
@@ -48,15 +46,21 @@ describe('CONT-03 the phase 3 pages', () => {
   it.each(cases)(
     '%s opens with its title, a back arrow and nothing else',
     (name, at, route, page, back) => {
-      const title = name === 'Library at a topic' ? 'Library' : name;
-      expect(frame(drawn(at, route, page))).toEqual({ title, back, headings: 1, paragraphs: 0 });
+      expect(frame(drawn(at, route, page))).toEqual({
+        title: name,
+        back,
+        headings: 1,
+        paragraphs: 0,
+      });
     },
   );
 
-  it('opens the library at every topic of the picker, through the one route', () => {
+  // CONT-18: the library is no longer an empty frame. Its title is the topic's (ADR 012 item 2).
+  it('opens the library at every topic of the picker, through the one route, with its name', () => {
     for (const topic of libraryTopics) {
       const markup = drawn(`/library/${topic}`, paths.libraryTopic, LibraryPage);
-      expect(frame(markup).title).toBe('Library');
+      expect(frame(markup).title).toBe(en.library.topics[topic]);
+      expect(frame(markup).back).toBe('/player');
     }
   });
 });
