@@ -419,16 +419,42 @@ describe('CONT-08 proficiencies and multiclassing', () => {
       'shortsword',
       'crossbowHand',
     ]);
+    // CONT-75: SRD 5.2.1's Rogue has "Martial weapons that have the Finesse or Light property", not
+    // the source's six named weapons (the longsword has neither property). The names are read in the
+    // next test from the imported items.
+    expect(
+      [...((grant(classOf('2024', 'rogue'), 'weapons')?.fixed as string[]) ?? [])].sort(),
+    ).toEqual(['handCrossbow', 'rapier', 'scimitar', 'shortsword', 'simple', 'whip']);
+    expect(grant(classOf('2014', 'cleric'), 'armor')?.fixed).toEqual(['light', 'medium', 'shield']);
+  });
+
+  it('gives the 2024 Rogue the martial weapons with Finesse or Light, as the imported items have them', () => {
+    // A plain filter over the imported weapon items, not the importer's own list (CONT-75).
+    const martialWithFinesseOrLight = run['2024'].entities.flatMap((entity) => {
+      const weapon = (entity as { weapon?: { group: string; properties?: string[] } }).weapon;
+      const item = entity as { key?: string };
+      return weapon?.group === 'martial' &&
+        (weapon.properties?.includes('finesse') || weapon.properties?.includes('light')) &&
+        item.key !== undefined
+        ? [item.key]
+        : [];
+    });
+    expect(martialWithFinesseOrLight.length).toBeGreaterThan(0);
     expect(grant(classOf('2024', 'rogue'), 'weapons')?.fixed).toEqual([
+      'simple',
+      ...martialWithFinesseOrLight,
+    ]);
+    // The longsword is martial with neither property; SRD 5.1's Rogue still names it, one by one.
+    expect(martialWithFinesseOrLight).not.toContain('longsword');
+    expect(grant(classOf('2014', 'rogue'), 'weapons')?.fixed).toEqual([
       'simple',
       'longsword',
       'rapier',
-      'scimitar',
       'shortsword',
-      'whip',
-      'handCrossbow',
+      'crossbowHand',
     ]);
-    expect(grant(classOf('2014', 'cleric'), 'armor')?.fixed).toEqual(['light', 'medium', 'shield']);
+    // No other class changes: the 2024 bard's weapons are what the source lists.
+    expect(grant(classOf('2024', 'fighter'), 'weapons')?.fixed).toEqual(['simple', 'martial']);
   });
 
   it('names a tool by its kind: the Druid’s herbalism kit, the Rogue’s thieves’ tools', () => {

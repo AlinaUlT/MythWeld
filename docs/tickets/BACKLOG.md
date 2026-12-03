@@ -407,7 +407,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-72 | SRD 5.2.1's spell areas and the damages the source lists no field for are imported | M | 🔲 |
 | CONT-73 | SRD 5.2.1's rules chapters are imported as rules with topics | M | ✅ 2026-11-11 |
 | CONT-74 | The cast panel casts a granted spell with its grant's stat | S | ✅ 2026-12-02 |
-| CONT-75 | The rogue's martial weapons follow SRD 5.2.1's text | S | 🔲 |
+| CONT-75 | The rogue's martial weapons follow SRD 5.2.1's text | S | ✅ 2026-12-03 |
 
 - **CONT-18** — ADR 012 items 2, 3 and 5; board `Library` (BRIEF P7): the topic picker, the search
   field, the Filter and Sources buttons, grouping and sorting, a legend; each entry a card with its
@@ -520,11 +520,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     `healingEachTurn` (§8 of CONT-05 has each value). ENG-50's `spell-dice.ts` and ENG-53's
     healing read them; `applyHealing` has no action for a maximum; the cast panel names `maxHp` as
     plain healing until then.
-  - **CONT-75** — found by CONT-64: SRD 5.2.1's Rogue is proficient with "Simple weapons and Martial
-    weapons that have the Finesse or Light property". The import lists `longsword`, `rapier`,
-    `scimitar`, `shortsword`, `whip`, `handCrossbow` (5e-database); the longsword has neither
-    property. The owner decides whether the class follows the SRD text or the source; the
-    weapons with Finesse or Light are read from the imported weapons' `properties`.
   - **CONT-68** — found by CONT-14 and CONT-09: `keyOf` (a slug in camelCase, `deep-speech` to
     `deepSpeech`) is not in `frame.ts`, and wave 2 may not edit the frame. It is exported from
     `smallTypes.ts`, and the later importers import it from there. `species.ts` keeps a private

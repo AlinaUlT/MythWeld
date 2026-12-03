@@ -1,3 +1,4 @@
+import { martialWeaponKeysWith } from './equipment.ts';
 import { baseOf, entityIdOf, type Importer, type ImportInput, type SourceEntry } from './frame.ts';
 import { keyOf } from './smallTypes.ts';
 
@@ -99,6 +100,31 @@ function proficienciesOf(input: ImportInput): Map<string, Proficiency> {
     found.set(entry.index, { category, keys, name: String(entry.name).replace(/^[^:]+: /, '') });
   }
   return found;
+}
+
+/**
+ * CONT-75: a class whose text names its martial weapons by a property, not one by one. SRD 5.2.1's
+ * Rogue is proficient with "Simple weapons and Martial weapons that have the Finesse or Light
+ * property"; the source lists six named weapons, among them the longsword, which has neither. The
+ * text decides (the owner, 2026-12-03): the martial weapons with one of these properties, as the
+ * import's own items have them. SRD 5.1's Rogue names its weapons one by one, and the source agrees.
+ */
+const MARTIAL_BY_PROPERTY: Readonly<Record<string, readonly string[]>> = {
+  '2024:rogue': ['finesse', 'light'],
+};
+
+/** A class's `weapons` grant with the martial weapons its text names by a property. */
+function byTextRule(input: ImportInput, entry: SourceEntry, grant: Grant): Grant {
+  const properties = MARTIAL_BY_PROPERTY[`${input.ruleset}:${entry.index}`];
+  if (properties === undefined || grant.kind !== 'proficiency' || grant.category !== 'weapon') {
+    return grant;
+  }
+  const fixed = (grant.fixed as string[] | undefined) ?? [];
+  const martial = martialWeaponKeysWith(input, properties);
+  return {
+    ...grant,
+    fixed: [...fixed.filter((key) => key === 'simple'), ...martial],
+  };
 }
 
 const GRANT_ID_OF: Readonly<Record<string, string>> = {
@@ -528,7 +554,9 @@ function classesOf(input: ImportInput, casting: ReturnType<typeof spellcastingDe
             return [];
           }),
         ),
-      ...proficiencyGrants(known, (entry.proficiencies as Ref[]) ?? [], choices),
+      ...proficiencyGrants(known, (entry.proficiencies as Ref[]) ?? [], choices).map((grant) =>
+        byTextRule(input, entry, grant),
+      ),
       ...equipmentGrants(input, entry),
     ];
     return {
@@ -657,7 +685,16 @@ export const classes: Importer = {
   types: ['class', 'subclass', 'feature'],
   files: {
     '2014': ['Classes', 'Subclasses', 'Levels', 'Features', 'Proficiencies', 'Ability-Scores'],
-    '2024': ['Classes', 'Subclasses', 'Levels', 'Features', 'Proficiencies', 'Ability-Scores'],
+    '2024': [
+      'Classes',
+      'Subclasses',
+      'Levels',
+      'Features',
+      'Proficiencies',
+      'Ability-Scores',
+      'Equipment',
+      'Equipment-Categories',
+    ],
   },
   run: (input) => {
     const casting = spellcastingDefs(input);

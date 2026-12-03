@@ -41,6 +41,23 @@ function categoriesOf(entry: SourceEntry, listed: Listed): Set<string> {
   return new Set([...own, ...(listed.get(entry.index) ?? [])]);
 }
 
+/**
+ * CONT-75: the keys of the martial weapons that have one of these properties (`finesse`, `light`),
+ * in the source's order. A weapon's group and properties are read as `itemOf` reads them, so a
+ * class that names its weapons by a rule of the text agrees with the items the import makes.
+ */
+export function martialWeaponKeysWith(input: ImportInput, properties: readonly string[]): string[] {
+  const listed = listedOf(input);
+  return (input.files.Equipment ?? []).flatMap((entry) => {
+    const kinds = categoriesOf(entry, listed);
+    if (!kinds.has('martial-weapons')) return [];
+    const has = ((entry.properties as Ref[] | undefined) ?? []).map((p) => keyOf(p.index));
+    return properties.some((property) => has.includes(property))
+      ? [keyOf(slugOf(entry.index))]
+      : [];
+  });
+}
+
 /** The kinds of proficiency in `Proficiencies` that are tools, as CONT-14 reads them. */
 const TOOL_PROFICIENCIES: ReadonlySet<string> = new Set([
   "Artisan's Tools",

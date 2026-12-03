@@ -2112,3 +2112,71 @@ A spell from a feat or lineage shows its dice with the stat the person picked (`
 **Found, not fixed:** nothing.
 
 **Changelog:** nothing for the changelog; no feature carries a spell grant yet.
+
+---
+
+### CONT-75 The rogue's martial weapons follow SRD 5.2.1's text
+
+**Hat:** The import gives the 2024 Rogue the weapons its text names
+**Depends on:** CONT-08 (classes), CONT-12 (equipment), CONT-64 (found it)
+**Size:** S
+**Screen:** No
+**SPEC:** §3, §6.8; ADR 002, ADR 020
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/src/import/classes.ts` — the 2024 Rogue's `weapons` grant.
+- `packages/content/src/import/equipment.ts` — `martialWeaponKeysWith`, one exported helper.
+
+#### 2. What is missing now
+
+Measured on `2c906f0`: the 2024 Rogue's `weapons` grant is `simple`, `longsword`, `rapier`, `scimitar`, `shortsword`, `whip`, `handCrossbow`, as the source lists them. SRD 5.2.1's text says "Martial weapons that have the Finesse or Light property"; the longsword has neither.
+
+#### 3. What it should look like when done
+
+The 2024 Rogue's `weapons` grant is `simple` and the key of each martial weapon whose properties hold `finesse` or `light`, read from the same Equipment files as the weapon items, in the source's order. The owner's decision is ADR 020. SRD 5.1's Rogue and every other class are as before.
+
+#### 4. How to do it
+
+1. A table `MARTIAL_BY_PROPERTY` keyed by `<ruleset>:<class index>` names the properties; today it has one row, `2024:rogue`.
+2. The 2024 importer of classes also reads `Equipment` and `Equipment-Categories`; weapons are read as `itemOf` reads them.
+3. The grant keeps `simple` and takes the martial weapons from the rule; the source's named weapons are dropped.
+
+#### 5. Stored data
+
+Nothing stored changes. A saved Rogue is read at open time from the pack, so it gets the new list at once.
+
+#### 6. What a person will see
+
+Not a screen yet. A 2024 Rogue is no longer proficient with the longsword.
+
+#### 7. Tests
+
+- `packages/content/test/import-classes.test.ts` — 1 new, 1 changed. The changed one is the Rogue's expected list (`simple`, `rapier`, `scimitar`, `shortsword`, `whip`, `handCrossbow`; the longsword leaves). The new one compares the grant with a plain filter over the imported weapon items, checks the longsword is out, SRD 5.1's Rogue is unchanged, and the 2024 fighter is unchanged.
+- Control values from: the imported items' own `weapon.group` and `properties`, and SRD 5.2.1's text, as the owner's decision.
+
+#### 8. Checked against the source
+
+- SRD 5.2.1, Rogue class table, "Weapon Proficiencies": "Simple weapons and Martial weapons that have the Finesse or Light property".
+- 5e-database 2024 class entry: six named weapons. The disagreement was the owner's decision; she chose the text (ADR 020).
+
+#### 9. Not in this ticket
+
+- Any other class or species whose source and text might differ: not found, so not changed.
+- Writing the mechanics rows for the Rogue.
+
+#### 10. Rake check
+
+- **Everything is data:** the weapons come from the items' properties; no weapon name is in the rule.
+- **Only open content:** the rule is a property name, not SRD words.
+- **No scattered ruleset checks:** one table row in the importer; nothing in the engine or the module.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 552 files, no fixes; `pnpm typecheck` clean; `pnpm test` 172 files, 2084 passed, 0 failed, 29.8 s (1 new, from 2083), then speed 2 passed. No `pnpm e2e`: `apps/web` is not touched. No golden value moved; no golden character is a Rogue.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** nothing for the changelog; no screen shows it yet.
