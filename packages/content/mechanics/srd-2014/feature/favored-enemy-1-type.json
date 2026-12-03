@@ -1,0 +1,26 @@
+{
+  "effects": [
+    {
+      "id": "track",
+      "target": "roll.skill.survival",
+      "op": "advantage",
+      "value": true,
+      "situational": { "en": "to track your favored enemies" }
+    },
+    {
+      "id": "recall",
+      "target": "roll.check.int",
+      "op": "advantage",
+      "value": true,
+      "situational": { "en": "to recall information about your favored enemies" }
+    }
+  ],
+  "grants": [
+    {
+      "id": "language",
+      "kind": "proficiency",
+      "category": "language",
+      "choose": { "count": 1, "from": { "type": "language" } }
+    }
+  ]
+}

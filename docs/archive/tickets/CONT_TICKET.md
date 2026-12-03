@@ -2548,6 +2548,119 @@ the unchanged hash shows.
 
 ---
 
+### CONT-29 The Ranger's levels 1 to 5 have mechanics in both SRDs
+
+**Hat:** The Ranger's features of levels 1 to 5 carry the effects and grants their words give
+**Depends on:** CONT-16 (the merge), CONT-64 (the `proficient` filter), CONT-67 (a weapon's kind), ENG-16 (mastery), ENG-29 (resources), ENG-57 (a spell's own uses)
+**Size:** M
+**Screen:** No
+**SPEC:** §6.8 (mechanics), §5.4 (effect targets), §5.5 (grants); ADR 002, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/<pack>/feature/<slug>.json` — twelve new files: eight for SRD 5.1 and four for SRD 5.2.1 (§4).
+- `packages/content/test/engine-cont-29.test.ts` — new: the real built Ranger, computed.
+
+No engine code changes.
+
+#### 2. What is missing now
+
+Measured on `7e30e9d`: none of the twelve features below has a mechanics file, so each carries `meta.manual: true`. A Ranger of SRD 5.2.1 has no `resources.favoredEnemy.max` and no always-prepared Hunter's Mark; its Weapon Mastery, Deft Explorer and Fighting Style are not choices; a Ranger of SRD 5.1 with Archery has `attack.weapon.ranged.bonus` 0.
+
+#### 3. What it should look like when done
+
+**SRD 5.1**
+1. `buildEntities('2014')` gives 0 problems, and the eight entities of §4 are mechanized.
+2. **Favored Enemy (1 type):** a `language` choice of one; a situational advantage on a Survival check (to track the enemies) and on an Intelligence check (to recall information about them), and no advantage on another skill.
+3. **Fighting Style, level 2, four options:** Archery adds 2 to `attack.weapon.ranged.bonus`: with DEX +2 and proficiency +2 a longbow hits at +6 (+4 without the style), and a melee attack is unchanged. Defense adds 1 to `ac.bonus` only while armor is worn: leather armor and DEX +2 give AC 13, and 14 with the style; unarmored it stays 12. Dueling's +2 damage is situational: `damage.weapon.melee.bonus` stays 0.
+4. **Primeval Awareness** is an `action`; **Colossus Slayer** and **Horde Breaker** are `oncePerTurn`; **Giant Killer** is a `reaction`.
+5. Two-Weapon Fighting, Extra Attack and Natural Explorer stay `meta.manual: true` (§9).
+
+**SRD 5.2.1**
+6. `buildEntities('2024')` gives 0 problems, and the four entities of §4 are mechanized.
+7. **Favored Enemy:** Hunter's Mark is always prepared, cast through the uses of the resource `favoredEnemy`. Its maximum is the class table's column: 2 at levels 1 to 4 and 3 at level 5. All uses come back on a long rest, and on no other event.
+8. **Weapon Mastery:** a `mastery` choice of two kinds of weapon the character is proficient with; a longbow picked uses its mastery (`attacks.longbow.mastery` 1), unpicked it does not (0).
+9. **Deft Explorer (level 2):** an Expertise choice of one skill, offered only the skills the character is proficient with and not at level 1; the pick doubles the proficiency (Stealth at DEX +2 totals 6). Two languages are a choice.
+10. **Fighting Style (level 2):** a choice of one of the four Fighting Style feats of the pack (Archery, Defense, Great Weapon Fighting, Two Weapon Fighting); none at level 1.
+11. No warning in either edition; the quality gate is green.
+
+#### 4. How to do it
+
+Files, one per entity, named by the id's slug (CONT-16); each holds only `effects`, `grants` or `activation`.
+- 2014: `favored-enemy-1-type` (two `advantage` effects with `situational`, one `language` grant), `ranger-fighting-style-archery`, `-defense`, `-dueling` (one effect each), `primeval-awareness`, `hunters-prey-colossus-slayer`, `-giant-killer`, `-horde-breaker` (`activation`).
+- 2024: `ranger-favored-enemy` (a `spell` grant with `alwaysPrepared`, `ability` `wis` and its own `key` and `uses`), `ranger-weapon-mastery` (a `mastery` grant), `ranger-deft-explorer` (a level 2 `skill` grant and a `language` grant), `ranger-fighting-style` (an `entity` grant by filter).
+The test builds both rulesets, opens a Ranger from a golden character with the Ranger's classes and a longbow (and leather armor where it matters), and computes levels 1 to 5.
+
+Technical choices (ADR 002):
+- **Favored Enemy's uses read the class table** (`@classes.ranger.table.favoredEnemies`), so the SRD's column is the only place the numbers live.
+- **A situational effect is not applied to a number.** The Survival and Intelligence advantage is shown by the roll dialog (ENG-34), as the engine does for every situational effect.
+- **Defense reads `@armor.worn`**, the step the armor calculation already makes, so no new path is needed.
+- **Fighting Style in SRD 5.2.1 only offers the feat.** What each feat does is its own row (CONT-37), and the Druidic Warrior alternative is CONT-77's.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. The built-in packs are still the mini-packs until CONT-61.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-29.test.ts` — 22: SRD 5.1 (the build and its eight mechanized features; the language choice and the two situational advantages; the four style options; Archery's bonus and the longbow's hit with and without it; Defense with and without armor and the other style; Dueling's situational damage; no warning; the four activations; the three manual features) and SRD 5.2.1 (the build and its four; Hunter's Mark always prepared with its key; the uses at levels 1 to 5; the recovery; the mastery choice and its effect on a longbow; Deft Explorer's absence at level 1, its offered skills, its doubling and its languages; the four feats).
+- Mutations: with the SRD 5.1 Defense file and the SRD 5.2.1 Favored Enemy file removed, 6 of the 22 fail.
+- Control numbers worked out by hand from the SRD text (§8) and the class table (proficiency +2 to level 4, +3 at level 5) with the test scores STR 10, DEX 14, CON 12, INT 10, WIS 16, CHA 10.
+
+#### 8. Checked against the source
+
+Read from the import of 5e-database `e6edf9a` (the pinned source) in `packages/content/.source`:
+- SRD 5.1 Favored Enemy: "advantage on Wisdom (Survival) checks to track your favored enemies, as well as on Intelligence checks to recall information about them", and "you also learn one language of your choice that is spoken by your favored enemies".
+- SRD 5.1 Fighting Style options of the Ranger: Archery "+2 bonus to attack rolls you make with ranged weapons"; Defense "While you are wearing armor, you gain a +1 bonus to AC"; Dueling "+2 bonus to damage rolls with that weapon" when wielding a melee weapon in one hand and no other weapons (the import has the four ids; the text is the source's).
+- SRD 5.1 Primeval Awareness "use your action"; Colossus Slayer "only once per turn"; Giant Killer "use your reaction"; Horde Breaker "Once on each of your turns".
+- SRD 5.2.1 Favored Enemy: "always have the Hunter's Mark spell prepared. You can cast it twice without expending a spell slot, and you regain all expended uses of this ability when you finish a Long Rest"; the count grows by the class table's Favored Enemy column (measured: 2, 2, 2, 2, 3 at levels 1 to 5).
+- SRD 5.2.1 Weapon Mastery: "two kinds of weapons of your choice with which you have proficiency". Deft Explorer: "Choose one of your skill proficiencies with which you lack Expertise" and "two languages of your choice". Fighting Style: "a Fighting Style feat of your choice".
+- The class table's proficiency bonus is +2 at levels 1 to 4 and +3 at level 5 in both editions (measured from the import).
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Extra Attack (level 5, both SRDs): no path for the number of attacks (found, CONT-89).
+- SRD 5.2.1 Deft Explorer's "lack Expertise" half: the filter keeps every proficient skill (found, CONT-90).
+- SRD 5.1 Two-Weapon Fighting's off-hand damage and Natural Explorer's doubled proficiency in the favored terrain: no path (found, CONT-91).
+- The favored enemy's type and the favored terrain: a name a person writes, not an entity.
+- SRD 5.2.1 Druidic Warrior (the alternative to a Fighting Style feat): a choice between a feat and a bundle (CONT-77).
+- What the Fighting Style feats do (CONT-37), Hunter's Mark itself (CONT-38), Spellcasting and the class's spell picks (CONT-08), the Hunter's SRD 5.2.1 Hunter's Lore and Hunter's Prey (an option the person may change at each rest; no entity per option), and levels 6 to 20.
+- The other classes: CONT-22 to 28, 30 to 33.
+
+#### 10. Rake check
+
+- **Golden tests are the truth:** no golden file or value changed; the golden suites still pass.
+- **Everything is data / the core names no game:** no engine code changed; the skill, stat and path names in the files are fifth-edition content.
+- **Missing is not broken:** a Ranger without picks has pending choices, no error, no warning.
+- **Only open content:** the files hold effects and grants, never the SRD's words; the test names in English are its own.
+- **Manual overrides win / `compute()` is pure:** nothing in their path changed.
+- **Stored units:** no distance or weight written.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 618 files, no fixes; `pnpm typecheck` clean; `pnpm test` 183 files, 2247 passed, 0 failed, 32.2 s (22 new, after the rebase over CONT-33), and the speed pass 2 passed, 2.0 s. No `pnpm e2e`: `apps/web` is not touched.
+
+**Differences from §3:** SRD 5.2.1's Fighting Style offers four feats, not the three I first wrote: Great Weapon Fighting is a Fighting Style feat in the import too (the expected list is the pack's category, read from the import). Nothing else.
+
+**What the other mechanics rows can rely on:**
+- A `spell` grant with `key` and `uses` is how a spell cast without a slot is written (Favored Enemy); its `max` can read a class table column (`@classes.<key>.table.<column>`).
+- `@armor.worn` works as a `when` on `ac.bonus` (Defense).
+- A `mastery` grant with `{ type: 'item', category: 'weapon', proficient: true }` is the weapon mastery choice of every 2024 class that has one (id `kinds`, as the attack tests name it).
+- A Ranger feature with no file stays `meta.manual: true`: Natural Explorer, Spellcasting, Ranger Archetype, Ability Score Improvement, Two-Weapon Fighting, Extra Attack and Hunter's Prey (SRD 5.1); Spellcasting, Subclass, Ability Score Improvement, Extra Attack, Hunter's Lore and Hunter's Prey (SRD 5.2.1). CONT-60 marks them.
+
+**Found, not fixed:** CONT-89 (Extra Attack has no path), CONT-90 (the filter cannot keep skills that lack Expertise), CONT-91 (Two-Weapon Fighting's damage and Natural Explorer's doubling have no path). Each is a row in `BACKLOG.md`.
+
+**Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
+
+---
+
 ### CONT-24 The Cleric's levels 1 to 5 have mechanics in both SRDs
 
 **Hat:** The Cleric's features of levels 1 to 5 get hand-written mechanics in both SRDs

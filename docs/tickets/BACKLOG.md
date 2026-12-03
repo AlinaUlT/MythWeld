@@ -361,7 +361,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-26 | The Fighter's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
 | CONT-27 | The Monk's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
 | CONT-28 | The Paladin's levels 1 to 5 have mechanics in both SRDs | M | 🔲 |
-| CONT-29 | The Ranger's levels 1 to 5 have mechanics in both SRDs | M | 🔲 |
+| CONT-29 | The Ranger's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-30 | The Rogue's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
 | CONT-31 | The Sorcerer's levels 1 to 5 have mechanics in both SRDs | M | 🔲 |
 | CONT-32 | The Warlock's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
@@ -421,6 +421,9 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-86 | A bonus to damage can be limited to one spell, a school or a damage type | M | 🔲 |
 | CONT-87 | A spell a feature gives can be cast at will, or once with a Pact slot | M | 🔲 |
 | CONT-88 | Eldritch Invocations are a choice with the class table's count | M | 🔲 |
+| CONT-89 | Extra Attack sets how many attacks the Attack action makes | M | 🔲 |
+| CONT-90 | A choice's filter can keep the skills that lack Expertise | S | 🔲 |
+| CONT-91 | A fighting style's off-hand damage and a terrain's doubled proficiency have a path | M | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
@@ -430,7 +433,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-27** — its pool of points is a `resource` grant with its recovery (SPEC §6.8 item 2); the
   row's §8 reads the pool's name in each edition.
 - **CONT-28** — ENG-16: the mastery choice's filter "with which you have proficiency".
-- **CONT-29** — ENG-16: the mastery choice's filter "with which you have proficiency".
 - **CONT-30** — ENG-16: the mastery choice's filter "with which you have proficiency".
 - **CONT-31** — the sorcery points are a tracked resource (SPEC §6.8 item 2); the row's §8 reads
   what each SRD gives at levels 1 to 5.
@@ -567,6 +569,18 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     table's invocation count (2 at level 2, 3 at level 5) has no consumer; SRD 5.2.1's import has no
     invocation entities at all. The row decides how a pack lists a pick of features by a tag, and
     reads the count from the table.
+  - **CONT-89** — found by CONT-29: Extra Attack (Ranger level 5 in both SRDs, and the Barbarian,
+    Fighter, Monk and Paladin as well) has no path: the engine computes each weapon's attack but not
+    how many attacks the Attack action makes. The row adds the path and the sheet's reading of it,
+    then writes the Extra Attack files of every class (the Ranger's stays manual until then).
+  - **CONT-90** — found by CONT-29: SRD 5.2.1's Deft Explorer says "one of your skill proficiencies
+    with which you lack Expertise". The `proficient` filter keeps every skill the character is
+    proficient with, so a skill that already has Expertise is offered too. The row adds the
+    filter's other half.
+  - **CONT-91** — found by CONT-29: SRD 5.1's Two-Weapon Fighting adds the ability modifier to the
+    off-hand attack's damage, which has no target, and Natural Explorer doubles the proficiency
+    bonus on Intelligence and Wisdom checks in the favored terrain, which needs a terrain the
+    character names. Neither has a path; both Ranger files stay manual until the row.
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where

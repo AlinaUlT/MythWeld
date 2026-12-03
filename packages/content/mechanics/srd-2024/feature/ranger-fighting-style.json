@@ -1,0 +1,9 @@
+{
+  "grants": [
+    {
+      "id": "style",
+      "kind": "entity",
+      "choose": { "count": 1, "from": { "type": "feat", "category": "fightingStyle" } }
+    }
+  ]
+}

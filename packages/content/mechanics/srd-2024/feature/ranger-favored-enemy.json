@@ -1,0 +1,16 @@
+{
+  "grants": [
+    {
+      "id": "hunters-mark",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/hunters-mark"],
+      "alwaysPrepared": true,
+      "ability": "wis",
+      "key": "favoredEnemy",
+      "uses": {
+        "max": "@classes.ranger.table.favoredEnemies",
+        "recovery": [{ "on": "long", "amount": "all" }]
+      }
+    }
+  ]
+}

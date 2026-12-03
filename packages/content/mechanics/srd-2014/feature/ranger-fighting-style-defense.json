@@ -1,0 +1,5 @@
+{
+  "effects": [
+    { "id": "armor", "target": "ac.bonus", "op": "add", "value": 1, "when": "@armor.worn" }
+  ]
+}
