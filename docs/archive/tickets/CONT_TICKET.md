@@ -2440,7 +2440,7 @@ At 360×800, dark and light: the window of `V3-Entry` over the list, starting 56
 
 #### 11. What came out of it
 
-**Gate, 2026-12-03:** `pnpm lint` 562 files, no fixes; `pnpm typecheck` clean; `pnpm test` 175 files, 2106 passed, 0 failed, 41.4 s; coverage statements 98.97 % (4332/4377), lines 99.78 % (3785/3793); `pnpm e2e` 119 passed, 0 failed, 2.1 min. Screenshots of the window (`entry-dark.png`, `entry-light.png`, 360×800) were sent in the chat; they are not committed.
+**Gate, 2026-12-03:** `pnpm lint` 562 files, no fixes; `pnpm typecheck` clean; `pnpm test` 176 files, 2124 passed, 0 failed, 38.9 s, 176 files; coverage statements 98.97 % (4332/4377), lines 99.78 % (3785/3793); `pnpm e2e` 119 passed, 0 failed, 2.0 min. Screenshots of the window (`entry-dark.png`, `entry-light.png`, 360×800) were sent in the chat; they are not committed.
 
 **Checked by hand, then reverted:** the built-in packs hold no text yet, so no committed test taps a die in the real app. One run with invented text added to a spell (file reverted, not committed) tapped `2d6+3`: the dialog read `2d6+3 (Bless)`, the total was 11 (within 5 to 15), Escape closed the dialog and then the window, and the dice page's history listed "Bless: 2d6+3". The e2e rows for this wait for CONT-61's real text.
 
