@@ -362,7 +362,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-27 | The Monk's levels 1 to 5 have mechanics in both SRDs | S | ✅ 2026-12-03 |
 | CONT-28 | The Paladin's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-29 | The Ranger's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
-| CONT-30 | The Rogue's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
+| CONT-30 | The Rogue's levels 1 to 5 have mechanics in both SRDs | S | ✅ 2026-12-03 |
 | CONT-31 | The Sorcerer's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-32 | The Warlock's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-33 | The Wizard's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
@@ -442,11 +442,12 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-107 | A feat's choice keeps to one list and its uses count per take | S | 🔲 |
 | CONT-108 | A trait's tool proficiency that the source lists becomes a grant (the Rock Gnome's Tinker) | XS | 🔲 |
 | CONT-109 | A check about one thing can add double the proficiency bonus (Stonecunning, Artificer's Lore) | S | 🔲 |
+| CONT-110 | A feature's extra damage dice have a path: Sneak Attack and Cunning Strike | M | 🔲 |
+| CONT-111 | A proficiency choice can offer a skill or a tool, and SRD 5.1 has Thieves' Cant | S | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
   gate) and runs every entity through the pack schema.
-- **CONT-30** — ENG-16: the mastery choice's filter "with which you have proficiency".
 - **CONT-36** — CONT-10 imported each background's stats, origin feat, skills, tool and languages
   (Common and two Standard Languages for 2024); this row adds what they do. Found by CONT-10: the
   Acolyte's feat is Magic Initiate (Cleric) and the Sage's Magic Initiate (Wizard), and the `feat`
@@ -653,6 +654,18 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     proficiency bonus to an Intelligence (History) check about stonework or magic items. No effect
     target limits a bonus to a check "about" something. The row decides how a check names its
     subject, and writes both files.
+  - **CONT-110** — found by CONT-30: Sneak Attack (both SRDs; 1d6 at levels 1 and 2, 2d6 at 3 and 4,
+    3d6 at 5, from the class table's `sneakAttackDiceCount` and `sneakAttackDiceValue`) adds dice
+    to one hit when a condition holds (advantage, or an ally next to the target), and SRD 5.2.1's
+    Cunning Strike spends those dice for an effect. `damage.weapon.*.bonus` holds a flat number, so
+    the files give Sneak Attack its timing (`oncePerTurn`) and no damage. Uncanny Dodge's halving
+    and Steady Aim's Speed 0 have no path either. The row decides the target for added dice and
+    the hook for what a hit does, with CONT-94, and writes the files.
+  - **CONT-111** — found by CONT-30: SRD 5.1's Expertise offers "two skill proficiencies, or one
+    skill and Thieves' Tools", and a choice's filter has one `type`, so CONT-30's file offers
+    skills only. SRD 5.1 has no Thieves' Cant language (SRD 5.2.1 does, as `thievesCant`), so SRD
+    5.1's Thieves' Cant stays manual. The row decides how a choice offers two types, and whether
+    SRD 5.1's pack gets the language, after the owner's word on adding it.
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where

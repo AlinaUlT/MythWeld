@@ -4360,3 +4360,102 @@ Read from 5e-database `e6edf9a` (the pinned source), `2014/5e-SRD-Traits.json`:
 **Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
 
 ---
+
+### CONT-30 The Rogue's levels 1 to 5 have mechanics in both SRDs
+
+**Hat:** The Rogue's features of levels 1 to 5 carry the grants and timings their words give
+**Depends on:** CONT-16 (the merge), CONT-05 and CONT-64 (the `proficient` filter), CONT-23 (the Expertise files)
+**Size:** S
+**Screen:** No
+**SPEC:** §6.8 (mechanics), §5.4 (effects), §5.5 (grants); ADR 002, ADR 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/<pack>/feature/<slug>.json` — 4 new files for SRD 5.1 and 7 for SRD 5.2.1 (§3).
+- `packages/content/test/engine-cont-30.test.ts` — new: the real built Rogue, computed.
+
+#### 2. What is missing now
+
+Measured on `65a7c8b`: every Rogue feature of levels 1 to 5 carries `meta.manual: true`. A built Rogue has no Expertise pick, SRD 5.2.1's Weapon Mastery and Thieves' Cant are not choices, and no feature says when it is used.
+
+#### 3. What it should look like when done
+
+1. **Expertise, both SRDs** (level 1): a choice of 2 from the skills the character is proficient with, doubling the bonus. At +2 Stealth is 2 + 2 × 2 = 6, at +3 it is 8.
+2. **Weapon Mastery, SRD 5.2.1** (level 1): a `mastery` choice of 2 from the weapons the Rogue is proficient with (19), with no later grant.
+3. **Thieves' Cant, SRD 5.2.1** (level 1): the language `thievesCant` and a choice of one more language.
+4. **Steady Aim, SRD 5.2.1** (level 3): advantage on the next attack roll behind a switch, off at first; a bonus action.
+5. **Activations, both SRDs:** Sneak Attack `oncePerTurn`, Cunning Action `bonus`, Uncanny Dodge `reaction`.
+6. `buildEntities` gives 0 problems for both rulesets.
+7. The quality gate is green.
+
+#### 4. How to do it
+
+1. Write the files; a file holds only `activation`, `effects` or `grants`.
+2. The test builds both rulesets and computes a Rogue of each edition at the levels that change a number.
+
+Technical choices (ADR 002):
+- **The mastery filter says `proficient: true`**, as the Fighter's, Paladin's and Ranger's do: the SRD words the choice "with which you have proficiency", and CONT-64 reads it through the module's `proficientWith`.
+- **Sneak Attack is a timing only.** An effect's `damage.weapon.*.bonus` is a flat number, and the extra dice depend on a condition (CONT-110).
+- **Expertise offers skills only** in SRD 5.1 as well; the Thieves' Tools alternative is CONT-111.
+- **Steady Aim is a switch on `roll.attack.all`**: "your next attack roll" is any attack. The Speed 0 that follows has no path (CONT-110).
+- **Thieves' Cant (SRD 5.2.1) is a fixed language and a free choice.** The choice's filter cannot leave `thievesCant` out, so a person may pick it twice; the pick adds nothing the second time.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. The built-in packs are still the mini-packs until CONT-61.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-30.test.ts` — 16 (6 for each edition and 4 for SRD 5.2.1 alone): the build has no problem and every file is mechanized; Expertise at levels 1 and 5 (6 and 8 for the chosen skills, 4 and 2 for Acrobatics and Perception at level 1, the proficiency part 2 and 1); Expertise offers only the proficient skills; the three activations; Thieves' Cant and its language pick; the mastery offer (19) and two picks, with one choice at level 5; Steady Aim off, on, and absent at level 2.
+- Mutations: with SRD 5.2.1's Weapon Mastery file removed 3 fail; with SRD 5.1's Expertise file removed 4 fail; with Steady Aim removed 2 fail; with Thieves' Cant removed 2 fail.
+- Control numbers worked out by hand from the SRD text (§8) and the class lists: Dexterity 14 is +2; the 14 Simple weapons (10 melee and 4 ranged) and the 5 Martial ones the class lists make 19.
+
+#### 8. Checked against the source
+
+Read from the import of 5e-database `e6edf9a` (the pinned source) in `packages/content/.source`:
+- SRD 5.1 Expertise: "choose two of your skill proficiencies, or one of your skill proficiencies and your proficiency with thieves' tools"; the second pick is at 6th level. SRD 5.2.1: "Expertise in two of your skill proficiencies of your choice", two more at level 6.
+- SRD 5.2.1 Weapon Mastery: "two kinds of weapons of your choice with which you have proficiency". The class table has no mastery column. The class lists Simple weapons, Hand crossbows, Rapiers, Scimitars, Shortswords and Whips.
+- SRD 5.2.1 Thieves' Cant: "You know Thieves' Cant and one other language of your choice". The 2024 language list has `thieves-cant`; the 2014 list has none.
+- Steady Aim: "As a Bonus Action, you give yourself Advantage on your next attack roll on the current turn ... your Speed is 0 until the end of the current turn".
+- Sneak Attack "Once per turn"; Cunning Action "Bonus Action" (SRD 5.1 "a bonus action on each of your turns"); Uncanny Dodge "Reaction". The class table's Sneak Attack is `sneakAttackDiceCount` 1, 1, 2, 2, 3 with value 6 (measured from the import).
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Sneak Attack's dice, Cunning Strike, Uncanny Dodge's halving, Steady Aim's Speed 0 (CONT-110).
+- Expertise in Thieves' Tools, and SRD 5.1's Thieves' Cant language (CONT-111).
+- Expertise at level 6: its second pick could repeat a skill that already has Expertise (CONT-90).
+- Roguish Archetype / Rogue Subclass, Ability Score Improvement; the Thief's features.
+- Levels 6 to 20.
+- The other classes: CONT-27.
+
+#### 10. Rake check
+
+- **Golden tests are the truth:** no golden file or value changed; the golden suites still pass.
+- **Everything is data / the core names no game:** no engine code changed.
+- **Missing is not broken:** a Rogue without picks has pending choices, no error.
+- **Only open content:** the files hold grants, effects and timings, never the SRD's words.
+- **Manual overrides win / `compute()` is pure:** nothing in their path changed.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 777 files, no fixes; `pnpm typecheck` clean; `pnpm test` 196 files, 2450 passed, 0 failed, 37.7 s (16 new, after the rebase over CONT-34). No `pnpm e2e`: `apps/web` is not touched.
+
+**Differences from §3:** none. The first run of the build refused `thieves-cant` as a language key; the pack's keys are camelCase (`thievesCant`).
+
+**What the other mechanics rows can rely on:**
+- A weapon mastery choice for "weapons with which you have proficiency" is `{ type: 'item', category: 'weapon', proficient: true }`; for the Rogue it offers 19.
+- A language the pack lists with a hyphen in its source index has a camelCase key.
+- A Rogue feature with no file stays `meta.manual: true`: Thieves' Cant, Roguish Archetype, Ability Score Improvement (SRD 5.1); Cunning Strike, Rogue Subclass, Ability Score Improvement (SRD 5.2.1). CONT-60 marks them.
+
+**Found, not fixed:** CONT-110 (extra damage dice, Cunning Strike, halving, Speed 0), CONT-111 (an Expertise choice over a skill or a tool; SRD 5.1's Thieves' Cant language).
+
+**Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
+
+---

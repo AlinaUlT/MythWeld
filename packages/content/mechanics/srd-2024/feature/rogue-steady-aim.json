@@ -1,0 +1,15 @@
+{
+  "activation": "bonus",
+  "effects": [
+    {
+      "id": "attack",
+      "target": "roll.attack.all",
+      "op": "advantage",
+      "value": true,
+      "toggle": {
+        "label": { "en": "Steady Aim on the next attack" },
+        "default": false
+      }
+    }
+  ]
+}

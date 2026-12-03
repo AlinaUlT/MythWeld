@@ -1,0 +1,16 @@
+{
+  "grants": [
+    {
+      "id": "cant",
+      "kind": "proficiency",
+      "category": "language",
+      "fixed": ["thievesCant"]
+    },
+    {
+      "id": "language",
+      "kind": "proficiency",
+      "category": "language",
+      "choose": { "count": 1, "from": { "type": "language" } }
+    }
+  ]
+}
