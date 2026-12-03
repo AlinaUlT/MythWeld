@@ -1,0 +1,13 @@
+{
+  "grants": [
+    {
+      "id": "divine-smite",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/divine-smite"],
+      "ability": "cha",
+      "alwaysPrepared": true,
+      "key": "paladinsSmite",
+      "uses": { "max": "1", "recovery": [{ "on": "long", "amount": "all" }] }
+    }
+  ]
+}

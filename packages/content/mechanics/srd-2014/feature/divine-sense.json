@@ -1,0 +1,15 @@
+{
+  "activation": "action",
+  "grants": [
+    {
+      "id": "uses",
+      "kind": "resource",
+      "key": "divineSense",
+      "label": { "en": "Divine Sense" },
+      "uses": {
+        "max": "max(0, 1 + @abilities.cha.mod)",
+        "recovery": [{ "on": "long", "amount": "all" }]
+      }
+    }
+  ]
+}

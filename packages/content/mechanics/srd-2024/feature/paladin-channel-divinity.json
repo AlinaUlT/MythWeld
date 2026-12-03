@@ -1,0 +1,15 @@
+{
+  "activation": "bonus",
+  "grants": [
+    {
+      "id": "uses",
+      "kind": "resource",
+      "key": "channelDivinity",
+      "label": { "en": "Channel Divinity" },
+      "uses": {
+        "max": "@classes.paladin.table.channelDivinityCharges",
+        "recovery": [{ "on": "short", "amount": "1" }, { "on": "long", "amount": "all" }]
+      }
+    }
+  ]
+}

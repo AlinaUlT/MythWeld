@@ -3432,3 +3432,107 @@ Read from 5e-database `e6edf9a` in `packages/content/.source`:
 - Flexible Casting and Font of Magic's slot conversions have no path (creating a slot from points, a points gain from a slot). BACKLOG rows CONT-92 and CONT-93 hold this and the two above.
 
 **Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
+
+### CONT-28 The Paladin's levels 1 to 5 have mechanics in both SRDs
+
+**Hat:** The Paladin's features of levels 1 to 5 carry the effects and grants their words give
+**Depends on:** CONT-16 (the merge), CONT-64 (the `proficient` filter), CONT-23 and CONT-24 (the first mechanics files)
+**Size:** M
+**Screen:** No
+**SPEC:** §6.8 (mechanics), §5.3 (`UsesDef`), §5.4 (effects), §5.5 (grants); ADR 002, ADR 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/<pack>/feature/<slug>.json` — 7 new files for SRD 5.1 and 8 for SRD 5.2.1 (§3).
+- `packages/content/test/engine-cont-28.test.ts` — new: the real built Paladin, computed.
+
+#### 2. What is missing now
+
+Measured on `7e30e9d`: every Paladin feature of levels 1 to 5 carries `meta.manual: true`. A built Paladin has no `resources.divineSense`, `layOnHands` or `channelDivinity`, the Defense style adds nothing to Armor Class, SRD 5.2.1's Weapon Mastery is not a choice, and neither Oath of Devotion spell list is prepared in SRD 5.2.1.
+
+#### 3. What it should look like when done
+
+1. **Divine Sense, SRD 5.1:** the resource `divineSense` with `max(0, 1 + @abilities.cha.mod)` uses, back on a long rest. At CHA 16 the maximum is 4, at 10 it is 1, at 8 it is 0. An action.
+2. **Lay on Hands, both SRDs:** the resource `layOnHands` with `@classes.paladin.level * 5` points, back on a long rest: 5 at level 1, 10 at 2, 25 at 5. An action in SRD 5.1, a bonus action in SRD 5.2.1.
+3. **Channel Divinity, SRD 5.1** (level 3): `channelDivinity`, 1 use, back on a short rest (a long rest gives back what a short one does). Sacred Weapon and Turn the Unholy are actions.
+4. **Channel Divinity, SRD 5.2.1** (level 3): `channelDivinity` with `@classes.paladin.table.channelDivinityCharges` uses (2 at levels 3 to 5), a short rest gives back one, a long rest all. It is a bonus action (its Divine Sense). Sacred Weapon is `free`.
+5. **Fighting Style, SRD 5.1:** the Defense option gives `+1` to `ac.bonus` while armor is worn (`when @armor.worn`); the Dueling option gives `+2` to `damage.weapon.melee.bonus` behind a switch that starts off ("One melee weapon in one hand, no other weapon").
+6. **Fighting Style, SRD 5.2.1** (level 2): a choice of one feat of the category `fightingStyle` (4 feats).
+7. **Weapon Mastery, SRD 5.2.1** (level 1): a `mastery` proficiency choice of 2 from the weapons the character is proficient with (38 for a Paladin).
+8. **Paladin's Smite** (level 2) and **Faithful Steed** (level 5), SRD 5.2.1: Divine Smite and Find Steed always prepared with their own `uses` (1, back on a long rest): the resources `paladinsSmite` and `faithfulSteed`.
+9. **Oath of Devotion Spells, SRD 5.2.1:** Protection from Evil and Good and Shield of Faith at level 3, Aid and Zone of Truth at level 5, always prepared. (SRD 5.1's list is already on the subclass.)
+10. `buildEntities` gives 0 problems for both rulesets.
+11. The quality gate is green.
+
+#### 4. How to do it
+
+1. Write the files; a file holds only `activation`, `effects` or `grants`, with ids the import does not use (CONT-16 §11).
+2. The test builds both rulesets and computes a Paladin of each edition at the levels that change a number.
+
+Technical choices (ADR 002):
+- **Channel Divinity of SRD 5.1 lists a short rest only**, as CONT-24's file does: a long rest triggers the short rest's recovery too (`rests.ts`).
+- **The 2024 maximum reads the class table**, not a literal 2, so level 11's third use needs no new file.
+- **Divine Sense's maximum has a floor of 0**: the SRD's "1 + Charisma modifier" has no minimum, and a negative maximum is no count.
+- **Dueling is a switch**, because "one melee weapon in one hand and no other weapon" is a fact about what is held and no number says it. Off, it shows 0.
+- **The two SRD 5.1 style files are shared with the Fighter and the Ranger.** They are written here because the Paladin's choice offers them; another row writes an option no row has written.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. The built-in packs are still the mini-packs until CONT-61.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-28.test.ts` — 17 (9 for SRD 5.1, 8 for SRD 5.2.1): the build has no problem; Divine Sense at CHA 16, 8, 10 and its recovery; Lay on Hands at levels 1, 2, 5 and its recovery; Channel Divinity at levels 1 to 5 and its rest; the oath's spells at levels 2, 3, 5 in both editions; Defense (+1, only the Defense pick, with the part that gave it); Dueling off and on; the weapon mastery offer (38) and two picks; the fighting style feats at level 2; Divine Smite and Find Steed and their free uses; the activations; the mechanized ids.
+- Mutations: with the Defense file removed 2 fail; with SRD 5.2.1's weapon mastery file removed 2 fail; with SRD 5.2.1's Channel Divinity file removed 2 fail.
+- Control numbers worked out by hand from the SRD text (§8) and the class table, with the test's Charisma set to 16, 8 and 10 (the dwarf and the background give none; the test checks the score).
+
+#### 8. Checked against the source
+
+Read from the import of 5e-database `e6edf9a` (the pinned source) in `packages/content/.source`:
+- SRD 5.1 Divine Sense: "a number of times equal to 1 + your Charisma modifier. When you finish a long rest, you regain all expended uses."
+- SRD 5.1 Lay on Hands: "a total number of hit points equal to your paladin level x 5"; SRD 5.2.1: "five times your Paladin level", as a Bonus Action. Both: "replenishes when you take a long rest".
+- SRD 5.1 Channel Divinity: "You must then finish a short or long rest to use your Channel Divinity again." SRD 5.2.1: "twice. You regain one of its expended uses when you finish a Short Rest, and you regain all expended uses when you finish a Long Rest"; the class table's `channelDivinityCharges` is 0, 0, then 2 (measured from the import).
+- Defense: "While you are wearing armor, you gain a +1 bonus to AC." Dueling: "+2 bonus to damage rolls with that weapon".
+- SRD 5.2.1 Paladin's Smite: "always have the Divine Smite spell prepared... cast it without expending a spell slot... finish a Long Rest"; Faithful Steed: the same for Find Steed.
+- SRD 5.2.1 Oath of Devotion Spells (level 3: Protection from Evil and Good, Shield of Faith; level 5: Aid, Zone of Truth). The source's text misspells "Shield of Faith" as "Shielf"; the spell is `srd-2024:spell/shield-of-faith`.
+- SRD 5.1's Devotion subclass already has its spells (`domain-spells-3`, `-5`): Protection from Evil and Good and Sanctuary; Lesser Restoration and Zone of Truth. A test pins them.
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Extra Attack (CONT-89, found first by CONT-29); Sacred Weapon's bonus to one weapon, Divine Smite's damage, Great Weapon Fighting and Protection (CONT-94); Blessed Warrior (CONT-95); Divine Health (CONT-96).
+- Spellcasting, Sacred Oath, the subclass, Ability Score Improvement: the class's own fields and grants (CONT-08).
+- Levels 6 to 20.
+- The other classes: CONT-22, 26 to 33.
+
+#### 10. Rake check
+
+- **Golden tests are the truth:** no golden file or value changed; the golden suites still pass.
+- **Everything is data / the core names no game:** no engine code changed. The keys in the files are fifth-edition content.
+- **Missing is not broken:** a Paladin without picks has pending choices, no error.
+- **Only open content:** the files hold effects and grants, never the SRD's words.
+- **Manual overrides win / `compute()` is pure:** nothing in their path changed.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 647 files, no fixes; `pnpm typecheck` clean; `pnpm test` 186 files, 2287 passed, 0 failed, 34.6 s (17 new, after the rebase over CONT-31). No `pnpm e2e`: `apps/web` is not touched.
+
+**Differences from §3:** none.
+
+**What the other mechanics rows can rely on:**
+- `fighting-style-defense.json` and `fighting-style-dueling.json` (SRD 5.1) exist; the Fighter and the Ranger offer the same entities.
+- A `spell` grant with `key` and `uses` is a free cast with its own resource (`paladinsSmite`, `faithfulSteed`); a class table's number reads as `@classes.<key>.table.<column>`.
+- A weapon mastery choice is a `proficiency` grant of the category `mastery` with the filter `{ type: 'item', category: 'weapon', proficient: true }` on the feature, not the class.
+- A Paladin feature with no file stays `meta.manual: true`: Divine Smite, Spellcasting, Sacred Oath, Oath Spells, Divine Health, Ability Score Improvement, Extra Attack (SRD 5.1); Spellcasting, Subclass, Ability Score Improvement, Extra Attack (SRD 5.2.1); Great Weapon Fighting and Protection (SRD 5.1 styles). CONT-60 marks them.
+
+**Found, not fixed:** CONT-94 (one weapon's bonus, a hit that spends a slot, two styles), CONT-95 (Blessed Warrior), CONT-96 (Divine Health); Extra Attack is CONT-89, found first by CONT-29.
+
+**Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
+
+---

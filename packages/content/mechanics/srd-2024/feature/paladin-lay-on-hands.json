@@ -1,0 +1,15 @@
+{
+  "activation": "bonus",
+  "grants": [
+    {
+      "id": "pool",
+      "kind": "resource",
+      "key": "layOnHands",
+      "label": { "en": "Lay on Hands" },
+      "uses": {
+        "max": "@classes.paladin.level * 5",
+        "recovery": [{ "on": "long", "amount": "all" }]
+      }
+    }
+  ]
+}

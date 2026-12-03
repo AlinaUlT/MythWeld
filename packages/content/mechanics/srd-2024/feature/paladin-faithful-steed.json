@@ -1,0 +1,13 @@
+{
+  "grants": [
+    {
+      "id": "find-steed",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/find-steed"],
+      "ability": "cha",
+      "alwaysPrepared": true,
+      "key": "faithfulSteed",
+      "uses": { "max": "1", "recovery": [{ "on": "long", "amount": "all" }] }
+    }
+  ]
+}

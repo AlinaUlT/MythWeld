@@ -1,0 +1,18 @@
+{
+  "grants": [
+    {
+      "id": "spells-3",
+      "kind": "spell",
+      "atLevel": 3,
+      "fixed": ["srd-2024:spell/protection-from-evil-and-good", "srd-2024:spell/shield-of-faith"],
+      "alwaysPrepared": true
+    },
+    {
+      "id": "spells-5",
+      "kind": "spell",
+      "atLevel": 5,
+      "fixed": ["srd-2024:spell/aid", "srd-2024:spell/zone-of-truth"],
+      "alwaysPrepared": true
+    }
+  ]
+}

@@ -360,7 +360,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-25 | The Druid's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-26 | The Fighter's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
 | CONT-27 | The Monk's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
-| CONT-28 | The Paladin's levels 1 to 5 have mechanics in both SRDs | M | 🔲 |
+| CONT-28 | The Paladin's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-29 | The Ranger's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-30 | The Rogue's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
 | CONT-31 | The Sorcerer's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
@@ -426,6 +426,9 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-91 | A fighting style's off-hand damage and a terrain's doubled proficiency have a path | M | 🔲 |
 | CONT-92 | Sorcery points can be gained from a slot, turned into a slot, and regained on a short rest up to a limit | M | 🔲 |
 | CONT-93 | A spell save DC or attack effect can name one class's spells | S | 🔲 |
+| CONT-94 | A feature adds to the attack or damage of one chosen weapon, or of a hit that spends a slot | M | 🔲 |
+| CONT-95 | A choice of spells can name another class's list (SRD 5.2.1's Blessed Warrior) | S | 🔲 |
+| CONT-96 | A feature can make the character immune to a disease (SRD 5.1's Divine Health) | S | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
@@ -434,7 +437,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-26** — golden B and B4's hand-written fixtures (ENG-10) are the reference for its entries.
 - **CONT-27** — its pool of points is a `resource` grant with its recovery (SPEC §6.8 item 2); the
   row's §8 reads the pool's name in each edition.
-- **CONT-28** — ENG-16: the mastery choice's filter "with which you have proficiency".
 - **CONT-30** — ENG-16: the mastery choice's filter "with which you have proficiency".
 - **CONT-34** — the races and their subraces. ENG-57: SRD 5.1 Infernal Legacy casts spells with no
   slot: one `spell` grant per spell, each with its `atLevel`, `uses` and `key`.
@@ -589,6 +591,20 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     attacks (SRD 5.2.1) say "Sorcerer spells", but `spell.dc.bonus` and `roll.attack.spell` reach
     every class's spells. CONT-31's file is a toggle, off by default; the row lets an effect name
     one class and narrows the file.
+  - **CONT-94** — found by CONT-28: an effect's target is a weapon kind, never one weapon, so the
+    Oath of Devotion's Sacred Weapon (Charisma modifier, minimum 1, to the attacks of the one
+    weapon imbued; both SRDs) has no effect, and Divine Smite's extra radiant damage when a hit
+    spends a slot, and SRD 5.1's Great Weapon Fighting and Protection (a reroll and a reaction),
+    have no path at all. The row decides the target for one chosen weapon and the hook for what a
+    hit adds, and writes the files.
+  - **CONT-95** — found by CONT-28: SRD 5.2.1's Blessed Warrior (the Paladin's Fighting Style
+    alternative, level 2) is two Cleric cantrips that count as Paladin spells. A `spell` choice
+    lists spells by id or by a filter on type, tag or category, and no filter says "of the Cleric's
+    list at level 0". The row adds how a choice names a class's list, and writes the option.
+  - **CONT-96** — found by CONT-28: SRD 5.1's Divine Health makes the Paladin immune to disease.
+    `defenses.conditionImmune` names a condition and the SRD 5.1 has no disease among its 15; a
+    disease is no entity. The row decides where it is said (a condition, or a rule note) and
+    writes the file.
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where

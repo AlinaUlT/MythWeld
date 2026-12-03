@@ -1,0 +1,10 @@
+{
+  "grants": [
+    {
+      "id": "weapon-mastery",
+      "kind": "proficiency",
+      "category": "mastery",
+      "choose": { "count": 2, "from": { "type": "item", "category": "weapon", "proficient": true } }
+    }
+  ]
+}
