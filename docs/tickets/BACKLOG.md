@@ -731,3 +731,4 @@ Three things can change this order, and all are the owner's decision (SPEC §14)
 | OPS-33 | The rows found in wave 7 join the waves, and a prompt runs several rows in one chat | XS | ✅ 2026-11-04 |
 | OPS-34 | The rows found in wave 7's last batch join wave 8 | XS | ✅ 2026-11-04 |
 | OPS-35 | Phase 3 is cut into rows that run in waves | S | ✅ 2026-11-08 |
+| OPS-36 | A prompt runs a pack of rows through sub-chats in stages | XS | ✅ 2026-12-03 |

@@ -1333,3 +1333,36 @@ Quality gate, 2026-11-08: `pnpm lint` 454 files, no fixes; `pnpm typecheck` clea
 1655 passed, 0 failed, 33.0 s, then speed 2 passed, 2.7 s (no code touched; e2e not run). Found, not
 fixed: nothing. Nothing for the changelog;
 a person sees no change.
+
+---
+
+### OPS-36 A prompt runs a pack of rows through sub-chats in stages · XS
+
+**Hat:** A prompt directs a pack of rows through sub-chats, stage by stage
+**Where:** `PROMPTS.md` — prompt 9 and its line in the closing table
+**Depends on:** OPS-35, OPS-33
+**Screen:** No
+
+The owner asked for a prompt for a new chat that takes the next pack of rows, starts the rows that can
+run together in sub-chats, and holds back the rows that need them. Prompt 8 builds rows one after
+another in one chat; no prompt starts several chats.
+
+**What it should look like when done:**
+1. Prompt 9 holds the pack of phase 3 that is left (46 rows: wave 2's CONT-19 and CONT-65, and wave 3)
+   in five stages, each row of a later stage naming the rows it needs.
+2. It says how a stage runs: one sub-chat for each row, at most 6 at once, a gate run on `main` when
+   a stage closes, a repair sub-chat when it is red, and that the director builds nothing.
+3. It gives the text each sub-chat gets, the stops that are likely to be the owner's, and the report.
+4. Nothing else changes: no row's hat, size, note or wave.
+
+**How the stages were cut (from the notes in BACKLOG.md, not from memory):**
+- Stage 1 is what is left of wave 2; wave 3 starts when wave 2 is closed.
+- A row waits for the rows whose files or results it uses: CONT-20 for CONT-68's `keyOf` in the frame;
+  CONT-69 after CONT-68 and CONT-70, which edit the importer files and the schema it may touch;
+  CONT-36 after CONT-37; CONT-39 and CONT-49 after CONT-70's item fields; CONT-44 after CONT-43;
+  CONT-54 after CONT-53; CONT-58 after CONT-57; CONT-42 after CONT-41, CONT-19 and CONT-54; CONT-55
+  after CONT-19 and CONT-54; CONT-56 after CONT-55; CONT-52 after CONT-20; CONT-21 after the importers.
+- A wave holds one schema row (CONT-70), so no other row of the pack may edit the schemas.
+
+**Tests:** none; `pnpm lint && pnpm typecheck && pnpm test` stay green.
+**What came out of it:** Quality gate, 2026-12-03: `pnpm lint` 556 files, no fixes; `pnpm typecheck` clean; `pnpm test` 173 files, 2097 passed, 0 failed, 32.0 s (no code touched; e2e not run). Found, not fixed: nothing. No changelog line (nothing a person can see).
