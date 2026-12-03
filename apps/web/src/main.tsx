@@ -4,7 +4,8 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import './i18n';
 import { App } from './App';
-import { startPacks } from './content/packs';
+import { syncEntityIndex } from './content/entityIndex';
+import { installedPacks, startPacks } from './content/packs';
 import { db } from './db/db';
 import { requestPersistentStorage } from './db/persist';
 import { startSettings } from './settings/useSettings';
@@ -33,6 +34,8 @@ startSettings().then(() =>
 // Beyond the settings, storage never holds up the first render. A failure is only logged; the
 // screen that explains it comes with the first data (phase 2).
 db.open().catch((error: unknown) => console.error(error));
+// CONT-41: the search index rows follow the packs; a failure is only logged.
+syncEntityIndex(installedPacks().packs).catch((error: unknown) => console.error(error));
 requestPersistentStorage().catch((error: unknown) => console.error(error));
 
 // The service worker is registered after the first render too. Online, the app works without it.

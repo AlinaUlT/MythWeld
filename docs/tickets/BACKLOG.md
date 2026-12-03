@@ -373,7 +373,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-38 | The spells that give features have mechanics | M | 🔲 |
 | CONT-39 | The magic items with effects have mechanics | M | 🔲 |
 | CONT-40 | The conditions have mechanics | S | 🔲 |
-| CONT-41 | The device keeps the search index | S | 🔲 |
+| CONT-41 | The device keeps the search index | S | ✅ 2026-12-03 |
 | CONT-42 | Entry text links a word to its entry or rule | M | 🔲 |
 | CONT-43 | The Spells topic lists its spells by level with filters | M | ✅ 2026-12-03 |
 | CONT-44 | A spell's window lists who can cast it in each ruleset | S | 🔲 |
@@ -469,8 +469,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   attuned: check SRD 5.1's own text and fix its attunement.
 - **CONT-40** — golden D's exhaustion (SPEC §6.7) is the reference for how a condition's effects are
   written; the row's §8 lists each condition of each SRD.
-- **CONT-41** — fills the `entityIndex` CONT-02 made, from the packs in use at start (SHEET-09),
-  rebuilt when they change.
 - **CONT-42** — ADR 013 item 18: a word whose entry or rule exists is a link ("concentration" in a
   spell opens the Concentration rule); a word with no target stays plain; the link plugin of SPEC
   §4.2 reads `{@…}`.

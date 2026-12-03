@@ -4459,3 +4459,75 @@ Read from the import of 5e-database `e6edf9a` (the pinned source) in `packages/c
 **Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
 
 ---
+
+### CONT-41 The device keeps the search index
+
+**Hat:** The device keeps the search index
+**Depends on:** CONT-02, CONT-17, SHEET-09
+**Size:** S
+**Screen:** No
+**SPEC:** §9 (search), §11 (Dexie tables); ADR 014 items 4 and 13
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/content/entityIndex.ts` — new. `apps/web/src/db/db.ts` — `EntityIndexRow` gets its fields. `apps/web/src/main.tsx` — calls the sync at start.
+
+#### 2. What is missing now
+
+`entityIndex` (CONT-02) exists and is empty: nothing writes it.
+
+#### 3. What it should look like when done
+
+1. After start, `entityIndex` holds one row per entity of every pack in use: 86 for `srd-2014`, 78 for `srd-2024` (SHEET-08 §7).
+2. A row has `id`, `packId`, `packVersion`, `type`, `ruleset`, `key` (when the entity has one), `name` and `aliases` in both languages.
+3. A pack whose version changed, or whose rows are fewer or more than its entities, is dropped and written again; a pack that has not changed is not touched.
+4. The rows of a pack no longer in use are dropped.
+5. `loadSearchIndex` builds CONT-17's search index from the stored rows alone.
+
+#### 4. How to do it
+
+`syncEntityIndex(packs)` runs in one Dexie transaction: group the stored rows by `packId`, drop packs not in use, rewrite stale ones with `bulkPut`. `main.tsx` calls it after `startPacks()`; a failure is logged and never blocks the app (SPEC §8.2).
+
+#### 5. Stored data
+
+The row shape grows. No Dexie version bump: CONT-02 fixed the table's indexes (`packId`, `type`) and a row field is not indexed; the table is empty before this row, so no stored row has the old shape.
+
+#### 6. What a person will see
+
+Not a screen.
+
+#### 7. Tests
+
+- `apps/web/test/entity-index.test.ts` — the rows, aliases, the sync (fill, keep, rewrite one pack, drop), the search over stored rows.
+- `apps/web/e2e/storage.spec.ts` — Chromium holds `{ srd-2014: 86, srd-2024: 78 }` after start.
+- Control numbers from: SHEET-08 §7 (86 and 78); the first entry of `srd-2014`, `srd-2014:ability/str`, read from the pack file.
+
+#### 8. Checked against the source
+
+Nothing to check.
+
+#### 9. Not in this ticket
+
+- The library's search keeps building its index in memory from the entries it lists (CONT-17); moving it onto the stored rows comes with the screen rows that need it.
+- Words as links in text: CONT-42.
+
+#### 10. Rake check
+
+- **Ids are stable:** a row is keyed by the entity's id.
+- **No telemetry, no external requests:** IndexedDB only.
+- **Missing is not broken:** a failed sync is logged; the app starts.
+- **Everything is data:** `type` and `ruleset` are read from the entity, never listed in code.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 779 files, no fixes; `pnpm typecheck` clean; `pnpm test` 197 files, 2457 passed, 0 failed (72 s with lint and typecheck); `pnpm e2e` 127 passed, 0 failed, 1.9 min.
+
+**Differences from §3:** none. `storage.test.ts` wrote three rows with the old shape; they got the new fields.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** nothing; no person can see the change.
+
+---

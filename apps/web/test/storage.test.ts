@@ -122,9 +122,30 @@ describe('CONT-02 the upgrade from version 2', () => {
       'srd-2014:spell:fireball',
     ]);
     await database.entityIndex.bulkPut([
-      { id: 'srd-2014:spell:fireball', packId: 'srd-2014', type: 'spell' },
-      { id: 'srd-2014:condition:blinded', packId: 'srd-2014', type: 'condition' },
-      { id: 'srd-2024:spell:fireball', packId: 'srd-2024', type: 'spell' },
+      {
+        id: 'srd-2014:spell:fireball',
+        packId: 'srd-2014',
+        packVersion: '0.1.0',
+        type: 'spell',
+        ruleset: '2014',
+        name: { en: 'fireball' },
+      },
+      {
+        id: 'srd-2014:condition:blinded',
+        packId: 'srd-2014',
+        packVersion: '0.1.0',
+        type: 'condition',
+        ruleset: '2014',
+        name: { en: 'blinded' },
+      },
+      {
+        id: 'srd-2024:spell:fireball',
+        packId: 'srd-2024',
+        packVersion: '0.1.0',
+        type: 'spell',
+        ruleset: '2024',
+        name: { en: 'fireball' },
+      },
     ]);
     expect(await database.entityIndex.where('packId').equals('srd-2014').count()).toBe(2);
     expect(await database.entityIndex.where('type').equals('spell').count()).toBe(2);

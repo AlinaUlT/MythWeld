@@ -147,3 +147,34 @@ test('CONT-02 a version 2 database keeps its rows when it upgrades to version 3'
   );
   expect(kept).toEqual([{ id: 'kept', name: 'Kept' }]);
 });
+
+/** The number of rows of `entityIndex` per pack, read without Dexie. */
+function countIndexRows() {
+  return new Promise<Record<string, number>>((resolve, reject) => {
+    const request = indexedDB.open('grimoire');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const opened = request.result;
+      const all = opened.transaction('entityIndex').objectStore('entityIndex').getAll();
+      all.onerror = () => reject(all.error);
+      all.onsuccess = () => {
+        const counts: Record<string, number> = {};
+        for (const row of all.result as { packId: string }[]) {
+          counts[row.packId] = (counts[row.packId] ?? 0) + 1;
+        }
+        opened.close();
+        resolve(counts);
+      };
+    };
+  });
+}
+
+// SHEET-08 §7's counts: 86 entries in srd-2014, 78 in srd-2024.
+test('CONT-41 the app writes the search index rows of both SRD packs at start', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await expect
+    .poll(() => page.evaluate(countIndexRows))
+    .toEqual({ 'srd-2014': 86, 'srd-2024': 78 });
+});

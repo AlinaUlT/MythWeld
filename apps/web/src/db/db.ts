@@ -6,7 +6,7 @@
 // CONT-02: version 3 brings in the two tables phase 3 stores into (SPEC §11, ADR 014 item 13):
 // `bookmarks` and `entityIndex`. Later phase 3 rows add fields to their rows, never a version; the
 // indexes below are fixed here because an index too can only be added by a version.
-import type { StoredObject } from '@grimoire/schema';
+import type { L10n, StoredObject } from '@grimoire/schema';
 import Dexie, { type EntityTable } from 'dexie';
 
 // The IndexedDB name. Saved data lives under it, so it never changes, even if the app is renamed.
@@ -83,7 +83,13 @@ export interface BookmarkRow {
 export interface EntityIndexRow {
   id: string;
   packId: string;
+  /** The pack's version when the row was written; a pack at another version is rebuilt (CONT-41). */
+  packVersion: string;
   type: string;
+  ruleset: string;
+  key?: string;
+  name: L10n;
+  aliases?: L10n[];
 }
 
 export class GrimoireDb extends Dexie {
