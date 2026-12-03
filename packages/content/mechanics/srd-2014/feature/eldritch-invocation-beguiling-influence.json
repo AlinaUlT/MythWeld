@@ -1,0 +1,11 @@
+{
+  "grants": [
+    {
+      "id": "skills",
+      "kind": "proficiency",
+      "category": "skill",
+      "fixed": ["deception", "persuasion"],
+      "level": 1
+    }
+  ]
+}

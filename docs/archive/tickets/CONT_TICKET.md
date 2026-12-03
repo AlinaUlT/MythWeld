@@ -3132,3 +3132,95 @@ Read from 5e-database `e6edf9a`, the import in `packages/content/.source`:
 - Scholar offers every proficient skill, not only the six the SRD names: a choice's `from` is a list or a filter, not both (new row CONT-85).
 
 **Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
+
+---
+
+### CONT-32 The Warlock's levels 1 to 5 have mechanics in both SRDs
+
+**Hat:** The Warlock's features of levels 1 to 5 carry the effects and grants their words give, where the engine has a path for them
+**Depends on:** CONT-16 (the merge), ENG-29 (resources), ENG-32 and ENG-57 (spell grants)
+**Size:** M
+**Screen:** No
+**SPEC:** §6.8 (mechanics), §5.5 (grants); ADR 002, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/<pack>/feature/<slug>.json` — two new files for each pack (§3).
+- `packages/content/test/engine-cont-32.test.ts` — new: the real built features, computed.
+
+#### 2. What is missing now
+
+Measured on `68cb1a0`: every Warlock feature of both builds has `meta.manual: true`. A character with Pact of the Chain has no always-prepared spell; Magical Cunning has no `resources.magicalCunning.max`.
+
+#### 3. What it should look like when done
+
+1. **Beguiling Influence** (SRD 5.1 `eldritch-invocation-beguiling-influence`): a `skill` proficiency grant of level 1, fixed Deception and Persuasion. At proficiency +2 each total is 2 more than without it.
+2. **Pact of the Chain** (SRD 5.1 `pact-of-the-chain`): a `spell` grant, fixed `find-familiar`, always prepared.
+3. **Magical Cunning** (SRD 5.2.1 `warlock-magical-cunning`): the resource `magicalCunning`, 1 use, back on a long rest only. A short rest gives back nothing.
+4. **Fiend Spells** (SRD 5.2.1 `fiend-patron-fiend-spells`): two `spell` grants, always prepared: at level 3 Burning Hands, Command, Scorching Ray, Suggestion; at level 5 Fireball, Stinking Cloud. A Warlock with no subclass has none.
+5. `buildEntities` gives 0 problems for both rulesets, and these 2 + 2 features are mechanized.
+6. The quality gate is green.
+
+#### 4. How to do it
+
+1. Write the four files; each holds only `grants`.
+2. The test builds both rulesets, opens the packs, and computes a Warlock at levels 1 to 5. A feature no grant of the class gives yet (invocations, the pact boon) is given by hand through the character's `feats` list.
+
+Technical choices (ADR 002):
+- **Only what the engine can run is written.** A feature whose words need a path the engine has none for stays text (§9, §11), as CONT-24 did with Divine Order.
+- **Magical Cunning is the use only.** The slots it gives back are Pact Magic's, a class field (CONT-08).
+- **SRD 5.2.1's invocations have no entity in the import** (the feature is one text), so SRD 5.2.1 has no invocation file to write.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. The built-in packs are still the mini-packs until CONT-61.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-32.test.ts` — 6: Beguiling Influence's two skills with the part that gave them and +2 on each total; Pact of the Chain's spell with and without the feature; Magical Cunning at levels 1 to 5, a short rest refused as unchanged, a long rest giving it back; Fiend Spells at levels 2, 3, 5 and with no subclass; both lists of mechanized ids.
+- Mutations: with the Fiend Spells and Pact of the Chain files removed 4 of 6 fail.
+- Control numbers from the SRD text (§8) and the class table's proficiency bonus (+2 at levels 1 to 4).
+
+#### 8. Checked against the source
+
+Read from the import of 5e-database `e6edf9a` (`packages/content/.source`):
+- SRD 5.1 Beguiling Influence: "You gain proficiency in the Deception and Persuasion skills."
+- SRD 5.1 Pact of the Chain: "You learn the find familiar spell and can cast it as a ritual. The spell doesn't count against your number of spells known."
+- SRD 5.2.1 Magical Cunning: "regain expended Pact Magic spell slots but no more than a number equal to half your maximum (round up). Once you use this feature, you can't do so again until you finish a Long Rest."
+- SRD 5.2.1 Fiend Spells table: level 3 Burning Hands, Command, Scorching Ray, Suggestion; level 5 Fireball, Stinking Cloud; "you thereafter always have the listed spells prepared."
+- SRD 5.1 Agonizing Blast: "add your Charisma modifier to the damage it deals on a hit" (Eldritch Blast only). `damage.spell.bonus` (ENG-55) adds to every spell, so it would be wrong here; no file written.
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Agonizing Blast (SRD 5.1 Eldritch Blast; SRD 5.2.1 a chosen cantrip): a bonus to one spell's damage needs a narrower target (CONT-86).
+- The spells cast at will and the ones cast once with a Pact slot: Armor of Shadows, Beast Speech, Eldritch Sight, Fiendish Vigor, Mask of Many Faces, Misty Visions, Thief of Five Fates, Mire the Mind, Sign of Ill Omen (CONT-87).
+- The choice of invocations with the class table's count (CONT-88).
+- Pact pieces with no path: Pact of the Blade (a weapon made on demand), Pact of the Tome (three cantrips from any list), Thirsting Blade (a second attack), Devil's Sight, Dark One's Blessing (temporary hit points on a kill), Eldritch Spear and Repelling Blast (a spell's range and push).
+- Pact Magic's slots and the cantrips and spells known: the class's own fields (CONT-08). Levels 6 to 20.
+
+#### 10. Rake check
+
+- **Golden tests are the truth:** no golden value changed.
+- **Only open content:** the files hold grants, never the SRD's words.
+- **Missing is not broken:** a Warlock with no picks has no warning from these files.
+- **The core names no game:** nothing in `engine` or `schema` changed.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 610 files, no fixes; `pnpm typecheck` clean; `pnpm test` 183 files, 2231 passed, 0 failed, 33.6 s (6 new, after the rebase over other rows). No `pnpm e2e`: `apps/web` is not touched.
+
+**Differences from §3:** none. The row's note said Agonizing Blast would get "a narrower target or a condition for `when`". Neither exists, and adding one is engine work outside this row's hat, so it is a new row (CONT-86) and the file is not written.
+
+**Found, not fixed:**
+- Agonizing Blast, Elemental Affinity, Empowered Evocation and Potent Spellcasting each add to the damage of some spells only; `damage.spell.bonus` adds to all (CONT-86).
+- A spell a grant gives is either cast with a slot or through its own uses; there is no "at will", and no "once, with a Pact slot" (CONT-87).
+- Invocations are plain features no grant offers; the class table's invocation count has no consumer (CONT-88).
+
+**Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.

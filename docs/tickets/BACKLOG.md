@@ -364,7 +364,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-29 | The Ranger's levels 1 to 5 have mechanics in both SRDs | M | 🔲 |
 | CONT-30 | The Rogue's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
 | CONT-31 | The Sorcerer's levels 1 to 5 have mechanics in both SRDs | M | 🔲 |
-| CONT-32 | The Warlock's levels 1 to 5 have mechanics in both SRDs | M | 🔲 |
+| CONT-32 | The Warlock's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-33 | The Wizard's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-34 | The 2014 races have mechanics | S | 🔲 |
 | CONT-35 | The 2024 species have mechanics | S | 🔲 |
@@ -418,6 +418,9 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-83 | A spell list picked at each long rest is a choice a pack can say (SRD 5.2.1's Circle of the Land Spells) | M | 🔲 |
 | CONT-84 | A language the source lists no entry for has a place in the pack (SRD 5.1's Druidic) | S | 🔲 |
 | CONT-85 | A choice can name its list and still keep only what the character is proficient with (SRD 5.2.1's Scholar) | S | 🔲 |
+| CONT-86 | A bonus to damage can be limited to one spell, a school or a damage type | M | 🔲 |
+| CONT-87 | A spell a feature gives can be cast at will, or once with a Pact slot | M | 🔲 |
+| CONT-88 | Eldritch Invocations are a choice with the class table's count | M | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
@@ -431,8 +434,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-30** — ENG-16: the mastery choice's filter "with which you have proficiency".
 - **CONT-31** — the sorcery points are a tracked resource (SPEC §6.8 item 2); the row's §8 reads
   what each SRD gives at levels 1 to 5.
-- **CONT-32** — ENG-55: Agonizing Blast adds to one cantrip's damage (2014 Eldritch Blast; 2024 a
-  chosen one); the mechanics add a narrower target or a condition for `when`.
 - **CONT-34** — the races and their subraces. ENG-57: SRD 5.1 Infernal Legacy casts spells with no
   slot: one `spell` grant per spell, each with its `atLevel`, `uses` and `key`.
 - **CONT-35** — ENG-57: Elven Lineage, Fiendish Legacy, Gnomish Lineage (one `spell` grant per
@@ -552,6 +553,20 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     filter, never both, so the file uses the filter `{ type: skill, proficient: true }` and offers
     every skill the character is proficient with, Stealth too. The row lets a choice keep a named
     list down to what the character is proficient with, and narrows Scholar's file to the six.
+  - **CONT-86** — found by CONT-32: Agonizing Blast adds Charisma to Eldritch Blast's damage (SRD 5.1)
+    or to one chosen cantrip (SRD 5.2.1); Elemental Affinity (a damage type), Empowered Evocation (a
+    school) and both Potent Spellcastings (a class's cantrips) are the same shape. ENG-55's
+    `damage.spell.bonus` adds to every spell, so no file uses it. The row adds a narrower target
+    (a spell id, a school or a type) in `spell-dice.ts`, and writes those features.
+  - **CONT-87** — found by CONT-32: SRD 5.1's invocations cast Armor of Shadows, Beast Speech, Eldritch
+    Sight, Fiendish Vigor, Mask of Many Faces and Misty Visions at will, and Thief of Five Fates, Mire
+    the Mind and Sign of Ill Omen once a long rest with a Pact slot. A spell grant is cast with a slot
+    or through its own uses (ENG-57); neither is "at will" or "once, spending a slot". The row adds
+    both and writes the files.
+  - **CONT-88** — found by CONT-32: SRD 5.1's invocations are features nothing offers, and the class
+    table's invocation count (2 at level 2, 3 at level 5) has no consumer; SRD 5.2.1's import has no
+    invocation entities at all. The row decides how a pack lists a pick of features by a tag, and
+    reads the count from the table.
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where

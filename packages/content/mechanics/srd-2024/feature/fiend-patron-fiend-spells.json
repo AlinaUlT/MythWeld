@@ -1,0 +1,23 @@
+{
+  "grants": [
+    {
+      "id": "spells-3",
+      "kind": "spell",
+      "atLevel": 3,
+      "fixed": [
+        "srd-2024:spell/burning-hands",
+        "srd-2024:spell/command",
+        "srd-2024:spell/scorching-ray",
+        "srd-2024:spell/suggestion"
+      ],
+      "alwaysPrepared": true
+    },
+    {
+      "id": "spells-5",
+      "kind": "spell",
+      "atLevel": 5,
+      "fixed": ["srd-2024:spell/fireball", "srd-2024:spell/stinking-cloud"],
+      "alwaysPrepared": true
+    }
+  ]
+}

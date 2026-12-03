@@ -1,0 +1,11 @@
+{
+  "grants": [
+    {
+      "id": "uses",
+      "kind": "resource",
+      "key": "magicalCunning",
+      "label": { "en": "Magical Cunning" },
+      "uses": { "max": "1", "recovery": [{ "on": "long", "amount": "all" }] }
+    }
+  ]
+}

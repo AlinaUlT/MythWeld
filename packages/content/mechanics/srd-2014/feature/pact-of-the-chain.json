@@ -1,0 +1,10 @@
+{
+  "grants": [
+    {
+      "id": "find-familiar",
+      "kind": "spell",
+      "fixed": ["srd-2014:spell/find-familiar"],
+      "alwaysPrepared": true
+    }
+  ]
+}
