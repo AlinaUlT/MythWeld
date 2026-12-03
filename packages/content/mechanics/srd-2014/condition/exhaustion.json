@@ -1,0 +1,56 @@
+{
+  "maxLevel": 6,
+  "recovery": [
+    {
+      "on": "long",
+      "amount": "1"
+    },
+    {
+      "on": "revive",
+      "amount": "1"
+    }
+  ],
+  "effects": [
+    {
+      "id": "level-1-checks",
+      "target": "roll.check.all",
+      "op": "disadvantage",
+      "value": true
+    },
+    {
+      "id": "level-2-speed",
+      "target": "speed.all.mul",
+      "op": "mul",
+      "value": 0.5,
+      "when": "@conditions.exhaustion.level >= 2"
+    },
+    {
+      "id": "level-3-attacks",
+      "target": "roll.attack.all",
+      "op": "disadvantage",
+      "value": true,
+      "when": "@conditions.exhaustion.level >= 3"
+    },
+    {
+      "id": "level-3-saves",
+      "target": "roll.save.all",
+      "op": "disadvantage",
+      "value": true,
+      "when": "@conditions.exhaustion.level >= 3"
+    },
+    {
+      "id": "level-4-hit-points",
+      "target": "hp.max.mul",
+      "op": "mul",
+      "value": 0.5,
+      "when": "@conditions.exhaustion.level >= 4"
+    },
+    {
+      "id": "level-5-speed",
+      "target": "speed.all.mul",
+      "op": "mul",
+      "value": 0,
+      "when": "@conditions.exhaustion.level >= 5"
+    }
+  ]
+}

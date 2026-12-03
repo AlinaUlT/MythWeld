@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "initiative",
+      "target": "roll.init",
+      "op": "disadvantage",
+      "value": true
+    }
+  ]
+}

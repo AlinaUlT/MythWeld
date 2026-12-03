@@ -1,0 +1,101 @@
+{
+  "grants": [
+    {
+      "id": "incapacitated",
+      "kind": "entity",
+      "fixed": ["srd-2024:condition/incapacitated"]
+    }
+  ],
+  "effects": [
+    {
+      "id": "speed",
+      "target": "speed.all.mul",
+      "op": "mul",
+      "value": 0
+    },
+    {
+      "id": "resist-acid",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "acid"
+    },
+    {
+      "id": "resist-bludgeoning",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "bludgeoning"
+    },
+    {
+      "id": "resist-cold",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "cold"
+    },
+    {
+      "id": "resist-fire",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "fire"
+    },
+    {
+      "id": "resist-force",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "force"
+    },
+    {
+      "id": "resist-lightning",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "lightning"
+    },
+    {
+      "id": "resist-necrotic",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "necrotic"
+    },
+    {
+      "id": "resist-piercing",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "piercing"
+    },
+    {
+      "id": "resist-poison",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "poison"
+    },
+    {
+      "id": "resist-psychic",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "psychic"
+    },
+    {
+      "id": "resist-radiant",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "radiant"
+    },
+    {
+      "id": "resist-slashing",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "slashing"
+    },
+    {
+      "id": "resist-thunder",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "thunder"
+    },
+    {
+      "id": "poisoned-immunity",
+      "target": "defenses.conditionImmune",
+      "op": "append",
+      "value": "poisoned"
+    }
+  ]
+}

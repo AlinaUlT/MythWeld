@@ -1,0 +1,27 @@
+{
+  "maxLevel": 6,
+  "recovery": [
+    {
+      "on": "long",
+      "amount": "1"
+    },
+    {
+      "on": "revive",
+      "amount": "1"
+    }
+  ],
+  "effects": [
+    {
+      "id": "d20-tests",
+      "target": "d20.all.bonus",
+      "op": "add",
+      "value": "-2 * @conditions.exhaustion.level"
+    },
+    {
+      "id": "speed",
+      "target": "speed.all.bonus",
+      "op": "add",
+      "value": "-5 * @conditions.exhaustion.level"
+    }
+  ]
+}

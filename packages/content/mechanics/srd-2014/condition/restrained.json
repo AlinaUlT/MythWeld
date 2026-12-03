@@ -1,0 +1,22 @@
+{
+  "effects": [
+    {
+      "id": "speed",
+      "target": "speed.all.mul",
+      "op": "mul",
+      "value": 0
+    },
+    {
+      "id": "attacks",
+      "target": "roll.attack.all",
+      "op": "disadvantage",
+      "value": true
+    },
+    {
+      "id": "dexterity-saves",
+      "target": "roll.save.dex",
+      "op": "disadvantage",
+      "value": true
+    }
+  ]
+}

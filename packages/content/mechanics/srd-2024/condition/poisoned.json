@@ -1,0 +1,16 @@
+{
+  "effects": [
+    {
+      "id": "attacks",
+      "target": "roll.attack.all",
+      "op": "disadvantage",
+      "value": true
+    },
+    {
+      "id": "checks",
+      "target": "roll.check.all",
+      "op": "disadvantage",
+      "value": true
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "effects": [
+    {
+      "id": "speed",
+      "target": "speed.all.mul",
+      "op": "mul",
+      "value": 0
+    },
+    {
+      "id": "attacks",
+      "target": "roll.attack.all",
+      "op": "disadvantage",
+      "value": true,
+      "situational": {
+        "en": "Against any target other than the grappler"
+      }
+    }
+  ]
+}

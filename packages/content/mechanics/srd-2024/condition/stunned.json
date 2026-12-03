@@ -1,0 +1,9 @@
+{
+  "grants": [
+    {
+      "id": "incapacitated",
+      "kind": "entity",
+      "fixed": ["srd-2024:condition/incapacitated"]
+    }
+  ]
+}

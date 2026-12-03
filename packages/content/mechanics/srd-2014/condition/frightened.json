@@ -1,0 +1,22 @@
+{
+  "effects": [
+    {
+      "id": "checks",
+      "target": "roll.check.all",
+      "op": "disadvantage",
+      "value": true,
+      "situational": {
+        "en": "While the source of its fear is within line of sight"
+      }
+    },
+    {
+      "id": "attacks",
+      "target": "roll.attack.all",
+      "op": "disadvantage",
+      "value": true,
+      "situational": {
+        "en": "While the source of its fear is within line of sight"
+      }
+    }
+  ]
+}

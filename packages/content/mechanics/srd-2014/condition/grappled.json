@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "speed",
+      "target": "speed.all.mul",
+      "op": "mul",
+      "value": 0
+    }
+  ]
+}

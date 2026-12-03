@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "attacks",
+      "target": "roll.attack.all",
+      "op": "advantage",
+      "value": true
+    }
+  ]
+}

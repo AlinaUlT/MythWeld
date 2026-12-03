@@ -1,0 +1,17 @@
+{
+  "grants": [
+    {
+      "id": "incapacitated",
+      "kind": "entity",
+      "fixed": ["srd-2014:condition/incapacitated"]
+    }
+  ],
+  "effects": [
+    {
+      "id": "speed",
+      "target": "speed.all.mul",
+      "op": "mul",
+      "value": 0
+    }
+  ]
+}

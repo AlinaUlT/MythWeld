@@ -372,7 +372,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-37 | The feats have mechanics | S | ✅ 2026-12-03 |
 | CONT-38 | The spells that give features have mechanics | M | 🔲 |
 | CONT-39 | The magic items with effects have mechanics | M | 🔲 |
-| CONT-40 | The conditions have mechanics | S | 🔲 |
+| CONT-40 | The conditions have mechanics | S | ✅ 2026-12-03 |
 | CONT-41 | The device keeps the search index | S | ✅ 2026-12-03 |
 | CONT-42 | Entry text links a word to its entry or rule | M | 🔲 |
 | CONT-43 | The Spells topic lists its spells by level with filters | M | ✅ 2026-12-03 |
@@ -444,6 +444,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-109 | A check about one thing can add double the proficiency bonus (Stonecunning, Artificer's Lore) | S | 🔲 |
 | CONT-110 | A feature's extra damage dice have a path: Sneak Attack and Cunning Strike | M | 🔲 |
 | CONT-111 | A proficiency choice can offer a skill or a tool, and SRD 5.1 has Thieves' Cant | S | 🔲 |
+| CONT-112 | Rolls made against a creature and automatic failures have a path (the conditions' attack, critical-hit and save rules) | M | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
@@ -467,8 +468,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   magic `shield` has the id `srd-2024:item/shield-magic`, since `shield` is the equipment's. SRD 5.1's
   `hammer-of-thunderbolts` first line has no "(requires attunement)" while its text speaks of being
   attuned: check SRD 5.1's own text and fix its attunement.
-- **CONT-40** — golden D's exhaustion (SPEC §6.7) is the reference for how a condition's effects are
-  written; the row's §8 lists each condition of each SRD.
 - **CONT-42** — ADR 013 item 18: a word whose entry or rule exists is a link ("concentration" in a
   spell opens the Concentration rule); a word with no target stays plain; the link plugin of SPEC
   §4.2 reads `{@…}`.
@@ -664,6 +663,11 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     skills only. SRD 5.1 has no Thieves' Cant language (SRD 5.2.1 does, as `thievesCant`), so SRD
     5.1's Thieves' Cant stays manual. The row decides how a choice offers two types, and whether
     SRD 5.1's pack gets the language, after the owner's word on adding it.
+  - **CONT-112** — found by CONT-40: the conditions' words about attack rolls made against the
+    creature (Blinded, Paralyzed, Petrified, Prone, Restrained, Stunned, Unconscious, Invisible),
+    automatic critical hits within 5 feet, automatic failure of Strength and Dexterity saves and
+    of sight or hearing checks have no target, so CONT-40's files leave them as text. The row
+    decides the targets and how the sheet shows them, and adds them to those files.
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where

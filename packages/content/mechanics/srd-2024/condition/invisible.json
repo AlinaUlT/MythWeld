@@ -1,0 +1,19 @@
+{
+  "effects": [
+    {
+      "id": "initiative",
+      "target": "roll.init",
+      "op": "advantage",
+      "value": true
+    },
+    {
+      "id": "attacks",
+      "target": "roll.attack.all",
+      "op": "advantage",
+      "value": true,
+      "situational": {
+        "en": "Against a creature that cannot see you"
+      }
+    }
+  ]
+}

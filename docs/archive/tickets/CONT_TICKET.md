@@ -4531,3 +4531,98 @@ Nothing to check.
 **Changelog:** nothing; no person can see the change.
 
 ---
+
+---
+
+### CONT-40 The conditions have mechanics
+
+**Hat:** The conditions of both SRDs carry the effects and grants their words give, where the engine has a path for them
+**Depends on:** CONT-16 (the merge), ENG-61 (recovery), ENG-34 (roll modes), SHEET-15 (defenses)
+**Size:** S
+**Screen:** No
+**SPEC:** §6.8 (mechanics), §5.4 (effects), §6.7 golden D; ADR 002, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/srd-2014/condition/<slug>.json` (12 new files) and `packages/content/mechanics/srd-2024/condition/<slug>.json` (13 new files).
+- `packages/content/test/engine-cont-40.test.ts` — new: the real built conditions, computed.
+
+#### 2. What is missing now
+
+Measured on `1128b00` after `pnpm fetch-source`: all 15 conditions of each build carry `meta.manual: true`. A character with Restrained has speed 30 and no disadvantage on anything; Exhaustion has no `maxLevel`, no effect and no recovery, so SRD 5.2.1's golden D numbers exist only in the hand-written mini-pack.
+
+#### 3. What it should look like when done
+
+1. **Exhaustion, SRD 5.2.1** is `maxLevel` 6, recovery of 1 level on a long rest and on a revival, `d20.all.bonus` −2 per level and `speed.all.bonus` −5 per level: golden B at level 2 has speed 20 and every d20 test −4 (golden D).
+2. **Exhaustion, SRD 5.1** is the table by level, each level adding to the ones below: 1 disadvantage on ability checks; 2 speed halved; 3 disadvantage on attack rolls and saving throws; 4 hit point maximum halved; 5 speed 0. Golden A: speed 25 → 12 at level 2, hit points 12 → 6 at level 4, speed 0 at level 5.
+3. **Disadvantage on attack rolls:** Blinded, Poisoned, Prone, Restrained (both). **On ability checks:** Poisoned. **On Dexterity saves:** Restrained.
+4. **Speed 0:** Grappled, Restrained, Paralyzed, Petrified, Unconscious (both); SRD 5.1 Stunned too ("can't move").
+5. **Incapacitated is given by** Paralyzed, Petrified, Stunned, Unconscious (both); SRD 5.2.1 Unconscious also gives Prone.
+6. **Petrified** has resistance to all 13 damage types (both); SRD 5.1 is immune to poison damage; SRD 5.2.1 is immune to the Poisoned condition.
+7. **Invisible:** advantage on attack rolls (SRD 5.1); advantage on initiative (SRD 5.2.1), with advantage on attacks behind a hint. **Incapacitated** (SRD 5.2.1): disadvantage on initiative.
+8. **Frightened** (both) and SRD 5.2.1 **Grappled's** attack disadvantage are hints (`situational`): the roll stays normal until the person applies them.
+9. Charmed and Deafened (both) and SRD 5.1's Incapacitated stay text; `buildEntities` gives 0 problems for both rulesets.
+10. The quality gate is green.
+
+#### 4. How to do it
+
+1. Write the 25 files; a file holds `effects`, `grants`, and for Exhaustion `maxLevel` and `recovery`.
+2. The test builds both rulesets and computes golden A (2014) and golden B (2024) with the condition stored.
+
+Technical choices (ADR 002):
+- **Only what the engine can run is written** (as CONT-24 and CONT-32 did). A condition's words about attacks made *against* the creature, automatic failures and automatic critical hits have no path (§9).
+- **SRD 5.1's "can't move" is speed 0** for Paralyzed, Petrified, Stunned and Unconscious; SRD 5.2.1 says "Speed 0" itself. Stunned of SRD 5.2.1 says neither, so it has none.
+- **SRD 5.1's "falls prone" (Unconscious) is not a grant:** it is an event in that text, while SRD 5.2.1 says the creature has the Prone condition.
+- **All 13 damage types are written one by one** for Petrified, because an effect appends one key.
+- **Exhaustion's effects are the hand-written mini-pack's** (SRD 5.2.1) so the built pack and the mini-pack agree until CONT-61 swaps them.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. The built-in packs are still the mini-packs until CONT-61.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-40.test.ts` — 27: the build (no problem; exactly these 12 + 13 mechanized; the rest manual); Exhaustion of both editions level by level; each rule of §3 once per ruleset with its negative; the three differences between the editions.
+- Mutation: with Restrained, Petrified and Exhaustion (SRD 5.1) and Unconscious (SRD 5.2.1) removed, 15 fail.
+- Control numbers worked out by hand: golden B speed 30 − 5 × 2 = 20, d20 −2 × 2 = −4; golden A speed 25 × ½ = 12.5, rounded down to 12; hit points 12 × ½ = 6.
+
+#### 8. Checked against the source
+
+Read from 5e-database `e6edf9a` (`packages/content/.source`), `5e-SRD-Conditions.json` of both rulesets:
+- SRD 5.1 Exhaustion: the six-level table; "A creature suffers the effect of its current level of exhaustion as well as all lower levels"; "Finishing a long rest reduces a creature's exhaustion level by 1".
+- SRD 5.2.1 Exhaustion: "reduced by 2 times your Exhaustion level", "Speed is reduced by ... 5 times", "Finishing a Long Rest removes 1 of your Exhaustion levels", "You die if your Exhaustion level is 6".
+- SRD 5.1: Blinded, Poisoned, Prone and Restrained, "disadvantage on attack rolls"; Poisoned "and ability checks"; Restrained "disadvantage on Dexterity saving throws"; Invisible "the creature's attack rolls have advantage"; Petrified "resistance to all damage", "immune to poison and disease".
+- SRD 5.2.1: "Speed 0. Your Speed is 0 and can't increase" (Grappled, Paralyzed, Petrified, Restrained, Unconscious); Petrified "Immunity to the Poisoned condition"; Unconscious "You have the Incapacitated and Prone conditions"; Incapacitated "Disadvantage on the roll" (initiative); Invisible "Advantage on the roll", and its attack advantage is lost against a creature that can see you.
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Attack rolls made against the creature (advantage, disadvantage, the 5-foot rule), automatic critical hits, automatic failure of Strength and Dexterity saves and of sight or hearing checks: no engine path (new row CONT-112).
+- Charmed, Deafened, SRD 5.1's Incapacitated: only what the creature can or cannot do, or an effect on others. Prone's crawling and standing up, Grappled's dragging: movement rules, no path.
+- Immunity to disease (SRD 5.1 Petrified): the diseases have no entity.
+- Where the conditions are applied from (spells, monsters): their own rows. Swapping the mini-pack's Exhaustion for the built one: CONT-61.
+
+#### 10. Rake check
+
+- **Golden tests are the truth:** no golden file or value changed; golden D's 20 and −4 are read as the check.
+- **Everything is data:** 25 JSON files and a test; no engine code.
+- **Missing is not broken:** a condition with an unmade rule is text with no warning.
+- **Only open content:** the files hold effects and grants, never the SRD's words.
+- **Formulas never run code:** the level reads are `@conditions.exhaustion.level >= N`.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 803 files, no fixes; `pnpm typecheck` clean; `pnpm test` 197 files, 2477 passed, 0 failed, 46.7 s (27 new). No `pnpm e2e`: `apps/web` is not touched.
+
+**Differences from §3:** none.
+
+**Found, not fixed:**
+- Effects on attacks made against the creature, automatic critical hits and automatic failures have no path (new row CONT-112).
+
+**Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
