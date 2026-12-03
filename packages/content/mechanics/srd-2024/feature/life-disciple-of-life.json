@@ -1,0 +1,6 @@
+{
+  "effects": [
+    { "id": "healing", "target": "healing.slot.bonus", "op": "add", "value": 2 },
+    { "id": "healing-per-level", "target": "healing.slot.bonusPerLevel", "op": "add", "value": 1 }
+  ]
+}

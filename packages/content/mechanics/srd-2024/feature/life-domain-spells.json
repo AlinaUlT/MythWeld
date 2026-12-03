@@ -1,0 +1,23 @@
+{
+  "grants": [
+    {
+      "id": "spells-3",
+      "kind": "spell",
+      "atLevel": 3,
+      "fixed": [
+        "srd-2024:spell/aid",
+        "srd-2024:spell/bless",
+        "srd-2024:spell/cure-wounds",
+        "srd-2024:spell/lesser-restoration"
+      ],
+      "alwaysPrepared": true
+    },
+    {
+      "id": "spells-5",
+      "kind": "spell",
+      "atLevel": 5,
+      "fixed": ["srd-2024:spell/mass-healing-word", "srd-2024:spell/revivify"],
+      "alwaysPrepared": true
+    }
+  ]
+}

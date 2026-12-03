@@ -1,0 +1,3 @@
+{
+  "grants": [{ "id": "armor", "kind": "proficiency", "category": "armor", "fixed": ["heavy"] }]
+}

@@ -356,7 +356,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-21 | The import's entry counts match the sources | S | 🔲 |
 | CONT-22 | The Barbarian's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
 | CONT-23 | The Bard's levels 1 to 5 have mechanics in both SRDs | M | 🔲 |
-| CONT-24 | The Cleric's levels 1 to 5 have mechanics in both SRDs | M | 🔲 |
+| CONT-24 | The Cleric's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-25 | The Druid's levels 1 to 5 have mechanics in both SRDs | M | 🔲 |
 | CONT-26 | The Fighter's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
 | CONT-27 | The Monk's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
@@ -409,6 +409,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-74 | The cast panel casts a granted spell with its grant's stat | S | ✅ 2026-12-02 |
 | CONT-75 | The rogue's martial weapons follow SRD 5.2.1's text | S | ✅ 2026-12-03 |
 | CONT-76 | A spell that raises the hit point maximum changes the character's maximum | S | 🔲 |
+| CONT-77 | A choice between two bundles of features has a place in a pack (SRD 5.2.1's Divine Order) | M | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
@@ -416,8 +417,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-22** — ENG-16: the mastery choice's filter "Melee weapons" (the field CONT-05 made).
 - **CONT-23** — ENG-13: 2014 Jack of All Trades is half the proficiency bonus on every ability
   check, and `skills.<key>.prof` 0.5 rounds down; the mechanics add what they need.
-- **CONT-24** — ENG-60: Disciple of Life is two effects in each SRD (SRD 5.1 `healing.spell.bonus` 2
-  and `healing.spell.bonusPerLevel` 1; SRD 5.2.1 the same on `healing.slot.*`).
 - **CONT-25** — Wild Shape is a tracked use (SPEC §6.8 item 2); the row's §8 reads what each SRD
   gives at levels 1 to 5.
 - **CONT-26** — golden B and B4's hand-written fixtures (ENG-10) are the reference for its entries.
@@ -511,6 +510,13 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     and a way for it to end, which is a stored-shape change (SPEC §5.8, a migration) and a rest or
     a duration that takes it away. The dice are CONT-65's; this row is the action and the stored
     amount.
+  - **CONT-77** — found by CONT-24: SRD 5.2.1's Divine Order (Cleric level 1) is a choice between
+    two bundles, Protector (martial weapons, training with heavy armor) and Thaumaturge (one more
+    cantrip, and Wisdom's modifier, minimum 1, as a bonus to Arcana and Religion checks). The import
+    has no entity for either option, a mechanics file cannot add one (CONT-16), and no effect reads
+    a choice. The row decides how a pack says "one of these bundles" (an entity per option, or an
+    effect with a condition on a choice) and then writes Divine Order. SRD 5.2.1's other
+    two-bundle choices (the Druid's Primal Order) wait for it.
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where

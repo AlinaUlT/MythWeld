@@ -1,0 +1,11 @@
+{
+  "grants": [
+    {
+      "id": "uses",
+      "kind": "resource",
+      "key": "channelDivinity",
+      "label": { "en": "Channel Divinity" },
+      "uses": { "max": "1", "recovery": [{ "on": "short", "amount": "all" }] }
+    }
+  ]
+}

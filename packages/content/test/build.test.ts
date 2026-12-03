@@ -213,9 +213,9 @@ describe('CONT-16 the build of one ruleset', () => {
   mkdirSync(join(root, 'srd-2014', 'feat'), { recursive: true });
   writeFileSync(join(root, 'srd-2014', 'feat', 'no-such-feat.json'), '{}');
 
-  it.each(RULESETS)('has no mechanics yet in the repository: all of %s is manual', (ruleset) => {
+  it.each(RULESETS)('has no mechanics in an empty folder: all of %s is manual', (ruleset) => {
     expect(MECHANICS_DIR.endsWith('packages/content/mechanics')).toBe(true);
-    const result = buildEntities(ruleset);
+    const result = buildEntities(ruleset, { mechanicsDir: join(root, 'none') });
     const expected = runImport({
       ruleset,
       importers,

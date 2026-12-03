@@ -1,0 +1,6 @@
+{
+  "effects": [
+    { "id": "healing", "target": "healing.spell.bonus", "op": "add", "value": 2 },
+    { "id": "healing-per-level", "target": "healing.spell.bonusPerLevel", "op": "add", "value": 1 }
+  ]
+}

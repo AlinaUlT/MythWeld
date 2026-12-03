@@ -2544,3 +2544,104 @@ the unchanged hash shows.
 **Found, not fixed:** nothing.
 
 **Changelog:** nothing; no person can see the change.
+
+
+---
+
+### CONT-24 The Cleric's levels 1 to 5 have mechanics in both SRDs
+
+**Hat:** The Cleric's features of levels 1 to 5 get hand-written mechanics in both SRDs
+**Depends on:** CONT-16 (the merge), ENG-60 (the healing bonus paths), CONT-08 (the imported class and features)
+**Size:** M
+**Screen:** No
+**SPEC:** §6.8 (mechanics), §5.3 (`UsesDef`), §5.4 (effects), §5.5 (grants); ADR 002, ADR 003
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/content/mechanics/srd-2014/feature/*.json` (5 new) and `packages/content/mechanics/srd-2024/feature/*.json` (4 new): the first real mechanics files.
+- `packages/content/test/engine-cont-24.test.ts` — new.
+- `packages/content/test/build.test.ts` — one test changed: it read the repository's mechanics folder and said it was empty; it now reads an empty folder of its own (`mechanicsDir`), because the repository's folder is no longer empty.
+
+#### 2. What is missing now
+
+Measured on `4e89430`: `packages/content/mechanics/` does not exist. The built entities of both rulesets are all `meta.manual: true`. Golden A (a Life cleric 1, SRD 5.1) has `healing.spell.bonus` 0 until a test writes Disciple of Life's effects by hand (ENG-60's test does). A cleric of either SRD has no Channel Divinity resource in the import.
+
+#### 3. What it should look like when done
+
+1. `buildEntities('2014')` and `buildEntities('2024')` give 0 problems, and `mechanized` is exactly the nine entities of §4.
+2. SRD 5.1 Disciple of Life (level 1): `healing.spell.bonus` 2 and `healing.spell.bonusPerLevel` 1, each with its effect in the breakdown; the `slot` pair stays 0.
+3. SRD 5.2.1 Disciple of Life (Life Domain, level 3): `healing.slot.bonus` 2 and `healing.slot.bonusPerLevel` 1; the `spell` pair stays 0; nothing at level 2 or without the subclass.
+4. SRD 5.1 Bonus Proficiency gives `armor heavy` with the part `srd-2014:feature/bonus-proficiency#armor`.
+5. Channel Divinity is a resource, key `channelDivinity`: SRD 5.1 max 1 at levels 2 to 5 (none at 1), all back on a short rest; SRD 5.2.1 max 2 at levels 2 to 5, one back on a short rest, all on a long rest. A short rest on 5.2.1 with 2 spent leaves 1 spent; on 5.1 with 1 spent leaves 0.
+6. SRD 5.2.1 Life Domain Spells: Aid, Bless, Cure Wounds, Lesser Restoration always prepared from level 3, and Mass Healing Word, Revivify from level 5; none at level 2.
+7. Turn Undead and Preserve Life (5.1) and Preserve Life (5.2.1) have `activation: action`.
+
+#### 4. How to do it
+
+Files, one per entity, named by the id's slug (CONT-16):
+- 2014: `bonus-proficiency` (a `proficiency` grant, `armor`, `heavy`), `disciple-of-life` (two `add` effects), `channel-divinity-1-rest` (a `resource` grant, max `1`, recovery `short` all), `channel-divinity-turn-undead` and `channel-divinity-preserve-life` (`activation`).
+- 2024: `cleric-channel-divinity` (a `resource` grant, max `2`, recovery `short` 1 and `long` all), `life-disciple-of-life` (two `add` effects on `healing.slot.*`), `life-domain-spells` (two `spell` grants with `alwaysPrepared`, at class levels 3 and 5), `life-preserve-life` (`activation`).
+The test builds both rulesets with `buildEntities`, opens the pack as the app does, and runs golden A (a Life cleric) and golden B's person as a Life Domain cleric at levels 1 to 5.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. The built packs (CONT-61) carry these files.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-24.test.ts` — 9: SRD 5.1 (the two healing pairs at levels 1 and 5 with their breakdown parts; heavy armor with its part; Channel Divinity max at levels 1 to 5 and a short rest; the actions; the exact list of mechanized features) and SRD 5.2.1 (the healing pair at 3 and 5, none at 2 or without the subclass; the always-prepared spells at 2, 3 and 5; Channel Divinity max at 1 to 5, a short and a long rest; the action and the exact list).
+- `packages/content/test/build.test.ts` — the "no mechanics" test reads an empty folder.
+- Control numbers from: SRD 5.1 and SRD 5.2.1 as §8 reads them (no value comes from a run).
+
+#### 8. Checked against the source
+
+Sources: 5e-bits/5e-srd-api at `e6edf9a` (`5e-SRD-Features.json`, `5e-SRD-Levels.json`, both rulesets), read 2026-12-03.
+- **SRD 5.1 Disciple of Life:** "Whenever you use a spell of 1st level or higher to restore hit points to a creature, the creature regains additional hit points equal to 2 + the spell's level." Any cast, so `healing.spell.*` (ENG-60).
+- **SRD 5.2.1 Disciple of Life:** "When a spell you cast with a spell slot restores Hit Points ... equal to 2 plus the spell slot's level." A slot cast, so `healing.slot.*`.
+- **SRD 5.1 Bonus Proficiency (Life):** "you gain proficiency with heavy armor."
+- **SRD 5.1 Channel Divinity:** "You must then finish a short or long rest to use your Channel Divinity again"; `channel_divinity_charges` is 1 at levels 2 to 5 (`5e-SRD-Levels.json`), 2 at level 6.
+- **SRD 5.2.1 Channel Divinity:** "use this class's Channel Divinity twice. You regain one of its expended uses when you finish a Short Rest, and you regain all expended uses when you finish a Long Rest"; `channel_divinity_charges` is 2 at levels 2 to 5, 3 at level 6.
+- **SRD 5.2.1 Life Domain Spells table:** level 3 Aid, Bless, Cure Wounds, Lesser Restoration; level 5 Mass Healing Word, Revivify. All six exist as imported spells.
+- **SRD 5.1's domain spells** are in the imported subclass already (Bless, Cure Wounds; Lesser Restoration, Spiritual Weapon; Beacon of Hope, Revivify), so no file.
+- **SRD 5.1 Preserve Life, Turn Undead and SRD 5.2.1 Preserve Life** each start "As an action" or "As a Magic action"; a Magic action is an action.
+- No `[ПРОВЕРИТЬ]` is involved.
+
+#### 9. Not in this ticket
+
+- Divine Order (SRD 5.2.1, level 1): see §11, "Found, not fixed".
+- Turn Undead's, Divine Spark's, Sear Undead's and Destroy Undead's numbers, Preserve Life's pool of 5 × level: no target holds them; they stay text with `meta.manual`.
+- Levels 6 and up (Channel Divinity's second use at 6, Blessed Healer, Supreme Healing): the owner's "Levels 6 to 20" note in `BACKLOG.md`.
+- The cleric's own spellcasting, saves, proficiencies and Ability Score Improvement grants: the import wrote them (`classes.ts`).
+- The check that every feature of levels 1 to 5 is mechanized or marked: CONT-60.
+
+#### 10. Rake check
+
+- **Golden tests are the truth:** no golden value changes; the files hold SRD numbers only.
+- **Everything is data:** the files are JSON; no stat or skill is named in code.
+- **Manual overrides win / breakdown:** the effects are ordinary `add` effects, each shown in the breakdown with its part.
+- **Missing is not broken:** a feature without a file stays `meta.manual`.
+- **Only open content:** the files hold numbers and ids, no SRD sentence.
+- **Ids are stable:** each file is named by the imported id; the import owns names and text.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03, on `4aa3a55` (CONT-68) plus this row:** `pnpm lint` 573 files, no fixes; `pnpm typecheck` 6 projects `Done`; `pnpm test` 177 files, 2136 passed, 0 failed, 32.9 s (9 new, in `engine-cont-24.test.ts`), then speed 2 passed; coverage statements 98.98 % (4370/4415), lines 99.79 % (3815/3823). No `pnpm e2e`: `apps/web` is not touched. No golden value moved. Both builds: 0 problems, 5 and 4 entities mechanized.
+
+**Decisions (ADR 002, technical):**
+- Channel Divinity is one resource per SRD with the key `channelDivinity`. Levels 6 and up will raise its maximum in their own rows; the maximum here is the SRD's number for levels 2 to 5, written as `1` and `2`.
+- 2024's recovery is two entries, `short` 1 and `long` all. A long rest fires both events (`REST_EVENTS`), so it ends at 0 spent; the test checks this.
+- The tests build with `buildEntities`, so they read the real files and the real import, not a hand-merged entity.
+
+**Differences from the row:** none. The row says "Disciple of Life is two effects in each SRD"; the rest of §3 is the other features of levels 1 to 5 the SRDs let a number or a use be written for.
+
+**Found, not fixed:**
+- **Divine Order** (SRD 5.2.1 Cleric level 1) is a choice of two outcomes: Protector gives martial weapons and heavy armor training; Thaumaturge gives one more cantrip and a bonus to Arcana and Religion checks of Wisdom modifier, minimum 1. The import has no entity for either option, a mechanics file cannot add an entity (CONT-16), and no grant or effect depends on a choice. It stays text, `meta.manual`. New BACKLOG row CONT-77.
+- The `ability-scores-<level>` grants of the imported class only add +2 or +1 +1; SRD 5.2.1 lets the person take a feat instead. CONT-66's note already gives this to the feats rows; it was not touched here.
+
+**Changelog:** nothing for the changelog; the app uses the mini-packs until CONT-61.
