@@ -1,10 +1,122 @@
-// CONT-03: the Quick rules page's route and frame. It is empty until CONT-53 fills it: the title and the
-// back arrow, nothing else.
+// CONT-03: the Quick rules page's route and frame.
+// CONT-53: the page of ADR 013 item 18, top to bottom: the title, a search field, the topics as cards.
+// A card opens its topic's window (CONT-54, which reads `topic` and `rule` in the address). The
+// search is `q` in the address and lists the rules by name, best match first, instead of the topics.
+import { ChevronRight, Search, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link, useSearchParams } from 'react-router';
+import { installedPacks } from '../content/packs';
+import { SourceBadge } from '../library/SourceBadge';
+import { ruleHits, ruleHref, topicCards, topicHref } from '../quickRules/topics';
 import { Page } from '../shell/Page';
 import { paths } from '../shell/routes';
+import { Part } from '../theme/Part';
 
 export function QuickRulesPage() {
   const { t } = useTranslation('quickRules');
-  return <Page title={t('title')} back={paths.player} />;
+  const [params, setParams] = useSearchParams();
+  const packs = installedPacks().packs;
+  const query = params.get('q') ?? '';
+  const searching = query.trim() !== '';
+  const topics = topicCards(packs);
+  const hits = ruleHits(packs, query);
+
+  /** Changes the search; an empty one leaves the address. */
+  const type = (value: string) =>
+    setParams(
+      (before) => {
+        const next = new URLSearchParams(before);
+        if (value === '') next.delete('q');
+        else next.set('q', value);
+        return next;
+      },
+      { replace: true },
+    );
+
+  return (
+    <Page title={t('title')} back={paths.player}>
+      <div className="px-4 pb-2">
+        <Part as="label" name="field" className="flex h-control items-center gap-2 bg-surface px-3">
+          <Search aria-hidden className="size-[18px] shrink-0 text-muted" />
+          <input
+            type="search"
+            value={query}
+            placeholder={t('search')}
+            aria-label={t('search')}
+            autoComplete="off"
+            onChange={(event) => type(event.target.value)}
+            className="min-w-0 grow bg-transparent text-16 text-text outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:appearance-none"
+          />
+          {searching && (
+            <button
+              type="button"
+              aria-label={t('clearSearch')}
+              onClick={() => type('')}
+              className="flex size-control shrink-0 items-center justify-center text-muted"
+            >
+              <X aria-hidden className="size-[18px]" />
+            </button>
+          )}
+        </Part>
+      </div>
+
+      <div className="flex grow flex-col gap-2 px-4 pb-10">
+        {searching ? (
+          <>
+            <p aria-live="polite" className="text-12 text-muted">
+              {t('count', { count: hits.length })}
+            </p>
+            {hits.length === 0 && (
+              <p className="text-15 text-muted">{t('noResults', { query: query.trim() })}</p>
+            )}
+            <ul aria-label={t('title')} className="flex flex-col gap-2">
+              {hits.map(({ entity, pack, topic }) => (
+                <li key={entity.id}>
+                  <Part
+                    as={Link}
+                    to={ruleHref(topic.key, entity.id)}
+                    name="card"
+                    fill="card"
+                    data-rule={entity.id}
+                    className="flex min-h-control items-center gap-3 px-3.5 py-3"
+                  >
+                    <span className="flex min-w-0 grow flex-col gap-0.5">
+                      <span className="flex items-center gap-2">
+                        <b className="truncate text-16 font-bold">{entity.name.en}</b>
+                        <SourceBadge pack={pack} />
+                      </span>
+                      <span className="text-13 text-muted">
+                        {t('inTopic', { topic: topic.name })}
+                      </span>
+                    </span>
+                    <ChevronRight aria-hidden className="size-[18px] shrink-0 text-muted" />
+                  </Part>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : topics.length === 0 ? (
+          <p className="text-15 text-muted">{t('noTopics')}</p>
+        ) : (
+          <ul aria-label={t('topics')} className="flex flex-col gap-2">
+            {topics.map((topic) => (
+              <li key={topic.key}>
+                <Part
+                  as={Link}
+                  to={topicHref(topic.key)}
+                  name="card"
+                  fill="card"
+                  data-topic={topic.key}
+                  className="flex min-h-control items-center gap-3 px-3.5 py-3"
+                >
+                  <b className="grow truncate text-16 font-bold">{topic.name}</b>
+                  <ChevronRight aria-hidden className="size-[18px] shrink-0 text-muted" />
+                </Part>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </Page>
+  );
 }

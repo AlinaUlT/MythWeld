@@ -7,7 +7,6 @@ import { en } from '../src/i18n/namespaces';
 import { AboutPage } from '../src/pages/AboutPage';
 import { BookmarksPage } from '../src/pages/BookmarksPage';
 import { LibraryPage } from '../src/pages/LibraryPage';
-import { QuickRulesPage } from '../src/pages/QuickRulesPage';
 import { SourcesPage } from '../src/pages/SourcesPage';
 import { libraryTopics, paths } from '../src/shell/routes';
 
@@ -37,7 +36,6 @@ function frame(markup: string) {
 
 describe('CONT-03 the phase 3 pages', () => {
   const cases = [
-    ['Quick rules', '/quick-rules', paths.quickRules, QuickRulesPage, '/player'],
     ['Bookmarks', '/bookmarks', paths.bookmarks, BookmarksPage, '/player'],
     ['Sources', '/sources', paths.sources, SourcesPage, '/player'],
     ['About', '/about', paths.about, AboutPage, '/settings'],

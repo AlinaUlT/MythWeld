@@ -3820,3 +3820,84 @@ Bless: level 1, enchantment, V S M, concentration, classes Cleric and Paladin; C
 **Differences from the row:** none.
 
 **Found, not fixed:** CONT-100 (the properties box) and CONT-101 (the packs' names for a school or class).
+
+### CONT-53 Quick rules show their topics as cards
+
+**Hat:** The Quick rules page lists its topics as cards under a search field
+**Depends on:** CONT-03 (the frame), CONT-15 and CONT-73 (the topics and rules in the packs), CONT-17 (search)
+**Size:** M
+**Screen:** Yes — `V3-QuickRules` in `docs/design/mockups/`, P17 in `docs/design/BRIEF.md` Part 5
+**SPEC:** §9 (search); ADR 013 item 18
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/pages/QuickRulesPage.tsx` — changes: from the empty frame to the page.
+- `apps/web/src/quickRules/topics.ts` — new: the pure part (the cards, the search, the addresses).
+- `apps/web/src/locales/en/quickRules.json` — the page's text.
+- `apps/web/test/quick-rules.test.tsx`, `apps/web/e2e/quick-rules.spec.ts` — new.
+- `apps/web/test/phase3-frames.test.tsx`, `apps/web/e2e/navigation.spec.ts` — Quick rules leaves their "empty frame" lists, as the library did in CONT-18.
+
+#### 2. What is missing now
+
+Measured on `e3bf62e`: `QuickRulesPage` is 10 lines: the title and the back arrow, nothing else.
+
+#### 3. What it should look like when done
+
+1. Top to bottom: the title, a search field (placeholder "Search every rule", 44 px or more tall), then one card for each topic, showing its name and a chevron.
+2. A card is one topic key, whichever packs carry it, in the order the packs first list it. Both rulesets have the same 17 topics, so the list has 17 cards, not 34.
+3. A card opens `?topic=<key>`. CONT-54 reads that address and draws the window.
+4. A search (`q` in the address) replaces the topics with the rules whose name matches, best match first, each card with the rule's name, source badge and "in <topic>"; it opens `?topic=<key>&rule=<id>`. A count and a "No rule is named" line show.
+5. With no topic in any installed pack, the page says "No rules are installed yet."
+6. No horizontal scroll at 360 px.
+
+#### 4. How to do it
+
+`topics.ts` has `topicCards(packs)`, `ruleHits(packs, query)` (the engine's `search` over the rules' names, CONT-17), `topicHref` and `ruleHref`. The page reads `installedPacks()`, draws cards with `Part name="card"`, and keeps the search in the address with `replace`, as the library page does. The browser's own clear button of a search field is hidden, so only the page's own shows.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Quick rules from the player page. States: topics (cards), searching with results, searching with none, no rules installed. Keys in `quickRules`: `title`, `search`, `clearSearch`, `topics`, `noTopics`, `count`, `noResults`, `inTopic`.
+
+#### 7. Tests
+
+- `apps/web/test/quick-rules.test.tsx` — 7: one card per key in first-seen order, none without topics (the built-in packs), search by name with its topic and pack, case and prefix, the addresses, the page's empty and no-result lines.
+- `apps/web/e2e/quick-rules.spec.ts` — 2: title, back link, field height, empty line, no overflow, screenshots; a search in the address and its clear button.
+- Control numbers from: the invented packs in the test (names made up, not rules text).
+
+#### 8. Checked against the source
+
+ADR 013 item 18: "the title and a search field; topics as cards". Board `V3-QuickRules`: title, field "Search every rule", cards with a name and a chevron, no icon or count. Nothing else to check.
+
+#### 9. Not in this ticket
+
+- The topic's window and the rule's window: CONT-54.
+- Bookmarks from a window: CONT-55.
+- Terms in rule text as links: CONT-42.
+
+#### 10. Rake check
+
+- **No look in a component:** the cards and the field are `Part`s; sizes are tokens.
+- **No string literal in a component:** every visible string is an `quickRules` key.
+- **Everything is data:** topic names and order come from the packs' `ruleTopic` entities.
+- **Missing is not broken:** a rule whose topic is not in the packs shows the topic's key; no topic gives the empty line.
+- **No rules text:** the tests use invented names.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 675 files, no fixes; `pnpm typecheck` clean; `pnpm test` 189 files, 2326 passed, 0 failed, 36.2 s (after the rebase over CONT-22 and CONT-26); `pnpm e2e` 121 passed, 0 failed, 1.7 min.
+
+**Differences from §3:** none. The cards could not be shown in `pnpm e2e` as the mini-packs of SHEET-08 carry no `ruleTopic` (their entity counts are asserted by 6 tests); the e2e shows the empty line, and the cards were screenshotted once with 15 topics and one rule added by hand to the pack in a scratch edit, reverted before the commit.
+
+**Decisions (ADR 002):** a card is one topic key across editions; a search lists rules, never topics; the source badge shows only on a search result, since a topic card has no one source.
+
+**Found, not fixed:** the library page's search field (`LibraryPage.tsx`) shows two clear buttons in Chromium, the browser's and its own; this page hides the browser's. Written as CONT-102.
+
+**Changelog:** one line.
+
+---

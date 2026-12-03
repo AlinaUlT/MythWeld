@@ -181,7 +181,8 @@ test('CONT-03 each phase 3 tile opens its page, and the back arrow returns to th
     [en.player.sources.title, 'sources', en.sources.title, true],
     // CONT-18: the library is filled; its tile opens the first topic.
     [en.player.library.title, 'library/spells', en.library.topics.spells, false],
-    [en.player.quickRules.title, 'quick-rules', en.quickRules.title, true],
+    // CONT-53: Quick rules is filled.
+    [en.player.quickRules.title, 'quick-rules', en.quickRules.title, false],
     [en.player.bookmarks.title, 'bookmarks', en.bookmarks.title, true],
   ] as const) {
     await page.goto('player');

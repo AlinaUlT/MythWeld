@@ -385,7 +385,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-50 | The Magic items topic lists its entries | S | 🔲 |
 | CONT-51 | The Conditions topic lists its entries | XS | 🔲 |
 | CONT-52 | The Monsters topic lists its entries | M | 🔲 |
-| CONT-53 | Quick rules show their topics as cards | M | 🔲 |
+| CONT-53 | Quick rules show their topics as cards | M | ✅ 2026-12-03 |
 | CONT-54 | A Quick rules topic or rule opens in a floating window | M | 🔲 |
 | CONT-55 | A bookmark is kept from an entry's window | S | 🔲 |
 | CONT-56 | The Bookmarks page lists the person's bookmarks | S | 🔲 |
@@ -434,6 +434,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-99 | An effect can be limited to Strength attacks, and a feature can give advantage against the character | M | 🔲 |
 | CONT-100 | A spell's window shows its range, casting time, components and duration | S | 🔲 |
 | CONT-101 | A spell's school and class show their pack's names, not their keys | S | 🔲 |
+| CONT-102 | The library's search field shows one clear button, not two | XS | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
@@ -486,7 +487,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-50** — rarity and attunement as markers.
 - **CONT-51** — a condition's text, and its levels where it has them (exhaustion).
 - **CONT-52** — needs CONT-20.
-- **CONT-53** — ADR 013 item 18; board `QuickRules`: the title, a search field, the topics as cards.
 - **CONT-54** — ADR 013 item 18; board `QuickRule`: the rule's window over the topic's, everything
   behind dimmed; a small box with the topic (a link back) and the source, a one-line summary, the
   full text.
@@ -628,6 +628,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     SRD schools and eight casting classes read well and any other key (a homebrew school) shows as
     `school.<key>`. The name is the `spellSchool` or `class` entity's, and a topic's `of(entity)`
     cannot reach it. The row decides how the page gives a topic the packs' names, and uses it.
+  - **CONT-102** — found by CONT-53: in Chromium the library page's search field shows the browser's clear
+    button beside its own; Quick rules hides the browser's (`[&::-webkit-search-cancel-button]:appearance-none`).
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where
