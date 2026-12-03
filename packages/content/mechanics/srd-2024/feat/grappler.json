@@ -1,0 +1,11 @@
+{
+  "grants": [
+    {
+      "id": "ability-scores",
+      "kind": "abilityScore",
+      "mode": "distribute",
+      "from": ["str", "dex"],
+      "patterns": [[1]]
+    }
+  ]
+}

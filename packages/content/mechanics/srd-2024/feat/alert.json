@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "initiative",
+      "target": "init.bonus",
+      "op": "add",
+      "value": "@prof"
+    }
+  ]
+}

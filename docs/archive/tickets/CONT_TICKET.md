@@ -3164,6 +3164,94 @@ Not a screen. The cast panel (CONT-65) rolls the added damage and the Library's 
 
 ---
 
+### CONT-37 The feats have mechanics
+
+**Hat:** The feats whose words the engine can carry have their grants and effects
+**Depends on:** CONT-16 (the merge), CONT-05 (`repeatable`, `abilityFrom`), CONT-66 (a take's own choices), CONT-63 (one casting stat per take), ENG-57 (a spell's own uses)
+**Size:** S
+**Screen:** No
+**SPEC:** §6.8 (mechanics), §5.5 (grants); ADR 002, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/srd-2024/feat/<slug>.json` — seven new files (§3).
+- `packages/content/test/engine-cont-37.test.ts` — new: the real built feats, computed.
+
+#### 2. What is missing now
+
+Measured on `65a7c8b` after `pnpm fetch-source`: `buildEntities('2024')` has no file for any feat, so the 17 feats of SRD 5.2.1 and the one of SRD 5.1 all carry `meta.manual: true`. A character with Alert has `init.bonus` 0; one that takes Ability Score Improvement twice has no choice to make.
+
+#### 3. What it should look like when done
+
+1. **Alert** adds the proficiency bonus to initiative: `init.bonus` +2 at level 4, +3 at level 5.
+2. **Defense** adds 1 to AC while armor is worn; **Archery** adds 2 to ranged weapon attack rolls (the effects SRD 5.1's fighting styles have).
+3. **Ability Score Improvement** is a `distribute` grant (+2 to one score, or +1 to each of two); taken twice, each take asks on its own (`ability-scores`, `ability-scores-take-2`). **Grappler** (2024) is +1 to Strength or Dexterity.
+4. **Skilled** is a proficiency grant of three skills a take. **Magic Initiate** is two `spell` grants: two cantrips, and one level 1 spell that is always prepared and cast once a long rest, with the casting stat picked from Intelligence, Wisdom or Charisma.
+5. The other 10 feats of SRD 5.2.1 and Grappler of SRD 5.1 stay manual; `buildEntities` gives 0 problems for both rulesets.
+6. The quality gate is green.
+
+#### 4. How to do it
+
+1. Write the seven files; a file holds only `grants` or `effects`.
+2. The test builds both rulesets and computes golden B as a fighter, with a fighter that gives the repeatable feats at levels 4 and 8 (as CONT-66 did).
+
+Technical choices (ADR 002):
+- **Defense and Archery are chosen as the fighter's Fighting Style**, the real path, so they need no hand-made class grant.
+- **The list of Magic Initiate is the three lists together**, written as ids, because a choice has no filter for a class's list at a level (new row CONT-107).
+- **Skilled offers skills only**; a pick of skills or tools is one category per grant (CONT-107).
+- **The epic boons stay manual**: their cap of 30 cannot depend on the stat picked (CONT-106).
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. The built-in packs are still the mini-packs until CONT-61.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-37.test.ts` — 15: the build (no problem; exactly seven feats mechanized; the other 10 and SRD 5.1's Grappler manual); Alert +2/+3; Defense +1 and none under another style; Archery +2 ranged, 0 melee; ASI +2 and +1/+1 over two takes, each take asked, 17 then 20; Grappler's two stats; Skilled +3 on six skills over two takes; Magic Initiate's options (24 and 48), picks by take, one use a long rest, the stat of each take (DC 12 and 11).
+- Mutation: with the Alert, Skilled and Magic Initiate files removed, 9 fail.
+- Control numbers worked out by hand: golden B's STR 15 plus the background's +2 is 17; proficiency +2 to level 4 and +3 from level 5; WIS 12 is +1, CHA 10 is +0, so DC 8 + modifier + 3 is 12 and 11.
+
+#### 8. Checked against the source
+
+Read from 5e-database `e6edf9a` (the import in `packages/content/.source`) and the entities' own text:
+- Alert: "add your Proficiency Bonus to the roll". Defense: "+1 bonus to Armor Class" in armor. Archery: "+2 bonus to attack rolls you make with Ranged weapons".
+- ASI: "one ability score by 2, or two ability scores by 1", "can't increase a score above 20". Grappler: "Strength or Dexterity score by 1, to a maximum of 20".
+- Skilled: "any combination of three skills or tools". Magic Initiate: two cantrips of one list, a level 1 spell of the same list "always prepared", cast "once without a spell slot", back on a long rest; the stat is chosen with the feat.
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Savage Attacker, Great Weapon Fighting, Two Weapon Fighting and SRD 5.1's Grappler: no effect target for a rerolled die, a die floor or advantage against a grappled creature (they stay manual).
+- The epic boons: CONT-106. One list for Magic Initiate, tools for Skilled, a use per take: CONT-107.
+- Where each feat comes from (origin feats of backgrounds: CONT-36; Versatile of the human: CONT-35).
+
+#### 10. Rake check
+
+- **Golden tests are the truth:** no golden file or value changed; the goldens read the mini-packs.
+- **Everything is data:** seven JSON files and a test; no engine code.
+- **Missing is not broken:** a feat with picks unmade has pending choices, no error.
+- **Only open content:** the files hold grants and effects, never the SRD's words.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 685 files, no fixes; `pnpm typecheck` clean; `pnpm test` 191 files, 2352 passed, 0 failed, 34.5 s (15 new). No `pnpm e2e`: `apps/web` is not touched.
+
+**Differences from §3:** none.
+
+**Found, not fixed:**
+- The epic boons' cap of 30 and Truesight (new row CONT-106).
+- Magic Initiate offers the three lists together, Skilled has no tools, and both takes of Magic Initiate share one use of the spell (new row CONT-107).
+
+**Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
+
+---
+
 ### CONT-33 The Wizard's levels 1 to 5 have mechanics in both SRDs
 
 **Hat:** The Wizard's features of levels 1 to 5 carry the grants their words give

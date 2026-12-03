@@ -1,0 +1,15 @@
+{
+  "grants": [
+    {
+      "id": "skills",
+      "kind": "proficiency",
+      "category": "skill",
+      "choose": {
+        "count": 3,
+        "from": {
+          "type": "skill"
+        }
+      }
+    }
+  ]
+}

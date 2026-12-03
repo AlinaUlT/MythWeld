@@ -1,0 +1,107 @@
+{
+  "grants": [
+    {
+      "id": "cantrips",
+      "kind": "spell",
+      "choose": {
+        "count": 2,
+        "from": [
+          "srd-2024:spell/acid-splash",
+          "srd-2024:spell/chill-touch",
+          "srd-2024:spell/dancing-lights",
+          "srd-2024:spell/druidcraft",
+          "srd-2024:spell/elementalism",
+          "srd-2024:spell/fire-bolt",
+          "srd-2024:spell/guidance",
+          "srd-2024:spell/light",
+          "srd-2024:spell/mage-hand",
+          "srd-2024:spell/mending",
+          "srd-2024:spell/message",
+          "srd-2024:spell/minor-illusion",
+          "srd-2024:spell/poison-spray",
+          "srd-2024:spell/prestidigitation",
+          "srd-2024:spell/produce-flame",
+          "srd-2024:spell/ray-of-frost",
+          "srd-2024:spell/resistance",
+          "srd-2024:spell/sacred-flame",
+          "srd-2024:spell/shillelagh",
+          "srd-2024:spell/shocking-grasp",
+          "srd-2024:spell/spare-the-dying",
+          "srd-2024:spell/starry-wisp",
+          "srd-2024:spell/thaumaturgy",
+          "srd-2024:spell/true-strike"
+        ]
+      },
+      "abilityFrom": ["int", "wis", "cha"]
+    },
+    {
+      "id": "level-1-spell",
+      "kind": "spell",
+      "choose": {
+        "count": 1,
+        "from": [
+          "srd-2024:spell/alarm",
+          "srd-2024:spell/animal-friendship",
+          "srd-2024:spell/bane",
+          "srd-2024:spell/bless",
+          "srd-2024:spell/burning-hands",
+          "srd-2024:spell/charm-person",
+          "srd-2024:spell/chromatic-orb",
+          "srd-2024:spell/color-spray",
+          "srd-2024:spell/command",
+          "srd-2024:spell/comprehend-languages",
+          "srd-2024:spell/create-or-destroy-water",
+          "srd-2024:spell/cure-wounds",
+          "srd-2024:spell/detect-evil-and-good",
+          "srd-2024:spell/detect-magic",
+          "srd-2024:spell/detect-poison-and-disease",
+          "srd-2024:spell/disguise-self",
+          "srd-2024:spell/entangle",
+          "srd-2024:spell/expeditious-retreat",
+          "srd-2024:spell/faerie-fire",
+          "srd-2024:spell/false-life",
+          "srd-2024:spell/feather-fall",
+          "srd-2024:spell/find-familiar",
+          "srd-2024:spell/floating-disk",
+          "srd-2024:spell/fog-cloud",
+          "srd-2024:spell/goodberry",
+          "srd-2024:spell/grease",
+          "srd-2024:spell/guiding-bolt",
+          "srd-2024:spell/healing-word",
+          "srd-2024:spell/hideous-laughter",
+          "srd-2024:spell/ice-knife",
+          "srd-2024:spell/identify",
+          "srd-2024:spell/illusory-script",
+          "srd-2024:spell/inflict-wounds",
+          "srd-2024:spell/jump",
+          "srd-2024:spell/longstrider",
+          "srd-2024:spell/mage-armor",
+          "srd-2024:spell/magic-missile",
+          "srd-2024:spell/protection-from-evil-and-good",
+          "srd-2024:spell/purify-food-and-drink",
+          "srd-2024:spell/ray-of-sickness",
+          "srd-2024:spell/sanctuary",
+          "srd-2024:spell/shield",
+          "srd-2024:spell/shield-of-faith",
+          "srd-2024:spell/silent-image",
+          "srd-2024:spell/sleep",
+          "srd-2024:spell/speak-with-animals",
+          "srd-2024:spell/thunderwave",
+          "srd-2024:spell/unseen-servant"
+        ]
+      },
+      "abilityFrom": ["int", "wis", "cha"],
+      "alwaysPrepared": true,
+      "key": "magicInitiate",
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ]
+}

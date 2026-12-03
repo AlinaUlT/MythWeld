@@ -1,0 +1,11 @@
+{
+  "effects": [
+    {
+      "id": "armor-class",
+      "target": "ac.bonus",
+      "op": "add",
+      "value": 1,
+      "when": "@armor.worn"
+    }
+  ]
+}
