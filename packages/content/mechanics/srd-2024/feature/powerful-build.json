@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "id": "grappled",
+      "target": "roll.check.all",
+      "op": "advantage",
+      "value": true,
+      "situational": {
+        "en": "To end the Grappled condition"
+      }
+    }
+  ]
+}

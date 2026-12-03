@@ -1,0 +1,22 @@
+{
+  "activation": "special",
+  "grants": [
+    {
+      "id": "uses",
+      "kind": "resource",
+      "key": "relentlessEndurance",
+      "label": {
+        "en": "Relentless Endurance"
+      },
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ]
+}

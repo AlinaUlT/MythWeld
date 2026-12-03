@@ -1,0 +1,22 @@
+{
+  "activation": "bonus",
+  "grants": [
+    {
+      "id": "uses",
+      "kind": "resource",
+      "key": "stonecunning",
+      "label": {
+        "en": "Stonecunning"
+      },
+      "uses": {
+        "max": "@prof",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ]
+}

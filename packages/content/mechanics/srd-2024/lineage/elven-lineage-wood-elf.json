@@ -1,0 +1,49 @@
+{
+  "speed": {
+    "walk": 35
+  },
+  "grants": [
+    {
+      "id": "druidcraft",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/druidcraft"],
+      "abilityFrom": ["int", "wis", "cha"]
+    },
+    {
+      "id": "longstrider",
+      "atLevel": 3,
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/longstrider"],
+      "abilityFrom": ["int", "wis", "cha"],
+      "alwaysPrepared": true,
+      "key": "woodElfLongstrider",
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass-without-trace",
+      "atLevel": 5,
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/pass-without-trace"],
+      "abilityFrom": ["int", "wis", "cha"],
+      "alwaysPrepared": true,
+      "key": "woodElfPassWithoutTrace",
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "effects": [
+    {
+      "id": "resistance",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "poison"
+    },
+    {
+      "id": "poisoned",
+      "target": "roll.save.all",
+      "op": "advantage",
+      "value": true,
+      "situational": {
+        "en": "To avoid or end the Poisoned condition"
+      }
+    }
+  ]
+}

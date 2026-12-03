@@ -1,0 +1,10 @@
+{
+  "grants": [
+    {
+      "id": "cantrips",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/mending", "srd-2024:spell/prestidigitation"],
+      "abilityFrom": ["int", "wis", "cha"]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "grants": [
+    {
+      "id": "minor-illusion",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/minor-illusion"],
+      "abilityFrom": ["int", "wis", "cha"]
+    },
+    {
+      "id": "speak-with-animals",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/speak-with-animals"],
+      "abilityFrom": ["int", "wis", "cha"],
+      "alwaysPrepared": true,
+      "key": "forestGnomeSpeakWithAnimals",
+      "uses": {
+        "max": "@prof",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ]
+}

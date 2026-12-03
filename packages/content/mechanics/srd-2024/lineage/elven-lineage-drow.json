@@ -1,0 +1,46 @@
+{
+  "grants": [
+    {
+      "id": "dancing-lights",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/dancing-lights"],
+      "abilityFrom": ["int", "wis", "cha"]
+    },
+    {
+      "id": "faerie-fire",
+      "atLevel": 3,
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/faerie-fire"],
+      "abilityFrom": ["int", "wis", "cha"],
+      "alwaysPrepared": true,
+      "key": "drowFaerieFire",
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    },
+    {
+      "id": "darkness",
+      "atLevel": 5,
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/darkness"],
+      "abilityFrom": ["int", "wis", "cha"],
+      "alwaysPrepared": true,
+      "key": "drowDarkness",
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ]
+}

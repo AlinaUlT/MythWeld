@@ -367,7 +367,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-32 | The Warlock's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-33 | The Wizard's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-34 | The 2014 races have mechanics | S | 🔲 |
-| CONT-35 | The 2024 species have mechanics | S | 🔲 |
+| CONT-35 | The 2024 species have mechanics | S | ✅ 2026-12-03 |
 | CONT-36 | The backgrounds have mechanics | S | 🔲 |
 | CONT-37 | The feats have mechanics | S | 🔲 |
 | CONT-38 | The spells that give features have mechanics | M | 🔲 |
@@ -435,6 +435,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-100 | A spell's window shows its range, casting time, components and duration | S | 🔲 |
 | CONT-101 | A spell's school and class show their pack's names, not their keys | S | 🔲 |
 | CONT-102 | The library's search field shows one clear button, not two | XS | 🔲 |
+| CONT-103 | A trait can give a sense, a Fly Speed and a larger carrying capacity | M | 🔲 |
+| CONT-104 | A cantrip a trait gives can be replaced after a long rest | S | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
@@ -444,10 +446,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-30** — ENG-16: the mastery choice's filter "with which you have proficiency".
 - **CONT-34** — the races and their subraces. ENG-57: SRD 5.1 Infernal Legacy casts spells with no
   slot: one `spell` grant per spell, each with its `atLevel`, `uses` and `key`.
-- **CONT-35** — ENG-57: Elven Lineage, Fiendish Legacy, Gnomish Lineage (one `spell` grant per
-  spell, as above). ENG-64: Resourceful (the human) is one effect, `add 1` on
-  `inspiration.longRest`; golden B's fixture holds the name only. ENG-10: the human's size is
-  chosen.
 - **CONT-36** — CONT-10 imported each background's stats, origin feat, skills, tool and languages
   (Common and two Standard Languages for 2024); this row adds what they do. Found by CONT-10: the
   Acolyte's feat is Magic Initiate (Cleric) and the Sage's Magic Initiate (Wizard), and the `feat`
@@ -629,6 +627,14 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     cannot reach it. The row decides how the page gives a topic the packs' names, and uses it.
   - **CONT-102** — found by CONT-53: in Chromium the library page's search field shows the browser's clear
     button beside its own; Quick rules hides the browser's (`[&::-webkit-search-cancel-button]:appearance-none`).
+  - **CONT-103** — found by CONT-35: nothing computes a sense, so Darkvision (60 or 120 feet) and
+    Stonecunning's Tremorsense are words; `speed` reads a species' own number, so Draconic Flight's
+    Fly Speed "equal to your Speed" has no value; Powerful Build counts as one size larger for the
+    carrying capacity, and no path holds it. The row decides the paths (`senses.<kind>` is in
+    SPEC §5.4) and fills the species' files.
+  - **CONT-104** — found by CONT-35: SRD 5.2.1's High Elf knows Prestidigitation and may swap it for
+    another Wizard cantrip after each long rest; the grant is fixed. The row decides how a grant is
+    changed after a rest.
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where

@@ -1,0 +1,64 @@
+{
+  "activation": "bonus",
+  "grants": [
+    {
+      "id": "uses",
+      "atLevel": 5,
+      "kind": "resource",
+      "key": "largeForm",
+      "label": {
+        "en": "Large Form"
+      },
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ],
+  "effects": [
+    {
+      "id": "size",
+      "target": "size",
+      "op": "set",
+      "value": "large",
+      "when": "@level >= 5",
+      "toggle": {
+        "label": {
+          "en": "Large Form active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "strength-checks",
+      "target": "roll.check.str",
+      "op": "advantage",
+      "value": true,
+      "when": "@level >= 5",
+      "toggle": {
+        "label": {
+          "en": "Large Form active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "speed",
+      "target": "speed.walk.bonus",
+      "op": "add",
+      "value": 10,
+      "when": "@level >= 5",
+      "toggle": {
+        "label": {
+          "en": "Large Form active"
+        },
+        "default": false
+      }
+    }
+  ]
+}

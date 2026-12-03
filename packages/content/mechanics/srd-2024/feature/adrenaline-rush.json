@@ -1,0 +1,26 @@
+{
+  "activation": "bonus",
+  "grants": [
+    {
+      "id": "uses",
+      "kind": "resource",
+      "key": "adrenalineRush",
+      "label": {
+        "en": "Adrenaline Rush"
+      },
+      "uses": {
+        "max": "@prof",
+        "recovery": [
+          {
+            "on": "short",
+            "amount": "all"
+          },
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ]
+}

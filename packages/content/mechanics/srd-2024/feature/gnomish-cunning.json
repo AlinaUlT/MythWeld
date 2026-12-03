@@ -1,0 +1,22 @@
+{
+  "effects": [
+    {
+      "id": "int-saves",
+      "target": "roll.save.int",
+      "op": "advantage",
+      "value": true
+    },
+    {
+      "id": "wis-saves",
+      "target": "roll.save.wis",
+      "op": "advantage",
+      "value": true
+    },
+    {
+      "id": "cha-saves",
+      "target": "roll.save.cha",
+      "op": "advantage",
+      "value": true
+    }
+  ]
+}

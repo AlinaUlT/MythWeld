@@ -1,0 +1,52 @@
+{
+  "grants": [
+    {
+      "id": "chill-touch",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/chill-touch"],
+      "abilityFrom": ["int", "wis", "cha"]
+    },
+    {
+      "id": "thaumaturgy",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/thaumaturgy"],
+      "abilityFrom": ["int", "wis", "cha"]
+    },
+    {
+      "id": "false-life",
+      "atLevel": 3,
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/false-life"],
+      "abilityFrom": ["int", "wis", "cha"],
+      "alwaysPrepared": true,
+      "key": "chthonicFalseLife",
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ray-of-enfeeblement",
+      "atLevel": 5,
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/ray-of-enfeeblement"],
+      "abilityFrom": ["int", "wis", "cha"],
+      "alwaysPrepared": true,
+      "key": "chthonicRayOfEnfeeblement",
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ]
+}

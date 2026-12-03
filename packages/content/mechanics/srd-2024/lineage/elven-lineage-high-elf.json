@@ -1,0 +1,46 @@
+{
+  "grants": [
+    {
+      "id": "prestidigitation",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/prestidigitation"],
+      "abilityFrom": ["int", "wis", "cha"]
+    },
+    {
+      "id": "detect-magic",
+      "atLevel": 3,
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/detect-magic"],
+      "abilityFrom": ["int", "wis", "cha"],
+      "alwaysPrepared": true,
+      "key": "highElfDetectMagic",
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    },
+    {
+      "id": "misty-step",
+      "atLevel": 5,
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/misty-step"],
+      "abilityFrom": ["int", "wis", "cha"],
+      "alwaysPrepared": true,
+      "key": "highElfMistyStep",
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ]
+}

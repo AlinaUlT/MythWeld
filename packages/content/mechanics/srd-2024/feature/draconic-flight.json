@@ -1,0 +1,23 @@
+{
+  "activation": "bonus",
+  "grants": [
+    {
+      "id": "uses",
+      "atLevel": 5,
+      "kind": "resource",
+      "key": "draconicFlight",
+      "label": {
+        "en": "Draconic Flight"
+      },
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ]
+}

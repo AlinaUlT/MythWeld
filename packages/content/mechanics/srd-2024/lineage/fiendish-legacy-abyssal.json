@@ -1,0 +1,52 @@
+{
+  "grants": [
+    {
+      "id": "poison-spray",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/poison-spray"],
+      "abilityFrom": ["int", "wis", "cha"]
+    },
+    {
+      "id": "thaumaturgy",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/thaumaturgy"],
+      "abilityFrom": ["int", "wis", "cha"]
+    },
+    {
+      "id": "ray-of-sickness",
+      "atLevel": 3,
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/ray-of-sickness"],
+      "abilityFrom": ["int", "wis", "cha"],
+      "alwaysPrepared": true,
+      "key": "abyssalRayOfSickness",
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hold-person",
+      "atLevel": 5,
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/hold-person"],
+      "abilityFrom": ["int", "wis", "cha"],
+      "alwaysPrepared": true,
+      "key": "abyssalHoldPerson",
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ]
+}

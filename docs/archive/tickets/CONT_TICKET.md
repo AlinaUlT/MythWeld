@@ -3987,3 +3987,92 @@ Nothing to check: no rules fact is used beyond the proficiency bonus the module 
 - The built-in packs carry no class text yet (CONT-61), so the window's text part says "no full text".
 
 **Changelog:** one line.
+
+---
+
+### CONT-35 The 2024 species have mechanics
+
+**Hat:** The SRD 5.2.1 species and lineages carry the effects, resources and spells their words give
+**Depends on:** CONT-16 (the merge), CONT-63 (`abilityFrom`), ENG-57 (a spell grant's `uses` and `key`), ENG-64 (`inspiration.longRest`), ENG-10 (the 2024 fixtures), SHEET-66 (an effect sets the size)
+**Size:** S
+**Screen:** No
+**SPEC:** §6.8 (mechanics), §5.3 (`UsesDef`), §5.4 (effects), §5.5 (grants); ADR 002, ADR 003, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/srd-2024/feature/<slug>.json` — 32 new files; and `packages/content/mechanics/srd-2024/lineage/<slug>.json` — 8 new files (§3).
+- `packages/content/test/engine-cont-35.test.ts` — new: the real built species, computed.
+
+#### 2. What is missing now
+
+Measured on `65a7c8b`: every species trait and lineage of SRD 5.2.1 carries `meta.manual: true`. Golden B's human has no `inspiration.longRest`, a built Dwarf has no `defenses.resist.poison` and no hit points for Dwarven Toughness, a built Dragonborn has no `resources.breathWeapon`, a Wood Elf's speed is 30, and no lineage has a spell grant.
+
+#### 3. What it should look like when done
+
+1. **Uses "a number of times equal to your Proficiency Bonus"** are a `resource` with `max` `@prof`: Breath Weapon (long rest), Stonecunning (long), Giant Ancestry (long, one resource for the six boons), Adrenaline Rush (short or long, all back). Proficiency bonus 2 at levels 1 to 4, 3 at level 5.
+2. **Once between rests:** Draconic Flight and Large Form (a resource of 1 from level 5), Relentless Endurance (1). All back on a long rest.
+3. **Resistances** are `defenses.resist` appends: the five Draconic Damage Resistances (acid, cold, fire, lightning, poison), Dwarven Resilience (poison), the three Fiendish resistances (fire, necrotic, poison).
+4. **Dwarven Toughness:** `hp.max.bonus` add `@level`. **Gnomish Cunning:** advantage on the Intelligence, Wisdom and Charisma saves. **Resourceful:** `add 1` on `inspiration.longRest`.
+5. **Advantage that depends on the thing saved against** (Brave, Dwarven Resilience, Fey Ancestry: a condition; Powerful Build: ending a grapple) is a `situational` effect: a hint and a switch in the roll dialog, never a standing mode.
+6. **Large Form** (from level 5, behind a switch "Large Form active"): size Large, +10 feet of Speed, advantage on Strength checks.
+7. **Versatile:** an `entity` grant choosing 1 feat of the category `origin`.
+8. **Lineages' spells:** each lineage carries its cantrips as `spell` grants and its level 3 and level 5 spells as `spell` grants with `alwaysPrepared`, `uses` 1 back on a long rest and a `key` (`drowFaerieFire` and so on); the Forest Gnome's Speak with Animals has `@prof` uses. The casting stat is `abilityFrom` `int`, `wis`, `cha`. The Wood Elf lineage has `speed.walk` 35.
+9. Golden B, and every other golden, compute as before.
+
+#### 4. How to do it
+
+1. Read the species and lineage entities the import built (CONT-09) and the text of each trait.
+2. Write one mechanics file for each trait with a rule and for each lineage with spells.
+3. Test the built pack with a fighter of golden B put into each species.
+
+Technical choices (ADR 002):
+- **The spells are on the lineage, not on the "You know the spell X" features.** CONT-63 asks for one casting-stat pick for each entity. Each spell feature is its own entity and is shared (Darkness is in two lineages), so the person would be asked three times. On the lineage entity the pick is asked once.
+- **Thaumaturgy is on the Fiendish lineages too.** Otherworldly Presence says the spell uses the Fiendish Legacy's stat; on the lineage, one pick covers both. The feature keeps its words.
+- **Giant Ancestry's six boons share one key,** `giantAncestry`; the person has one.
+- **High Elf's Prestidigitation** is given fixed; the swap on a long rest is not modelled (§9).
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-35.test.ts` — 23: the pack builds with no problem and its spells exist; for each species the numbers of §3 at the levels the SRD gives.
+- Control numbers from: the SRD 5.2.1 text of each trait (§8), golden B's proficiency bonus (SPEC §6.7), worked out by hand: Dwarven Toughness is 1, 3 and 5 hit points more than the human at levels 1, 3 and 5.
+
+#### 8. Checked against the source
+
+SRD 5.2.1, "Character Species", read from the imported trait texts: the traits above say "a number of times equal to your Proficiency Bonus" (Breath Weapon, Stonecunning, Giant Ancestry, Adrenaline Rush, Gnomish Lineage's Forest Gnome); the lineages' level 3 and 5 spells are "cast once without a spell slot, back on a Long Rest". Nothing marked `[ПРОВЕРИТЬ]` applies.
+
+#### 9. Not in this ticket
+
+- Darkvision, Tremorsense, Draconic Flight's Fly Speed and Powerful Build's carrying capacity: no path holds them (new rows, §11).
+- Replacing the High Elf's cantrip on a long rest (§11).
+- The SRD 5.1 races: CONT-34.
+- What each action does (Breath Weapon's damage, Giant Ancestry's boons, Adrenaline Rush's temporary hit points): CONT-97's kind of row.
+
+#### 10. Rake check
+
+- **Everything is data:** files only; no species named in code.
+- **Missing is not broken:** a spell the pack lacks would be a problem of the build, which has none.
+- **Licensing:** the words of the SRD are the imported text; the files carry numbers and ids only.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 721 files, no fixes; `pnpm typecheck` clean; `pnpm test` 192 files, 2376 passed, 0 failed, 32.6 s, then speed 2 passed; coverage statements 98.98 % (4379/4424), lines 99.79 % (3824/3832). `pnpm e2e` not run: `apps/web` is not touched. The tests of `engine-cont-35.test.ts`: 23 passed.
+
+**Differences from §3:** none. Every file merged with no build problem on the first run.
+
+**Decisions (ADR 002):** the four in §4.
+
+**Found, not fixed** (rows in `BACKLOG.md`):
+- No path holds a sense, a Fly Speed or a carrying capacity, so Darkvision (every species but the human, halfling and goliath; 120 feet for the Drow, Dwarf and Orc), Stonecunning's Tremorsense, Draconic Flight's Fly Speed and Powerful Build's capacity stay words. The Wood Elf's Druidcraft has no feature of its own in the import; it is a grant on the lineage. CONT-103.
+- The High Elf's Prestidigitation is fixed; the swap for another Wizard cantrip after a long rest has no way to be said. CONT-104.
+
+**Changelog:** one line.

@@ -1,0 +1,22 @@
+{
+  "activation": "reaction",
+  "grants": [
+    {
+      "id": "uses",
+      "kind": "resource",
+      "key": "giantAncestry",
+      "label": {
+        "en": "Giant Ancestry"
+      },
+      "uses": {
+        "max": "@prof",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ]
+}

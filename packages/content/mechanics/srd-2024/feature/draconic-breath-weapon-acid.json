@@ -1,0 +1,22 @@
+{
+  "activation": "special",
+  "grants": [
+    {
+      "id": "uses",
+      "kind": "resource",
+      "key": "breathWeapon",
+      "label": {
+        "en": "Breath Weapon"
+      },
+      "uses": {
+        "max": "@prof",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ]
+}

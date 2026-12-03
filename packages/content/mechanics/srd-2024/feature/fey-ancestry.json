@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "id": "charmed",
+      "target": "roll.save.all",
+      "op": "advantage",
+      "value": true,
+      "situational": {
+        "en": "To avoid or end the Charmed condition"
+      }
+    }
+  ]
+}

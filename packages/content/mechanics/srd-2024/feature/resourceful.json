@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "heroic-inspiration",
+      "target": "inspiration.longRest",
+      "op": "add",
+      "value": 1
+    }
+  ]
+}

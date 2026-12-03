@@ -1,0 +1,52 @@
+{
+  "grants": [
+    {
+      "id": "fire-bolt",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/fire-bolt"],
+      "abilityFrom": ["int", "wis", "cha"]
+    },
+    {
+      "id": "thaumaturgy",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/thaumaturgy"],
+      "abilityFrom": ["int", "wis", "cha"]
+    },
+    {
+      "id": "hellish-rebuke",
+      "atLevel": 3,
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/hellish-rebuke"],
+      "abilityFrom": ["int", "wis", "cha"],
+      "alwaysPrepared": true,
+      "key": "infernalHellishRebuke",
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    },
+    {
+      "id": "darkness",
+      "atLevel": 5,
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/darkness"],
+      "abilityFrom": ["int", "wis", "cha"],
+      "alwaysPrepared": true,
+      "key": "infernalDarkness",
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ]
+}
