@@ -378,7 +378,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-43 | The Spells topic lists its spells by level with filters | M | ✅ 2026-12-03 |
 | CONT-44 | A spell's window lists who can cast it in each ruleset | S | 🔲 |
 | CONT-45 | The Classes topic opens a class with its level table | M | ✅ 2026-12-03 |
-| CONT-46 | The Species topic lists species or races by ruleset | S | 🔲 |
+| CONT-46 | The Species topic lists species or races by ruleset | S | ✅ 2026-12-03 |
 | CONT-47 | The Backgrounds topic lists its entries | S | ✅ 2026-12-03 |
 | CONT-48 | The Feats topic lists its entries | S | ✅ 2026-12-03 |
 | CONT-49 | The equipment topics list their entries | M | 🔲 |
@@ -473,7 +473,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   spell opens the Concentration rule); a word with no target stays plain; the link plugin of SPEC
   §4.2 reads `{@…}`.
 - **CONT-44** — ADR 013 item 4: "Wizard (2014)", "Wizard (2024)", each with its source.
-- **CONT-46** — the word "Race" in 2014 and "Species" in 2024 (SPEC §9).
 - **CONT-49** — ADR 010 item 3: Armor, Weapons and Items.
 - **CONT-50** — rarity and attunement as markers.
 - **CONT-51** — a condition's text, and its levels where it has them (exhaustion).

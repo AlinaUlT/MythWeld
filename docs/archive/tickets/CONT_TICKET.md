@@ -4777,3 +4777,76 @@ SPEC §3.1 gives the four categories of SRD 5.2.1's 17 feats (4 origin, 2 genera
 **Changelog:** one line.
 
 ---
+
+### CONT-46 The Species topic lists species or races by ruleset
+
+**Hat:** Fill the Species topic's file
+**Depends on:** CONT-18, CONT-19
+**Size:** S
+**Screen:** Yes — the Library page at the Species topic and its window (BRIEF P7, ADR 010 item 3, ADR 012)
+**SPEC:** §9 (the word "Race" in 2014, "Species" in 2024), §7.5 (feet)
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/library/topics/species.ts` — changes (was empty since CONT-03). `apps/web/src/locales/en/libSpecies.json` — changes (was `{}`). New: `apps/web/test/cont-46-species.test.ts`, `apps/web/e2e/library-species.spec.ts`.
+
+#### 2. What is missing now
+
+`topics/species.ts` is `export {}`, `libSpecies.json` is `{}`. The Species topic lists the species with the defaults of `topic.ts`: one flat list, no second line, no type line, no properties box, no grouping, no filter.
+
+#### 3. What it should look like when done
+
+1. The list opens grouped by edition: "Races (2014)" first, then "Species (2024)". The word comes from the edition's own `terms.species` in `EDITION_RULES`, not from a test of the edition.
+2. A card's second line says the sizes and the walking speed: "Medium · 25 ft.", "Medium, Small · 30 ft.".
+3. The window's type line says "Race, 2014 rules" or "Species, 2024 rules".
+4. The window's box lists Size, each speed the species has (walking, flying, swimming, climbing, burrowing) and the creature type when it has one.
+5. Grouping by size (smallest first) and sorting by walking speed (fastest first) are offered; filters by size and by creature type narrow the list. A species with two sizes matches either; one with no creature type is shown whatever is chosen.
+
+#### 4. How to do it
+
+Export `topic` from the file as CONT-43 and CONT-45 do. Sizes are translated in the file, because a card's text is one key with plain values.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Library at Species, 360×800. Keys of `libSpecies`: `heading.race` "Races ({{edition}})", `heading.species` "Species ({{edition}})", `typeLine.race`, `typeLine.species`, `secondLine.sizeSpeed`, `secondLine.sizeOnly`, `group.*`, `sort.speed`, `filter.*`, `size.*`, `speed.*`, `creatureType.humanoid`, `feet`. Empty and loading states are the page's own (CONT-18).
+
+#### 7. Tests
+
+- `apps/web/test/cont-46-species.test.ts` — grouping, order, edition choice, second line, type line, box rows, filters.
+- `apps/web/e2e/library-species.spec.ts` — the list, the Human window, the Dwarf window and `?edition=2014` over the built-in packs, with the 360 px width check.
+- Control numbers from: the packs' own lines: dwarf (2014) medium, walk 25; human (2024) medium or small, walk 30, humanoid.
+
+#### 8. Checked against the source
+
+Nothing to check. The values are the pack files' fields; no rules text is written.
+
+#### 9. Not in this ticket
+
+- A species' traits and lineages in its window (they need the entries' links, CONT-42, and the entries' text, CONT-61).
+- Metres for speeds: the units setting converts on screen when it is built (SPEC §7.5).
+- The topic picker's label stays "Species" (ADR 010 item 3).
+
+#### 10. Rake check
+
+- **No look in a component / no string literal:** the file holds keys only; the no-visible-literals test passes.
+- **No `if (ruleset === …)`:** the word is read from `EDITION_RULES[...].terms`.
+- **Stored units are feet:** speeds are stored and shown in feet; nothing is converted.
+- **Missing is not broken:** a species with no walking speed or creature type draws without that part.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 811 files, no fixes; `pnpm typecheck` clean; `pnpm test` 201 files, 2506 passed, 0 failed, 49.8 s (9 new, after the rebase over CONT-48); `pnpm e2e` 135 passed, 0 failed, 2.2 min (3 new).
+
+**Differences from §3:** none. The size grouping first had every size at order 0, so the sections came out by name (Medium before Small); it now follows tiny to gargantuan.
+
+**Found, not fixed:** a species' lineages (`lineage` entities, such as the hill dwarf) are not listed by the topic and not shown in a species window; they need a row once CONT-42 and CONT-61 are in.
+
+**Changelog:** one line.
+
+---

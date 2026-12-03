@@ -1,1 +1,39 @@
-{}
+{
+  "heading": {
+    "race": "Races ({{edition}})",
+    "species": "Species ({{edition}})"
+  },
+  "typeLine": {
+    "race": "Race, {{edition}} rules",
+    "species": "Species, {{edition}} rules"
+  },
+  "secondLine": {
+    "sizeSpeed": "{{sizes}} · {{feet}} ft.",
+    "sizeOnly": "{{sizes}}"
+  },
+  "group": { "edition": "Edition", "size": "Size" },
+  "sort": { "speed": "Speed" },
+  "filter": { "size": "Size", "creatureType": "Creature type" },
+  "sizeLabel": "Size",
+  "creatureTypeLabel": "Creature type",
+  "plain": "{{text}}",
+  "feet": "{{feet}} ft.",
+  "speed": {
+    "walk": "Walking speed",
+    "fly": "Flying speed",
+    "swim": "Swimming speed",
+    "climb": "Climbing speed",
+    "burrow": "Burrowing speed"
+  },
+  "size": {
+    "tiny": "Tiny",
+    "small": "Small",
+    "medium": "Medium",
+    "large": "Large",
+    "huge": "Huge",
+    "gargantuan": "Gargantuan"
+  },
+  "creatureType": {
+    "humanoid": "Humanoid"
+  }
+}
