@@ -359,7 +359,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-24 | The Cleric's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-25 | The Druid's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-26 | The Fighter's levels 1 to 5 have mechanics in both SRDs | S | ✅ 2026-12-03 |
-| CONT-27 | The Monk's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
+| CONT-27 | The Monk's levels 1 to 5 have mechanics in both SRDs | S | ✅ 2026-12-03 |
 | CONT-28 | The Paladin's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-29 | The Ranger's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-30 | The Rogue's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
@@ -437,12 +437,11 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-102 | The library's search field shows one clear button, not two | XS | 🔲 |
 | CONT-103 | A trait can give a sense, a Fly Speed and a larger carrying capacity | M | 🔲 |
 | CONT-104 | A cantrip a trait gives can be replaced after a long rest | S | 🔲 |
+| CONT-105 | A Monk with only a shield gets Armor Class from it, or the reason is written | XS | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
   gate) and runs every entity through the pack schema.
-- **CONT-27** — its pool of points is a `resource` grant with its recovery (SPEC §6.8 item 2); the
-  row's §8 reads the pool's name in each edition.
 - **CONT-30** — ENG-16: the mastery choice's filter "with which you have proficiency".
 - **CONT-34** — the races and their subraces. ENG-57: SRD 5.1 Infernal Legacy casts spells with no
   slot: one `spell` grant per spell, each with its `atLevel`, `uses` and `key`.

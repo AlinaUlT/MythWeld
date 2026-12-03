@@ -1,0 +1,11 @@
+{
+  "effects": [
+    {
+      "id": "speed",
+      "target": "speed.walk.bonus",
+      "op": "add",
+      "value": "@classes.monk.table.unarmoredMovementBonus",
+      "when": "!@armor.worn && !@shield"
+    }
+  ]
+}

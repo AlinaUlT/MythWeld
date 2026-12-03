@@ -1,0 +1,11 @@
+{
+  "effects": [
+    {
+      "id": "armor-class",
+      "target": "ac.formulas",
+      "op": "append",
+      "value": "10 + @abilities.dex.mod + @abilities.wis.mod",
+      "when": "!@armor.worn && !@shield"
+    }
+  ]
+}

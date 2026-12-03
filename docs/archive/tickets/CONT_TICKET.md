@@ -3635,6 +3635,102 @@ Read from the import of 5e-database `e6edf9a` (the pinned source):
 
 ---
 
+### CONT-27 The Monk's levels 1 to 5 have mechanics in both SRDs
+
+**Hat:** The Monk's features of levels 1 to 5 carry the effects and grants their words give
+**Depends on:** CONT-16 (the merge), CONT-22 (the armor paths `@armor.worn` and `@shield` in a file's `when`)
+**Size:** S
+**Screen:** No
+**SPEC:** §6.8 (mechanics), §5.3 (`UsesDef`), §5.4 (effects), §5.5 (grants); ADR 002, ADR 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/<pack>/feature/<slug>.json` — 8 new files for SRD 5.1 and 6 for SRD 5.2.1 (§3).
+- `packages/content/test/engine-cont-27.test.ts` — new: the real built Monk, computed.
+
+#### 2. What is missing now
+
+Measured on the pulled `main`: every Monk feature of levels 1 to 5 carries `meta.manual: true`. A built Monk has no `resources.ki` or `resources.focusPoints`, no Unarmored Defense formula in `ac.formulas`, and no Unarmored Movement in `speed.walk`.
+
+#### 3. What it should look like when done
+
+1. **The pool, both SRDs** (level 2): SRD 5.1 `ki` with `@classes.monk.table.kiPoints` points, SRD 5.2.1 `focusPoints` with `@classes.monk.table.focusPoints` (2, 3, 4, 5 at levels 2 to 5). A short rest and a long rest each give back all of it.
+2. **Unarmored Defense, both SRDs:** the formula `10 + @abilities.dex.mod + @abilities.wis.mod` joins `ac.formulas` while no armor is worn and no shield is carried. At Dex 14 and Wis 16 the Armor Class is 15.
+3. **Unarmored Movement, both SRDs** (level 2): the table's column (`unarmoredMovement` in SRD 5.1, `unarmoredMovementBonus` in SRD 5.2.1; 10 at levels 2 to 5) added to `speed.walk.bonus` with the same limit.
+4. **Uncanny Metabolism, SRD 5.2.1** (level 2): `uncannyMetabolism`, 1 use, back on a long rest.
+5. **Activations:** Flurry of Blows, Patient Defense, Step of the Wind (SRD 5.1) are bonus actions; Deflect Missiles, Slow Fall (SRD 5.1) and Deflect Attacks, Slow Fall (SRD 5.2.1) are reactions.
+6. `buildEntities` gives 0 problems for both rulesets.
+7. The quality gate is green.
+
+#### 4. How to do it
+
+1. Write the files; a file holds only `activation`, `effects` or `grants`.
+2. The test builds both rulesets and computes a Monk of each edition at the levels that change a number.
+
+Technical choices (ADR 002):
+- **One pool shape for both editions:** the same recovery (short and long rest, all), under each edition's own key and column.
+- **The "no armor, no shield" limit is `!@armor.worn && !@shield`**, as the SRD words it for all three features.
+- **Uncanny Metabolism's use is a literal 1**, as in CONT-26: the class table has no column for it.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. The built-in packs are still the mini-packs until CONT-61.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-27.test.ts` — 11 (4 per edition, 3 shared): the pool at levels 1 to 5 and its rests; Unarmored Defense (15, with the part that gave it, off with a shield and in chain mail's 16); Unarmored Movement (+10 from level 2, none with a shield or armor); Uncanny Metabolism and its long-rest-only recovery; the activations; the mechanized ids.
+- Mutations: with SRD 5.1's Unarmored Defense file removed 2 fail; with SRD 5.2.1's Monk's Focus file removed 3 fail; with SRD 5.2.1's Unarmored Movement file removed 2 fail.
+- Control numbers worked out by hand from the SRD text (§8) and the class tables: 10 + 2 + 3 = 15 for Dex 14 and Wis 16; the pool 2, 3, 4, 5.
+
+#### 8. Checked against the source
+
+Read from the import of 5e-database `e6edf9a` (the pinned source):
+- SRD 5.1 Unarmored Defense: "while you are wearing no armor and not wielding a shield, your AC equals 10 + your Dexterity modifier + your Wisdom modifier". SRD 5.2.1: "While you aren't wearing armor or wielding a Shield, your base Armor Class equals 10 plus your Dexterity and Wisdom modifiers."
+- SRD 5.1 Ki: "When you spend a ki point, it is unavailable until you finish a short or long rest"; the table's `ki_points` is 0, 2, 3, 4, 5 (measured). SRD 5.2.1 Monk's Focus: "until you finish a Short or Long Rest, at the end of which you regain all your expended points"; `focus_points` is 0, 2, 3, 4, 5 (measured).
+- Unarmored Movement: "speed increases by 10 feet while you are not wearing armor or wielding a shield" (both); the tables' column is 0, 10, 10, 10, 10 (measured).
+- Uncanny Metabolism: "Once you use this feature, you can't use it again until you finish a Long Rest."
+- Flurry of Blows, Patient Defense, Step of the Wind: "as a bonus action"; Deflect Missiles, Deflect Attacks, Slow Fall: "use your reaction" / "take a Reaction".
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Martial Arts (die, Dexterity for unarmed strikes, the bonus strike) and Extra Attack (CONT-89).
+- Spending a point for Flurry of Blows, Patient Defense, Step of the Wind, Stunning Strike, Deflect: the action that spends a point is the sheet's.
+- The damage reduction of Deflect Missiles and Deflect Attacks, the fall reduction of Slow Fall, Uncanny Metabolism's heal.
+- Open Hand Technique, Monastic Tradition, Subclass, Ability Score Improvement: the class's own fields and subclass rows.
+- Levels 6 to 20; Stunning Strike (a spend and a save, no number on the sheet).
+- The other classes: CONT-30, 32, 33.
+
+#### 10. Rake check
+
+- **Golden tests are the truth:** no golden file or value changed; the golden suites still pass.
+- **Everything is data / the core names no game:** no engine code changed.
+- **Missing is not broken:** a Monk with no files for a feature stays `meta.manual: true`, no error.
+- **Only open content:** the files hold effects and grants, never the SRD's words.
+- **Manual overrides win / `compute()` is pure:** nothing in their path changed.
+
+#### 11. What came out of it
+
+**Gate:** `pnpm lint` 692 files, no fixes; `pnpm typecheck` clean; `pnpm test` 191 files, 2348 passed, 0 failed, 49.0 s (11 new), plus the speed project 2 passed. No `pnpm e2e`: `apps/web` is not touched.
+
+**Differences from §3:** none.
+
+**What the other mechanics rows can rely on:**
+- A feature limited to "no armor and no shield" is `!@armor.worn && !@shield`.
+- A Monk feature with no file stays `meta.manual: true`: Martial Arts, Open Hand Technique, Monastic Tradition, Deflect Missiles' reduction, Ability Score Improvement, Extra Attack, Stunning Strike, Monk's subclass fields (SRD 5.2.1: Martial Arts, Deflect Attacks' reduction, Subclass, Ability Score Improvement, Extra Attack, Stunning Strike, Open Hand Technique). CONT-60 marks them.
+
+**Found, not fixed:** a SRD 5.2.1 Monk carrying only a shield has Armor Class 12 (10 + Dexterity 2), so the shield adds nothing. The cause was not investigated; the likely one is the engine's rule for a shield without proficiency, which is not this row's. A new BACKLOG row, CONT-105, asks for the check.
+
+**Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
+
+---
+
 ### CONT-22 The Barbarian's levels 1 to 5 have mechanics in both SRDs
 
 **Hat:** The Barbarian's features of levels 1 to 5 carry the effects and grants their words give

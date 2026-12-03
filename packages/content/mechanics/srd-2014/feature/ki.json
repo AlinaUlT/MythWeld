@@ -1,0 +1,14 @@
+{
+  "grants": [
+    {
+      "id": "points",
+      "kind": "resource",
+      "key": "ki",
+      "label": { "en": "Ki Points" },
+      "uses": {
+        "max": "@classes.monk.table.kiPoints",
+        "recovery": [{ "on": "short", "amount": "all" }, { "on": "long", "amount": "all" }]
+      }
+    }
+  ]
+}

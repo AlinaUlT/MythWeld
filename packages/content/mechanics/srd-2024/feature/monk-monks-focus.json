@@ -1,0 +1,14 @@
+{
+  "grants": [
+    {
+      "id": "points",
+      "kind": "resource",
+      "key": "focusPoints",
+      "label": { "en": "Focus Points" },
+      "uses": {
+        "max": "@classes.monk.table.focusPoints",
+        "recovery": [{ "on": "short", "amount": "all" }, { "on": "long", "amount": "all" }]
+      }
+    }
+  ]
+}

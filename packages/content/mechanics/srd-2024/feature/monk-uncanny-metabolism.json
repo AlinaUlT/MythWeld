@@ -1,0 +1,11 @@
+{
+  "grants": [
+    {
+      "id": "uses",
+      "kind": "resource",
+      "key": "uncannyMetabolism",
+      "label": { "en": "Uncanny Metabolism" },
+      "uses": { "max": "1", "recovery": [{ "on": "long", "amount": "all" }] }
+    }
+  ]
+}
