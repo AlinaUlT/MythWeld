@@ -1,1 +1,14 @@
-{}
+{
+  "secondLine_one": "{{count}} skill",
+  "secondLine_other": "{{count}} skills",
+  "typeLine": "Background",
+  "abilities": "Ability scores",
+  "feat": "Feat",
+  "feature": "Feature",
+  "skills": "Skills",
+  "tools": "Tools",
+  "languages": "Languages",
+  "list": "{{names}}",
+  "choose": "Choose {{count}}",
+  "listAndChoose": "{{names}}, and choose {{count}}"
+}

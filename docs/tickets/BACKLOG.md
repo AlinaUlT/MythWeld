@@ -379,7 +379,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-44 | A spell's window lists who can cast it in each ruleset | S | 🔲 |
 | CONT-45 | The Classes topic opens a class with its level table | M | ✅ 2026-12-03 |
 | CONT-46 | The Species topic lists species or races by ruleset | S | 🔲 |
-| CONT-47 | The Backgrounds topic lists its entries | S | 🔲 |
+| CONT-47 | The Backgrounds topic lists its entries | S | ✅ 2026-12-03 |
 | CONT-48 | The Feats topic lists its entries | S | 🔲 |
 | CONT-49 | The equipment topics list their entries | M | 🔲 |
 | CONT-50 | The Magic items topic lists its entries | S | 🔲 |
@@ -445,6 +445,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-110 | A feature's extra damage dice have a path: Sneak Attack and Cunning Strike | M | 🔲 |
 | CONT-111 | A proficiency choice can offer a skill or a tool, and SRD 5.1 has Thieves' Cant | S | 🔲 |
 | CONT-112 | Rolls made against a creature and automatic failures have a path (the conditions' attack, critical-hit and save rules) | M | 🔲 |
+| CONT-113 | A library card's second line can name pack entries (a background's skills) | XS | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
@@ -473,7 +474,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   §4.2 reads `{@…}`.
 - **CONT-44** — ADR 013 item 4: "Wizard (2014)", "Wizard (2024)", each with its source.
 - **CONT-46** — the word "Race" in 2014 and "Species" in 2024 (SPEC §9).
-- **CONT-47** — SRD 5.1 has one entry, SRD 5.2.1 four (SPEC §3.1).
 - **CONT-48** — grouped as SPEC §3.1 groups the 2024 feats: origin, general, fighting style, epic
   boon.
 - **CONT-49** — ADR 010 item 3: Armor, Weapons and Items.
@@ -668,6 +668,9 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     automatic critical hits within 5 feet, automatic failure of Strength and Dexterity saves and
     of sight or hearing checks have no target, so CONT-40's files leave them as text. The row
     decides the targets and how the sheet shows them, and adds them to those files.
+  - **CONT-113** — found by CONT-47: `TopicDef.secondLine(entity)` has no pack, so the Backgrounds
+    card says "2 skills" and only the window names them. The row gives `secondLine` the entry's
+    pack, as `properties` has it, and the card names the skills.
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where

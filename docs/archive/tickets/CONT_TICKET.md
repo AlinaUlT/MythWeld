@@ -4626,3 +4626,79 @@ Read from 5e-database `e6edf9a` (`packages/content/.source`), `5e-SRD-Conditions
 - Effects on attacks made against the creature, automatic critical hits and automatic failures have no path (new row CONT-112).
 
 **Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
+
+### CONT-47 The Backgrounds topic lists its entries
+
+**Hat:** The Backgrounds topic fills its file in the library.
+**Depends on:** CONT-18, CONT-19
+**Size:** S
+**Screen:** Yes — board `Library` in `docs/design/mockups/`; its row in `docs/design/BRIEF.md` Part 5 (P7)
+**SPEC:** §3.1, §7.3; ADR 012 item 3; ADR 013 item 5
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/library/topics/backgrounds.ts` — fills the empty file of CONT-03 with `topic`. `apps/web/src/locales/en/libBackgrounds.json` — its text.
+
+#### 2. What is missing now
+
+`topics/backgrounds.ts` exports nothing. A background card has the default icon and no second line; its window has no type line and no properties box (`def.secondLine`, `def.typeLine` and `def.properties` are undefined).
+
+#### 3. What it should look like when done
+
+1. A card says how many skills the background gives: "2 skills" (none when it gives no fixed skill).
+2. The window's type line reads "Background".
+3. The window's box lists what the grants give, in this order: ability scores (the stats the background spreads or raises), feat, feature, skills, tools, languages. A pick reads "Choose N"; fixed names and a pick read "Insight, and choose 1".
+4. A name comes from the entry's own pack; a key the pack does not name shows as it is; a grant that names a missing entry adds no row.
+5. Nothing reads the edition: each ruleset has its own entries (ADR 013 item 5).
+
+#### 4. How to do it
+
+`backgrounds.ts` reads the entry's `grants` (`proficiency`, `entity`, `abilityScore`). `properties(entity, pack)` looks up a skill or an ability by key, and a feat or a feature by id, among the entry's own pack. The card line has no pack to look in (`secondLine(entity)`), so it counts.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The Library at Backgrounds, 360×800, dark and light; a background's window. States as CONT-18 made them. New English keys in `libBackgrounds`: `secondLine`, `typeLine`, `abilities`, `feat`, `feature`, `skills`, `tools`, `languages`, `list`, `choose`, `listAndChoose`.
+
+#### 7. Tests
+
+- `apps/web/test/cont-47-backgrounds.test.ts` — 8: what the topic lists, the card line, the type line, a 2014 box, a 2024 box, a background with no grants, fixed names with a pick, a grant that names a missing entry.
+- `apps/web/e2e/library-backgrounds.spec.ts` — 3: the two cards over the built-in mini-packs, the 2014 and the 2024 window, no horizontal overflow at 360 px.
+- Control numbers from: the Acolyte and the Soldier in `packages/content/src/packs/srd-2014.ts` and `srd-2024.ts`, and made-up entries in the unit test.
+
+#### 8. Checked against the source
+
+The Acolyte: skills Insight and Religion, two languages to pick, the feature Shelter of the Faithful. The Soldier: Strength, Dexterity and Constitution spread as +2/+1 or +1/+1/+1, the feat Savage Attacker, skills Athletics and Intimidation, one tool to pick — all read from the pack files. No `[ПРОВЕРИТЬ]` here.
+
+#### 9. Not in this ticket
+
+- The real SRD entries (one in SRD 5.1, four in SRD 5.2.1): the app carries the mini-packs until CONT-61.
+- Names of tools and languages: a tool is a key without an entity in the packs, so it shows as the key until a pack names it; the Soldier's tool is a pick, so it reads "Choose 1".
+- Mechanics of a background's feature: CONT-36.
+
+#### 10. Rake check
+
+- **No look in a component, no visible literal:** the file holds keys only; lint and `no-visible-literals` pass.
+- **Everything is data:** no skill, ability or feat is hardcoded; names come from the entry's pack.
+- **Ruleset checks:** none; no `if (ruleset …)`.
+- **Missing is not broken:** an unknown key shows as it is; a missing entry adds no row; an entry that is not a background gives nothing.
+- **Stored units, ids, golden values:** untouched.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 807 files, no fixes; `pnpm typecheck` clean; `pnpm test` 2492 passed, 0 failed, 37.7 s; `pnpm e2e` 130 passed, 0 failed, 1.8 min (after the rebase over CONT-41 and CONT-40).
+
+**Decisions (ADR 002):** the card counts skills instead of naming them, because a topic's `secondLine(entity)` has no pack to look a skill's name up in, and widening that shared signature belongs to no row of this wave. The window names them.
+
+**Differences from the row:** none.
+
+**Found, not fixed:** a card cannot name pack entities (skills, a feat) in its second line; a ticket that wants it changes `TopicDef.secondLine` to take the pack, as `properties` does. Written as CONT-113.
+
+**Changelog:** one line.
+
+---
