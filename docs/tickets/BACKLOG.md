@@ -404,12 +404,13 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-69 | Alignments and poisons have a place in the packs | S | 🔲 |
 | CONT-70 | The item schema holds the equipment values the import left out | M | 🔲 |
 | CONT-71 | The schemas hold the class and background values the imports left out | M | 🔲 |
-| CONT-72 | SRD 5.2.1's spell areas and the damages the source lists no field for are imported | M | 🔲 |
+| CONT-72 | SRD 5.2.1's spell areas and the damages the source lists no field for are imported | M | ✅ 2026-12-03 |
 | CONT-73 | SRD 5.2.1's rules chapters are imported as rules with topics | M | ✅ 2026-11-11 |
 | CONT-74 | The cast panel casts a granted spell with its grant's stat | S | ✅ 2026-12-02 |
 | CONT-75 | The rogue's martial weapons follow SRD 5.2.1's text | S | ✅ 2026-12-03 |
 | CONT-76 | A spell that raises the hit point maximum changes the character's maximum | S | 🔲 |
 | CONT-77 | A choice between two bundles of features has a place in a pack (SRD 5.2.1's Divine Order) | M | 🔲 |
+| CONT-78 | A spell's damage can be one of several, repeat on a later turn, or grow in two dice | M | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
@@ -517,6 +518,14 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     a choice. The row decides how a pack says "one of these bundles" (an entity per option, or an
     effect with a condition on a choice) and then writes Divine Order. SRD 5.2.1's other
     two-bundle choices (the Druid's Primal Order) wait for it.
+  - **CONT-78** — found by CONT-72: `damage` and `scaling` hold one list of damages that all apply
+    at the spell's own level, and one growth die. The words of both SRDs also give damage in shapes
+    they cannot hold, which CONT-72 left out: a color picked at random (Prismatic Spray and Prismatic
+    Wall; the source lists acid alone for both editions' Prismatic Spray), one damage per option
+    (Arcane Hand, Fire Shield, Bestow Curse), a repeat on a later turn (Acid Arrow's 2d4, Conjure
+    Elemental's 4d8, Vitriolic Sphere's 5d4, Weird, Tsunami, Wall of Ice's 5d6), the rounds of Storm
+    of Vengeance, and a growth in two dice (Arcane Hand's 2d8 and 2d6). The row adds those shapes to
+    the spell schema (a migration if a stored shape changes) and reads each from the words.
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where
@@ -545,15 +554,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     3. An *expanded* spell list (SRD 5.1's Fiend, 10 spells) is spells to choose from, not spells
        always prepared; `classes.ts` imports no grant for it.
     4. A feature has no `prerequisites` (21 invocations of SRD 5.1 need a level, a spell or a pact).
-  - **CONT-72** — found by CONT-07: SRD 5.2.1's entries have no `area_of_effect` (0 of 339 spells;
-    SRD 5.1 has it on 88), and about 19 spells of each SRD (by a pattern over the words) roll a damage in the words that the source's
-    `damage` field does not list (SRD 5.1's Sleep and Prismatic Spray list a roll and no type;
-    SRD 5.2.1's Flame Strike lists fire alone). `spells.ts` leaves them out, and a growth that joins
-    such a damage with them (SRD 5.1's Arcane Hand, Color Spray, Glyph of Warding, Sleep, Spirit
-    Guardians; SRD 5.2.1's Chromatic Orb, Conjure Elemental, Disintegrate, Flame Blade, Spiritual
-    Weapon and others). The row reads them from the SRD's own text (the PDF) or from a pinned
-    second source added to CONT-01's fetch, checks each against the other edition's data where both
-    have it, and fills `range.area`, `damage` and `scaling` in `spells.ts`.
 
 ---
 ## Phases 4–7 — cut when the phase before closes

@@ -132,7 +132,9 @@ describe('CONT-07 the numbers of the source', () => {
       classPairs: 778,
       area: 88,
       save: { dex: 34, wis: 35, con: 29, cha: 13, str: 4, int: 2 },
-      damage: 64,
+      // CONT-72: the 64 the source lists and 4 more from the words (Contact Other Plane, Geas,
+      // Glyph of Warding, Spirit Guardians).
+      damage: 68,
     },
     '2024': {
       total: 339,
@@ -163,9 +165,13 @@ describe('CONT-07 the numbers of the source', () => {
       v: 329,
       s: 300,
       classPairs: 879,
-      area: 0,
+      // CONT-72: SRD 5.2.1 has no area field; the 74 are read from the words.
+      area: 74,
       save: { dex: 38, wis: 40, con: 31, cha: 12, str: 10, int: 3 },
-      damage: 89,
+      // CONT-72: the 89 the source lists and 9 more from the words (Chromatic Orb, Conjure Elemental,
+      // Conjure Minor Elementals, Dragon's Breath, Sorcerous Burst, Disintegrate, Finger of Death,
+      // Magic Missile, Glyph of Warding).
+      damage: 98,
     },
   } as const;
 
@@ -373,6 +379,7 @@ describe('CONT-07 damage and growth', () => {
     'flame-strike',
     'flaming-sphere',
     'freezing-sphere',
+    'glyph-of-warding',
     'guiding-bolt',
     'heal',
     'healing-word',
@@ -388,10 +395,12 @@ describe('CONT-07 damage and growth', () => {
     'phantasmal-killer',
     'prayer-of-healing',
     'shatter',
+    'spirit-guardians',
     'spiritual-weapon',
     'thunderwave',
     'vampiric-touch',
     'wall-of-fire',
+    'wall-of-ice',
     'wall-of-thorns',
   ];
   const SLOT_2024 = [
@@ -400,26 +409,33 @@ describe('CONT-07 damage and growth', () => {
     'blight',
     'burning-hands',
     'call-lightning',
+    'chromatic-orb',
     'circle-of-death',
     'cloudkill',
     'cone-of-cold',
     'conjure-animals',
     'conjure-celestial',
+    'conjure-elemental',
+    'conjure-minor-elementals',
     'conjure-woodland-beings',
     'cure-wounds',
+    'disintegrate',
     'dissonant-whispers',
     'divine-smite',
+    'dragons-breath',
     'ensnaring-strike',
     'false-life',
     'fireball',
     'flame-strike',
     'flaming-sphere',
     'freezing-sphere',
+    'glyph-of-warding',
     'guiding-bolt',
     'heal',
     'healing-word',
     'heat-metal',
     'hellish-rebuke',
+    'ice-knife',
     'ice-storm',
     'inflict-wounds',
     'insect-plague',
@@ -439,6 +455,7 @@ describe('CONT-07 damage and growth', () => {
     'vampiric-touch',
     'vitriolic-sphere',
     'wall-of-fire',
+    'wall-of-ice',
     'wall-of-thorns',
   ];
 
@@ -483,11 +500,24 @@ describe('CONT-07 damage and growth', () => {
       damageTypes: ['fire', 'radiant'],
       pickOne: true,
     });
+    // CONT-72: a growth over the alternatives of a damage the caster picks, and Ice Knife's cold.
     expect(idsOf('2014', (e) => e.scaling?.damageTypes !== undefined)).toEqual([
       'flame-strike',
+      'glyph-of-warding',
       'ice-storm',
+      'spirit-guardians',
     ]);
-    expect(idsOf('2024', (e) => e.scaling?.damageTypes !== undefined)).toEqual([]);
+    expect(idsOf('2024', (e) => e.scaling?.damageTypes !== undefined)).toEqual([
+      'chromatic-orb',
+      'conjure-elemental',
+      'conjure-minor-elementals',
+      'dragons-breath',
+      'glyph-of-warding',
+      'ice-knife',
+      'ice-storm',
+      'sorcerous-burst',
+      'spirit-guardians',
+    ]);
   });
 
   it('corrects a source typo from the spell’s own table: Moonbeam grows by 1d10 ("1dl0")', () => {
@@ -526,12 +556,12 @@ describe('CONT-07 damage and growth', () => {
   });
 
   it('gives no growth where the words name two dice, or the grown damage is not the spell’s', () => {
-    for (const name of ['arcane-hand', 'wall-of-ice']) {
-      expect(spell('2024', name).scaling, name).toBeUndefined();
+    expect(spell('2024', 'arcane-hand').scaling).toBeUndefined();
+    // CONT-72: Wall of Ice's growth is its listed 10d6's step, which the words name beside the
+    // sheet's 1d6 (a table of SRD 5.1's entry: 10d6, 12d6, 14d6, 16d6).
+    for (const ruleset of RULESETS) {
+      expect(spell(ruleset, 'wall-of-ice').scaling).toEqual({ kind: 'slot', formula: '2d6' });
     }
-    expect(spell('2014', 'wall-of-ice').scaling).toBeUndefined();
-    // "The Cold damage increases by 1d6": the spell's own damage in the source is piercing.
-    expect(spell('2024', 'ice-knife').scaling).toBeUndefined();
     // "one more dart": not a die.
     expect(spell('2014', 'magic-missile').scaling).toBeUndefined();
     expect(spell('2024', 'magic-missile').scaling).toBeUndefined();

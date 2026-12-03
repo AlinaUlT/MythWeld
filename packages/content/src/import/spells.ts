@@ -12,7 +12,8 @@ import {
 // fields is read from them: the level, school, casting time, range, components, duration, classes,
 // attack, and in SRD 5.1 the save, the area, the damage by level and the healing by slot. SRD
 // 5.2.1's entries have no save, area, healing or growth fields (the row's note), so a save, healing
-// and growth are read from the text of the entry, and its area is left out (CONT-07 §8). Growth
+// and growth are read from the text of the entry (CONT-07 §8); its area, and the damages no field
+// lists in either SRD, are tables of this file read from the words (CONT-72). Growth
 // is read from the "higher level" text of both, the one place the two SRDs say it the same way,
 // and kept only when the text names one die or number for each slot level; the other growths
 // (more targets, a longer duration, a bigger area) are not dice and are not fields.
@@ -84,6 +85,104 @@ function castingTimeOf(entry: SourceEntry) {
   };
 }
 
+// --- Areas the source lists no field for (CONT-72)
+
+type Area = { type: string; size: number };
+const area = (type: string, size: number): Area => ({ type, size });
+
+/**
+ * SRD 5.2.1's entries have no `area_of_effect` (0 of 339), so the area is read from the entry's own
+ * words, by spell index: the shape and the number its text names for the area the spell works in
+ * ("a 20-foot-radius Sphere", "a 15-foot Cone", "a 10-foot Emanation"). The size is what SRD 5.1's
+ * field holds for the same shape: a sphere's or cylinder's radius, a cube's side, a cone's or line's
+ * length. Left out: a size that only caps an object or an image ("no larger than a 5-foot Cube"),
+ * the range of a sense, and a side effect of another effect. Where SRD 5.1 has the spell, a test
+ * checks that both editions name the same size; where its field and the words differ (Sleep, Spike
+ * Growth, Sunburst, Sleet Storm, Flame Strike), the words win. Each entry is checked against the
+ * entry's words by `import-spells-cont-72.test.ts`.
+ */
+const AREAS_2024: Readonly<Record<string, Area>> = {
+  'acid-splash': area('sphere', 5),
+  alarm: area('cube', 20),
+  'antilife-shell': area('emanation', 10),
+  'antimagic-field': area('emanation', 10),
+  'aura-of-life': area('emanation', 30),
+  'black-tentacles': area('cube', 20),
+  'blade-barrier': area('line', 100),
+  'burning-hands': area('cone', 15),
+  'calm-emotions': area('sphere', 20),
+  'circle-of-death': area('sphere', 60),
+  cloudkill: area('sphere', 20),
+  'color-spray': area('cone', 15),
+  'cone-of-cold': area('cone', 60),
+  confusion: area('sphere', 10),
+  'conjure-celestial': area('cylinder', 10),
+  'conjure-minor-elementals': area('emanation', 15),
+  'conjure-woodland-beings': area('emanation', 10),
+  'create-or-destroy-water': area('cube', 30),
+  creation: area('cube', 5),
+  darkness: area('sphere', 15),
+  daylight: area('sphere', 60),
+  'delayed-blast-fireball': area('sphere', 20),
+  disintegrate: area('cube', 10),
+  'dragons-breath': area('cone', 15),
+  entangle: area('cube', 20),
+  'faerie-fire': area('cube', 20),
+  fear: area('cone', 30),
+  fireball: area('sphere', 20),
+  'flame-strike': area('cylinder', 10),
+  'fog-cloud': area('sphere', 20),
+  'freezing-sphere': area('sphere', 60),
+  'glyph-of-warding': area('sphere', 20),
+  'globe-of-invulnerability': area('emanation', 10),
+  grease: area('cube', 10),
+  'gust-of-wind': area('line', 60),
+  'hallucinatory-terrain': area('cube', 150),
+  'holy-aura': area('emanation', 30),
+  'hypnotic-pattern': area('cube', 30),
+  'ice-storm': area('cylinder', 20),
+  'incendiary-cloud': area('sphere', 20),
+  'insect-plague': area('sphere', 20),
+  'lightning-bolt': area('line', 100),
+  'magic-circle': area('cylinder', 10),
+  'mass-cure-wounds': area('sphere', 30),
+  'meteor-swarm': area('sphere', 40),
+  moonbeam: area('cylinder', 5),
+  'pass-without-trace': area('emanation', 30),
+  'plant-growth': area('sphere', 100),
+  'prismatic-spray': area('cone', 60),
+  'prismatic-wall': area('line', 90),
+  'programmed-illusion': area('cube', 30),
+  'purify-food-and-drink': area('sphere', 5),
+  'reverse-gravity': area('cylinder', 50),
+  shatter: area('sphere', 10),
+  silence: area('sphere', 20),
+  'silent-image': area('cube', 15),
+  sleep: area('sphere', 5),
+  'sleet-storm': area('cylinder', 20),
+  slow: area('cube', 40),
+  'speak-with-plants': area('emanation', 30),
+  'spike-growth': area('sphere', 20),
+  'spirit-guardians': area('emanation', 15),
+  'stinking-cloud': area('sphere', 20),
+  sunbeam: area('line', 60),
+  sunburst: area('sphere', 60),
+  thunderwave: area('cube', 15),
+  'tiny-hut': area('emanation', 10),
+  'vitriolic-sphere': area('sphere', 20),
+  'wall-of-fire': area('line', 60),
+  'wall-of-thorns': area('line', 60),
+  web: area('cube', 20),
+  weird: area('sphere', 30),
+  'wind-wall': area('line', 50),
+  'zone-of-truth': area('sphere', 15),
+};
+
+const AREAS: Readonly<Record<Ruleset, Readonly<Record<string, Area>>>> = {
+  '2014': {},
+  '2024': AREAS_2024,
+};
+
 const FEET_IN_A_MILE = 5280;
 
 /** The range with its tail of SRD 5.2.1's "Touch Component: V, S" taken off. */
@@ -93,9 +192,11 @@ function rangeWords(entry: SourceEntry): string {
     .trim();
 }
 
-function rangeOf(entry: SourceEntry) {
+function rangeOf(input: ImportInput, entry: SourceEntry) {
   const raw = rangeWords(entry);
-  const area = entry.area_of_effect as { type: string; size: number } | undefined;
+  const area =
+    (entry.area_of_effect as { type: string; size: number } | undefined) ??
+    AREAS[input.ruleset][entry.index];
   const shape = area === undefined ? {} : { area: { shape: keyOf(area.type), size: area.size } };
   const distance = /^(\d+)\s+(feet|miles?)$/i.exec(raw);
   if (distance !== null) {
@@ -208,6 +309,82 @@ function damagesOf(entry: SourceEntry) {
     return [{ formula: firstOf(table), type: keyOf(damage.damage_type.index) }];
   });
 }
+
+// --- Damages the source lists no field for (CONT-72)
+
+type Damage = { formula: string; type: string };
+const hit = (formula: string, ...types: string[]): Damage[] =>
+  types.map((type) => ({ formula, type }));
+
+/**
+ * Damages the spell's own words give at its own level and no `damage` field lists, by ruleset and
+ * spell index (SRD 5.1's Glyph of Warding lists none; SRD 5.2.1's Flame Strike lists fire alone).
+ * `add` follows the damages the source lists. `choice` says the damages are alternatives and the
+ * caster picks one ("5d8 acid, cold, fire, lightning, or thunder damage (your choice)"), so the
+ * growth is `pickOne` over all of them. Only the damage the spell does when it takes effect is
+ * here. Left out, as the words give them: a damage of one option of a list (Arcane Hand, Fire
+ * Shield, Bestow Curse), a second turn's repeat (Acid Arrow's 2d4, Conjure Elemental's 4d8), a
+ * damage of a side effect (Earthquake, Meld into Stone), a random color's damage (Prismatic Spray),
+ * a weapon hit's extra damage (Hunter's Mark, Enlarge/Reduce), a monster's attack (Summon Dragon),
+ * and a roll of hit points that is no damage (Sleep, Color Spray).
+ */
+const DAMAGES: Readonly<
+  Record<Ruleset, Readonly<Record<string, { add: Damage[]; choice?: true }>>>
+> = {
+  '2014': {
+    'contact-other-plane': { add: hit('6d6', 'psychic') },
+    geas: { add: hit('5d10', 'psychic') },
+    'glyph-of-warding': {
+      add: hit('5d8', 'acid', 'cold', 'fire', 'lightning', 'thunder'),
+      choice: true,
+    },
+    'spirit-guardians': { add: hit('3d8', 'radiant', 'necrotic'), choice: true },
+    'wall-of-thorns': { add: hit('7d8', 'slashing') },
+  },
+  '2024': {
+    'chromatic-orb': {
+      add: hit('3d8', 'acid', 'cold', 'fire', 'lightning', 'poison', 'thunder'),
+      choice: true,
+    },
+    'conjure-elemental': { add: hit('8d8', 'lightning', 'thunder', 'fire', 'cold'), choice: true },
+    'conjure-minor-elementals': {
+      add: hit('2d8', 'acid', 'cold', 'fire', 'lightning'),
+      choice: true,
+    },
+    'dragons-breath': {
+      add: hit('3d6', 'acid', 'cold', 'fire', 'lightning', 'poison'),
+      choice: true,
+    },
+    'sorcerous-burst': {
+      add: hit('1d8', 'acid', 'cold', 'fire', 'lightning', 'poison', 'psychic', 'thunder'),
+      choice: true,
+    },
+    disintegrate: { add: hit('10d6 + 40', 'force') },
+    'finger-of-death': { add: hit('7d8 + 30', 'necrotic') },
+    'flame-strike': { add: hit('5d6', 'radiant') },
+    'glyph-of-warding': {
+      add: hit('5d8', 'acid', 'cold', 'fire', 'lightning', 'thunder'),
+      choice: true,
+    },
+    'ice-knife': { add: hit('2d6', 'cold') },
+    'ice-storm': { add: hit('4d6', 'cold') },
+    'magic-missile': { add: hit('3d4 + 3', 'force') },
+    'meteor-swarm': { add: hit('20d6', 'bludgeoning') },
+    'spirit-guardians': { add: hit('3d8', 'necrotic'), choice: true },
+    'wall-of-thorns': { add: hit('7d8', 'slashing') },
+  },
+};
+
+/**
+ * Growths the words say in two dice, where the first is the damage the field lists: Wall of Ice
+ * "increases by 2d6, and the damage from passing through the sheet of frigid air increases by
+ * 1d6". One formula holds the first; the sheet's 5d6 is not a listed damage (SRD 5.1's own table
+ * for the listed 10d6 steps 10, 12, 14, 16: 2d6).
+ */
+const GROWTHS: Readonly<Record<Ruleset, Readonly<Record<string, Growth>>>> = {
+  '2014': { 'wall-of-ice': { formula: '2d6', clause: '' } },
+  '2024': { 'wall-of-ice': { formula: '2d6', clause: '' } },
+};
 
 /** A typo of the source: "1dl0" for "1d10" (SRD 5.1's Moonbeam, CONT-07 §8). */
 const fixDie = (token: string): string => token.replace(/d[lI](\d)/, 'd1$1');
@@ -489,16 +666,22 @@ function spellOf(
   stats: Map<string, string>,
 ) {
   const level = Number(entry.level);
-  const damages = damagesOf(entry);
+  const extra = DAMAGES[input.ruleset][entry.index];
+  const damages = [...damagesOf(entry), ...(extra?.add ?? [])];
   const healing = healingOf(entry);
   const eachTurn = healingEachTurnOf(entry);
-  const growth = level > 0 ? growthOf(entry) : undefined;
-  const scaling =
+  const growth = level > 0 ? (GROWTHS[input.ruleset][entry.index] ?? growthOf(entry)) : undefined;
+  const grown =
     level === 0
       ? cantripScaling(entry)
       : growth !== undefined && (damages.length > 0 || healing !== undefined)
         ? slotScaling(growth, damages, names)
         : undefined;
+  // CONT-72: where the caster picks the damage's type, the growth is of the one picked.
+  const scaling =
+    grown !== undefined && extra?.choice === true && damages.length > 1
+      ? { ...grown, damageTypes: damages.map((damage) => damage.type), pickOne: true }
+      : grown;
   const save = saveOf(entry, stats);
   const attack = entry.attack_type;
   const upgrades = UPGRADES[input.ruleset][entry.index];
@@ -508,7 +691,7 @@ function spellOf(
     level,
     school: keyOf((entry.school as Ref).index),
     castingTime: castingTimeOf(entry),
-    range: rangeOf(entry),
+    range: rangeOf(input, entry),
     components: componentsOf(entry),
     duration: durationOf(entry),
     concentration: entry.concentration === true,
