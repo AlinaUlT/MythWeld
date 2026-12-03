@@ -354,7 +354,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-19 | An entry opens in a floating window over its list | M | ✅ 2026-12-03 |
 | CONT-20 | Monsters are imported from both SRDs | M | 🔲 |
 | CONT-21 | The import's entry counts match the sources | S | 🔲 |
-| CONT-22 | The Barbarian's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
+| CONT-22 | The Barbarian's levels 1 to 5 have mechanics in both SRDs | S | ✅ 2026-12-03 |
 | CONT-23 | The Bard's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-24 | The Cleric's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-25 | The Druid's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
@@ -430,11 +430,12 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-95 | A choice of spells can name another class's list (SRD 5.2.1's Blessed Warrior) | S | 🔲 |
 | CONT-96 | A feature can make the character immune to a disease (SRD 5.1's Divine Health) | S | 🔲 |
 | CONT-97 | A feature's one-off boost has a path: Second Wind's healing, a bonus to a failed check, a move after a critical hit | M | 🔲 |
+| CONT-98 | A feature's skill choice and a rage's Strength check have a path (SRD 5.2.1's Primal Knowledge) | S | 🔲 |
+| CONT-99 | An effect can be limited to Strength attacks, and a feature can give advantage against the character | M | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
   gate) and runs every entity through the pack schema.
-- **CONT-22** — ENG-16: the mastery choice's filter "Melee weapons" (the field CONT-05 made).
 - **CONT-27** — its pool of points is a `resource` grant with its recovery (SPEC §6.8 item 2); the
   row's §8 reads the pool's name in each edition.
 - **CONT-30** — ENG-16: the mastery choice's filter "with which you have proficiency".
@@ -610,6 +611,16 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     and Tactical Shift and the Champion's Remarkable Athlete let the character move up to half the
     Speed without provoking. Each gives its resource only; the heal, the added die and the move have
     no effect target. The row decides how a feature says what its use does, and writes the files.
+  - **CONT-98** — found by CONT-22: SRD 5.2.1's Primal Knowledge gives one more skill proficiency
+    from the Barbarian's class list, and lets a check of five skills use Strength while Rage is
+    active. A choice lists skills by id or by a filter, and none says "this class's list"; no
+    effect replaces the stat a skill check uses. The row decides both and writes the file.
+  - **CONT-99** — found by CONT-22: Rage's damage bonus and Reckless Attack's advantage apply to
+    attacks "using Strength" (both SRDs), and CONT-22's switches read the weapon kind `melee`, so a
+    finesse weapon used with Dexterity gets them too when the person leaves the switch on.
+    Reckless Attack also gives attack rolls against the Barbarian advantage, which no target
+    says. The row decides how an effect names the stat of an attack, and the target for rolls
+    against the character, and narrows the files.
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where

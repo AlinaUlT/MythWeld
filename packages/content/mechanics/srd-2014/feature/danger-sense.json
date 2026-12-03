@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "id": "dexterity-saves",
+      "target": "roll.save.dex",
+      "op": "advantage",
+      "value": true,
+      "situational": {
+        "en": "Against effects you can see; not while blinded, deafened or incapacitated"
+      }
+    }
+  ]
+}

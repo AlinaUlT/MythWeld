@@ -1,0 +1,17 @@
+{
+  "grants": [
+    {
+      "id": "kinds",
+      "kind": "proficiency",
+      "category": "mastery",
+      "choose": { "count": 2, "from": { "type": "item", "category": "weapon", "tag": "melee" } }
+    },
+    {
+      "id": "more-kinds",
+      "atLevel": 4,
+      "kind": "proficiency",
+      "category": "mastery",
+      "choose": { "count": 1, "from": { "type": "item", "category": "weapon", "tag": "melee" } }
+    }
+  ]
+}

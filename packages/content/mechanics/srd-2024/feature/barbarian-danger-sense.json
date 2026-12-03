@@ -1,0 +1,11 @@
+{
+  "effects": [
+    {
+      "id": "dexterity-saves",
+      "target": "roll.save.dex",
+      "op": "advantage",
+      "value": true,
+      "when": "!@conditions.incapacitated.level"
+    }
+  ]
+}

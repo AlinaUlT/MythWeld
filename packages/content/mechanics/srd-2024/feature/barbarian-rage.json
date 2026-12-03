@@ -1,0 +1,106 @@
+{
+  "activation": "bonus",
+  "grants": [
+    {
+      "id": "uses",
+      "kind": "resource",
+      "key": "rage",
+      "label": {
+        "en": "Rage"
+      },
+      "uses": {
+        "max": "@classes.barbarian.table.rageCount",
+        "recovery": [
+          {
+            "on": "short",
+            "amount": "1"
+          },
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ],
+  "effects": [
+    {
+      "id": "resist-bludgeoning",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "bludgeoning",
+      "when": "!@armor.heavy",
+      "toggle": {
+        "label": {
+          "en": "Rage active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "resist-piercing",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "piercing",
+      "when": "!@armor.heavy",
+      "toggle": {
+        "label": {
+          "en": "Rage active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "resist-slashing",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "slashing",
+      "when": "!@armor.heavy",
+      "toggle": {
+        "label": {
+          "en": "Rage active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "rage-damage",
+      "target": "damage.weapon.melee.bonus",
+      "op": "add",
+      "value": "@classes.barbarian.table.rageDamageBonus",
+      "when": "!@armor.heavy",
+      "toggle": {
+        "label": {
+          "en": "Rage active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "strength-checks",
+      "target": "roll.check.str",
+      "op": "advantage",
+      "value": true,
+      "when": "!@armor.heavy",
+      "toggle": {
+        "label": {
+          "en": "Rage active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "strength-saves",
+      "target": "roll.save.str",
+      "op": "advantage",
+      "value": true,
+      "when": "!@armor.heavy",
+      "toggle": {
+        "label": {
+          "en": "Rage active"
+        },
+        "default": false
+      }
+    }
+  ]
+}

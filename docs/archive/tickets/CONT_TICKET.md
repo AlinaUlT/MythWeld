@@ -3634,3 +3634,108 @@ Read from the import of 5e-database `e6edf9a` (the pinned source):
 **Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
 
 ---
+
+### CONT-22 The Barbarian's levels 1 to 5 have mechanics in both SRDs
+
+**Hat:** The Barbarian's features of levels 1 to 5 carry the effects and grants their words give
+**Depends on:** CONT-16 (the merge), CONT-05 (the mastery filter's `tag`), CONT-23 (the first mechanics files)
+**Size:** S
+**Screen:** No
+**SPEC:** §6.8 (mechanics), §5.3 (`UsesDef`), §5.4 (effects), §5.5 (grants); ADR 002, ADR 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/<pack>/feature/<slug>.json` — 5 new files for SRD 5.1 and 6 for SRD 5.2.1 (§3).
+- `packages/content/test/engine-cont-22.test.ts` — new: the real built Barbarian, computed.
+
+#### 2. What is missing now
+
+Measured on `a31c97f`: every Barbarian feature of levels 1 to 5 carries `meta.manual: true`. A built Barbarian has no `resources.rage`, no resistance, no Unarmored Defense formula in `ac.formulas`, no Fast Movement in `speed.walk`, and SRD 5.2.1's Weapon Mastery is not a choice.
+
+#### 3. What it should look like when done
+
+1. **Rage, both SRDs:** the resource `rage` with `@classes.barbarian.table.rageCount` uses (2, 2, 3, 3, 3 at levels 1 to 5). A bonus action. SRD 5.1 gives them back on a long rest; SRD 5.2.1 gives one back on a short rest and all on a long rest.
+2. **Rage's benefits, both SRDs**, behind one switch "Rage active" (off): resistance to bludgeoning, piercing and slashing; `@classes.barbarian.table.rageDamageBonus` (2) to `damage.weapon.melee.bonus`; advantage on Strength checks and Strength saves. Each effect applies only while no heavy armor is worn.
+3. **Unarmored Defense, both SRDs:** the formula `10 + @abilities.dex.mod + @abilities.con.mod` joins `ac.formulas` while no armor is worn. At Dex 14 and Con 16 the Armor Class is 15, and 17 with a shield.
+4. **Reckless Attack, both SRDs** (level 2): advantage on melee weapon attack rolls behind a switch, off.
+5. **Danger Sense** (level 2): SRD 5.1, advantage on Dexterity saves as a situational effect ("against effects you can see; not while blinded, deafened or incapacitated"); SRD 5.2.1, advantage on Dexterity saves unless the character has the Incapacitated condition.
+6. **Fast Movement, both SRDs** (level 5): +10 to `speed.walk` while no heavy armor is worn.
+7. **Weapon Mastery, SRD 5.2.1** (level 1): a `mastery` proficiency choice of 2 from the melee weapons (28), and one more from level 4.
+8. `buildEntities` gives 0 problems for both rulesets.
+9. The quality gate is green.
+
+#### 4. How to do it
+
+1. Write the files; a file holds only `activation`, `effects` or `grants`, with ids the import does not use (CONT-16 §11).
+2. The test builds both rulesets and computes a Barbarian of each edition at the levels that change a number.
+
+Technical choices (ADR 002):
+- **Rage is a switch, not a state.** No path says "raging" and Rage's duration is a table's words; the switch is the same shape as Innate Sorcery's (CONT-31). Off, it shows nothing.
+- **The rage's damage and Reckless Attack's advantage read the weapon kind `melee`, not "using Strength".** No effect target says which stat an attack used; the switch's label says "Strength attacks", and a finesse weapon used with Dexterity is the person's to leave off. The row below the line (CONT-99) lets an effect say it.
+- **Danger Sense of SRD 5.1 is situational**, because "effects that you can see" is a fact about the effect, not about the character. SRD 5.2.1's has no such clause, so it applies by itself and `when` reads the Incapacitated condition's level.
+- **The 2024 mastery count is two grants:** `kinds` (2) and `more-kinds` (1, from level 4), because a choice's `count` is a number, not a column. The class table's `weaponMastery` (2, 3 at level 4) is the source of both.
+- **The mastery filter does not say `proficient`:** the Barbarian is proficient with every Simple and Martial weapon, and the SRD words the choice as "Simple or Martial Melee weapons".
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. The built-in packs are still the mini-packs until CONT-61.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-22.test.ts` — 20 (11 for SRD 5.1, 9 for SRD 5.2.1): the test's scores; Rage's uses at levels 1 to 5 and its recovery in both editions; nothing while the switch is off; the three resistances, +2 damage and Strength advantage with it on; nothing in heavy armor; Unarmored Defense (15, 17 with a shield, the armor's own number in armor, with the part that gave it); Fast Movement (+10 at level 5, none in chain mail); Reckless Attack; Danger Sense in both editions, with the Incapacitated condition; the weapon mastery offer (28) and two picks, the third pick from level 4; the activations; the mechanized ids.
+- Mutations: with SRD 5.1's Unarmored Defense file removed 2 fail; with SRD 5.2.1's Rage file removed 4 fail; with SRD 5.2.1's Weapon Mastery file removed 1 fails.
+- Control numbers worked out by hand from the SRD text (§8) and the class table: 10 + 2 + 3 = 15; the test's scores are checked (Dexterity 14; Constitution 16 is a base 14 and the hill dwarf's +2 in SRD 5.1, a base 15 and the human's +1 in SRD 5.2.1); 10 simple and 18 martial melee weapons make 28.
+
+#### 8. Checked against the source
+
+Read from the import of 5e-database `e6edf9a` (the pinned source) in `packages/content/.source`:
+- SRD 5.1 Rage: "If you aren't wearing heavy armor" (advantage on Strength checks and saves, +2 damage with a Strength melee weapon attack, resistance to bludgeoning, piercing and slashing); "You may rage 2 times at 1st level, 3 at 3rd"; "you must finish a Long Rest before you can rage again". The class table's `rageCount` is 2, 2, 3, 3, 3 and `rageDamageBonus` 2 at levels 1 to 5 (measured from the import).
+- SRD 5.2.1 Rage: "if you aren't wearing Heavy armor", a Bonus Action; "You regain one expended use when you finish a Short Rest, and you regain all expended uses when you finish a Long Rest". Its table gives the same `rageCount` and `rageDamageBonus`, and `weaponMastery` 2, 2, 2, 3, 3.
+- Unarmored Defense: "While you are not wearing any armor, your Armor Class equals 10 + your Dexterity modifier + your Constitution modifier. You can use a shield and still gain this benefit." (SRD 5.2.1: "base Armor Class equals 10 plus your Dexterity and Constitution modifiers".)
+- Reckless Attack: "advantage on melee weapon attack rolls using Strength" (SRD 5.2.1: "Advantage on attack rolls using Strength").
+- Danger Sense: SRD 5.1 "advantage on Dexterity saving throws against effects that you can see ... you can't be blinded, deafened, or incapacitated"; SRD 5.2.1 "Advantage on Dexterity saving throws unless you have the Incapacitated condition".
+- Fast Movement: "speed increases by 10 feet while you aren't wearing heavy armor" (both).
+- SRD 5.2.1 Weapon Mastery: "two kinds of Simple or Martial Melee weapons of your choice".
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Extra Attack (CONT-89).
+- Primal Knowledge (SRD 5.2.1, level 3): its skill choice and the Strength check while raging (CONT-98).
+- Rage's and Reckless Attack's "using Strength", and the advantage Reckless Attack gives to attacks against the Barbarian (CONT-99).
+- Primal Path / Subclass, Path of the Berserker (Frenzy), Ability Score Improvement: the class's own fields and grants (CONT-08) and the subclass rows.
+- Rage's end conditions, its extension and its ban on spells; a use of Rage is not spent when the switch is turned on (the action that spends a use is the sheet's).
+- Levels 6 to 20; SRD 5.1's level 20 `rageCount` is the import's 9999 for "Unlimited" and is left as it is.
+- The other classes: CONT-27, 30, 32, 33.
+
+#### 10. Rake check
+
+- **Golden tests are the truth:** no golden file or value changed; the golden suites still pass.
+- **Everything is data / the core names no game:** no engine code changed. The keys in the files are fifth-edition content.
+- **Missing is not broken:** a Barbarian without picks has pending choices, no error.
+- **Only open content:** the files hold effects and grants, never the SRD's words.
+- **Manual overrides win / `compute()` is pure:** nothing in their path changed.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 672 files, no fixes; `pnpm typecheck` clean; `pnpm test` 188 files, 2320 passed, 0 failed, 31.1 s (20 new, after the rebase over CONT-26). No `pnpm e2e`: `apps/web` is not touched.
+
+**Differences from §3:** none.
+
+**What the other mechanics rows can rely on:**
+- A d20 test's mode reads from `checks.<stat>.mode`, `abilities.<stat>.saveMode` and `attacks.<weapon>.mode`, not from the `roll.*` target; untrained heavy armor gives disadvantage to Strength and Dexterity tests, so a test that reads a mode sets the gear.
+- A feature can add a damage resistance behind a switch: `defenses.resist` with `append` of a damage type's key, one effect for each type, the same switch label on all of them.
+- A choice's filter `{ type: 'item', category: 'weapon', tag: 'melee' }` finds the 28 melee weapons of both packs.
+- A Barbarian feature with no file stays `meta.manual: true`: Primal Path, Ability Score Improvement, Extra Attack, Frenzy (SRD 5.1); Primal Knowledge, Subclass, Ability Score Improvement, Extra Attack (SRD 5.2.1). CONT-60 marks them.
+
+**Found, not fixed:** CONT-98 (Primal Knowledge), CONT-99 (an effect limited to Strength attacks, and advantage against the character); Extra Attack is CONT-89.
+
+**Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
+
+---

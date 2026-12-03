@@ -1,0 +1,11 @@
+{
+  "effects": [
+    {
+      "id": "speed",
+      "target": "speed.walk.bonus",
+      "op": "add",
+      "value": 10,
+      "when": "!@armor.heavy"
+    }
+  ]
+}
