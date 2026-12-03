@@ -2457,3 +2457,90 @@ At 360×800, dark and light: the window of `V3-Entry` over the list, starting 56
 - `TopicDef.typeLine` and `properties` are unused by every topic until CONT-43 to CONT-52; the real app shows the window without its top part until then.
 
 **Changelog:** one line.
+
+---
+
+### CONT-68 The key and proficiency helpers live in the import frame
+
+**Hat:** Move the shared import helpers into the frame
+**Depends on:** CONT-14, CONT-09, CONT-10, CONT-08
+**Size:** S
+**Screen:** No
+**SPEC:** §3.2, §5.1 (the import's ids and keys)
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/src/import/frame.ts` — changes. It gains `keyOf`, `Proficiency`,
+`proficienciesOf`, `plainName` and `PROFICIENCY_GRANT_ID_OF`. `smallTypes.ts`, `species.ts`,
+`backgrounds.ts` and `classes.ts` lose their copies. `equipment.ts`, `magicItems.ts`, `feats.ts`
+and `spells.ts` import `keyOf` from the frame. `test/import-frame.test.ts` gets the new test.
+
+#### 2. What is missing now
+
+- `keyOf` is defined in `smallTypes.ts` and eight importers import it from there.
+- `species.ts` has `proficiencies()`, a private map of one key each, with no armor, saves or
+  weapon groups; `backgrounds.ts` and `classes.ts` each hold a full copy named `proficienciesOf`,
+  and each holds its own `GRANT_ID_OF` table.
+
+#### 3. What it should look like when done
+
+1. `keyOf`, `proficienciesOf` and the grant id table are defined once, in `frame.ts`.
+2. No importer imports `keyOf` from `smallTypes.ts`.
+3. The import's output does not change: the same entity count, problem count and content hash
+   for both rulesets, before and after (§7).
+4. `proficienciesOf` has its own test, with made-up entries.
+
+#### 4. How to do it
+
+Move the code as it is. `species.ts` reads `keys` (a list) where it read `key`. Measure the output
+of the whole import before and after.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen.
+
+#### 7. Tests
+
+- `packages/content/test/import-frame.test.ts` — `keyOf` for three slugs, the category and keys
+  of each kind of proficiency, and the two errors.
+- Control values: the conventions of ENG-34 (weapon groups), ENG-44 (armor groups), ENG-46
+  (shield); the "no change" check is the output measured before the move.
+
+#### 8. Checked against the source
+
+Nothing to check.
+
+#### 9. Not in this ticket
+
+- The mechanics that read these grants (CONT-22 to 33).
+
+#### 10. Rake check
+
+- Ids are stable: the entity ids and keys are unchanged, shown by the same content hash.
+- A kind the map does not name still fails the import.
+
+#### 11. What came out of it
+
+**Measured:** the whole import, before and after the move:
+
+| Ruleset | Entities | Problems | Hash (first 16) |
+|---|---|---|---|
+| 2014 | 1713 | 0 | cd59595874cf64b0 |
+| 2024 | 1612 | 0 | 4b8fba9e481962ef |
+
+Both runs gave the same lines. Gate: `lint`, `typecheck` green; `test` 2127 passed (unit) and
+2 passed (speed), 0 failed, 29.2 s.
+
+**Differs from §3:** nothing. `species.ts` now uses the whole map, so an armor, saving-throw or
+weapon-group proficiency in a trait no longer fails the import; the source has none today, which
+the unchanged hash shows.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** nothing; no person can see the change.

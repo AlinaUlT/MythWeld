@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PACK_OF, RULESETS, type Ruleset, runImport, slugOf } from '../src/import/frame.ts';
-import { keyOf, smallTypes } from '../src/import/smallTypes.ts';
+import { keyOf, PACK_OF, RULESETS, type Ruleset, runImport, slugOf } from '../src/import/frame.ts';
+import { smallTypes } from '../src/import/smallTypes.ts';
 import { readSourceFile } from '../src/import/source.ts';
 import { srd2014, srd2024 } from '../src/index.ts';
 

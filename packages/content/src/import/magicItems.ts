@@ -2,11 +2,11 @@ import {
   baseOf,
   type Importer,
   type ImportInput,
+  keyOf,
   type SourceEntry,
   slugOf,
   textOf,
 } from './frame.ts';
-import { keyOf } from './smallTypes.ts';
 
 // CONT-13: the magic items of both SRDs, as `item` entities with a `magic` block. The import only:
 // what an item does is the mechanics rows' (CONT-39).

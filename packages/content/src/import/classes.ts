@@ -1,6 +1,15 @@
 import { martialWeaponKeysWith } from './equipment.ts';
-import { baseOf, entityIdOf, type Importer, type ImportInput, type SourceEntry } from './frame.ts';
-import { keyOf } from './smallTypes.ts';
+import {
+  baseOf,
+  entityIdOf,
+  PROFICIENCY_GRANT_ID_OF as GRANT_ID_OF,
+  type Importer,
+  type ImportInput,
+  keyOf,
+  type Proficiency,
+  proficienciesOf,
+  type SourceEntry,
+} from './frame.ts';
 
 // CONT-08: the 12 classes and 12 subclasses of each SRD, and their features as `feature` entities.
 // A class's features are `entity` grants, one for each level that gives some (`features-<level>`,
@@ -43,65 +52,6 @@ const levelOf = (index: string): number => Number(/(\d+)$/.exec(index)?.[1]);
 
 // --- Proficiencies
 
-interface Proficiency {
-  category: string;
-  keys: string[];
-  name: string;
-}
-
-/** The kinds of `Proficiencies` that are tools, as CONT-14 reads them. */
-const TOOL_TYPES: ReadonlySet<string> = new Set([
-  "Artisan's Tools",
-  'Gaming Sets',
-  'Musical Instruments',
-  'Other',
-  'Tools',
-  'Vehicles',
-]);
-
-const ARMOR_GROUP_OF: Readonly<Record<string, string>> = {
-  'light-armor': 'light',
-  'medium-armor': 'medium',
-  'heavy-armor': 'heavy',
-};
-
-const WEAPON_GROUP_OF: Readonly<Record<string, string>> = {
-  'simple-weapons': 'simple',
-  'martial-weapons': 'martial',
-};
-
-/**
- * Every entry of `Proficiencies`, by its index: the category and keys a `proficiency` grant names
- * it by (the same map as CONT-10's, whole: CONT-68 moves it into the frame). A skill and a stat
- * are named by their key; an armor by its group (`all-armor` by the three), a shield by `shield`,
- * another armor by its item's key; a weapon by its group or its item's key; a tool, a game set,
- * an instrument and a vehicle by the tool kind's key. A kind it does not name fails the import.
- */
-function proficienciesOf(input: ImportInput): Map<string, Proficiency> {
-  const found = new Map<string, Proficiency>();
-  for (const entry of input.files.Proficiencies ?? []) {
-    const reference = (entry.reference as Ref | undefined)?.index;
-    if (reference === undefined) throw new Error(`The proficiency "${entry.index}" has no link.`);
-    const type = String(entry.type);
-    let category: string;
-    let keys: string[];
-    if (type === 'Skills') [category, keys] = ['skill', [keyOf(reference)]];
-    else if (type === 'Saving Throws') [category, keys] = ['save', [keyOf(reference)]];
-    else if (type === 'Armor') {
-      category = 'armor';
-      keys =
-        reference === 'armor'
-          ? Object.values(ARMOR_GROUP_OF)
-          : [ARMOR_GROUP_OF[reference] ?? keyOf(reference)];
-    } else if (type === 'Weapons') {
-      [category, keys] = ['weapon', [WEAPON_GROUP_OF[reference] ?? keyOf(reference)]];
-    } else if (TOOL_TYPES.has(type)) [category, keys] = ['tool', [keyOf(reference)]];
-    else throw new Error(`The proficiency kind "${type}" has no category.`);
-    found.set(entry.index, { category, keys, name: String(entry.name).replace(/^[^:]+: /, '') });
-  }
-  return found;
-}
-
 /**
  * CONT-75: a class whose text names its martial weapons by a property, not one by one. SRD 5.2.1's
  * Rogue is proficient with "Simple weapons and Martial weapons that have the Finesse or Light
@@ -126,15 +76,6 @@ function byTextRule(input: ImportInput, entry: SourceEntry, grant: Grant): Grant
     fixed: [...fixed.filter((key) => key === 'simple'), ...martial],
   };
 }
-
-const GRANT_ID_OF: Readonly<Record<string, string>> = {
-  skill: 'skills',
-  save: 'saves',
-  armor: 'armor',
-  weapon: 'weapons',
-  tool: 'tools',
-  language: 'languages',
-};
 
 /** One option of a proficiency choice: a proficiency, or a nested choice of them (the Monk's). */
 interface ProficiencyOption {

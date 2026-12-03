@@ -1,5 +1,4 @@
-import { baseOf, type Importer, type ImportInput, type SourceEntry } from './frame.ts';
-import { keyOf } from './smallTypes.ts';
+import { baseOf, type Importer, type ImportInput, keyOf, type SourceEntry } from './frame.ts';
 
 // CONT-11: the feats of both SRDs (SRD 5.1's one, SRD 5.2.1's seventeen). A feat's `type` is its
 // category, a key of the `featCategory` entities CONT-14 makes; its prerequisites are the

@@ -3,11 +3,11 @@ import {
   entityIdOf,
   type Importer,
   type ImportInput,
+  keyOf,
   type SourceEntry,
   slugOf,
   textOf,
 } from './frame.ts';
-import { keyOf } from './smallTypes.ts';
 
 // CONT-12: the equipment of both SRDs: armor, weapons, gear, tools, packs, mounts and vehicles, as
 // `item` entities. A weapon and an armor get the block the schema asks of its category; a pack

@@ -400,7 +400,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-65 | A spell's growth and healing fields reach the cast panel's dice | M | ✅ 2026-12-03 |
 | CONT-66 | A feat taken twice has choices of its own for each take | S | ✅ 2026-12-02 |
 | CONT-67 | A magic weapon counts as the weapon it is a kind of | S | ✅ 2026-12-02 |
-| CONT-68 | The key and proficiency helpers live in the import frame | S | 🔲 |
+| CONT-68 | The key and proficiency helpers live in the import frame | S | ✅ 2026-12-03 |
 | CONT-69 | Alignments and poisons have a place in the packs | S | 🔲 |
 | CONT-70 | The item schema holds the equipment values the import left out | M | 🔲 |
 | CONT-71 | The schemas hold the class and background values the imports left out | M | 🔲 |
@@ -511,13 +511,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     and a way for it to end, which is a stored-shape change (SPEC §5.8, a migration) and a rest or
     a duration that takes it away. The dice are CONT-65's; this row is the action and the stored
     amount.
-  - **CONT-68** — found by CONT-14 and CONT-09: `keyOf` (a slug in camelCase, `deep-speech` to
-    `deepSpeech`) is not in `frame.ts`, and wave 2 may not edit the frame. It is exported from
-    `smallTypes.ts`, and the later importers import it from there. `species.ts` keeps a private
-    map from a `Proficiencies` entry to a `proficiency` grant's category and key (skills, weapons
-    by item, tools; armor, saving throws and the weapon groups are not mapped), which CONT-08 and
-    CONT-10 need whole. CONT-10's `backgrounds.ts` and CONT-08's `classes.ts` each hold a complete
-    copy (`proficienciesOf`). The row moves the three into `frame.ts` as one, and fixes the imports.
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where

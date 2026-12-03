@@ -1,18 +1,17 @@
-import { baseOf, entityIdOf, type Importer, type ImportInput, type SourceEntry } from './frame.ts';
+import {
+  baseOf,
+  entityIdOf,
+  type Importer,
+  type ImportInput,
+  keyOf,
+  type SourceEntry,
+} from './frame.ts';
 
 // CONT-14: the small rule types of both SRDs. A file of the source gives an entity for each entry
 // (abilities, skills, conditions, damage types, languages, weapon properties, weapon masteries,
 // schools of magic, tool kinds). Seven more types are only named by key in other entities and no
 // file lists them (sizes, creature types, item rarities, area shapes, feat categories), so a table
 // below lists each, from the values the source uses (CONT-14 §8).
-
-/**
- * The key an entity is named by in other entities: the slug in camelCase (`deep-speech` is
- * `deepSpeech`), as the hand-written packs write it. Later importers use it for their own keys.
- */
-export function keyOf(slug: string): string {
-  return slug.replace(/-([a-z0-9])/g, (_, next: string) => next.toUpperCase());
-}
 
 /** The fields every small entity has: the frame's, and the key. */
 function keyed(input: ImportInput, type: string, entry: SourceEntry) {

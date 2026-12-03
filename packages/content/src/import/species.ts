@@ -1,5 +1,14 @@
-import { baseOf, entityIdOf, type Importer, type ImportInput, type SourceEntry } from './frame.ts';
-import { keyOf } from './smallTypes.ts';
+import {
+  baseOf,
+  entityIdOf,
+  type Importer,
+  type ImportInput,
+  keyOf,
+  PROFICIENCY_GRANT_ID_OF,
+  type Proficiency,
+  proficienciesOf,
+  type SourceEntry,
+} from './frame.ts';
 
 // CONT-09: SRD 5.1's races and subraces and SRD 5.2.1's species and subspecies, as `species` and
 // `lineage` entities, and their traits as `feature` entities. The source's structure becomes
@@ -29,40 +38,6 @@ const keyOfRef = (ref: Ref): string => keyOf(ref.index);
 const idsOf = (input: ImportInput, type: string, refs: readonly Ref[]): string[] =>
   refs.map((ref) => entityIdOf(input.packId, type, ref.index));
 
-/** What a proficiency of the source is: the category and key a `proficiency` grant names it by. */
-interface Proficiency {
-  category: string;
-  key: string;
-}
-
-/**
- * The category and key of each proficiency of `Proficiencies`, by its index. The key is the one
- * the proficiency is of (`reference`): a skill's, a weapon's, a tool's. A kind this ticket does not
- * need (armor, saving throws, the groups of weapons) is not mapped, so one that turns up later
- * fails the import instead of being named under a wrong key.
- */
-function proficiencies(input: ImportInput): Map<string, Proficiency> {
-  const found = new Map<string, Proficiency>();
-  for (const entry of input.files.Proficiencies ?? []) {
-    const reference = entry.reference as Ref | undefined;
-    if (reference === undefined) continue;
-    const type = String(entry.type);
-    let category: string | undefined;
-    if (type === 'Skills') category = 'skill';
-    else if (type === 'Weapons' && !reference.index.endsWith('-weapons')) category = 'weapon';
-    else if (
-      ["Artisan's Tools", 'Gaming Sets', 'Musical Instruments', 'Other', 'Tools'].includes(type)
-    ) {
-      category = 'tool';
-    }
-    if (category !== undefined) found.set(entry.index, { category, key: keyOfRef(reference) });
-  }
-  return found;
-}
-
-/** The grant id of a proficiency category: `weapons`, `skills`, `tools`. */
-const grantIdOf = (category: string): string => `${category}s`;
-
 /** The proficiency grants of a trait: its fixed ones and its choices, one grant for each category. */
 function proficiencyGrants(
   input: ImportInput,
@@ -73,7 +48,7 @@ function proficiencyGrants(
   const grantOf = (category: string): Grant => {
     let grant = grants.get(category);
     if (grant === undefined) {
-      grant = { id: grantIdOf(category), kind: 'proficiency', category };
+      grant = { id: PROFICIENCY_GRANT_ID_OF[category], kind: 'proficiency', category };
       grants.set(category, grant);
     }
     return grant;
@@ -81,16 +56,16 @@ function proficiencyGrants(
   const named = (ref: Ref): Proficiency => {
     // SRD 5.2.1 names a skill choice by the skill itself, SRD 5.1 by its proficiency.
     if (ref.url?.startsWith(`/api/${input.ruleset}/skills/`)) {
-      return { category: 'skill', key: keyOfRef(ref) };
+      return { category: 'skill', keys: [keyOfRef(ref)], name: ref.index };
     }
     const proficiency = known.get(ref.index);
     if (proficiency === undefined) throw new Error(`The proficiency "${ref.index}" has no key.`);
     return proficiency;
   };
   for (const ref of (entry.proficiencies as Ref[] | undefined) ?? []) {
-    const { category, key } = named(ref);
+    const { category, keys } = named(ref);
     const grant = grantOf(category);
-    grant.fixed = [...((grant.fixed as string[] | undefined) ?? []), key];
+    grant.fixed = [...((grant.fixed as string[] | undefined) ?? []), ...keys];
   }
   const choice = entry.proficiency_choices as Options<{ item: Ref }> | undefined;
   if (choice !== undefined) {
@@ -99,7 +74,7 @@ function proficiencyGrants(
     if (picks.some((pick) => pick.category !== category)) {
       throw new Error(`The choice of "${entry.index}" mixes categories.`);
     }
-    grantOf(category).choose = { count: choice.choose, from: picks.map((pick) => pick.key) };
+    grantOf(category).choose = { count: choice.choose, from: picks.flatMap((pick) => pick.keys) };
   }
   return [...grants.values()];
 }
@@ -299,7 +274,7 @@ function lineagesOf(input: ImportInput) {
 
 /** A trait: its words, what it gives by the source's structure, and the traits it offers. */
 function featuresOf(input: ImportInput) {
-  const known = proficiencies(input);
+  const known = proficienciesOf(input);
   return (input.files.Traits ?? []).map((entry) => {
     const grants: Grant[] = proficiencyGrants(input, entry, known);
     const options = (

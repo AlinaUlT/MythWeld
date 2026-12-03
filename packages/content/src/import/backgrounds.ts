@@ -1,12 +1,16 @@
 import {
   baseOf,
   entityIdOf,
+  PROFICIENCY_GRANT_ID_OF as GRANT_ID_OF,
   type Importer,
   type ImportInput,
+  keyOf,
+  type Proficiency,
+  plainName,
+  proficienciesOf,
   type SourceEntry,
   slugOf,
 } from './frame.ts';
-import { keyOf } from './smallTypes.ts';
 
 // CONT-10: the backgrounds of both SRDs, as `background` entities, and SRD 5.1's background
 // feature as a `feature` entity. What a background gives is its grants (the stat increases, the
@@ -31,81 +35,6 @@ interface Options<T> {
 type Grant = Record<string, unknown>;
 
 // --- Proficiencies
-
-/** What a proficiency of the source is: its category and the keys it names. */
-interface Proficiency {
-  category: string;
-  keys: string[];
-  name: string;
-}
-
-/** The kinds of `Proficiencies` that are tools, as CONT-14 reads them. */
-const TOOL_TYPES: ReadonlySet<string> = new Set([
-  "Artisan's Tools",
-  'Gaming Sets',
-  'Musical Instruments',
-  'Other',
-  'Tools',
-  'Vehicles',
-]);
-
-/** The armor groups an `armor` proficiency names (`ARMOR_GROUPS`, ENG-44). */
-const ARMOR_GROUP_OF: Readonly<Record<string, string>> = {
-  'light-armor': 'light',
-  'medium-armor': 'medium',
-  'heavy-armor': 'heavy',
-};
-
-/** The weapon groups a `weapon` proficiency names, besides one weapon's own key (ENG-34). */
-const WEAPON_GROUP_OF: Readonly<Record<string, string>> = {
-  'simple-weapons': 'simple',
-  'martial-weapons': 'martial',
-};
-
-/** The name of a proficiency without its kind: `Skill: Insight` is `Insight`. */
-const plainName = (name: string): string => name.replace(/^[^:]+: /, '');
-
-/**
- * Every entry of `Proficiencies`, by its index: the category and the keys a `proficiency` grant
- * names it by. A skill and a stat are named by their key; an armor by its group (`all-armor` by the
- * three), a shield by `shield` and another armor by its item's key (ENG-46); a weapon by its group
- * or its item's key; a tool, a game set, an instrument and a vehicle by the tool kind's key
- * (CONT-14). A kind the map does not name fails the import instead of getting a wrong key.
- */
-function proficienciesOf(input: ImportInput): Map<string, Proficiency> {
-  const found = new Map<string, Proficiency>();
-  for (const entry of input.files.Proficiencies ?? []) {
-    const reference = (entry.reference as Ref | undefined)?.index;
-    if (reference === undefined) throw new Error(`The proficiency "${entry.index}" has no link.`);
-    const type = String(entry.type);
-    let category: string;
-    let keys: string[];
-    if (type === 'Skills') [category, keys] = ['skill', [keyOf(reference)]];
-    else if (type === 'Saving Throws') [category, keys] = ['save', [keyOf(reference)]];
-    else if (type === 'Armor') {
-      category = 'armor';
-      keys =
-        reference === 'armor'
-          ? Object.values(ARMOR_GROUP_OF)
-          : [ARMOR_GROUP_OF[reference] ?? keyOf(reference)];
-    } else if (type === 'Weapons') {
-      [category, keys] = ['weapon', [WEAPON_GROUP_OF[reference] ?? keyOf(reference)]];
-    } else if (TOOL_TYPES.has(type)) [category, keys] = ['tool', [keyOf(reference)]];
-    else throw new Error(`The proficiency kind "${type}" has no category.`);
-    found.set(entry.index, { category, keys, name: plainName(String(entry.name)) });
-  }
-  return found;
-}
-
-/** The grant id of a proficiency category. */
-const GRANT_ID_OF: Readonly<Record<string, string>> = {
-  skill: 'skills',
-  save: 'saves',
-  armor: 'armor',
-  weapon: 'weapons',
-  tool: 'tools',
-  language: 'languages',
-};
 
 /**
  * The proficiency grants of a list of fixed proficiencies and of one choice among proficiencies,

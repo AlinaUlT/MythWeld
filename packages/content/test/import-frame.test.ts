@@ -5,7 +5,9 @@ import {
   entityIdOf,
   type Importer,
   type ImportInput,
+  keyOf,
   PACK_OF,
+  proficienciesOf,
   RULESETS,
   runImport,
   type SourceEntry,
@@ -313,5 +315,65 @@ describe('CONT-04 the source, as fetched', () => {
     // SRD 5.1 keeps `desc` as one string for 206 entries: 134 rules, 45 monsters, 9 alignments, 8
     // schools of magic, 6 languages and 4 subraces (measured, CONT-04 §8).
     expect(asString).toBe(206);
+  });
+});
+
+// CONT-68: the helpers the importers share. Entries are made up and hold no rules text; the keys
+// follow the conventions of ENG-34 (weapon groups), ENG-44 (armor groups) and ENG-46 (shield).
+describe('CONT-68 keyOf and proficienciesOf', () => {
+  const entry = (index: string, type: string, reference: string, name = index): SourceEntry => ({
+    index,
+    name,
+    type,
+    reference: { index: reference },
+  });
+  const known = proficienciesOf({
+    ruleset: '2014',
+    packId: 'srd-2014',
+    files: {
+      Proficiencies: [
+        entry('skill-sleight-of-hand', 'Skills', 'sleight-of-hand', 'Skill: Sleight of Hand'),
+        entry('saving-throw-dex', 'Saving Throws', 'dex'),
+        entry('all-armor', 'Armor', 'armor'),
+        entry('light-armor', 'Armor', 'light-armor'),
+        entry('shields', 'Armor', 'shield'),
+        entry('simple-weapons', 'Weapons', 'simple-weapons'),
+        entry('longswords', 'Weapons', 'longsword'),
+        entry('thieves-tools', 'Tools', 'thieves-tools'),
+        entry('vehicles-land', 'Vehicles', 'land-vehicles'),
+      ],
+    },
+  });
+
+  it('writes a slug in camelCase', () => {
+    expect(keyOf('deep-speech')).toBe('deepSpeech');
+    expect(keyOf('str')).toBe('str');
+  });
+
+  it('names each kind of proficiency by its category and keys', () => {
+    const of = (index: string) => known.get(index);
+    expect(of('skill-sleight-of-hand')).toMatchObject({
+      category: 'skill',
+      keys: ['sleightOfHand'],
+      name: 'Sleight of Hand',
+    });
+    expect(of('saving-throw-dex')).toMatchObject({ category: 'save', keys: ['dex'] });
+    expect(of('all-armor')).toMatchObject({
+      category: 'armor',
+      keys: ['light', 'medium', 'heavy'],
+    });
+    expect(of('light-armor')).toMatchObject({ category: 'armor', keys: ['light'] });
+    expect(of('shields')).toMatchObject({ category: 'armor', keys: ['shield'] });
+    expect(of('simple-weapons')).toMatchObject({ category: 'weapon', keys: ['simple'] });
+    expect(of('longswords')).toMatchObject({ category: 'weapon', keys: ['longsword'] });
+    expect(of('thieves-tools')).toMatchObject({ category: 'tool', keys: ['thievesTools'] });
+    expect(of('vehicles-land')).toMatchObject({ category: 'tool', keys: ['landVehicles'] });
+  });
+
+  it('fails on a kind it does not name and on an entry with no link', () => {
+    const run = (e: SourceEntry) =>
+      proficienciesOf({ ruleset: '2014', packId: 'srd-2014', files: { Proficiencies: [e] } });
+    expect(() => run(entry('x', 'Mystery', 'x'))).toThrow('has no category');
+    expect(() => run({ index: 'x', type: 'Skills' })).toThrow('has no link');
   });
 });

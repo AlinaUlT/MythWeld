@@ -2,11 +2,11 @@ import {
   baseOf,
   type Importer,
   type ImportInput,
+  keyOf,
   type Ruleset,
   type SourceEntry,
   textOf,
 } from './frame.ts';
-import { keyOf } from './smallTypes.ts';
 
 // CONT-07: the spells of both SRDs (319 and 339) as `spell` entities. What the source holds in
 // fields is read from them: the level, school, casting time, range, components, duration, classes,
