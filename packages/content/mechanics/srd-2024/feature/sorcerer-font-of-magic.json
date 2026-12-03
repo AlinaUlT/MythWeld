@@ -1,0 +1,14 @@
+{
+  "grants": [
+    {
+      "id": "sorcery-points",
+      "kind": "resource",
+      "key": "sorceryPoints",
+      "label": { "en": "Sorcery Points" },
+      "uses": {
+        "max": "@classes.sorcerer.table.sorceryPoints",
+        "recovery": [{ "on": "long", "amount": "all" }]
+      }
+    }
+  ]
+}

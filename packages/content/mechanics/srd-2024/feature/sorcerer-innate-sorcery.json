@@ -1,0 +1,27 @@
+{
+  "grants": [
+    {
+      "id": "uses",
+      "kind": "resource",
+      "key": "innateSorcery",
+      "label": { "en": "Innate Sorcery" },
+      "uses": { "max": "2", "recovery": [{ "on": "long", "amount": "all" }] }
+    }
+  ],
+  "effects": [
+    {
+      "id": "save-dc",
+      "target": "spell.dc.bonus",
+      "op": "add",
+      "value": 1,
+      "toggle": { "label": { "en": "Innate Sorcery active" }, "default": false }
+    },
+    {
+      "id": "attack-advantage",
+      "target": "roll.attack.spell",
+      "op": "advantage",
+      "value": true,
+      "toggle": { "label": { "en": "Innate Sorcery active" }, "default": false }
+    }
+  ]
+}

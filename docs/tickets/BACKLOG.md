@@ -363,7 +363,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-28 | The Paladin's levels 1 to 5 have mechanics in both SRDs | M | 🔲 |
 | CONT-29 | The Ranger's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-30 | The Rogue's levels 1 to 5 have mechanics in both SRDs | S | 🔲 |
-| CONT-31 | The Sorcerer's levels 1 to 5 have mechanics in both SRDs | M | 🔲 |
+| CONT-31 | The Sorcerer's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-32 | The Warlock's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-33 | The Wizard's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-34 | The 2014 races have mechanics | S | 🔲 |
@@ -424,6 +424,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-89 | Extra Attack sets how many attacks the Attack action makes | M | 🔲 |
 | CONT-90 | A choice's filter can keep the skills that lack Expertise | S | 🔲 |
 | CONT-91 | A fighting style's off-hand damage and a terrain's doubled proficiency have a path | M | 🔲 |
+| CONT-92 | Sorcery points can be gained from a slot, turned into a slot, and regained on a short rest up to a limit | M | 🔲 |
+| CONT-93 | A spell save DC or attack effect can name one class's spells | S | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
@@ -434,8 +436,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   row's §8 reads the pool's name in each edition.
 - **CONT-28** — ENG-16: the mastery choice's filter "with which you have proficiency".
 - **CONT-30** — ENG-16: the mastery choice's filter "with which you have proficiency".
-- **CONT-31** — the sorcery points are a tracked resource (SPEC §6.8 item 2); the row's §8 reads
-  what each SRD gives at levels 1 to 5.
 - **CONT-34** — the races and their subraces. ENG-57: SRD 5.1 Infernal Legacy casts spells with no
   slot: one `spell` grant per spell, each with its `atLevel`, `uses` and `key`.
 - **CONT-35** — ENG-57: Elven Lineage, Fiendish Legacy, Gnomish Lineage (one `spell` grant per
@@ -581,6 +581,14 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     off-hand attack's damage, which has no target, and Natural Explorer doubles the proficiency
     bonus on Intelligence and Wisdom checks in the favored terrain, which needs a terrain the
     character names. Neither has a path; both Ranger files stay manual until the row.
+  - **CONT-92** — found by CONT-31: Font of Magic's slot for points and points for a slot (SRD 5.1
+    Flexible Casting, SRD 5.2.1 Font of Magic) and SRD 5.2.1's Sorcerous Restoration (regain
+    points up to half the Sorcerer level, once a long rest) have no action. CONT-31 gives the
+    resource `sorceryPoints` and Sorcerous Restoration's one use; the row adds the actions.
+  - **CONT-93** — found by CONT-31: Innate Sorcery's +1 to the spell save DC and advantage on spell
+    attacks (SRD 5.2.1) say "Sorcerer spells", but `spell.dc.bonus` and `roll.attack.spell` reach
+    every class's spells. CONT-31's file is a toggle, off by default; the row lets an effect name
+    one class and narrows the file.
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where

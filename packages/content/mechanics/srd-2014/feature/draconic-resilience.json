@@ -1,0 +1,17 @@
+{
+  "effects": [
+    {
+      "id": "hit-points",
+      "target": "hp.max.bonus",
+      "op": "add",
+      "value": "@classes.sorcerer.level"
+    },
+    {
+      "id": "scales",
+      "target": "ac.formulas",
+      "op": "append",
+      "value": "13 + @abilities.dex.mod",
+      "when": "!@armor.worn"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "grants": [
+    {
+      "id": "spells-3",
+      "kind": "spell",
+      "atLevel": 3,
+      "fixed": [
+        "srd-2024:spell/alter-self",
+        "srd-2024:spell/chromatic-orb",
+        "srd-2024:spell/command",
+        "srd-2024:spell/dragons-breath"
+      ],
+      "alwaysPrepared": true
+    },
+    {
+      "id": "spells-5",
+      "kind": "spell",
+      "atLevel": 5,
+      "fixed": ["srd-2024:spell/fear", "srd-2024:spell/fly"],
+      "alwaysPrepared": true
+    }
+  ]
+}

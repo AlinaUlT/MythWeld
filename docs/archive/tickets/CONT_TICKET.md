@@ -3337,3 +3337,98 @@ Read from the import of 5e-database `e6edf9a` (`packages/content/.source`):
 - Invocations are plain features no grant offers; the class table's invocation count has no consumer (CONT-88).
 
 **Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
+
+---
+
+### CONT-31 The Sorcerer's levels 1 to 5 have mechanics in both SRDs
+
+**Hat:** The Sorcerer's features of levels 1 to 5 carry the effects and grants their words give
+**Depends on:** CONT-16 (the merge), ENG-29 (resources), ENG-14 (hit points and AC), ENG-15 (spell DC)
+**Size:** M
+**Screen:** No
+**SPEC:** §6.8 (mechanics), §5.4 (effect targets), §5.5 (grants); ADR 002, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/<pack>/feature/<slug>.json` — seven new files (§3).
+- `packages/content/test/engine-cont-31.test.ts` — new: the real built Sorcerer, computed.
+
+#### 2. What is missing now
+
+Measured on `68cb1a0`: no Sorcerer feature has a mechanics file, so each carries `meta.manual: true`. A computed Sorcerer has no `resources.sorceryPoints.max`, no Draconic hit points and scales, and no always-prepared Draconic Spells.
+
+#### 3. What it should look like when done
+
+1. **Font of Magic** (SRD 5.1 `font-of-magic`, SRD 5.2.1 `sorcerer-font-of-magic`, level 2): the resource `sorceryPoints`, `max` the class table's `sorceryPoints` column, all back on a long rest. Levels 2 to 5 give 2, 3, 4, 5; level 1 has none.
+2. **Draconic Resilience** (SRD 5.1 `draconic-resilience` from level 1, SRD 5.2.1 `draconic-sorcery-draconic-resilience` from level 3): `hp.max.bonus` adds the Sorcerer level, and an `ac.formulas` candidate with no armor worn: `13 + DEX` (SRD 5.1), `10 + DEX + CHA` (SRD 5.2.1). A level 5 Sorcerer with the test scores has 32 hit points and AC 15 in both.
+3. **Innate Sorcery** (SRD 5.2.1 `sorcerer-innate-sorcery`, level 1): the resource `innateSorcery`, 2 uses, a long rest gives all back; two toggled effects, `spell.dc.bonus` +1 and advantage on `roll.attack.spell`, both off by default.
+4. **Sorcerous Restoration** (SRD 5.2.1 `sorcerer-sorcerous-restoration`, level 5): the resource `sorcerousRestoration`, 1 use, a long rest gives it back.
+5. **Draconic Spells** (SRD 5.2.1 `draconic-sorcery-draconic-spells`): the always-prepared spells of levels 3 and 5.
+6. `buildEntities` gives 0 problems for both rulesets.
+7. The quality gate is green.
+
+#### 4. How to do it
+
+1. Write the seven files; each holds only `effects` or `grants`, with ids the import does not use (CONT-16 §11).
+2. Write the test on the built entities, as CONT-23's does.
+
+Technical choices (ADR 002):
+- **The hit point bonus is the Sorcerer level in both editions.** SRD 5.1: +1 at level 1 and +1 a level; SRD 5.2.1: +3 at level 3 and +1 a level after, which is the level again.
+- **The scales are an `ac.formulas` candidate with `when: '!@armor.worn'`**, so the highest of it and the module's own counts, and a shield does not stop it (ENG-14).
+- **Sorcerous Restoration is a use counter only.** The regained points need an action that gives points back up to half the level; there is none (found, §11).
+- **Metamagic is not written.** The options and their point costs are text; the choices are the import's.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. The built-in packs are still the mini-packs until CONT-61.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-31.test.ts` — 17: both builds have no problem and the files are mechanized; sorcery points 2, 3, 4, 5 and none at level 1; one resource, a long rest only; hit points 32 (27 without the subclass) and AC 15 (12 without) at level 5; SRD 5.1 level 1 (8 hit points, AC 15); SRD 5.2.1 level 2 and 3; Innate Sorcery's maximum, recovery and toggles (DC 14, then 15; mode 0, then 1); Sorcerous Restoration from level 5; Draconic Spells at levels 2, 3, 5.
+- Mutations: with Draconic Resilience (SRD 5.1) removed 4 fail; Innate Sorcery removed 2; Font of Magic (SRD 5.1) removed 3; Draconic Spells removed 1.
+- Control numbers worked out by hand (§8) with STR 10, DEX 14, CON 12, INT 10, WIS 10, CHA 16, a d6 hit die (6 at level 1, 4 after) and proficiency +2 to level 4, +3 at level 5.
+
+#### 8. Checked against the source
+
+Read from 5e-database `e6edf9a` in `packages/content/.source`:
+- SRD 5.1 Font of Magic: "You have 2 sorcery points... as shown in the Sorcery Points column... You regain all spent sorcery points when you finish a long rest." The table column is 2, 3, 4, 5 at levels 2 to 5.
+- SRD 5.2.1 Font of Magic: the same, "regain all expended Sorcery Points when you finish a Long Rest"; the column is 0, 2, 3, 4, 5 at levels 1 to 5.
+- SRD 5.1 Draconic Resilience: "hit point maximum increases by 1 and increases by 1 again whenever you gain a level... When you aren't wearing armor, your AC equals 13 + your Dexterity modifier."
+- SRD 5.2.1 Draconic Resilience: "Hit Point maximum increases by 3, and it increases by 1 whenever you gain another Sorcerer level... While you aren't wearing armor, your base Armor Class equals 10 plus your Dexterity and Charisma modifiers."
+- SRD 5.2.1 Innate Sorcery: "spell save DC of your Sorcerer spells increases by 1... Advantage on the attack rolls of Sorcerer spells... twice, ... regain all expended uses... Long Rest."
+- SRD 5.2.1 Sorcerous Restoration: "regain expended Sorcery Points, but no more than ... half your Sorcerer level (round down). Once you use this feature, you can't do so again until you finish a Long Rest."
+- SRD 5.2.1 Draconic Spells: the table gives level 3 Alter Self, Chromatic Orb, Command, Dragon's Breath; level 5 Fear, Fly.
+- SRD 5.1 Sorcerous Restoration is level 20, so it is not in this row.
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Metamagic options and their costs, Flexible Casting (SRD 5.1: creating and converting slots), Font of Magic's slot conversions (SRD 5.2.1): no engine path yet.
+- Dragon Ancestor's doubled bonus on Charisma checks with dragons, and the damage types it picks.
+- Levels 6 to 20, and the other classes.
+
+#### 10. Rake check
+
+- **Golden tests are the truth:** no golden file or value changed; the golden suites pass.
+- **Everything is data:** only JSON files and a test; the engine is untouched.
+- **Missing is not broken:** a Sorcerer with no picks has pending choices, no error.
+- **Only open content:** the files hold effects and grants, never the SRD's words.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-03:** `pnpm lint` 631 files, no fixes; `pnpm typecheck` clean; `pnpm test` 185 files, 2270 passed, 0 failed, 40.3 s (17 new, after the rebase over CONT-29), and the speed project 2 passed. No `pnpm e2e`: `apps/web` is not touched.
+
+**Differences from §3:** none.
+
+**Found, not fixed:**
+- `spell.dc.bonus` and `roll.attack.spell` are global: Innate Sorcery's +1 and advantage also reach another class's spells in a multiclass character, where the SRD says Sorcerer spells only. The toggle is off by default.
+- Sorcerous Restoration has no action that gives sorcery points back, up to half the level, once a long rest; the use counter is all there is.
+- Flexible Casting and Font of Magic's slot conversions have no path (creating a slot from points, a points gain from a slot). BACKLOG rows CONT-92 and CONT-93 hold this and the two above.
+
+**Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
