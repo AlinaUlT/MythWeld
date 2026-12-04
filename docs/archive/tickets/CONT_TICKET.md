@@ -6308,3 +6308,85 @@ SRD 5.1 spell lines: Fireball 150 feet, 20-foot-radius sphere, V S M (tiny ball 
 **Found, not fixed:** the 2-column box has an odd count of rows when a spell has a material cost (five rows); the last cell is left empty. Cosmetic; no row written.
 
 **Changelog:** one line.
+
+---
+
+### CONT-103 A trait can give a sense, a Fly Speed and a larger carrying capacity
+
+**Hat:** Give traits three new paths
+**Depends on:** CONT-35 (the species' traits), ENG-48 (the `size` key path)
+**Size:** M
+**Screen:** No
+**SPEC:** §5.4 (`senses.<kind>`, `speed.<kind>`), §6.1
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/senses.ts` — new: the `senses.<kind>` paths, `capacity.sizeUp` and `capacity.carry`.
+- `packages/system-5e/src/combat.ts` — `speed.<kind>.grant` and `speed.<kind>.match` beside each speed.
+- `packages/system-5e/src/system.ts` — `SENSE_KINDS`; `packages/system-5e/src/module.ts` — the steps added.
+- `packages/content/mechanics/` — the trait files (§4).
+- `apps/web/src/locales/en/breakdown.json` — one rule label, `carryingCapacity`.
+
+#### 2. What is missing now
+
+Measured on `f28ab57`: `compute()` has no `senses.*` path, so an effect aimed at one gets a `noTarget` warning and the Darkvision traits are words (`meta.manual`). `speed.fly` is 0 for every character, because a speed has only a species' number as its base. No path holds "counts as one size larger"; Powerful Build has only its grapple advantage, and no carrying capacity is computed at all.
+
+#### 3. What it should look like when done
+
+1. `senses.darkvision`, `senses.blindsight`, `senses.tremorsense`, `senses.truesight` are paths, 0 when the character lacks the sense; an effect gives a range with `max`, so the larger range wins.
+2. Every SRD 5.1 race with Darkvision has 60 feet; SRD 5.2.1's dwarf and orc have 120, its elf, gnome and tiefling 60, and the drow elf 120 (its lineage's 120 over the elf's 60). A human has 0.
+3. Stonecunning (SRD 5.2.1) gives Tremorsense 60 feet only while its switch is on. The Ranger's Feral Senses gives Blindsight 30 feet.
+4. `speed.<kind>.grant` is a number a trait gives as a base, the larger of it and the species' own; Dragon Wings (SRD 5.2.1) give `speed.fly.grant` 60 while out.
+5. `speed.<kind>.match` above 0 makes that speed equal to `speed.walk` as it is, with one `path` step. Draconic Flight (from level 5) and SRD 5.1's Dragon Wings use it while their switch is on.
+6. `capacity.carry` is Strength × 15, ×½ for Tiny, doubled for each size above Medium; `capacity.sizeUp` shifts the size by that many steps, and Powerful Build adds 1.
+
+#### 4. How to do it
+
+`senseSteps()` returns the zero paths and the capacity step, which reads `size` with `readKey`. `speedOf` checks `match`, then `grant`, before the species' number. The four effects that need a switch (`stonecunning`, both Dragon Wings, Draconic Flight) use the existing `toggle`.
+
+#### 5. Stored data
+
+Nothing stored changes. A computed path is not stored.
+
+#### 6. What a person will see
+
+Not a screen. The breakdown label `carryingCapacity` is the only visible text.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-103.test.ts` — 11: each race and species' Darkvision, the drow's larger range, the breakdown naming the trait, Tremorsense on and off, Feral Senses, Draconic Flight on, off and below level 5, following a changed Speed, the Dragon Wings effects, and the capacity for Medium, the Goliath and each size.
+- Control numbers from: the SRDs' texts in §8, not from a run.
+
+#### 8. Checked against the source
+
+- SRD 5.1 `rule/strength`, "Lifting and Carrying": capacity = Strength × 15; "For each size category above Medium, double the creature's carrying capacity … For a Tiny creature, halve these weights."
+- SRD 5.2.1 `rule/carrying-capacity`: Tiny Str × 7.5, Small/Medium × 15, Large × 30, Huge × 60, Gargantuan × 120.
+- SRD 5.2.1 `feature/powerful-build`: "You also count as one size larger when determining your carrying capacity."
+- SRD 5.2.1 `feature/draconic-flight`: "a Fly Speed equal to your Speed"; `feature/draconic-sorcery-dragon-wings`: "a Fly Speed of 60 feet"; `feature/stonecunning`: Tremorsense 60 feet for 10 minutes; `feature/ranger-feral-senses`: Blindsight 30 feet; `feature/darkvision-60` and `-120`.
+- SRD 5.1 `feature/dragon-wings`: "a flying speed equal to your current speed"; `feature/darkvision`: 60 feet.
+
+#### 9. Not in this ticket
+
+- Showing the carrying capacity or the senses on the sheet: new row.
+- The Epic Boon of Truesight and the cap on a boon's stat: CONT-106.
+- Goggles of Night and the Belt of Dwarvenkind: CONT-120.
+
+#### 10. Rake check
+
+- **Everything is data:** the senses are paths an effect aims at; the size table is one constant in the module, not in the core.
+- **Missing is not broken:** a character with no size reads as Medium.
+- **No visible literal:** the one new label is an i18n key.
+- **Golden values:** none changed.
+
+#### 11. What came out of it
+**Gate, 2026-12-04:** `pnpm lint` 913 files, no fixes; `pnpm typecheck` clean; `pnpm test` 219 files, 2691 passed, 0 failed, 49.1 s; `pnpm e2e` 148 passed, 0 failed, 2.2 min.
+
+**Decisions (ADR 002):** the senses are four kinds (`darkvision`, `blindsight`, `tremorsense`, `truesight`); a Fly Speed equal to the Speed is `speed.fly.match`, taking the walking speed as it is, so armor, bonuses and conditions are not counted twice; a fixed number is `speed.<kind>.grant`, a base like a species' number. The size table of the carrying capacity is one constant in `senses.ts` (the module is 5e's), no schema field.
+
+**Differences from the row:** CONT-34's test "leaves Darkvision with no effect" now says Darkvision gives `senses.darkvision` max 60; that test described the state this row ends. No golden value changed.
+
+**Found, not fixed:** nothing on the sheet shows a sense or the carrying capacity, and `Items.tsx` counts no limit; written as CONT-128. A character's `speed.fly` shows only where a row draws it.
+
+**Changelog:** nothing a person can see changes.

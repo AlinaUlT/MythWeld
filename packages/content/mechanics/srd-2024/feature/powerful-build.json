@@ -8,6 +8,12 @@
       "situational": {
         "en": "To end the Grappled condition"
       }
+    },
+    {
+      "id": "carrying",
+      "target": "capacity.sizeUp",
+      "op": "add",
+      "value": 1
     }
   ]
 }

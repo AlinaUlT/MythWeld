@@ -309,12 +309,25 @@ function speedOf(
   sources: readonly (SpeciesDef | LineageDef)[],
 ): DerivedStep {
   const giver = sources.find(({ speed }) => speed?.[kind] !== undefined);
-  const base = giver?.speed?.[kind] ?? 0;
+  const own = giver?.speed?.[kind] ?? 0;
   return (read) => {
-    if (giver === undefined || base <= 0) return { value: 0, steps: [] };
+    // CONT-103: a trait that makes a speed equal to the walking one gives that speed as it is.
+    if (kind !== 'walk' && read(`speed.${kind}.match`) > 0) {
+      const walk = read('speed.walk');
+      return {
+        value: walk,
+        steps: [{ kind: 'path', path: 'speed.walk', value: walk, change: walk }],
+      };
+    }
+    // A trait's own number (Dragon Wings: 60 feet) is a base like a species', the larger of the two.
+    const grant = read(`speed.${kind}.grant`);
+    const base = Math.max(own, grant);
+    if (base <= 0) return { value: 0, steps: [] };
     const reduction = read(ARMOR_REDUCTION_PATH);
     const steps: BreakdownStep[] = [
-      { kind: 'entity', source: giver.id, label: giver.name, value: base, change: base },
+      grant > own || giver === undefined
+        ? { kind: 'path', path: `speed.${kind}.grant`, value: grant, change: grant }
+        : { kind: 'entity', source: giver.id, label: giver.name, value: base, change: base },
       // `0 - x`, not `-x`: no reduction is a change of 0, never −0.
       { kind: 'path', path: ARMOR_REDUCTION_PATH, value: reduction, change: 0 - reduction },
     ];
@@ -372,6 +385,8 @@ export function combatSteps(
   const sources = speedSources(input);
   for (const kind of SPEED_KINDS) {
     steps[`speed.${kind}.bonus`] = zero;
+    steps[`speed.${kind}.grant`] = zero;
+    steps[`speed.${kind}.match`] = zero;
     steps[`speed.${kind}`] = speedOf(kind, sources);
   }
   return steps;

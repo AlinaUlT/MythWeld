@@ -435,7 +435,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-100 | A spell's window shows its range, casting time, components and duration | S | ✅ 2026-12-04 |
 | CONT-101 | A spell's school and class show their pack's names, not their keys | S | 🔲 |
 | CONT-102 | The library's search field shows one clear button, not two | XS | 🔲 |
-| CONT-103 | A trait can give a sense, a Fly Speed and a larger carrying capacity | M | 🔲 |
+| CONT-103 | A trait can give a sense, a Fly Speed and a larger carrying capacity | M | ✅ 2026-12-04 |
 | CONT-104 | A cantrip a trait gives can be replaced after a long rest | S | 🔲 |
 | CONT-105 | A Monk with only a shield gets Armor Class from it, or the reason is written | XS | 🔲 |
 | CONT-106 | The epic boons have mechanics | S | 🔲 |
@@ -460,6 +460,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-125 | A spell keeps the subclasses that have it | S | 🔲 |
 | CONT-126 | Search leaves out the copy of an entry that the preferred edition does not have | S | 🔲 |
 | CONT-127 | The Quick rules page draws the topic and rule windows its cards and bookmarks open | S | 🔲 |
+| CONT-128 | The sheet shows the senses and the carrying capacity, and warns past the limit | S | 🔲 |
 
 - **CONT-38** — SPEC §6.8 item 3, ADR 021. Runs after CONT-123 and CONT-124: until the engine counts a
   spell's effects, a mechanics file on a spell is data nothing reads. Writes the spells whose effects
@@ -617,11 +618,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     cannot reach it. The row decides how the page gives a topic the packs' names, and uses it.
   - **CONT-102** — found by CONT-53: in Chromium the library page's search field shows the browser's clear
     button beside its own; Quick rules hides the browser's (`[&::-webkit-search-cancel-button]:appearance-none`).
-  - **CONT-103** — found by CONT-35: nothing computes a sense, so Darkvision (60 or 120 feet) and
-    Stonecunning's Tremorsense are words; `speed` reads a species' own number, so Draconic Flight's
-    Fly Speed "equal to your Speed" has no value; Powerful Build counts as one size larger for the
-    carrying capacity, and no path holds it. The row decides the paths (`senses.<kind>` is in
-    SPEC §5.4) and fills the species' files.
   - **CONT-104** — found by CONT-35: SRD 5.2.1's High Elf knows Prestidigitation and may swap it for
     another Wizard cantrip after each long rest; the grant is fixed. The row decides how a grant is
     changed after a rest.
@@ -870,3 +866,6 @@ Three things can change this order, and all are the owner's decision (SPEC §14)
 | OPS-36 | A prompt runs a pack of rows through sub-chats in stages | XS | ✅ 2026-12-03 |
 | OPS-37 | A prompt runs the rest of phase 3 through sub-chats in lanes | XS | ✅ 2026-12-04 |
 | OPS-37 | Lint is green on main after the phase 3 rows | XS | ✅ 2026-12-04 |
+- **CONT-128** — found by CONT-103: `senses.<kind>`, `speed.fly` and `capacity.carry` are computed, with
+  breakdowns, and no screen reads them. The row shows them on the sheet and warns when the gear's weight
+  passes `capacity.carry` (SRD 5.1 "Lifting and Carrying"). A screen row: the 360×800 screenshot goes in the chat.

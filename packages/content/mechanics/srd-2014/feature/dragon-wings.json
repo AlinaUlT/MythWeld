@@ -1,0 +1,12 @@
+{
+  "activation": "bonus",
+  "effects": [
+    {
+      "id": "fly",
+      "target": "speed.fly.match",
+      "op": "set",
+      "value": 1,
+      "toggle": { "label": { "en": "Wings out" }, "default": false }
+    }
+  ]
+}

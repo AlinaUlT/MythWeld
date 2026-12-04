@@ -35,6 +35,7 @@ import {
 import { originSideOf } from './origin';
 import { isProficientWith } from './proficient-with';
 import { rollModeSteps } from './rolls';
+import { senseSteps } from './senses';
 import { sizeKeys } from './size';
 import { spellDiceSteps } from './spell-dice';
 import { switchedSpells } from './spell-switches';
@@ -205,6 +206,7 @@ export const fifthEditionModule: SystemModule<FifthEditionCharacter, FifthEditio
     ...classSteps(input),
     ...checkSteps(input),
     ...combatSteps(input),
+    ...senseSteps(),
     ...hitDiceSteps(input),
     ...spellcastingSteps(input),
     ...attackSteps(input),

@@ -1,0 +1,12 @@
+{
+  "activation": "bonus",
+  "effects": [
+    {
+      "id": "fly",
+      "target": "speed.fly.grant",
+      "op": "set",
+      "value": 60,
+      "toggle": { "label": { "en": "Wings out" }, "default": false }
+    }
+  ]
+}

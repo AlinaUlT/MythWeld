@@ -85,6 +85,7 @@
     "hitPointsMultiplier": "Hit points multiplier",
     "speedFloor": "Speed cannot go below 0",
     "speedMultiplier": "Speed multiplier",
+    "carryingCapacity": "Carrying capacity per point of Strength",
     "untrainedArmor": "Armor worn without training",
     "untrainedShield": "Shield worn without training"
   }

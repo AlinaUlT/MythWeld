@@ -127,9 +127,10 @@ describe('CONT-34 no race file warns', () => {
     expect(run(person(race, { lineage, level: 5 })).warnings).toEqual([]);
   });
 
-  it('leaves Darkvision with no effect', () => {
-    expect(feature('darkvision')?.effects).toBeUndefined();
-    expect(built.mechanized).not.toContain('srd-2014:feature/darkvision');
+  it('gives Darkvision its 60 feet as a sense (CONT-103 owns the sense path)', () => {
+    expect(
+      feature('darkvision')?.effects?.map(({ target, op, value }) => [target, op, value]),
+    ).toEqual([['senses.darkvision', 'max', 60]]);
   });
 });
 

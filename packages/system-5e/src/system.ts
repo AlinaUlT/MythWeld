@@ -35,6 +35,9 @@ export const HIT_DIE_SIZES = [6, 8, 10, 12] as const;
 /** The kinds of speed, in feet: a species' speeds, a character's `speed.<kind>` (ENG-14). */
 export const SPEED_KINDS = ['walk', 'fly', 'swim', 'climb', 'burrow'] as const;
 
+/** The senses, a range in feet: a character's `senses.<kind>` (CONT-103). */
+export const SENSE_KINDS = ['darkvision', 'blindsight', 'tremorsense', 'truesight'] as const;
+
 /**
  * The key of the module's own base AC calculation: the worn armor's, else 10 + DEX (ENG-14). A
  * character pins it, or an `ac.formulas` effect's part id, in `acCalc` (ENG-47).

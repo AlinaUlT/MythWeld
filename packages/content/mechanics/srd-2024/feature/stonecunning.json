@@ -18,5 +18,19 @@
         ]
       }
     }
+  ],
+  "effects": [
+    {
+      "id": "tremorsense",
+      "target": "senses.tremorsense",
+      "op": "max",
+      "value": 60,
+      "toggle": {
+        "label": {
+          "en": "Tremorsense active"
+        },
+        "default": false
+      }
+    }
   ]
 }
