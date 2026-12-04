@@ -5188,3 +5188,84 @@ Not a screen. The built-in packs do not carry the import yet; the Monsters topic
 **Changelog:** nothing for the changelog; a person sees nothing yet.
 
 ---
+
+### CONT-36 The backgrounds have mechanics
+
+**Hat:** The backgrounds of both SRDs carry the mechanics mark, and their numbers are proved on the built entities
+**Depends on:** CONT-10 (the imported grants), CONT-16 (the merge), CONT-37 (the feats a background gives)
+**Size:** S
+**Screen:** No
+**SPEC:** §6.8 (mechanics, item 4: `meta.manual`), §5.5 (grants); ADR 002, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/<pack>/background/<slug>.json` — five new files, each `{}` (§3).
+- `packages/content/test/engine-cont-36.test.ts` — new: the real built backgrounds, computed.
+
+#### 2. What is missing now
+
+Measured on `ad0de45` after `pnpm fetch-source`: `buildEntities('2014')` and `('2024')` give the 1 and 4 backgrounds `meta.manual: true`, though CONT-10 already put every effect of a background into its grants: skills, a tool, languages, the distributed scores, the origin feat, the items. A background in the library would read as "mechanics not automated" when nothing about it is left to do by hand.
+
+#### 3. What it should look like when done
+
+1. Each background (SRD 5.1 Acolyte; SRD 5.2.1 Acolyte, Criminal, Sage, Soldier) is in `mechanized` and has no `meta.manual`; `buildEntities` gives 0 problems for both rulesets.
+2. On golden B at fighter 1 (standard array 15, 13, 14, 8, 12, 10; proficiency +2): Soldier with STR and CON gives STR 17, CON 15, Athletics 5, Intimidation 2; Criminal with DEX and INT gives DEX 15, INT 9, Sleight of Hand 4, Stealth 4 and, through Alert, `init.bonus` 2; Sage with INT and WIS gives INT 10, WIS 13, Arcana 2, History 2; Acolyte with WIS and CHA gives WIS 14, CHA 11, Religion 1, Insight 4.
+3. Each 2024 background gives Common and the two languages picked, and its tool (the Soldier's gaming set is a pending choice of four until picked). The Acolyte and the Sage get Magic Initiate, whose spells are pending choices.
+4. On golden A, SRD 5.1's Acolyte gives Insight 5 (WIS 16), Religion 1, the two picked languages and its feature.
+5. SRD 5.1 Acolyte's feature (Shelter of the Faithful) stays `meta.manual: true`.
+6. The quality gate is green.
+
+#### 4. How to do it
+
+1. Write the five empty files. The merge adds the fields a file holds; an empty object adds none, and the entity counts as carrying mechanics.
+2. The test builds both rulesets, opens golden B with each background swapped in, and golden A with the real built 2014 pack.
+
+Technical choices (ADR 002):
+- **The files are empty because the grants are the mechanics.** A background has no effect an `effects` list could say that its grants do not. The one thing the words add is the spell list of the Acolyte's and the Sage's Magic Initiate; that has no field (CONT-107).
+- **The feature stays manual.** Shelter of the Faithful is a table ruling, not a number.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. The built-in packs are still the mini-packs until CONT-61.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-36.test.ts` — 15: the build (no problem; exactly the five backgrounds mechanized; no manual mark on a background; the feature still manual); each 2024 background's scores, skills, tool and, for the Criminal, Alert's initiative; Common and two languages on all four; the Soldier's pending set; Magic Initiate's pending cantrips for the Acolyte and the Sage; SRD 5.1's Acolyte on golden A.
+- Mutation: with the five files removed, 2 fail (the two build tests). The numbers do not change, since the grants were already imported; the files change only the mark.
+- Control numbers worked out by hand: a modifier is the score minus 10, halved, rounded down; proficiency +2 at level 1; golden A's WIS is 15 plus the hill dwarf's 1.
+
+#### 8. Checked against the source
+
+SRD 5.2.1, "Background Descriptions" (read for CONT-10): the stat picks, the feat, the two skills, the tool and the equipment of each background. SRD 5.1, Acolyte: two skills, two languages, a feature. Nothing marked `[ПРОВЕРИТЬ]` applies.
+
+#### 9. Not in this ticket
+
+- The spell list of Magic Initiate (Cleric) and (Wizard): CONT-107.
+- A starting package or gold: CONT-71.
+- The feats' own mechanics: CONT-37.
+
+#### 10. Rake check
+
+- **Golden tests are the truth:** no golden file or value changed.
+- **Everything is data:** five JSON files and a test; no engine code.
+- **Missing is not broken:** a background with picks unmade has pending choices, no warning.
+- **Only open content:** the files hold nothing; the test asserts ids, keys and numbers.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 827 files, no fixes; `pnpm typecheck` clean; `pnpm test` 207 files, 2565 passed, 0 failed, 54.7 s (15 new). No `pnpm e2e`: `apps/web` is not touched.
+
+**Differences from §3:** none. The row's note said "this row adds what they do". Measured, they have nothing to add to the grants CONT-10 made, so the row's change is the mark, not new effects.
+
+**Found, not fixed:**
+- Golden B's Versatile pick is stored under `srd-2024:feature/versatile#feat`, the mini-pack's part. The real import names it `#origin-feat`, so on the built entities golden B has that one choice pending. It belongs to the swap in CONT-61; new row CONT-117.
+
+**Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
+
+---

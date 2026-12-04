@@ -368,7 +368,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-33 | The Wizard's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-34 | The 2014 races have mechanics | S | ✅ 2026-12-03 |
 | CONT-35 | The 2024 species have mechanics | S | ✅ 2026-12-03 |
-| CONT-36 | The backgrounds have mechanics | S | 🔲 |
+| CONT-36 | The backgrounds have mechanics | S | ✅ 2026-12-04 |
 | CONT-37 | The feats have mechanics | S | ✅ 2026-12-03 |
 | CONT-38 | The spells that give features have mechanics | M | 🔲 |
 | CONT-39 | The magic items with effects have mechanics | M | 🔲 |
@@ -449,13 +449,10 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-114 | Settings opens the About screen, with thanks to ITS Theme and the support links | S | 🔲 |
 | CONT-115 | The library, search and Quick rules leave out the books switched off on Sources | S | 🔲 |
 | CONT-116 | A monster keeps its gear and the spells its spellcasting names | S | 🔲 |
+| CONT-117 | The golden characters' Versatile pick uses the real import's part name | XS | 🔲 |
 
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
   gate) and runs every entity through the pack schema.
-- **CONT-36** — CONT-10 imported each background's stats, origin feat, skills, tool and languages
-  (Common and two Standard Languages for 2024); this row adds what they do. Found by CONT-10: the
-  Acolyte's feat is Magic Initiate (Cleric) and the Sage's Magic Initiate (Wizard), and the `feat`
-  grant cannot name the spell list; it is in the background's words only.
 - **CONT-38** — SPEC §6.8 item 3. ENG-50, ENG-53: growth and healing in the fields CONT-05 made.
   ENG-55: a spell bonus limited to a type, a school or one spell needs a narrower target. ENG-16:
   Shillelagh uses the casting stat for a club or quarterstaff and a d8 (2024: a die that grows at
@@ -672,6 +669,11 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     its choice in the address (CONT-18), and search and Quick rules read every installed pack. The
     row makes one choice: the lists read `inUse`, and the library sheet either uses it or goes.
     CONT-58's "prefer 2014" shares the same place.
+  - **CONT-117** — found by CONT-36: golden B stores the human's feat pick under
+    `srd-2024:feature/versatile#feat`, the mini-pack's part name; the real import names it
+    `#origin-feat`, so golden B on the built entities has that one choice pending. CONT-61 swaps
+    the packs; the row renames the key in the golden characters' choices (a key, never an expected
+    value) and checks golden B computes with no pending choice on the full pack.
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where
