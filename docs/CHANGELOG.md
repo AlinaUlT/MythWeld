@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-04 · CONT-127 · On Quick rules, a topic card opens the topic's window with its rules, a rule card (from the search or a bookmark) opens the rule's window over it, and Close or the topic link steps back. A rule opens even when its book is switched off on Sources. The built-in packs carry no rules yet, so no window shows until CONT-61.
 - 2026-12-04 · CONT-38 · Eleven spells of both rulebooks change the sheet while they last, each with a switch that casting turns on: Mage Armor (AC 13 + DEX with no armor), Shield (+5 AC), Shield of Faith (+2), Barkskin (AC at least 16, or 17 in 2024), Longstrider (+10 feet), Haste (double speed, +2 AC, advantage on DEX saves), Fly (60 feet), Spider Climb, Stoneskin (resistance), Darkvision (Darkvision shows as words only until the sheet shows senses) and Pass without Trace (+10 Stealth). Shillelagh is still words.
 - 2026-12-04 · CONT-101 · A spell's school and class in the Library show the names their pack gives them: a homebrew school reads "Chronomancy" on the card, in the window's type line, in the school headings and in the filters, and a key the pack has no entity for reads "Missing: <key>".
 - 2026-12-04 · CONT-120 · Boots of Striding and Springing, attuned, make a walking speed below 30 feet into 30 (a dwarf's 25 becomes 30) and take no speed away for heavy armor you lack the Strength for. The Goggles of Night and the 2024 Belt of Dwarvenkind give Darkvision, which the sheet does not show yet.

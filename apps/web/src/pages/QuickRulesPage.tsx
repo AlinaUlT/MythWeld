@@ -1,13 +1,25 @@
 // CONT-03: the Quick rules page's route and frame.
 // CONT-53: the page of ADR 013 item 18, top to bottom: the title, a search field, the topics as cards.
-// A card opens its topic's window (CONT-54, which reads `topic` and `rule` in the address). The
+// A card opens its topic's window (CONT-54, which reads `topic` and `rule` in the address;
+// CONT-127 draws them here: the topic's window, and over it the rule's). The
 // search is `q` in the address and lists the rules by name, best match first, instead of the topics.
 import { ChevronRight, Search, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
+import { installedPacks } from '../content/packs';
 import { usePacksInUse } from '../content/usePacksInUse';
 import { SourceBadge } from '../library/SourceBadge';
-import { ruleHits, ruleHref, topicCards, topicHref } from '../quickRules/topics';
+import { RuleWindow } from '../quickRules/RuleWindow';
+import { type RuleItem, TopicWindow } from '../quickRules/TopicWindow';
+import {
+  ruleEntry,
+  ruleHits,
+  ruleHref,
+  topicCards,
+  topicEntry,
+  topicHref,
+  topicRules,
+} from '../quickRules/topics';
 import { useSettings } from '../settings/useSettings';
 import { Page } from '../shell/Page';
 import { paths } from '../shell/routes';
@@ -35,6 +47,33 @@ export function QuickRulesPage() {
       },
       { replace: true },
     );
+
+  // CONT-127: the windows. The topic's rules come from the books in use; a rule named in the
+  // address opens from any installed book, as a link must. Closing leaves `topic` and `rule`.
+  const topicKey = params.get('topic') ?? '';
+  const ruleId = params.get('rule') ?? '';
+  const edition = useSettings().preferEdition;
+  const everyPack = installedPacks().packs;
+  const topic = topicKey === '' ? undefined : topicEntry(everyPack, topicKey);
+  const rule = ruleId === '' ? undefined : ruleEntry(everyPack, ruleId);
+  const rulesHere = topicKey === '' ? [] : topicRules(packs, topicKey, edition);
+  const ruleTopicKey = rule?.type === 'rule' ? rule.topic : topicKey;
+  const ruleTopic = topicEntry(everyPack, ruleTopicKey);
+  const change = (edit: (next: URLSearchParams) => void) =>
+    setParams(
+      (before) => {
+        const next = new URLSearchParams(before);
+        edit(next);
+        return next;
+      },
+      { replace: true },
+    );
+  const closeAll = () =>
+    change((next) => {
+      next.delete('topic');
+      next.delete('rule');
+    });
+  const closeRule = () => change((next) => next.delete('rule'));
 
   return (
     <Page title={t('title')} back={paths.player}>
@@ -120,6 +159,30 @@ export function QuickRulesPage() {
           </ul>
         )}
       </div>
+
+      {topic !== undefined && (
+        <TopicWindow
+          topic={topic}
+          rules={rulesHere as RuleItem[]}
+          packs={everyPack}
+          onClose={closeAll}
+          onOpenRule={(item) => change((next) => next.set('rule', item.id))}
+        />
+      )}
+      {rule !== undefined && (
+        <RuleWindow
+          rule={rule as RuleItem}
+          topicName={ruleTopic?.name.en ?? ruleTopic?.name.ru ?? ruleTopicKey}
+          packs={everyPack}
+          onClose={closeRule}
+          onBack={() => {
+            change((next) => {
+              next.delete('rule');
+              next.set('topic', ruleTopicKey);
+            });
+          }}
+        />
+      )}
     </Page>
   );
 }

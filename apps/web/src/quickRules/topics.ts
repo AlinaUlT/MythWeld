@@ -73,3 +73,38 @@ export function topicHref(key: string): string {
 export function ruleHref(topic: string, id: string): string {
   return `?${new URLSearchParams({ topic, rule: id }).toString()}`;
 }
+
+/** What the windows need of a topic: its entry, from the first pack that lists the key. */
+export function topicEntry(packs: readonly InstalledPack[], key: string): AppEntity | undefined {
+  for (const { pack } of packs) {
+    const found = pack.entities.find((entity) => entity.type === 'ruleTopic' && entity.key === key);
+    if (found !== undefined) return found;
+  }
+  return undefined;
+}
+
+/**
+ * CONT-127: the rules under a topic, in the order the packs list them. With an edition preferred,
+ * the other edition's copy of a rule both have is left out, as in the search (CONT-126).
+ */
+export function topicRules(
+  packs: readonly InstalledPack[],
+  key: string,
+  edition = 'none',
+): AppEntity[] {
+  const listed = packs.flatMap((pack) =>
+    pack.pack.entities
+      .filter((entity) => entity.type === 'rule' && entity.topic === key)
+      .map((entity) => ({ entity, pack })),
+  );
+  return preferred(listed, edition).map(({ entity }) => entity);
+}
+
+/** A rule by id, from any installed pack: a link opens it even when its book is switched off. */
+export function ruleEntry(packs: readonly InstalledPack[], id: string): AppEntity | undefined {
+  for (const { pack } of packs) {
+    const found = pack.entities.find((entity) => entity.type === 'rule' && entity.id === id);
+    if (found !== undefined) return found;
+  }
+  return undefined;
+}

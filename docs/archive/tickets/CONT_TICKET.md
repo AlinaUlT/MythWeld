@@ -6944,3 +6944,68 @@ SRD 5.1 and 5.2.1 spell text, read from the pinned 5e-database files: Mage Armor
 **Found, not fixed:** Shillelagh (CONT-132). The 2014 Stoneskin resists only nonmagical damage; the resistance list holds a plain damage type, so it resists all of the three types. Barkskin is a base-AC candidate, so a shield's +2 still adds to it where the SRD's "AC can't be less than 16" would be read as a total.
 
 **Changelog:** one line.
+---
+
+### CONT-127 The Quick rules page draws the topic and rule windows its cards and bookmarks open
+
+**Hat:** Mount the topic and rule windows on the Quick rules page
+**Depends on:** CONT-54, CONT-115, CONT-126
+**Size:** S
+**Screen:** Yes — Quick rules; its boards in `docs/design/mockups/` and its row in `docs/design/BRIEF.md` Part 5 (the windows themselves are CONT-54's and are not redrawn)
+**SPEC:** §9; ADR 013 item 18
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/pages/QuickRulesPage.tsx` — changes: reads `topic` and `rule` and draws the windows.
+`apps/web/src/quickRules/topics.ts` — adds `topicEntry`, `topicRules`, `ruleEntry`.
+`apps/web/test/cont-127-quick-rules-windows.test.tsx` — new.
+
+#### 2. What is missing now
+
+`QuickRulesPage.tsx` imports neither `TopicWindow` nor `RuleWindow` (found by CONT-56). A topic card, a search card and a rule's bookmark card open `?topic=` or `?rule=` and no window appears.
+
+#### 3. What it should look like when done
+
+1. `?topic=<key>` draws the topic's window with its rules as cards.
+2. `?topic=<key>&rule=<id>` draws the rule's window over the topic's.
+3. `?rule=<id>` alone draws the rule's window alone.
+4. A topic or rule no installed pack holds draws no window.
+5. A tap on a rule card in the topic window adds `rule`; Close on the rule window removes `rule`; Close on the topic window removes both; the topic link in the rule window leaves `rule` and sets `topic`.
+6. A rule opens from any installed pack, even one switched off on Sources; a topic's rule list holds the books in use only.
+
+#### 4. How to do it
+
+Three pure lookups in `topics.ts`; the page reads the address, passes the entries to the two windows, and edits the address with `replace`. The topic's rules follow `settings.preferEdition` as the search does (CONT-126).
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The windows of CONT-54 over the Quick rules page. No new strings.
+
+#### 7. Tests
+
+- `apps/web/test/cont-127-quick-rules-windows.test.tsx` — the page at each address above, and the three lookups, on small invented packs.
+- The built-in packs carry no rules yet (CONT-61), so no e2e or screenshot can show a window.
+
+#### 8. Checked against the source
+
+Nothing to check.
+
+#### 9. Not in this ticket
+
+- The windows' look (CONT-54). Rule icons (CONT-118). Rules in the built-in packs (CONT-61).
+
+#### 10. Rake check
+
+- No string literal in a component: none added. Missing is not broken: an unknown key draws no window and no error. No look in the component: none added.
+
+#### 11. What came out of it
+
+Gate: lint, typecheck and `pnpm test` green, 2805 passed, 0 failed, 55.4 s (232 files); new test file 6 tests. E2E after the last rebase: 152 passed, 0 failed, 2.1 min. Differences from §3: none. A close of the rule window with a `topic` still in the address returns to the topic window; with `rule` alone it returns to the bare page.
+Found, not fixed: the built-in packs have no rules, so the windows on this page cannot yet be seen in a browser or a screenshot (CONT-61 owns the content).
+Changelog: one line.
