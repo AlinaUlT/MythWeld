@@ -4,7 +4,6 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import '../src/i18n';
 import { en } from '../src/i18n/namespaces';
-import { AboutPage } from '../src/pages/AboutPage';
 import { BookmarksPage } from '../src/pages/BookmarksPage';
 import { LibraryPage } from '../src/pages/LibraryPage';
 import { SourcesPage } from '../src/pages/SourcesPage';
@@ -38,7 +37,6 @@ describe('CONT-03 the phase 3 pages', () => {
   const cases = [
     ['Bookmarks', '/bookmarks', paths.bookmarks, BookmarksPage, '/player'],
     ['Sources', '/sources', paths.sources, SourcesPage, '/player'],
-    ['About', '/about', paths.about, AboutPage, '/settings'],
   ] as const;
 
   it.each(cases)(

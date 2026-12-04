@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-04 · CONT-59 · The About screen (`/about`) shows the attribution of SRD 5.1 and of SRD 5.2.1 word for word, each in a card with its edition badge and a link to the Creative Commons license, and the line "5E compatible." Settings does not link to it yet (CONT-114).
 - 2026-12-03 · CONT-46 · The Species topic of the Library lists the races of the 2014 rules under "Races (2014)" and the species of the 2024 rules under "Species (2024)", each card with its sizes and walking speed. An entry opens with its type line and a box of sizes, speeds and creature type; the list can be grouped by size, sorted by speed and filtered by size or creature type.
 - 2026-12-04 · CONT-51 · The Conditions topic of the Library says how many levels a condition has: Exhaustion reads "6 levels" on its card and in its window, with a "Levels" row. The built-in packs carry Exhaustion only, without its text, until CONT-61.
 - 2026-12-03 · CONT-48 · The Feats topic of the Library lists its feats under Origin, General, Fighting Style and Epic Boon (a feat with no category last), each card with its category. A feat's window says its category, lists each prerequisite and says when it can be taken again; the list can be narrowed by category.

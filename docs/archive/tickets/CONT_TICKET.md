@@ -4866,3 +4866,84 @@ Nothing to check. The values are the pack files' fields; no rules text is writte
 **Changelog:** one line.
 
 ---
+
+### CONT-59 The About screen shows both SRDs' attribution
+
+**Hat:** The About screen shows the attribution of both SRDs
+**Depends on:** CONT-03 (the frame), SHEET-09 (the packs' `license.attribution`)
+**Size:** S
+**Screen:** Yes — no board of the app's About exists (`V3-About` is the sheet's About tab); built from `SettingsPage`'s cards and BRIEF P10, frame 1 ("About (license credits, thanks to ITS Theme, support links)")
+**SPEC:** §3.4, §3.5, Appendix В
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/pages/AboutPage.tsx` — changes: from the empty frame to the page.
+- `apps/web/src/locales/en/aboutApp.json` — the page's text.
+- `apps/web/test/about-app.test.tsx`, `apps/web/e2e/about.spec.ts` — new.
+- `apps/web/test/phase3-frames.test.tsx` — About leaves the "empty frame" list.
+
+#### 2. What is missing now
+
+`AboutPage` was 9 lines: the title and the back arrow, nothing else.
+
+#### 3. What it should look like when done
+
+1. One card for each built-in pack (SRD 5.1, SRD 5.2.1), with the pack's title, its edition badge and the pack's `license.attribution` word for word.
+2. Under each statement, the license name as a link to the license's legal text, opened by the person in a new tab (`noopener noreferrer`).
+3. The line "5E compatible." and no other mention of the publisher, of the game's name or of a logo.
+4. No horizontal scroll at 360 px; the back arrow goes to Settings.
+
+#### 4. How to do it
+
+The page reads `installedPacks()`, keeps the built-in ones and draws `license` of each. The statements are not written in the page: the packs carry them (SHEET-09), so one text has one place.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+`/about` at 360×800. Keys of `aboutApp`: `title` "About", `compatible` "5E compatible.", `licenses` "Licenses". States: the packs are built in, so the list is never empty.
+
+#### 7. Tests
+
+- `apps/web/test/about-app.test.tsx` — each statement appears once, equal to the SRD PDF's; one card for each pack, the two license links with `target` and `rel`; "5E compatible." present; no "Wizards" outside the statements, no game name.
+- `apps/web/e2e/about.spec.ts` — both statements visible, the links, back to `settings`, `scrollWidth` 360, two screenshots.
+- Control texts from: page 1 of `SRD_CC_v5.1.pdf` and of `SRD_CC_v5.2.1.pdf` (§8).
+
+#### 8. Checked against the source
+
+`[ПРОВЕРИТЬ]` of SPEC §3.5 and Appendix В. Read with `pdftotext -layout`, page 1, on 2026-12-03:
+- SRD 5.2.1 (`https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf`, SHA-256 `8974902d…3d87`, the pin of `pin.ts`): the statement is the one in the pack and in Appendix В, with curly quotes in "SRD 5.2.1".
+- SRD 5.1 (`https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf`): the statement is the one in the pack, with curly quotes.
+- Both pages ask for no other attribution regarding the publisher, and allow "compatible with fifth edition" or "5E compatible".
+- Difference: Appendix В writes straight quotes around "SRD 5.1" and "SRD 5.2.1"; the PDFs write curly ones. The page shows the PDFs' words.
+
+#### 9. Not in this ticket
+
+- A link to About from Settings, the thanks to ITS Theme and the support links: CONT-114.
+- The Sources page's list of books with their licenses: CONT-57.
+- `THIRD_PARTY_NOTICES.md` (MIT notices of 5e-database): not in this row.
+
+#### 10. Rake check
+
+- Licensing: the statements are the PDFs' words; no other mention of the publisher; no game name or logo. The test checks it.
+- No visible string in a component: the title and lines are `aboutApp` keys; the statements are pack data.
+- No look in a component: classes use tokens only.
+- No external request: the license is a link the person opens.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` no fixes; `pnpm typecheck` clean; `pnpm test` 201 files, 2499 passed, 0 failed, 47.9 s; `pnpm e2e` 133 passed, 0 failed, 2.0 min. Screenshots (`about-dark.png`, `about-light.png`, 360×800) were sent in the chat; they are not committed.
+
+**Differences from §3:** none.
+
+**Decisions (ADR 002):** the page reads the statements from the packs instead of copying Appendix В, so the app has one text per SRD and the pack test (`built-in.test.ts`) guards it.
+
+**Found, not fixed:** nothing links to `/about` — new row CONT-114 (with the thanks to ITS Theme of ADR 005 and the support links).
+
+**Changelog:** one line.
+
+---

@@ -391,7 +391,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-56 | The Bookmarks page lists the person's bookmarks | S | 🔲 |
 | CONT-57 | The Sources page lists every book with its license | S | 🔲 |
 | CONT-58 | A ruleset switch hides the other edition's entries | S | 🔲 |
-| CONT-59 | The About screen shows both SRDs' attribution | S | 🔲 |
+| CONT-59 | The About screen shows both SRDs' attribution | S | ✅ 2026-12-04 |
 | CONT-60 | Every feature of levels 1 to 5 is mechanized or marked manual | S | 🔲 |
 | CONT-61 | The built-in packs are the full SRDs | M | 🔲 |
 | CONT-62 | The phase 3 gate is shown on the built packs | M | 🔲 |
@@ -446,6 +446,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-111 | A proficiency choice can offer a skill or a tool, and SRD 5.1 has Thieves' Cant | S | 🔲 |
 | CONT-112 | Rolls made against a creature and automatic failures have a path (the conditions' attack, critical-hit and save rules) | M | 🔲 |
 | CONT-113 | A library card's second line can name pack entries (a background's skills) | XS | 🔲 |
+| CONT-114 | Settings opens the About screen, with thanks to ITS Theme and the support links | S | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
@@ -487,9 +488,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   with phase 5.
 - **CONT-58** — SPEC §7.3: 2014, 2024 or both. ADR 005 item 3.5: a setting "prefer 2014" or "prefer
   2024" hides the other copy of an entry in lists; a badge shows each entry's edition.
-- **CONT-59** — the texts of SPEC Appendix В, `[ПРОВЕРИТЬ]` word for word against the legal page of
-  each SRD PDF (SPEC §3.5), in §8. "5E compatible" is the only phrase for the edition; no WotC name
-  or logo (`CLAUDE.md`).
 - **CONT-60** — a check over the build (SPEC §6.8, gate): each feature has effects or `meta.manual:
   true`; each mechanized entity has a unit test.
 - **CONT-61** — replaces the mini-pack of SHEET-08 in `BUILT_IN_PACKS`. The goldens and `pnpm e2e`
@@ -667,6 +665,10 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   - **CONT-113** — found by CONT-47: `TopicDef.secondLine(entity)` has no pack, so the Backgrounds
     card says "2 skills" and only the window names them. The row gives `secondLine` the entry's
     pack, as `properties` has it, and the card names the skills.
+  - **CONT-114** — found by CONT-59: nothing links to `/about`; Settings has only Units, Dice and
+    Theme. BRIEF P10 puts About in Settings, with thanks to ITS Theme and the support links (ADR 005
+    items 7.4 and the Patreon item). The row adds the About row to Settings and the thanks to the
+    About screen; the support links need the owner's URLs (a stop).
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where
