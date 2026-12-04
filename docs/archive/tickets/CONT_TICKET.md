@@ -5834,3 +5834,81 @@ Measured from `5e-database` at `e6edf9a`:
 **Found, not fixed:** the fixed-list types (creature types, rarities, sizes) have no file to count against, so the test cannot catch a missing one. Nothing else.
 
 **Changelog:** nothing a person can see.
+
+---
+
+### CONT-55 A bookmark is kept from an entry's window
+
+**Hat:** A bookmark button keeps an entry or a rule on the device
+**Depends on:** CONT-02, CONT-19, CONT-54
+**Size:** S
+**Screen:** Yes — the entry window (board `V3-Entry`) and the rule window (board `QuickRule`) of `docs/design/mockups/`; their row in `docs/design/BRIEF.md` Part 5 (P17)
+**SPEC:** §7.3; ADR 013 items 6 and 17, ADR 014 item 13
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/shared/BookmarkButton.tsx` — changes (CONT-03 left it empty). `apps/web/src/db/bookmarks.ts` — new: read, add and remove one row. `apps/web/src/db/db.ts` — `BookmarkRow` gains `kind`. `library/windows/EntryWindow.tsx` and `quickRules/RuleWindow.tsx` — each draws the button. `locales/en/bookmarkButton.json` — its text.
+
+#### 2. What is missing now
+
+Measured on `6f0c3a4`: `BookmarkButton.tsx` is `export {};`, `bookmarkButton.json` is `{}`, and neither window has a bookmark button. `BookmarkRow` holds only `id` and `addedAt`, so a bookmarked id cannot say whether it names a library entry or a rule.
+
+#### 3. What it should look like when done
+
+1. The entry window has a bookmark button next to Share, and the rule window has one before Close. Each is a 44 × 44 button.
+2. A tap on an unmarked entry writes one row `{ id, kind, addedAt }` to the `bookmarks` table; the button then reads "Remove bookmark" and `aria-pressed="true"`, with a filled icon.
+3. A second tap deletes the row; the button reads "Bookmark" again.
+4. The mark is read from the row when the window opens, so it stays after a reload and after the window is closed and opened again.
+5. An id has at most one row. Marking a marked id keeps the first row and its time; removing an unmarked id changes nothing.
+6. An entry window for an address the library does not hold has no bookmark button.
+7. If a write fails, the button stays as it was and a status line (read aloud, not drawn) says "The bookmark could not be saved."
+
+#### 4. How to do it
+
+`bookmarks.ts` takes the table as a last argument, defaulting to `db.bookmarks`, as the other `db/` files do. `BookmarkButton` reads the row in an effect keyed by the id, and changes its state only after the write resolves. `kind` is `'entry'` or `'rule'`; CONT-56 reads the name and the window to open from the id.
+
+#### 5. Stored data
+
+`BookmarkRow` gains `kind: 'entry' | 'rule'`. No new Dexie version and no migration: the `bookmarks` table has an index only on `addedAt`, nothing wrote a row before this ticket (CONT-02 measured 0 rows, and `db.ts` says later phase 3 rows add fields, never a version), so no stored row lacks `kind`.
+
+#### 6. What a person will see
+
+The entry window at 360×800 with the mark on (`bookmark-on.png`, sent in the chat). Keys of `bookmarkButton`: `add` "Bookmark", `remove` "Remove bookmark", `failed` "The bookmark could not be saved." The Quick rules page has no window open from a card yet (the topic window of CONT-54 is not mounted by a page), so the rule window's button is checked in markup only.
+
+#### 7. Tests
+
+- `apps/web/test/cont-55-bookmark.test.tsx` — 9: one row with its kind and time; a second add keeps the first row; entry and rule as two kinds; remove and a remove of nothing; one id's removal keeps another; a table of its own; the button's first state; the button in the entry window after Share, not in the not-found window; the button in the rule window before Close.
+- `apps/web/test/storage.test.ts` — its two bookmark rows now carry `kind`.
+- `apps/web/e2e/library-bookmark.spec.ts` — Chromium 360×800: the button is at least 44 × 44; a tap marks, a reload keeps it, Close and reopen keep it, a second tap removes it, a reload keeps it removed.
+- Control numbers: the table's row count and `aria-pressed` after each step; the mini-pack's Bless (SHEET-08).
+
+#### 8. Checked against the source
+
+ADR 013 items 6 and 17 (the button's place and the section) and ADR 014 item 13 (a table on the device, outside any character). No rules fact is used.
+
+#### 9. Not in this ticket
+
+- The Bookmarks page's list: CONT-56.
+- A bookmark button in the topic window of Quick rules: ADR 013 item 18 names none.
+- Unmarking from the Bookmarks page: CONT-56.
+
+#### 10. Rake check
+
+- **A person's saved data:** the row lives only on the device and nothing uploads it; no stored shape of a character changes.
+- **No look in a component, no visible literal:** the `icon-button` part and token classes; every text is an i18n key; lint passes.
+- **Ids are stable:** the row is keyed by the entity's own id; renaming never changes it.
+- **Missing is not broken:** a failed read shows the button unmarked; a failed write leaves it as it was.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` clean; `pnpm typecheck` clean; `pnpm test` 215 files, 2651 passed, 0 failed, 48.9 s (speed project: 2 passed); `pnpm e2e` 146 passed, 0 failed, 1.9 min (all after the last rebase). Screenshot `bookmark-on.png` (the Bless window, mark on) was sent in the chat; it is not committed. The rule window is not on a screen yet, so it has no screenshot.
+
+**Decisions (ADR 002):** `kind` is stored so the Bookmarks page can open the right window without guessing from the id's shape. No version bump: nothing wrote a row before this ticket. A class opens in the entry window too, so it is bookmarked the same way.
+
+**Differences from the row:** none.
+
+**Found, not fixed:** nothing outside the hat.
+
+**Changelog:** one line.

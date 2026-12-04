@@ -114,8 +114,8 @@ describe('CONT-02 the upgrade from version 2', () => {
     const database = new GrimoireDb('cont-02-indexes');
     opened.push(database);
     await database.bookmarks.bulkPut([
-      { id: 'srd-2014:spell:fireball', addedAt: '2026-11-11T09:00:00Z' },
-      { id: 'srd-2024:spell:fireball', addedAt: '2026-11-11T08:00:00Z' },
+      { id: 'srd-2014:spell:fireball', kind: 'entry', addedAt: '2026-11-11T09:00:00Z' },
+      { id: 'srd-2024:spell:fireball', kind: 'entry', addedAt: '2026-11-11T08:00:00Z' },
     ]);
     expect((await database.bookmarks.orderBy('addedAt').toArray()).map((row) => row.id)).toEqual([
       'srd-2024:spell:fireball',

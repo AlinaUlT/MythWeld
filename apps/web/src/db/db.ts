@@ -72,10 +72,14 @@ export interface BlobRow {
 /**
  * One bookmark, keyed by the id of the entry or rule it marks, so an entry has at most one. It
  * lives on the device, outside any character (ADR 014 item 13). `addedAt` is an ISO time; it
- * orders the Bookmarks page (CONT-55 and CONT-56 give the row its other fields).
+ * orders the Bookmarks page. `kind` says what the id names: a library `entry` or a Quick rules
+ * `rule` (CONT-55); CONT-56 reads the name and the window to open from the id.
  */
+export type BookmarkKind = 'entry' | 'rule';
+
 export interface BookmarkRow {
   id: string;
+  kind: BookmarkKind;
   addedAt: string;
 }
 

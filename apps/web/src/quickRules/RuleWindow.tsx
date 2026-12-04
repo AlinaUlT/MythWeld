@@ -1,10 +1,11 @@
 // CONT-54: a rule opens in a floating window over its topic's (ADR 013 item 18, board
 // `QuickRule`): its name and close; a small box with its topic, a link back, and its source; a
 // one-line summary; the full text. The screen behind, the topic's window included, is dimmed.
-// Its text: the `rulesRule` namespace.
+// CONT-55: the bookmark button sits before Close. Its text: the `rulesRule` namespace.
 import { useTranslation } from 'react-i18next';
 import { descriptionOf } from '../content/descriptions';
 import type { InstalledPack } from '../content/packs';
+import { BookmarkButton } from '../shared/BookmarkButton';
 import { Part } from '../theme/Part';
 import { type RuleItem, RulesWindow, SourceBadge } from './TopicWindow';
 
@@ -22,7 +23,12 @@ export function RuleWindow({ rule, topicName, packs, onClose, onBack }: RuleWind
   const { t, i18n } = useTranslation('rulesRule');
   const { name, summary, text } = descriptionOf(rule, i18n.language, packs);
   return (
-    <RulesWindow title={name} onClose={onClose} over>
+    <RulesWindow
+      title={name}
+      onClose={onClose}
+      over
+      actions={<BookmarkButton id={rule.id} kind="rule" />}
+    >
       <Part
         name="chip"
         className="flex h-[34px] shrink-0 items-center gap-2 bg-soft px-2.5 text-14"

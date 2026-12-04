@@ -4,12 +4,13 @@
 // both); the full text, where each die ("1d10") is tappable and rolls (SHEET-39's dialog, for no
 // character); "See full description" with the text's source named (ADR 011). There is no "Damage
 // dice" list: the text already says how an entry grows. The list under the window is not touched, so
-// closing it returns to the same place. The bookmark button is CONT-55; the homebrew copy and edit
+// closing it returns to the same place. CONT-55: the bookmark button sits next to Share; the homebrew copy and edit
 // in "⋯" are phase 5. CONT-45: a topic may add a part of its own under the text (`extra`). Its text: the `libEntry` namespace.
 import { Share2, X } from 'lucide-react';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { descriptionOf, type EntryDescription } from '../../content/descriptions';
+import { BookmarkButton } from '../../shared/BookmarkButton';
 import { Chevron } from '../../shared/Chevron';
 import { sourceLine } from '../../shared/Description';
 import { useEscapeClose } from '../../shared/escape';
@@ -198,6 +199,7 @@ export function EntryWindow({ entry, def, say, onClose }: EntryWindowProps) {
           </span>
           {entry !== undefined &&
             button(t('share'), <Share2 aria-hidden className="size-5" />, share)}
+          {entry !== undefined && <BookmarkButton id={entry.entity.id} kind="entry" />}
           {button(tCommon('close'), <X aria-hidden className="size-[22px]" />, onClose, true)}
         </header>
 

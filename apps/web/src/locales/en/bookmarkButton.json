@@ -1,1 +1,5 @@
-{}
+{
+  "add": "Bookmark",
+  "remove": "Remove bookmark",
+  "failed": "The bookmark could not be saved."
+}
