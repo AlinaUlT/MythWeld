@@ -1389,3 +1389,32 @@ left a multi-line `cases` array that the formatter wants on one line (format err
 
 **Tests:** the two test files above, unchanged expectations; control numbers: the counts measured before the change (2522 tests, 140 e2e).
 **What came out of it:** Quality gate, 2026-12-04, on a clean `main`: `pnpm lint` 820 files, no findings; `pnpm typecheck` clean; `pnpm test` 205 files, 2522 passed, 0 failed, 43.0 s; `pnpm e2e` 140 passed, 0 failed, 2.0 min. Same counts as before the change. Found, not fixed: nothing. No changelog line (nothing a person can see).
+
+---
+
+### OPS-37 A prompt runs the rest of phase 3 through sub-chats in lanes · XS
+
+**Hat:** A prompt directs the rest of phase 3 through sub-chats, lane by lane
+**Where:** `PROMPTS.md` — prompt 10 and its line in the closing table
+**Depends on:** OPS-36
+**Screen:** No
+
+Prompt 9's run closed waves 2 and 3 but CONT-38, which waits for CONT-123 and CONT-124 (ADR 021). The
+sub-chats found 50 more rows (CONT-76 to 127). `BACKLOG.md`'s wave table puts them in no wave, and
+many of them edit the same engine files, so stages of rows that run together would collide.
+
+**What it should look like when done:**
+1. Prompt 10 lists every open phase 3 row (57: CONT-38, 60 to 62, 71 and 76 to 127) in nine lanes, the
+   rows of a lane in order, and the order across lanes where a row needs another's result.
+2. It ends with CONT-60, 61, 117 and 62 one after another, and holds CONT-62 until the owner has
+   decided what to do with any row still open (a phase closes only when every row is ✅ or ❌).
+3. It tells the director to check the lanes against each row's note before starting, and gives two
+   words a sub-chat may end with (`NEEDS-SCHEMA`, `NEEDS-ORDER`) for a row that meets a collision.
+4. Nothing else changes: no row's hat, size, note or wave.
+
+**Decided here (ADR 002):** CONT-71, wave 4's schema row, starts early as the first row of lane S,
+because it only needs wave 3's importers closed, and they are. The lanes are a first cut from the
+notes, as the waves of OPS-35 were; the director's check is what makes them safe.
+
+**Tests:** none; `pnpm lint && pnpm typecheck && pnpm test` stay green.
+**What came out of it:** Quality gate, 2026-12-04: `pnpm lint` 905 files, no fixes; `pnpm typecheck` clean; `pnpm test` 218 files, 2680 passed, 0 failed, 44.4 s (no code touched; e2e not run). Found, not fixed: nothing. No changelog line (nothing a person can see).

@@ -251,6 +251,75 @@ a wave holds at most one row that edits the fifth-edition schemas (BACKLOG, phas
 
 ---
 
+## 10 · The rest of phase 3, in lanes
+
+Prompt 9's run is done (waves 2 and 3, except CONT-38). What is left are CONT-38 and its two
+engine rows, wave 4 and 5, and the 50 rows that the sub-chats found (CONT-76 to 127). The found
+rows are in no wave. Many of them edit the same engine files, so this pack runs in **lanes**: the
+rows of one lane run one after another, and the lanes run at the same time. The director of
+prompt 9 reads this one too.
+
+```
+Grimoire project. Read CLAUDE.md, then PROMPTS.md prompt 9: its "HOW TO RUN A STAGE" steps 2 to
+5, "WHAT EACH SUB-CHAT GETS", "STOPS THAT ARE LIKELY" and "RULES FOR YOU" apply here as they
+stand. Then read docs/tickets/BACKLOG.md: the phase 3 section, and the note of every row below
+(and ADR 021 for the spell switch). You are the director of this run. You build no ticket.
+
+THE PACK: every phase 3 row that is still open. A row is closed when BACKLOG.md on main shows ✅
+and `git log origin/main --grep="^<ID>"` shows its commit.
+
+LANES. The rows of a lane run one after another, in this order: start the next only when the
+one before is pushed and its gate is green. Different lanes run at the same time, at most 6
+sub-chats at once; when you have to choose, start the heads of lanes S and K first.
+  S  schema and import (each row edits the published JSON Schema or an importer, so one at a
+     time): 71, 82, 116, 125, 78, 76, 84, 108
+  K  the spell switch and the actions (ADR 021): 123, 124, 38, 87, 104, 80, 92, 79
+  D  spell dice: 86 (after 78, from lane S)
+  E1 effect targets: 81, 99, 93, 109, 112, 98, 91
+  E2 what a hit or a use adds: 94, 110, 97, 89
+  E3 senses, speeds and caps: 103, 120, 106
+  F  choices and grants: 85, 90, 111, 95, 107, 77, 83, 88, 96, 105
+  I  magic items: 119, 121, 122
+  U  screens and pages, each row owns its own files, so they need no order, except that 100 comes
+     before 101 and 115 before 126: 100, 101, 102, 113, 114, 115, 118, 126, 127
+Across lanes: 98 waits for 95 (a choice that names a class's list); 107 and 95 meet the same
+gap, so 95 goes first; 121 and 122 wait for 82.
+
+THEN, in this order, alone, each after the one before is pushed:
+  CONT-60 (after every lane above is closed: it checks every feature), then CONT-61 (the built
+  packs are the full SRDs), then CONT-117 (golden key rename; if CONT-61's gate needs the rename,
+  its sub-chat does it and CONT-117 closes with a note), then CONT-62 (the phase 3 gate).
+  CONT-71 is wave 4's schema row; it runs first in lane S, early, because it only needed wave 3's
+  importers to be closed, and they are.
+
+BEFORE YOU START, check the lanes against the notes: from each row's note, write down the files
+it will change. Two rows of different lanes that change the same file, or two that edit the
+schemas, must not run at once: move one behind the other and tell me in one line. Then start.
+
+TWO WORDS A SUB-CHAT MAY END WITH, besides "STOP:" (they are not a failure):
+- "NEEDS-SCHEMA: <what>". The row found it must edit the schemas, and it is not in lane S. It
+  commits nothing and stops. Put the row in lane S behind the row now running there, then send it
+  the text of prompt 3 ("Continue") when its turn comes.
+- "NEEDS-ORDER: <row>". It met another row's unfinished work. Hold it until that row is closed,
+  then send it prompt 3.
+
+STOPS THAT ARE LIKELY (mine, not yours): CONT-114 needs the support-link URLs. CONT-84 and CONT-111
+add a language SRD 5.1's source does not list: the licence and the source are my word. A source
+and an SRD text that disagree (ADR 020 settled the Rogue's weapons only). A row that would drop a
+feature of the SPEC or add one. Ask me once, in one message, after you have collected them.
+
+PHASE 3 CLOSES ONLY WHEN EVERY ROW IS ✅ OR ❌ (docs/tickets/README.md). You never cancel a row.
+Before CONT-62: write me the list of rows still open, with a one-line reason each, and wait. I
+decide which are cancelled or moved to a later phase.
+
+Between rows write at most 2 lines: the id, the gate line, the commit hash. After every lane has
+closed once, and again before CONT-62, run the gate on main (prompt 9, step 5). At the end: one
+short report as prompt 9 says.
+Short answers, plain language, no analogies. Everything new is in English.
+```
+
+---
+
 ## Which prompt reads what
 
 | Prompt | Number | Reads |
@@ -263,3 +332,4 @@ a wave holds at most one row that edits the fifth-edition schemas (BACKLOG, phas
 | A number looks wrong | 7 | `CLAUDE.md`, SPEC §6.7, the SRD |
 | Several rows in one chat | 8 | `CLAUDE.md`, then for each row: its row, the theme header, what the row names |
 | A pack of rows, run by sub-chats | 9 | `CLAUDE.md`, the phase's section of `BACKLOG.md`; each sub-chat reads as prompt 2 |
+| The rest of phase 3, in lanes | 10 | prompt 9, `CLAUDE.md`, `BACKLOG.md`, ADR 021 |

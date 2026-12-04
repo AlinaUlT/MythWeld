@@ -880,4 +880,5 @@ Three things can change this order, and all are the owner's decision (SPEC §14)
 | OPS-34 | The rows found in wave 7's last batch join wave 8 | XS | ✅ 2026-11-04 |
 | OPS-35 | Phase 3 is cut into rows that run in waves | S | ✅ 2026-11-08 |
 | OPS-36 | A prompt runs a pack of rows through sub-chats in stages | XS | ✅ 2026-12-03 |
+| OPS-37 | A prompt runs the rest of phase 3 through sub-chats in lanes | XS | ✅ 2026-12-04 |
 | OPS-37 | Lint is green on main after the phase 3 rows | XS | ✅ 2026-12-04 |
