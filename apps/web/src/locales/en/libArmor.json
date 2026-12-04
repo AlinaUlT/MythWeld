@@ -1,1 +1,34 @@
-{}
+{
+  "group": {
+    "label": "Group",
+    "light": "Light armor",
+    "medium": "Medium armor",
+    "heavy": "Heavy armor",
+    "shield": "Shields"
+  },
+  "typeLine": { "armor": "Armor, {{group}}", "shield": "Shield" },
+  "ac": {
+    "dex": "{{base}} + Dex modifier",
+    "dexMax": "{{base}} + Dex modifier (max {{max}})",
+    "flat": "{{base}}"
+  },
+  "property": {
+    "ac": "Armor Class",
+    "strength": "Strength",
+    "stealth": "Stealth",
+    "don": "Don",
+    "doff": "Doff",
+    "cost": "Cost",
+    "weight": "Weight"
+  },
+  "strength": { "value": "{{min}} or higher" },
+  "stealth": { "disadvantage": "Disadvantage" },
+  "minutes": { "value": "{{minutes}} min" },
+  "cost": { "value": "{{amount}} {{unit}}" },
+  "weight": { "value": "{{weight}} lb" },
+  "marker": {
+    "strength": { "symbol": "Str", "label": "Strength requirement" },
+    "stealth": { "symbol": "St", "label": "Stealth disadvantage" }
+  },
+  "filter": { "group": "Group" }
+}

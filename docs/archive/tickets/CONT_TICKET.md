@@ -5269,3 +5269,78 @@ SRD 5.2.1, "Background Descriptions" (read for CONT-10): the stat picks, the fea
 **Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
 
 ---
+
+### CONT-49 The equipment topics list their entries
+
+**Hat:** The Armor, Weapons and Items topics group, mark, show and narrow their entries
+**Depends on:** CONT-18 (the list), CONT-19 (the window), CONT-70 (the item values)
+**Size:** M
+**Screen:** Yes — no equipment list board exists; the lists follow `V3-Library` and the window `V3-Entry` (BRIEF P7)
+**SPEC:** §3.1, §5.1; ADR 010 item 3, ADR 012, ADR 013
+
+---
+
+#### 1. Where the code lives
+
+- `apps/web/src/library/topics/armor.ts`, `weapons.ts`, `items.ts` — changes: they were empty.
+- `apps/web/src/library/topics/equipment.ts` — new: reading an item, and the cost and weight rows.
+- `apps/web/src/locales/en/libArmor.json`, `libWeapons.json`, `libItems.json` — the texts.
+- `apps/web/test/library-equipment.test.ts` (15), `apps/web/e2e/library-equipment.spec.ts` (3) — new.
+
+#### 2. What is missing now
+
+Measured on `ad0de45`: the three topic files export nothing, so each topic lists its items flat, with no second line, box, marks, groups or filters.
+
+#### 3. What it should look like when done
+
+1. Armor: grouped light, medium, heavy, shields; the card says the armor class; marks for a Strength requirement and stealth disadvantage; the box has armor class, Strength, stealth, don, doff, cost, weight; narrowed by group.
+2. Weapons: grouped simple melee, simple ranged, martial melee, martial ranged; the card says the damage; marks for versatile and thrown; the box has damage, two-handed damage, range, thrown range, properties, mastery, cost, weight; narrowed by group, kind, damage type and property.
+3. Items: grouped by category in the table's order; the card says the cost; the box has cost, weight, pieces, a tool's ability, a mount's speed and load; narrowed by category.
+4. A row shows only when the entry has the value. Magic items stay in Magic items.
+
+#### 4. How to do it
+
+Each topic file exports `topic` as CONT-50 does. A weapon's property, damage type and mastery and a tool's ability are entity keys, shown as the name of the entity with that key in the entry's own pack, else the key.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+At 360×800, dark and light. Keys: `libArmor.*`, `libWeapons.*`, `libItems.*`.
+
+#### 7. Tests
+
+- Unit, 15: what each topic lists; groups and order; card lines; marks; box rows; every filter.
+- e2e, 3, Chromium: each topic opens with no sideways scroll.
+
+#### 8. Checked against the source
+
+No rules fact is used. Field shapes are read from `itemDefSchema` in `packages/system-5e/src/entity-types.ts`.
+
+#### 9. Not in this ticket
+
+- Showing weight and distance in the person's chosen unit in the window (see §11).
+- The items' text and links: CONT-42, CONT-61.
+
+#### 10. Rake check
+
+- **Everything is data:** a group, category or property is a key; a key the table lacks shows itself.
+- **No ruleset checks:** nothing reads the edition.
+- **No look in a component, no visible literal:** the files have keys only.
+- **Missing is not broken:** an unknown key shows as itself.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 823 files, no fixes; `pnpm typecheck` clean; `pnpm test` 206 files, 2537 passed, 0 failed, 47.5 s; `pnpm e2e` 143 passed, 0 failed, 2.1 min. Screenshots (armor, weapons, items; dark and light) were sent in the chat. They are not committed.
+
+**Decisions (ADR 002):** the filter of a topic shows an entry with no value under every choice, so a weapon with no property has the value `none`, "No properties". A shield has no armor block, so its card says "Shields" and its box has cost and weight only.
+
+**Differences from the row:** none.
+
+**Found, not fixed:** (1) a topic cannot read the person's weight and distance settings, so the box says pounds and feet as stored; SPEC §7.5 wants conversion on screen. (2) A filter's value has no pack, so the damage-type and property filters show the key, not the entity's name.
+
+**Changelog:** one line.
+
+---

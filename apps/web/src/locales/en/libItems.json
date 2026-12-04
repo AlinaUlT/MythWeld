@@ -1,1 +1,28 @@
-{}
+{
+  "category": {
+    "gear": "Adventuring gear",
+    "tool": "Tools",
+    "consumable": "Consumables",
+    "ammunition": "Ammunition",
+    "focus": "Foci",
+    "pack": "Packs",
+    "treasure": "Treasure",
+    "transport": "Mounts and vehicles"
+  },
+  "typeLine": { "item": "Item, {{category}}" },
+  "group": { "category": "Category" },
+  "filter": { "category": "Category" },
+  "list": { "value": "{{list}}" },
+  "property": {
+    "cost": "Cost",
+    "weight": "Weight",
+    "quantity": "Pieces",
+    "ability": "Ability",
+    "speed": "Speed",
+    "capacity": "Carries"
+  },
+  "cost": { "value": "{{amount}} {{unit}}" },
+  "weight": { "value": "{{weight}} lb" },
+  "quantity": { "value": "{{quantity}}" },
+  "speed": { "round": "{{feet}} ft a round", "hour": "{{feet}} ft an hour" }
+}

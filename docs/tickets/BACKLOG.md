@@ -381,7 +381,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-46 | The Species topic lists species or races by ruleset | S | ✅ 2026-12-03 |
 | CONT-47 | The Backgrounds topic lists its entries | S | ✅ 2026-12-03 |
 | CONT-48 | The Feats topic lists its entries | S | ✅ 2026-12-03 |
-| CONT-49 | The equipment topics list their entries | M | 🔲 |
+| CONT-49 | The equipment topics list their entries | M | ✅ 2026-12-04 |
 | CONT-50 | The Magic items topic lists its entries | S | ✅ 2026-12-04 |
 | CONT-51 | The Conditions topic lists its entries | XS | ✅ 2026-12-04 |
 | CONT-52 | The Monsters topic lists its entries | M | 🔲 |
@@ -472,7 +472,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   spell opens the Concentration rule); a word with no target stays plain; the link plugin of SPEC
   §4.2 reads `{@…}`.
 - **CONT-44** — ADR 013 item 4: "Wizard (2014)", "Wizard (2024)", each with its source.
-- **CONT-49** — ADR 010 item 3: Armor, Weapons and Items.
 - **CONT-116** — found by CONT-20: SRD 5.2.1 gives 55 monsters a `gear` list ("Light Crossbow, Shortsword, Studded Leather Armor") and SRD 5.1 gives 36 abilities and SRD 5.2.1 gives 90 a `spellcasting` block with a spell list; the `monster` schema (CONT-06) has no field for either, so the import keeps them in the words only. The row adds the two fields to the schema (a stored-shape change: a migration step) and fills them.
 - **CONT-52** — needs CONT-20.
 - **CONT-54** — ADR 013 item 18; board `QuickRule`: the rule's window over the topic's, everything

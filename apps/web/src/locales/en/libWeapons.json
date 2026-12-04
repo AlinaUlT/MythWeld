@@ -1,1 +1,48 @@
-{}
+{
+  "group": {
+    "label": "Group and kind",
+    "heading": {
+      "simple-melee": "Simple melee weapons",
+      "simple-ranged": "Simple ranged weapons",
+      "martial-melee": "Martial melee weapons",
+      "martial-ranged": "Martial ranged weapons"
+    },
+    "other": "Other",
+    "simple": "Simple",
+    "martial": "Martial"
+  },
+  "kind": { "melee": "Melee", "ranged": "Ranged" },
+  "typeLine": {
+    "simple-melee": "Simple melee weapon",
+    "simple-ranged": "Simple ranged weapon",
+    "martial-melee": "Martial melee weapon",
+    "martial-ranged": "Martial ranged weapon"
+  },
+  "damage": { "value": "{{formula}} {{type}}" },
+  "versatile": { "value": "{{formula}} two-handed" },
+  "list": { "value": "{{list}}" },
+  "distance": { "feet": "{{feet}} ft", "range": "{{normal}}/{{long}} ft" },
+  "property": {
+    "damage": "Damage",
+    "versatile": "Versatile",
+    "range": "Range",
+    "throwRange": "Thrown range",
+    "properties": "Properties",
+    "mastery": "Mastery",
+    "cost": "Cost",
+    "weight": "Weight"
+  },
+  "cost": { "value": "{{amount}} {{unit}}" },
+  "weight": { "value": "{{weight}} lb" },
+  "marker": {
+    "versatile": { "symbol": "V", "label": "Versatile" },
+    "thrown": { "symbol": "T", "label": "Can be thrown" }
+  },
+  "filter": {
+    "group": "Group",
+    "kind": "Kind",
+    "damage": "Damage type",
+    "property": "Property",
+    "propertyNone": "No properties"
+  }
+}

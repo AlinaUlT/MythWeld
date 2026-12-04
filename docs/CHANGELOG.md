@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-04 · CONT-49 · The Armor, Weapons and Items topics of the Library list their entries. Armor is grouped light, medium, heavy and shields, each card with its armor class and marks for a Strength requirement and stealth disadvantage; weapons are grouped by simple or martial and melee or ranged, each card with its damage and marks for versatile and thrown; items are grouped by category with their cost. A window's box shows the numbers the entry has, and each list can be narrowed.
 - 2026-12-04 · CONT-57 · The Sources page lists SRD 5.1 and SRD 5.2.1 with their edition, version and license (a link opens the license text) and a switch for each: both are on at the first start, and a switch is kept on the device. No list reads the switch yet.
 - 2026-12-04 · CONT-59 · The About screen (`/about`) shows the attribution of SRD 5.1 and of SRD 5.2.1 word for word, each in a card with its edition badge and a link to the Creative Commons license, and the line "5E compatible." Settings does not link to it yet (CONT-114).
 - 2026-12-03 · CONT-46 · The Species topic of the Library lists the races of the 2014 rules under "Races (2014)" and the species of the 2024 rules under "Species (2024)", each card with its sizes and walking speed. An entry opens with its type line and a box of sizes, speeds and creature type; the list can be grouped by size, sorted by speed and filtered by size or creature type.
