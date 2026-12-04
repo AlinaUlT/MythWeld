@@ -6,13 +6,14 @@ import {
   changeTo,
   compute,
   conditionsRecoveredOn,
+  finderOf,
   type LogStamp,
   recoveredOn,
   withDropped,
 } from '@grimoire/engine';
 import type { LogChange, LogEntry } from '@grimoire/schema';
 import {
-  CONCENTRATION_PATH,
+  concentrationEnded,
   deathSavesReset,
   HP_CURRENT_PATH,
   HP_TEMP_PATH,
@@ -33,6 +34,7 @@ import { hitDicePath } from './hit-dice';
 import { INSPIRATION_LONG_REST_PATH, inspirationGiven } from './inspiration';
 import { fifthEditionModule } from './module';
 import { rulesOf } from './rulesets';
+import { spellSwitchesOffAtRest } from './spell-switches';
 import { HIT_DIE_SIZES, MAX_SPELL_LEVEL } from './system';
 import { isDead } from './unconscious';
 
@@ -52,6 +54,8 @@ import { isDead } from './unconscious';
 // any knock-out when it gives hit points back (`knockOutEnded`).
 // ENG-64: a long rest gives the inspiration `inspiration.longRest` holds, up to the maximum
 // (`inspirationGiven`).
+// CONT-124: a long rest switches off every spell's switches (ADR 021 item 3), and the end of the
+// concentration switches off the spell held (`concentrationEnded`).
 
 /**
  * The recovery events each rest triggers, in order: a long rest gives back what comes back on a
@@ -300,8 +304,9 @@ export function longRest(
       ...eased.changes,
       ...inspired.changes,
       ...(rules.longRestEndsConcentration && concentration !== undefined
-        ? [changeTo(character, CONCENTRATION_PATH, undefined)]
+        ? concentrationEnded(character)
         : []),
+      ...spellSwitchesOffAtRest(character, finderOf(character, index)),
       ...knockOutRested(character, current),
     ],
     {

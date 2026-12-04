@@ -17,6 +17,7 @@ import { type DiceField, diceFields, panelDie, rollWith, typedDie } from '../../
 import { allFaces, TypedFaces, typedNumbers } from '../../shared/TypedFaces';
 import type { CastWarning, SpellDef } from '../../systems';
 import { Part } from '../../theme/Part';
+import { ActiveSpellRow } from '../ActiveSpells';
 import { stepLabel } from '../breakdown';
 import { perform, playerStamp } from '../changes';
 import { nameIn } from '../names';
@@ -260,6 +261,8 @@ function SpellCast({
         <Part name="panel" className="border border-line py-3">
           <DescriptionBody description={description} />
         </Part>
+
+        <ActiveSpellRow spell={spell.id} />
 
         {warnings.map((warning) => (
           <div

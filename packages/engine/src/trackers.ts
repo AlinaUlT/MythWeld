@@ -180,7 +180,12 @@ export function withDropped<
 >(before: C, result: T, index: ContentIndex<E>, system: SystemModule<C, E>): T | EntryFailure {
   if (!result.ok) return result;
   const { character, entry } = result as T & { ok: true; character: C; entry: LogEntry };
-  const changes = droppedChanges(before, character, index, system);
+  // CONT-124: a place the action already changed is not dropped on top of it (a long rest that
+  // switches a spell off makes the spell unhad, and its own change stays).
+  const touched = new Set(entry.changes.map(({ path }) => JSON.stringify(path)));
+  const changes = droppedChanges(before, character, index, system).filter(
+    ({ path }) => !touched.has(JSON.stringify(path)),
+  );
   if (changes.length === 0) return result;
   const applied = applyEntry(character, { ...entry, changes });
   if (!applied.ok) return applied;

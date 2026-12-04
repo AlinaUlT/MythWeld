@@ -15,6 +15,7 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Description } from '../../shared/Description';
 import { Part } from '../../theme/Part';
+import { ActiveSpellsCard } from '../ActiveSpells';
 import { perform } from '../changes';
 import { nameIn } from '../names';
 import { EditCustomPanel } from '../panels/EditCustomPanel';
@@ -225,9 +226,17 @@ export function FeatureList() {
     kind === 'species'
       ? t(term === 'race' ? 'source.race' : 'source.species')
       : t(kind === 'class' ? 'source.class' : 'source.background');
-  if (groups.length === 0) return <p className="px-1 py-2 text-15 text-muted">{t('none')}</p>;
+  if (groups.length === 0) {
+    return (
+      <>
+        <ActiveSpellsCard />
+        <p className="px-1 py-2 text-15 text-muted">{t('none')}</p>
+      </>
+    );
+  }
   return (
     <>
+      <ActiveSpellsCard />
       {groups.map((group) => {
         const subclass = group.subclass;
         const key = `${group.kind}:${group.source ?? ''}`;

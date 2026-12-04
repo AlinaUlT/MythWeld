@@ -13,7 +13,7 @@ import {
 } from '@grimoire/engine';
 import { type EntityId, entityKeySchema, type LogChange, type LogEntry } from '@grimoire/schema';
 import {
-  CONCENTRATION_PATH,
+  concentrationEnded,
   DEATH_FAILURE_PATH,
   DEATH_STABLE_PATH,
   deathChanges,
@@ -284,7 +284,7 @@ export function applyDamage(
       changeTo(character, HP_CURRENT_PATH, current),
       changeTo(character, DEATH_FAILURE_PATH, failure),
       ...(through > 0 ? [changeTo(character, DEATH_STABLE_PATH, false)] : []),
-      ...(ends ? [changeTo(character, CONCENTRATION_PATH, undefined)] : []),
+      ...(ends ? concentrationEnded(character) : []),
       ...(dies ? deathChanges(character) : []),
       changeTo(character, KNOCKED_OUT_PATH, mark),
     ]),

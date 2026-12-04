@@ -44,6 +44,9 @@ export const DEATH_STABLE_PATH = [...STATE, 'deathSaves', 'stable'];
 /** The spell the character concentrates on. */
 export const CONCENTRATION_PATH = [...STATE, 'concentration'];
 
+/** CONT-124: the switches (ADR 021): `state.toggles` of the character, keyed by an effect's part. */
+export const TOGGLES_PATH = ['state', 'toggles'];
+
 /** The pact magic slots spent. */
 export const PACT_SPENT_PATH = [...STATE, 'pactSlotsSpent'];
 
@@ -105,6 +108,28 @@ export function deathSavesReset(character: FifthEditionCharacter, stable = false
 }
 
 /**
+ * CONT-124 (ADR 021 item 3): the changes that switch off every stored switch of the spell `id`,
+ * whose parts are `<id>#<effect id>`. Only a switch that is stored on changes.
+ */
+export function spellSwitchesOff(character: FifthEditionCharacter, id: string): LogChange[] {
+  return Object.entries(character.state.toggles)
+    .filter(([part, on]) => on && part.startsWith(`${id}#`))
+    .map(([part]) => changeTo(character, [...TOGGLES_PATH, part], false));
+}
+
+/**
+ * CONT-124: the changes that end the concentration: none held afterwards, and the switches of the
+ * spell held off (ADR 021 item 3). Each one changes nothing when there is nothing to end.
+ */
+export function concentrationEnded(character: FifthEditionCharacter): LogChange[] {
+  const held = character.systemData.state.concentration;
+  return [
+    changeTo(character, CONCENTRATION_PATH, undefined),
+    ...(held === undefined ? [] : spellSwitchesOff(character, held)),
+  ];
+}
+
+/**
  * The changes death makes beside the third failure: the concentration ended (SRD 5.1 "or if you
  * die"; SRD 5.2.1 "or you die"), then every row of the inventory no longer attuned (SRD 5.1 "if
  * the creature dies"; SRD 5.2.1, Dead, "it is no longer attuned to them"), each other field and
@@ -112,10 +137,7 @@ export function deathSavesReset(character: FifthEditionCharacter, stable = false
  */
 export function deathChanges(character: FifthEditionCharacter): LogChange[] {
   const rows = character.systemData.inventory.map((row) => ({ ...row, attuned: false }));
-  return [
-    changeTo(character, CONCENTRATION_PATH, undefined),
-    changeTo(character, INVENTORY_PATH, rows),
-  ];
+  return [...concentrationEnded(character), changeTo(character, INVENTORY_PATH, rows)];
 }
 
 /**

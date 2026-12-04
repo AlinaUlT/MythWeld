@@ -14,16 +14,19 @@ import {
 import type { EntityId, LogChange, LogEntry } from '@grimoire/schema';
 import {
   CONCENTRATION_PATH,
+  concentrationEnded,
   isWhole,
   PACT_SPENT_PATH,
   settled,
   slotSpentPath,
+  spellSwitchesOff,
   type Unchanged,
   whole,
 } from './actions';
 import type { FifthEditionCharacter } from './character';
 import type { FifthEditionEntity } from './entity-types';
 import { fifthEditionModule } from './module';
+import { spellSwitchesOn } from './spell-switches';
 import { PACT_LEVEL_PATH, PACT_SLOTS_PATH, slotsPath } from './spellcasting';
 import { MAX_SPELL_LEVEL } from './system';
 import { CANNOT_CAST_PATH } from './training';
@@ -39,6 +42,8 @@ import { CANNOT_CAST_PATH } from './training';
 // SHEET-17: what forbids a cast warns and never blocks it (SHEET-17 §4): armor worn without training
 // (`spell.cannotCast`, ENG-46), and the Incapacitated condition, read by its key; which conditions
 // include it (Unconscious, Paralyzed, …) is each entry's grant in its pack (SHEET-17 §8).
+// CONT-124 (ADR 021): a cast switches on the spell's toggled effects in the same entry, and a new
+// concentration switches off those of the spell it replaces; ending the concentration does too.
 
 /** A slot: one of a spell level, 1 to 9, or a pact magic slot. */
 export type SlotAsk = { readonly level: number } | 'pact';
@@ -259,7 +264,12 @@ export function castSpell(
     }
     changes.push(spent.change);
   }
-  if (spell.concentration) changes.push(changeTo(character, CONCENTRATION_PATH, spell.id));
+  if (spell.concentration) {
+    const held = character.systemData.state.concentration;
+    if (held !== undefined && held !== spell.id) changes.push(...spellSwitchesOff(character, held));
+    changes.push(changeTo(character, CONCENTRATION_PATH, spell.id));
+  }
+  changes.push(...spellSwitchesOn(character, spell));
   const result = settled<SlotRefusal>(
     character,
     stamp,
@@ -352,7 +362,7 @@ export function endConcentration(
       action: 'endConcentration',
       subject: id,
       label: finderOf(character, index)(id)?.name,
-      changes: [changeTo(character, CONCENTRATION_PATH, undefined)],
+      changes: concentrationEnded(character),
     },
     'The character concentrates on nothing.',
   );

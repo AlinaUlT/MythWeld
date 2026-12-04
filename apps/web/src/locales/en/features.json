@@ -44,5 +44,9 @@
     "countOther": "back on {{event}}"
   },
   "edit": "Edit {{name}}",
-  "remove": "Remove {{name}}"
+  "remove": "Remove {{name}}",
+  "active": {
+    "title": "Active spells",
+    "spell": "Active: {{name}}"
+  }
 }

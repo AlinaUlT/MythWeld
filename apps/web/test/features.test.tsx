@@ -153,3 +153,54 @@ describe('SHEET-48 a character with no features', () => {
     expect(html).toContain('No features yet.');
   });
 });
+
+// CONT-124: a spell whose switch is on shows as "Active: <spell>" with its switch, in a card above
+// the groups. The spell is made up; nothing is shown while its switch is off.
+describe('CONT-124 active spells on the Features tab', () => {
+  const ward = {
+    id: 'character:spell/ward',
+    type: 'spell',
+    ruleset: 'any',
+    name: { en: 'Ward' },
+    source: { pack: 'character' },
+    level: 1,
+    school: 'abjuration',
+    castingTime: { value: 1, unit: 'action' },
+    range: { kind: 'self' },
+    components: { v: true, s: true },
+    duration: { kind: 'instant' },
+    concentration: false,
+    ritual: false,
+    classes: ['cleric'],
+    effects: [
+      {
+        id: 'ward',
+        target: 'ac.bonus',
+        op: 'add',
+        value: 2,
+        toggle: { label: { en: 'Ward is on' }, default: false },
+      },
+    ],
+  };
+  const withWard = (on: boolean) =>
+    drawn({
+      ...goldenA,
+      localEntities: [ward],
+      state: { ...goldenA.state, toggles: { 'character:spell/ward#ward': on } },
+      systemData: {
+        ...goldenA.systemData,
+        spells: { 'srd-2014:class/cleric': { known: [ward.id] } },
+      },
+    });
+
+  it('shows the card with the spell and its switch on', () => {
+    const html = withWard(true);
+    expect(html).toContain('aria-label="Active spells"');
+    expect(text(html)).toContain('|Active: Ward|');
+    expect(html).toMatch(/role="switch"[^>]*aria-checked="true"/);
+  });
+
+  it('shows no card while the switch is off', () => {
+    expect(withWard(false)).not.toContain('Active spells');
+  });
+});

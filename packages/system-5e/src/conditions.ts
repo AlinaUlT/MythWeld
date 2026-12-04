@@ -1,13 +1,12 @@
 import {
   type ActionResult,
   type ContentIndex,
-  changeTo,
   compute,
   type LogStamp,
   removeCondition,
   setCondition,
 } from '@grimoire/engine';
-import { CONCENTRATION_PATH, deathChanges, settled } from './actions';
+import { concentrationEnded, deathChanges, settled } from './actions';
 import { incapacitatedBy } from './casting';
 import type { FifthEditionCharacter } from './character';
 import { applyingFinderOf } from './dead';
@@ -59,7 +58,7 @@ export function setConditionLevel(
       label,
       changes: [
         ...changes,
-        ...(ends ? [changeTo(character, CONCENTRATION_PATH, undefined)] : []),
+        ...(ends ? concentrationEnded(character) : []),
         ...(dies ? deathChanges(character) : []),
       ],
     },

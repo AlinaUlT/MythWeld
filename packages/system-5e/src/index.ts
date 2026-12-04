@@ -61,6 +61,7 @@ export * from './sheet-spells';
 export * from './sheet-turn';
 export * from './size';
 export * from './spell-dice';
+export * from './spell-switches';
 export * from './spell-uses';
 export * from './spellcasting';
 export * from './starting-equipment';

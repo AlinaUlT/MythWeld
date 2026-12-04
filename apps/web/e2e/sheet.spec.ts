@@ -2650,3 +2650,62 @@ test('SHEET-72 a critical hit at 0 hit points gives two death save failures', as
   await expect(page.getByRole('switch', { name: en.numberPad.critical })).toHaveCount(0);
   await expect(key(page, 'Fire')).toHaveCount(0);
 });
+
+test('CONT-124 casting a spell switches it on, Active shows on Features, the switch turns it off', async ({
+  page,
+}, testInfo) => {
+  // A made-up spell (no book text): a toggled +2 to AC, a concentration spell, on golden A's list.
+  const ward = {
+    id: 'character:spell/ward',
+    type: 'spell',
+    ruleset: 'any',
+    name: { en: 'Ward' },
+    source: { pack: 'character' },
+    level: 1,
+    school: 'abjuration',
+    castingTime: { value: 1, unit: 'action' },
+    range: { kind: 'self' },
+    components: { v: true, s: true },
+    duration: { kind: 'instant' },
+    concentration: true,
+    ritual: false,
+    classes: ['cleric'],
+    effects: [
+      {
+        id: 'ward',
+        target: 'ac.bonus',
+        op: 'add',
+        value: 2,
+        toggle: { label: { en: 'Ward is on' }, default: false },
+      },
+    ],
+  };
+  const warded = {
+    ...goldenA,
+    localEntities: [ward],
+    systemData: {
+      ...goldenA.systemData,
+      spells: { 'srd-2014:class/cleric': { known: [ward.id] } },
+    },
+  };
+  await saveRows(page, [warded]);
+  await page.goto(`characters/${goldenA.id}?tab=spells`);
+  const before = (await number(page, 'ac.total').first().innerText()).replace(/\s+/g, '');
+  await page.locator(`[data-spell="${ward.id}"]`).first().click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText('Active: Ward')).toHaveCount(0);
+  await dialog.getByRole('button', { name: en.cast.cast, exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(number(page, 'ac.total').first()).not.toHaveText(before);
+
+  await page.goto(`characters/${goldenA.id}?tab=features`);
+  const card = page.getByRole('region', { name: en.features.active.title });
+  await expect(card).toContainText('Active: Ward');
+  await expect(card.getByRole('switch', { name: 'Ward is on' })).toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await page.screenshot({ path: testInfo.outputPath('features-active.png') });
+
+  await card.getByRole('switch', { name: 'Ward is on' }).click();
+  await expect(card).toHaveCount(0);
+  await expect(number(page, 'ac.total').first()).toHaveText(before);
+});

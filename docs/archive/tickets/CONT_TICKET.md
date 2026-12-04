@@ -6553,3 +6553,78 @@ No look and no string literal added to a component. No edition check outside `pr
 **Found, not fixed:** nothing.
 
 **Changelog:** one line.
+
+---
+
+### CONT-124 Casting a spell turns its switch on, and a rest or the end of concentration turns it off
+
+**Hat:** A cast, a long rest and the end of concentration move a spell's switches
+**Depends on:** CONT-123
+**Size:** M
+**Screen:** Yes — the Features tab and the cast panel; no board draws "Active: <spell>", so it reuses the Features card and the sheet's switch row (`docs/design/BRIEF.md` Part 5, Features and Cast rows)
+**SPEC:** §6.8 item 3; ADR 021 items 2 and 3
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/system-5e/src/casting.ts` (cast, end of concentration), `actions.ts` (`spellSwitchesOff`, `concentrationEnded`), `spell-switches.ts` (`spellSwitchesOn`, `spellSwitchesOffAtRest`, `activeSpells`), `rests.ts` (long rest). `hit-points.ts` and `conditions.ts` end the concentration through the same helper. `apps/web/src/sheet/ActiveSpells.tsx` — new; `FeatureList.tsx` and `CastPanel.tsx` mount it. `packages/engine/src/trackers.ts` — `withDropped` (see §11).
+
+#### 2. What is missing now
+
+A cast changes the slot and the concentration only. A spell's toggled effect stays off until the person flips it by hand, and nothing switches it off.
+
+#### 3. What it should look like when done
+
+1. `castSpell` writes `state.toggles["<spell id>#<effect id>"] = true` for each toggled effect, in the same entry as the slot (two changes: `systemData.state.slotsSpent.1`, then the switch).
+2. A switch already stored on is not written again.
+3. A new concentration spell switches off the spell it replaces.
+4. `endConcentration`, damage that ends it, an incapacitating condition and death switch off the spell held.
+5. A long rest switches off every listed spell's switch that shows on (stored on, or unset with its default on). A short rest leaves them.
+6. The Features tab shows a card "Active spells" with "Active: <spell>" and the switch, and the cast panel shows the same row for its spell; the switch turns it off, one change with an Undo toast.
+
+#### 4. How to do it
+
+`spellSwitchesOn(character, spell)` lists the writes. `concentrationEnded(character)` is the concentration change plus `spellSwitchesOff` of the held spell (stored-on switches with the prefix `<id>#`; it needs no pack). `deathChanges`, `hit-points.ts` and `conditions.ts` call it instead of writing the concentration change themselves. `activeSpells` feeds the screen.
+
+#### 5. Stored data
+
+Nothing stored changes: `state.toggles` already exists (ADR 021).
+
+#### 6. What a person will see
+
+Features tab (`?tab=features`), 360×800: a card "Active spells" above the groups, only while a spell is on; each spell is "Active: <name>" and a switch row labelled with the effect's own label. Cast panel: the same row between the description and the warnings, only when that spell is on. i18n: `features.active.title` "Active spells", `features.active.spell` "Active: {{name}}".
+
+#### 7. Tests
+
+- `packages/system-5e/test/cont-124.test.ts` — 8: the cast's entry holds the slot and the switch; a cast with no slot; no rewrite of a switch already on; long rest off for two spells; short rest leaves it; end of concentration switches off only the held spell; a new concentration replaces; damage to 0 ends concentration and the switch.
+- `apps/web/test/features.test.tsx` — 2: the card with the switch on, nothing with it off.
+- `apps/web/e2e/sheet.spec.ts` — 1: cast Ward from the Spells tab, AC rises, the Features card shows it, the switch turns it off and AC returns.
+- Control numbers: the effect's own +2 over golden A's AC without it (SPEC §6.7); no value copied from a run.
+
+#### 8. Checked against the source
+
+Nothing to check: no rules fact, ADR 021 only.
+
+#### 9. Not in this ticket
+
+- Spells' mechanics files: CONT-38.
+- Duration in rounds (Shield): ADR 021 item 4, by hand.
+
+#### 10. Rake check
+
+- **Everything is data:** no spell or effect is named in code.
+- **Manual overrides win:** untouched.
+- **No look in a component:** the new row reuses `Part` and `SwitchRow`.
+- **No literal string:** both strings are i18n keys.
+- **A stored-shape change needs a migration:** none changes.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 925 files, no fixes; `pnpm typecheck` clean; `pnpm test` 225 files, 2753 passed, 0 failed, 56.0 s; `pnpm e2e` 151 passed, 0 failed, 2.2 min (after the last rebase; an earlier run failed `library.spec.ts` CONT-115 on a timeout under load, and it passed alone and on the rerun).
+
+**Differences from the row:** a core fix was needed. `withDropped` (`packages/engine/src/trackers.ts`) drops a stored switch of an entity that the action made unhad; a long rest that switches a spell off makes it unhad, so the entry had two changes at one place and was refused. It now skips a place the action already changed. It also keeps a stored `false` for a default-on switch, which dropping would have turned back on.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.

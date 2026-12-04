@@ -12,6 +12,7 @@ import {
   type AboutListName,
   type AboutShown,
   type AttackShown,
+  activeSpells,
   addCustomFeature,
   addCustomItem,
   applyDamage,
@@ -293,6 +294,8 @@ export interface SheetSystem {
   knockOutOffered: typeof knockOutOffered;
   /** The path of the saving throw that keeps concentration after damage, or none. */
   concentrationSave: typeof concentrationSavePath;
+  /** CONT-124: the spells with a switch on, each with its switches that are on (ADR 021). */
+  activeSpells: typeof activeSpells;
   /** The spell the character concentrates on, or none (SHEET-41). */
   concentration: typeof concentrationOf;
   endConcentration: typeof endConcentration;
@@ -415,6 +418,7 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     setTempHp,
     knockOutOffered,
     concentrationSave: concentrationSavePath,
+    activeSpells,
     concentration: concentrationOf,
     endConcentration,
     setRowEquipped,
