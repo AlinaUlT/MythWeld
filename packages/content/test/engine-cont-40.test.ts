@@ -77,6 +77,7 @@ describe('CONT-40 the build', () => {
     expect(conditions('2014')).toEqual(
       [
         'blinded',
+        'deafened',
         'exhaustion',
         'frightened',
         'grappled',
@@ -93,6 +94,7 @@ describe('CONT-40 the build', () => {
     expect(conditions('2024')).toEqual(
       [
         'blinded',
+        'deafened',
         'exhaustion',
         'frightened',
         'grappled',
@@ -109,18 +111,16 @@ describe('CONT-40 the build', () => {
     );
   });
 
-  it('leaves Charmed and Deafened (both), and Incapacitated of SRD 5.1, as text', () => {
+  it('leaves Charmed (both) and Incapacitated of SRD 5.1 as text (Deafened has a path since CONT-112)', () => {
     const manual = (ruleset: '2014' | '2024') =>
       built[ruleset].entities
         .filter((entity) => entity.type === 'condition' && entity.meta?.manual === true)
         .map((entity) => entity.id)
         .sort();
     expect(manual('2014')).toEqual(
-      ['charmed', 'deafened', 'incapacitated'].map((slug) => `srd-2014:condition/${slug}`),
+      ['charmed', 'incapacitated'].map((slug) => `srd-2014:condition/${slug}`),
     );
-    expect(manual('2024')).toEqual(
-      ['charmed', 'deafened'].map((slug) => `srd-2024:condition/${slug}`),
-    );
+    expect(manual('2024')).toEqual(['charmed'].map((slug) => `srd-2024:condition/${slug}`));
   });
 });
 

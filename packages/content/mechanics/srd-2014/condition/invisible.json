@@ -5,6 +5,12 @@
       "target": "roll.attack.all",
       "op": "advantage",
       "value": true
+    },
+    {
+      "id": "attacked",
+      "target": "roll.attacked",
+      "op": "disadvantage",
+      "value": true
     }
   ]
 }

@@ -444,7 +444,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-109 | A check about one thing can add double the proficiency bonus (Stonecunning, Artificer's Lore) | S | ✅ 2026-12-04 |
 | CONT-110 | A feature's extra damage dice have a path: Sneak Attack and Cunning Strike | M | 🔲 |
 | CONT-111 | A proficiency choice can offer a skill or a tool, and SRD 5.1 has Thieves' Cant | S | 🔲 |
-| CONT-112 | Rolls made against a creature and automatic failures have a path (the conditions' attack, critical-hit and save rules) | M | 🔲 |
+| CONT-112 | Rolls made against a creature and automatic failures have a path (the conditions' attack, critical-hit and save rules) | M | ✅ 2026-12-04 |
 | CONT-113 | A library card's second line can name pack entries (a background's skills) | XS | ✅ 2026-12-04 |
 | CONT-114 | Settings opens the About screen, with thanks to ITS Theme and the support links | S | ✅ 2026-12-04 |
 | CONT-115 | The library, search and Quick rules leave out the books switched off on Sources | S | ✅ 2026-12-04 |
@@ -469,6 +469,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-140 | The Sources e2e test waits for the switch's saved value before it leaves the page | XS | 🔲 |
 | CONT-143 | The Prefer 2014 e2e test waits for the saved setting before it checks the library list | XS | 🔲 |
 | CONT-144 | The roll dialog shows a situational bonus and adds it when the person switches it on (Stonecunning, Artificer's Lore, Dueling) | S | 🔲 |
+| CONT-145 | The sheet shows what a condition does to attacks against the character, and a save or check that fails on its own | S | 🔲 |
+| CONT-146 | Prone's attack rule has a switch for the attacker's distance | S | 🔲 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
 - **CONT-119** — found by CONT-39: Staff of Fire, Healing and Power regain "1d6 + 4" or "2d8 + 4"
@@ -476,6 +478,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   1 to 6 charges. ENG-51's pick of the casting stat is already there (`abilityFrom`).
 - **CONT-142** — found by CONT-38: Shillelagh (both rulebooks) lets a club or quarterstaff attack with the casting stat instead of Strength and makes its damage die a d8 (2024: d10, d12 and 2d6 at levels 5, 11 and 17). The engine fixes a weapon's stat by its kind (`statOf`, `attacks.ts`) and takes the die from the item, and `attack.weapon.melee.bonus` would reach every melee weapon, so no effect says it. The row adds the targets for a stat swap and a die for named weapons, then writes the two Shillelagh files. Stays an ADR 021 spell: its switch is its cast.
 - **CONT-144** — found by CONT-109: `fifthEditionSituational` offers only advantage and disadvantage, so a situational `add` (Stonecunning and Artificer's Lore on `skills.history.bonus`, Dueling's +2, Bracers of Archery) is data a person never sees on a roll. The row lets `Situational` carry a number, adds it to the roll's total when its switch is on, and shows it in the dialog (a Screen row: the Roll dialog board).
+- **CONT-145** — found by CONT-112: `attacked.mode`, `attacked.crit`, `autoFail.throw.<stat>` and `autoFail.check.<sense>` hold the numbers but no screen reads them. The row shows them (a Screen row: the Conditions card, the Saving throws and Skills sections; it needs a board in `docs/design/mockups/`), and lets a save or a check that fails on its own say so in the Roll dialog instead of rolling.
+- **CONT-146** — found by CONT-112: Prone's words ("advantage if the attacker is within 5 feet, otherwise disadvantage") have no path. `attacked.mode` holds one sign for every attacker, and a condition's effect has no switch on the sheet. The row shows a condition's switch where the person sets it and writes Prone's two effects behind it. `attacked.crit` needs no switch: its meaning is already "a hit from within 5 feet".
 - **CONT-131** — found by CONT-120: the Boots of Striding and Springing also let the wearer jump three times as far (2014) or 30 feet for 10 feet of movement (2024), and their speed is not reduced by an encumbered load. No path computes a jump, and the app counts no carried weight against a speed. The row adds the paths the Boots, the Jump spell and Longstrider-like rules can write to.
 - **CONT-121** — found by CONT-39: the Weapon +N, Armor +N, Flame Tongue, Frost Brand and Vorpal
   Sword say "any sword" or "any armor", and SRD 5.2.1's Elven Chain, Dwarven Plate, Oathbow and
@@ -617,11 +621,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     skills only. SRD 5.1 has no Thieves' Cant language (SRD 5.2.1 does, as `thievesCant`), so SRD
     5.1's Thieves' Cant stays manual. The row decides how a choice offers two types, and whether
     SRD 5.1's pack gets the language, after the owner's word on adding it.
-  - **CONT-112** — found by CONT-40: the conditions' words about attack rolls made against the
-    creature (Blinded, Paralyzed, Petrified, Prone, Restrained, Stunned, Unconscious, Invisible),
-    automatic critical hits within 5 feet, automatic failure of Strength and Dexterity saves and
-    of sight or hearing checks have no target, so CONT-40's files leave them as text. The row
-    decides the targets and how the sheet shows them, and adds them to those files.
   - **CONT-117** — found by CONT-36: golden B stores the human's feat pick under
     `srd-2024:feature/versatile#feat`, the mini-pack's part name; the real import names it
     `#origin-feat`, so golden B on the built entities has that one choice pending. CONT-61 swaps

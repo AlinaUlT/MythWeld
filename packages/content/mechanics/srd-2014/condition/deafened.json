@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "hearing-checks-fail",
+      "target": "autoFail.check.hearing",
+      "op": "max",
+      "value": 1
+    }
+  ]
+}

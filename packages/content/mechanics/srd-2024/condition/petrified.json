@@ -96,6 +96,24 @@
       "target": "defenses.conditionImmune",
       "op": "append",
       "value": "poisoned"
+    },
+    {
+      "id": "attacked",
+      "target": "roll.attacked",
+      "op": "advantage",
+      "value": true
+    },
+    {
+      "id": "strength-saves-fail",
+      "target": "autoFail.throw.str",
+      "op": "max",
+      "value": 1
+    },
+    {
+      "id": "dexterity-saves-fail",
+      "target": "autoFail.throw.dex",
+      "op": "max",
+      "value": 1
     }
   ]
 }

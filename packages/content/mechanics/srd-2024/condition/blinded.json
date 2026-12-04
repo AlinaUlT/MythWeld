@@ -5,6 +5,18 @@
       "target": "roll.attack.all",
       "op": "disadvantage",
       "value": true
+    },
+    {
+      "id": "attacked",
+      "target": "roll.attacked",
+      "op": "advantage",
+      "value": true
+    },
+    {
+      "id": "sight-checks-fail",
+      "target": "autoFail.check.sight",
+      "op": "max",
+      "value": 1
     }
   ]
 }

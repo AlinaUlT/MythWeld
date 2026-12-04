@@ -17,6 +17,12 @@
       "target": "roll.save.dex",
       "op": "disadvantage",
       "value": true
+    },
+    {
+      "id": "attacked",
+      "target": "roll.attacked",
+      "op": "advantage",
+      "value": true
     }
   ]
 }

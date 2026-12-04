@@ -7639,3 +7639,72 @@ Main tab, 360×800: "Senses" chips, in the passive checks' style. Gear tab: the 
 **Found, not fixed:** the built-in packs hold only the mini SRD, with no species that has a sense, so no character gets a sense from its species in the app yet; the tests and screenshots set one by hand. No other row needed.
 
 **Changelog:** one line.
+
+---
+
+### CONT-112 Rolls made against a creature and automatic failures have a path
+
+**Hat:** Give the conditions' rolls against the creature and automatic failures their targets
+**Depends on:** CONT-40, CONT-99
+**Size:** M
+**Screen:** No
+**SPEC:** §5.4, §6.5
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/system-5e/src/rolls.ts` — adds `ATTACKED_CRIT`, `AUTO_FAIL`, `AUTO_FAIL_SENSES` and their steps. `packages/content/mechanics/srd-2014/condition/*.json` and `srd-2024/condition/*.json` — 7 files changed and `deafened.json` new, in each. `packages/content/test/engine-cont-112.test.ts` — new; `engine-cont-40.test.ts` — Deafened is no longer text.
+
+#### 2. What is missing now
+
+CONT-40 left these words as text: attack rolls against the creature (Blinded, Paralyzed, Petrified, Restrained, Stunned, Unconscious, Invisible), the automatic critical hit within 5 feet (Paralyzed, Unconscious), the automatic failure of Strength and Dexterity saves (Paralyzed, Petrified, Stunned, Unconscious) and of checks that need sight (Blinded) or hearing (Deafened).
+
+#### 3. What it should look like when done
+
+1. Advantage against the character: Blinded, Paralyzed, Petrified, Restrained, Stunned, Unconscious. Disadvantage: Invisible. Both on `roll.attacked`, CONT-99's target; no second path.
+2. `attacked.crit` is 1 with Paralyzed or Unconscious; `autoFail.throw.str` and `.dex` are 1 with Paralyzed, Petrified, Stunned or Unconscious; `autoFail.check.sight` with Blinded; `autoFail.check.hearing` with Deafened. Every one is 0 with none of them, in both rulebooks.
+3. The other saves stay 0, and Prone changes nothing.
+
+#### 4. How to do it
+
+The four new paths are numbers of 0 or 1 with an empty step (as `senses.<kind>`), so an effect with op `max` and value 1 gives 1 and two sources count once. `attacked.crit` is read as "a hit from an attacker within 5 feet", which is what both SRDs say, so it needs no switch. No schema change: a target is a free string and `max` is an existing op.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Nothing new: the numbers have a breakdown that names the condition, and no screen reads them yet (CONT-145).
+
+#### 7. Tests
+
+- `engine-cont-112.test.ts` — 23 on the real built packs, both rulebooks: the paths are 0 with no condition; each of the 8 conditions gives its row; the other saves and Prone stay 0; the breakdown of `attacked.mode` names the condition; Blinded with Invisible cancels while the crit counts once.
+- Control values: the SRD text of each condition (§8), golden A and B with no condition of their own.
+
+#### 8. Checked against the source
+
+SRD 5.1 and 5.2.1 conditions, read from the pinned 5e-database files: Blinded and Deafened (automatically fail a check that needs sight or hearing), Paralyzed and Unconscious (a hit within 5 feet is a critical hit), Paralyzed, Petrified, Stunned and Unconscious (automatically fail Strength and Dexterity saving throws), Invisible (attack rolls against the creature have disadvantage). Prone's rule depends on the attacker's distance (CONT-146).
+
+#### 9. Not in this ticket
+
+- Prone's attacks against the creature (CONT-146); a screen for any of the numbers (CONT-145).
+- 2024 Grappled's disadvantage against targets other than the grappler; Invisible's "unless the attacker can see you".
+
+#### 10. Rake check
+
+- **Everything is data:** the paths and effects name no stat in code but those the character has (`input.stats` with a save); the files are data.
+- **Formulas never run code:** no formula is written.
+- **Content and licensing:** the files carry numbers and ids, no SRD text.
+- **Manual overrides win:** the paths are ordinary derived numbers, so an override takes them away.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` clean (969 files); `pnpm typecheck` clean; `pnpm test` 239 files, 2864 passed, 0 failed, then speed 2 passed. `pnpm e2e` not run: `apps/web` is untouched.
+
+**Differences from the row:** Deafened is written too (the row's "hearing checks"), so `engine-cont-40.test.ts` no longer lists it as text. The path for a save is `autoFail.throw.<stat>`, not `.save.`: ENG-13's test counts every path with `.save` in it. "How the sheet shows them" is not done: it is a screen and needs a board, so it is CONT-145.
+
+**Found, not fixed:** CONT-145 (no screen reads the numbers; a save or a check that fails on its own still rolls), CONT-146 (Prone's distance rule).
+
+**Changelog:** no line, a person sees nothing yet.

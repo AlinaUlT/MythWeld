@@ -106,6 +106,25 @@ export const ROLL_MODE_PATHS = {
   deathSave: 'deathSave.mode',
 } as const;
 
+/**
+ * CONT-112: what a roll made against the character, or one the character makes, fails or turns
+ * into, as numbers that are 0 or 1 (an effect gives 1 with `max`, so two sources count once).
+ * `attacked.crit` is 1 while an attack that hits the character is a critical hit when the attacker
+ * is within 5 feet; `autoFail.throw.<stat>` while the character's save of that stat fails; and
+ * `autoFail.check.<sense>` while an ability check that needs that sense fails. The roll's own
+ * advantage and disadvantage against the character are `attacked.mode` (CONT-99).
+ */
+export const ATTACKED_CRIT = 'attacked.crit';
+export const AUTO_FAIL = {
+  save: (stat: string) => `autoFail.throw.${stat}`,
+  check: (sense: string) => `autoFail.check.${sense}`,
+} as const;
+
+/** The senses an ability check can need, and so fail without (SRD Blinded, Deafened). */
+export const AUTO_FAIL_SENSES = ['sight', 'hearing'] as const;
+
+const noChange: DerivedStep = () => ({ value: 0, steps: [] });
+
 /** The effects of the character that apply, read by every mode. */
 export function modeEffectsOf({
   character,
@@ -196,6 +215,9 @@ export function rollModeSteps(
   steps[ROLL_MODE_PATHS.init] = step(ROLL_TARGETS.init(), initiative);
   steps[ROLL_MODE_PATHS.spellAttack] = step(ROLL_TARGETS.spellAttack());
   steps[ROLL_MODE_PATHS.attacked] = step(ROLL_TARGETS.attacked());
+  steps[ATTACKED_CRIT] = noChange;
+  for (const { key, hasSave } of input.stats) if (hasSave) steps[AUTO_FAIL.save(key)] = noChange;
+  for (const sense of AUTO_FAIL_SENSES) steps[AUTO_FAIL.check(sense)] = noChange;
   steps[ROLL_MODE_PATHS.deathSave] = step(ROLL_TARGETS.deathSave());
   return steps;
 }
