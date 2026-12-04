@@ -5428,3 +5428,77 @@ SRD 5.2.1 PDF (CC-BY-4.0), SHA-256 `8974902d…`, read with `pdftotext` on 2026-
 - The Quick rules topic `origins` now holds only alignments; the rows of the Quick rules screens (CONT-53, CONT-54) decide how it reads.
 
 **Changelog:** nothing for the changelog; a person sees nothing yet (the library screens that list rules and items are other rows).
+
+### CONT-54 A Quick rules topic or rule opens in a floating window
+
+**Hat:** A Quick rules topic and a rule each open in a floating window
+**Depends on:** CONT-03 (the empty files); CONT-15 and CONT-73 (the `rule` and `ruleTopic` entities). The cards that open the windows are CONT-53's.
+**Size:** M
+**Screen:** Yes — board `QuickRule` (`V3-QuickRule`) in `docs/design/mockups/`, row P17 in `docs/design/BRIEF.md` Part 5
+**SPEC:** ADR 013 item 18, ADR 014 item 5
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/quickRules/TopicWindow.tsx` — fills the empty file. It also holds `RulesWindow` (the shell both windows draw), `SourceBadge` and the `RuleItem` type.
+- `apps/web/src/quickRules/RuleWindow.tsx` — fills the empty file.
+- `apps/web/src/locales/en/rulesTopic.json`, `rulesRule.json` — the windows' text.
+- `apps/web/test/rules-windows.test.tsx` — new.
+
+#### 2. What is missing now
+
+Measured on `0fa414a`: both files hold only `export {}`. `rulesTopic.json` and `rulesRule.json` are `{}`. The built-in packs hold no `rule` and no `ruleTopic` entity (`grep -c` on `srd-2014.ts` and `srd-2024.ts`: 0 and 0), so the windows are built on the entity shapes of CONT-15 and tested with a test pack.
+
+#### 3. What it should look like when done
+
+1. `TopicWindow` shows the topic's name, a share button (only where `navigator.share` exists), a close button, the introduction when the topic has text, and one card per rule: an icon circle, the name, the source badge.
+2. A rule card calls `onOpenRule`; a topic with no rules says "This topic has no rules in the packs on this device."
+3. `RuleWindow` shows the rule's name and close; a box "Topic: <name>" whose name is a button that calls `onBack`, and the source badge; the summary when there is one; the full text, or "Its source has no full text for this rule."
+4. The topic window dims the screen with `scrim-mid`; the rule window dims everything below it, the topic window included, with `scrim-high`. Escape closes only the top window.
+5. A source the device does not hold shows the pack id as the badge, never an error.
+
+#### 4. How to do it
+
+`RulesWindow` is a `sheet` part from 40 px below the top to the bottom, over a scrim button; the title is the dialog's label. `SourceBadge` reads the book through `descriptionOf`. The windows take their data as props; the page that opens them (CONT-53) looks the rules up.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not reachable yet: CONT-53's cards open the windows. Keys: `rulesTopic.share`, `rulesTopic.empty`, `rulesRule.topic`, `rulesRule.noText`.
+
+#### 7. Tests
+
+- `apps/web/test/rules-windows.test.tsx` — 4: the topic window's name, introduction, two cards, sources, scrim; the empty topic; the rule window's link, badge, summary, text, harder scrim; a rule with no text. Names and texts are invented, not rules text.
+
+#### 8. Checked against the source
+
+Nothing to check: no rules fact is used. ADR 013 item 18 gives the layout; `V3-QuickRule` the sizes.
+
+#### 9. Not in this ticket
+
+- The cards, search and opening a window: CONT-53.
+- The bookmark button in both windows: CONT-55 (its file is empty).
+- Dotted terms that open a rule: CONT-42.
+- Rule icons by key: no icon vocabulary exists (below).
+
+#### 10. Rake check
+
+- **No look in a component:** parts, token classes and `scrim-*` only; no colour or size literal beyond the board's pixel sizes in token-less utilities.
+- **No visible literal:** every string is a key; the badge shows data.
+- **Missing is not broken:** a pack the device lacks shows its id.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 831 files, no fixes; `pnpm typecheck` clean; `pnpm test` 209 files, 2584 passed, 0 failed, 50.4 s (4 new); `pnpm e2e` 143 passed, 0 failed, 2.1 min (after rebasing on CONT-20, CONT-49 and CONT-53).
+
+**Differences from §3:** none in behaviour. No 360×800 screenshots: nothing opens the windows until CONT-53 lands, so there is no screen to capture.
+
+**Found, not fixed:**
+- A rule's `icon` key has no vocabulary (ADR 014 item 5 names the field, nothing lists the keys), so every card shows one generic icon. New row CONT-118.
+- The share button shares the name and the introduction through the browser's share sheet; ADR 013 names the button but not its content. CONT-53 or the owner may want a link instead.
+
+**Changelog:** nothing for the changelog; a person sees nothing yet.

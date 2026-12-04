@@ -1,3 +1,49 @@
-// CONT-03: empty until CONT-54 fills it. The window a rule opens in, over its topic's.
+// CONT-54: a rule opens in a floating window over its topic's (ADR 013 item 18, board
+// `QuickRule`): its name and close; a small box with its topic, a link back, and its source; a
+// one-line summary; the full text. The screen behind, the topic's window included, is dimmed.
 // Its text: the `rulesRule` namespace.
-export {};
+import { useTranslation } from 'react-i18next';
+import { descriptionOf } from '../content/descriptions';
+import type { InstalledPack } from '../content/packs';
+import { Part } from '../theme/Part';
+import { type RuleItem, RulesWindow, SourceBadge } from './TopicWindow';
+
+export interface RuleWindowProps {
+  rule: RuleItem;
+  /** The name of the rule's topic; a topic with no entry shows its key. */
+  topicName: string;
+  packs?: readonly InstalledPack[];
+  onClose: () => void;
+  /** The topic link: closes this window and leaves the topic's. */
+  onBack: () => void;
+}
+
+export function RuleWindow({ rule, topicName, packs, onClose, onBack }: RuleWindowProps) {
+  const { t, i18n } = useTranslation('rulesRule');
+  const { name, summary, text } = descriptionOf(rule, i18n.language, packs);
+  return (
+    <RulesWindow title={name} onClose={onClose} over>
+      <Part
+        name="chip"
+        className="flex h-[34px] shrink-0 items-center gap-2 bg-soft px-2.5 text-14"
+      >
+        <i>{t('topic')}</i>
+        <button
+          type="button"
+          onClick={onBack}
+          className="font-semibold underline decoration-dotted underline-offset-[3px]"
+        >
+          {topicName}
+        </button>
+        <span className="grow" />
+        <SourceBadge entity={rule} packs={packs} />
+      </Part>
+      {summary !== undefined && <p className="text-15 italic">{summary}</p>}
+      {text === undefined ? (
+        <p className="text-14 text-muted">{t('noText')}</p>
+      ) : (
+        <p className="text-16 leading-26 whitespace-pre-line">{text}</p>
+      )}
+    </RulesWindow>
+  );
+}

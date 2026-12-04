@@ -386,7 +386,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-51 | The Conditions topic lists its entries | XS | ✅ 2026-12-04 |
 | CONT-52 | The Monsters topic lists its entries | M | 🔲 |
 | CONT-53 | Quick rules show their topics as cards | M | ✅ 2026-12-03 |
-| CONT-54 | A Quick rules topic or rule opens in a floating window | M | 🔲 |
+| CONT-54 | A Quick rules topic or rule opens in a floating window | M | ✅ 2026-12-04 |
 | CONT-55 | A bookmark is kept from an entry's window | S | 🔲 |
 | CONT-56 | The Bookmarks page lists the person's bookmarks | S | 🔲 |
 | CONT-57 | The Sources page lists every book with its license | S | ✅ 2026-12-04 |
@@ -450,6 +450,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-115 | The library, search and Quick rules leave out the books switched off on Sources | S | 🔲 |
 | CONT-116 | A monster keeps its gear and the spells its spellcasting names | S | 🔲 |
 | CONT-117 | The golden characters' Versatile pick uses the real import's part name | XS | 🔲 |
+| CONT-118 | Quick rules' rules get icons by key | S | 🔲 |
 
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
   gate) and runs every entity through the pack schema.
@@ -474,9 +475,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-44** — ADR 013 item 4: "Wizard (2014)", "Wizard (2024)", each with its source.
 - **CONT-116** — found by CONT-20: SRD 5.2.1 gives 55 monsters a `gear` list ("Light Crossbow, Shortsword, Studded Leather Armor") and SRD 5.1 gives 36 abilities and SRD 5.2.1 gives 90 a `spellcasting` block with a spell list; the `monster` schema (CONT-06) has no field for either, so the import keeps them in the words only. The row adds the two fields to the schema (a stored-shape change: a migration step) and fills them.
 - **CONT-52** — needs CONT-20.
-- **CONT-54** — ADR 013 item 18; board `QuickRule`: the rule's window over the topic's, everything
-  behind dimmed; a small box with the topic (a link back) and the source, a one-line summary, the
-  full text.
+- **CONT-118** — found by CONT-54: a rule's `icon` key (ADR 014 item 5) has no vocabulary, so every card shows one generic icon. List the keys, set them in the importer, map them in `quickRules/TopicWindow.tsx`.
 - **CONT-55** — the bookmark button of ADR 013 items 6 and 17, in the entry window and the rule
   window; the table is CONT-02's.
 - **CONT-56** — ADR 013 item 17.
