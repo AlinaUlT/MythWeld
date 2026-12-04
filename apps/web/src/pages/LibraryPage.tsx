@@ -22,6 +22,7 @@ import {
   listedFor,
   nameOf,
   narrowedBy,
+  preferred,
   SORT_NAME,
   SORT_SOURCE,
   sectionsOf,
@@ -29,6 +30,7 @@ import {
 import { SourceBadge } from '../library/SourceBadge';
 import { filterValues, type TopicDef, type TopicText, topicDef } from '../library/topic';
 import { EntryWindow } from '../library/windows/EntryWindow';
+import { useSettings } from '../settings/useSettings';
 import { BottomSheet } from '../shared/BottomSheet';
 import { Page } from '../shell/Page';
 import { type LibraryTopic, libraryPath, libraryTopics, paths } from '../shell/routes';
@@ -67,7 +69,9 @@ function Topic({ topic }: { topic: LibraryTopic }) {
   const [sheet, setSheet] = useState<Sheet | undefined>();
   const def = topicDef(topic);
   const packs = installedPacks().packs;
-  const listed = listedFor(def, packs);
+  const everything = listedFor(def, packs);
+  // CONT-58: "prefer 2014" or "prefer 2024" leaves out the other copy; a link still opens it.
+  const listed = preferred(everything, useSettings().preferEdition);
   const choices = choicesOf(params, def);
   const { sections, count } = sectionsOf(def, listed, choices);
   const narrowing = narrowedBy(choices);
@@ -96,7 +100,7 @@ function Topic({ topic }: { topic: LibraryTopic }) {
     return `?${next.toString()}`;
   };
   const openId = params.get(ENTRY) ?? '';
-  const open = openId === '' ? undefined : listed.find((each) => each.entity.id === openId);
+  const open = openId === '' ? undefined : everything.find((each) => each.entity.id === openId);
   /**
    * Closing steps back when the card pushed the window, so Back and the close button agree and
    * the history holds no copy of the list; a link that opened it straight replaces the address.

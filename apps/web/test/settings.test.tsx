@@ -52,6 +52,7 @@ describe('SHEET-13 the display choices', () => {
       distance: ['ft', 'm', 'sq'],
       weight: ['lb', 'kg'],
       rollMyself: [false, true],
+      preferEdition: ['none', '2014', '2024'],
     });
     // Dark by default (SPEC §7.2); the stored units, feet and pounds, are shown until changed.
     expect(DEFAULT_SETTINGS).toEqual({
@@ -60,6 +61,7 @@ describe('SHEET-13 the display choices', () => {
       distance: 'ft',
       weight: 'lb',
       rollMyself: false,
+      preferEdition: 'none',
     });
     expect(START_WAIT_MS).toBe(500);
   });
@@ -91,6 +93,7 @@ describe('SHEET-13 the display choices', () => {
         distance: 'm',
         weight: 'kg',
         rollMyself: true,
+        preferEdition: 'none',
       },
       refused: [],
     });
@@ -164,6 +167,11 @@ describe('SHEET-13 the display choices', () => {
       s.dice.title,
       s.dice.rollMyself,
       s.dice.rollMyselfHint,
+      s.library.title,
+      s.library.prefer,
+      s.library.none,
+      s.library['2014'],
+      s.library['2024'],
       s.theme.title,
       s.theme.mode,
       s.theme.dark,
@@ -177,9 +185,10 @@ describe('SHEET-13 the display choices', () => {
     expect(checked.map(([, name, value]) => `${name}=${value}`)).toEqual([
       'distance=ft',
       'weight=lb',
+      'preferEdition=none',
       'theme=dark',
     ]);
-    expect(html.match(/<input type="radio"/g)).toHaveLength(7);
+    expect(html.match(/<input type="radio"/g)).toHaveLength(10);
     expect(html.match(/role="switch" aria-checked="false"/g)).toHaveLength(2);
   });
 });

@@ -113,6 +113,13 @@ export function SettingsPage() {
           />
           <Choice setting="weight" label={t('units.weight')} names={(unit) => t(`units.${unit}`)} />
         </Group>
+        <Group title={t('library.title')}>
+          <Choice
+            setting="preferEdition"
+            label={t('library.prefer')}
+            names={(edition) => t(`library.${edition}`)}
+          />
+        </Group>
         <Group title={t('dice.title')}>
           <Switch
             setting="rollMyself"

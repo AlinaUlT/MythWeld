@@ -51,6 +51,20 @@ export function listedFor(def: TopicDef, packs: readonly InstalledPack[]): Liste
   );
 }
 
+/**
+ * CONT-58 (ADR 005 item 3.5): the same entry in both editions is two entries with two ids, and the
+ * id after the pack's name (`spell/fireball`) is how they are told to be the same. With an edition
+ * preferred, the other edition's copy is left out; an entry only that edition has stays. Pure.
+ */
+export function preferred(listed: readonly Listed[], edition: string): Listed[] {
+  if (edition === 'none') return [...listed];
+  const entryOf = ({ entity }: Listed) => entity.id.slice(entity.id.indexOf(':'));
+  const kept = new Set(
+    listed.filter(({ entity }) => entity.ruleset === edition).map((each) => entryOf(each)),
+  );
+  return listed.filter((each) => each.entity.ruleset === edition || !kept.has(entryOf(each)));
+}
+
 /** The editions the listed entries are of, in order. */
 export function editionsOf(listed: readonly Listed[]): string[] {
   return [...new Set(listed.map(({ entity }) => entity.ruleset))].sort();

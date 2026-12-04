@@ -390,7 +390,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-55 | A bookmark is kept from an entry's window | S | 🔲 |
 | CONT-56 | The Bookmarks page lists the person's bookmarks | S | 🔲 |
 | CONT-57 | The Sources page lists every book with its license | S | ✅ 2026-12-04 |
-| CONT-58 | A ruleset switch hides the other edition's entries | S | 🔲 |
+| CONT-58 | A ruleset switch hides the other edition's entries | S | ✅ 2026-12-04 |
 | CONT-59 | The About screen shows both SRDs' attribution | S | ✅ 2026-12-04 |
 | CONT-60 | Every feature of levels 1 to 5 is mechanized or marked manual | S | 🔲 |
 | CONT-61 | The built-in packs are the full SRDs | M | 🔲 |
@@ -458,6 +458,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-123 | A spell's effects count while its switch is on | M | 🔲 |
 | CONT-124 | Casting a spell turns its switch on, and a rest or the end of concentration turns it off | M | 🔲 |
 | CONT-125 | A spell keeps the subclasses that have it | S | 🔲 |
+| CONT-126 | Search leaves out the copy of an entry that the preferred edition does not have | S | 🔲 |
 
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
   gate) and runs every entity through the pack schema.
@@ -496,12 +497,11 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-116** — found by CONT-20: SRD 5.2.1 gives 55 monsters a `gear` list ("Light Crossbow, Shortsword, Studded Leather Armor") and SRD 5.1 gives 36 abilities and SRD 5.2.1 gives 90 a `spellcasting` block with a spell list; the `monster` schema (CONT-06) has no field for either, so the import keeps them in the words only. The row adds the two fields to the schema (a stored-shape change: a migration step) and fills them.
 - **CONT-52** — needs CONT-20.
 - **CONT-125** — found by CONT-44: SRD 5.1's source gives 185 of 319 spells a `subclasses` list (`lore`, `land`, `life`, `devotion`, `fiend`) that CONT-07 drops, and the `spell` schema has no field for it; SRD 5.2.1's source has none. Add the field (a stored-shape change: a migration step), fill it, and list the subclasses in `library/windows/SpellCasters.tsx` (ADR 013 item 4).
+- **CONT-126** — found by CONT-58: "prefer 2014" or "prefer 2024" (`settings.preferEdition`) is read only by the library page's lists, through `library/list.ts` `preferred()`. The app-wide search (CONT-17) still lists both copies of an entry both editions have. The row makes search read the same setting and the same function.
 - **CONT-118** — found by CONT-54: a rule's `icon` key (ADR 014 item 5) has no vocabulary, so every card shows one generic icon. List the keys, set them in the importer, map them in `quickRules/TopicWindow.tsx`.
 - **CONT-55** — the bookmark button of ADR 013 items 6 and 17, in the entry window and the rule
   window; the table is CONT-02's.
 - **CONT-56** — ADR 013 item 17.
-- **CONT-58** — SPEC §7.3: 2014, 2024 or both. ADR 005 item 3.5: a setting "prefer 2014" or "prefer
-  2024" hides the other copy of an entry in lists; a badge shows each entry's edition.
 - **CONT-60** — a check over the build (SPEC §6.8, gate): each feature has effects or `meta.manual:
   true`; each mechanized entity has a unit test.
 - **CONT-61** — replaces the mini-pack of SHEET-08 in `BUILT_IN_PACKS`. The goldens and `pnpm e2e`

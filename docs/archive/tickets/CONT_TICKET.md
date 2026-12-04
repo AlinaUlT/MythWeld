@@ -5680,3 +5680,79 @@ The source's spell files, fetched at the pinned commit: SRD 5.1's `5e-SRD-Spells
 - The built-in packs are mini-packs (SHEET-08): Cure Wounds shows "Missing: bard (2014)" and others until CONT-61.
 
 **Changelog:** one line.
+
+---
+
+### CONT-58 A ruleset switch hides the other edition's entries
+
+**Hat:** A setting "prefer 2014" or "prefer 2024" leaves the other edition's copy out of the library lists
+**Depends on:** CONT-18 (the list), CONT-19 (the badge), CONT-57 (the lists' shared choices)
+**Size:** S
+**Screen:** Yes — Settings, BRIEF P10 (not drawn yet, built from SHEET-04's parts as SHEET-13 did); the Library lists (`V3-Library`, BRIEF P7)
+**SPEC:** §7.3 (a switch: 2014, 2024 or both); ADR 005 item 3.5
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/library/list.ts` — changes: `preferred(listed, edition)`, pure. `apps/web/src/settings/settings.ts` — a new choice `preferEdition`. `apps/web/src/pages/LibraryPage.tsx` — the list is passed through `preferred`. `apps/web/src/pages/SettingsPage.tsx` and `apps/web/src/locales/en/settings.json` — the Library group.
+
+#### 2. What is missing now
+
+Measured on `7860690`: `settingValues` has five choices and none names an edition. The Library lists show every entry of every pack, so with both SRDs a class both have (Wizard) is two cards. The edition badge already exists (`SourceBadge`, CONT-19).
+
+#### 3. What it should look like when done
+
+1. Settings has a Library group with the choice "Entries in both editions": Both (the first-start default), Prefer 2014, Prefer 2024.
+2. With 2014 preferred, an entry that both editions have shows once, as its 2014 copy; with 2024 preferred, as its 2024 copy. An entry only one edition has stays whichever is preferred. With Both nothing is hidden.
+3. Two entries are the same entry when their ids agree after the pack's name (`class/wizard` in `srd-2014` and `srd-2024`). A different kind of thing with a different id (Dwarf, Human) is not.
+4. The choice is kept on the device (one row of `settings`, as SHEET-13 does) and read at start.
+5. Every card shows its edition badge (CONT-19; nothing changes).
+6. An entry hidden by the choice still opens from a link or a bookmark.
+
+#### 4. How to do it
+
+`preferred` collects the entries of the preferred edition, then drops each entry of another edition whose id after the `:` is in that set. The page keeps the full list for the entry window and gives `preferred(...)` to the filters, sources, search and count.
+
+#### 5. Stored data
+
+A new row key `preferEdition` in the `settings` table (SHEET-07 keyed rows by name). No new Dexie version and no migration: a row that is missing or holds another value reads as `none`.
+
+#### 6. What a person will see
+
+Settings at 360×800, dark and light: a "Library" group between Units and Dice, three radio chips. Keys of `settings`: `library.title`, `library.prefer`, `library.none`, `library.2014`, `library.2024`.
+
+#### 7. Tests
+
+- `apps/web/test/cont-58-prefer.test.ts` — 6: the three values; both copies with none; Wizard and Paladin of 2024 hidden when 2014 is preferred, and of 2014 when 2024 is; species stay; the input is not changed.
+- `apps/web/test/settings.test.tsx` — the list of values, the default and the page's markup include the new choice.
+- `apps/web/e2e/library-prefer.spec.ts` — Chromium 360×800: 6 class cards, then 4 after "Prefer 2014" and after a reload, then the 2024 Wizard shows and the 2014 one does not; no sideways scroll.
+- Control numbers: the mini-pack files (SHEET-08): the 2014 classes Cleric, Wizard, Paladin; the 2024 classes Fighter, Wizard, Paladin.
+
+#### 8. Checked against the source
+
+ADR 005 item 3.5 and SPEC §7.3. No rules fact is used.
+
+#### 9. Not in this ticket
+
+- Search and Quick rules: found, see §11 (CONT-126).
+- The Sources page's "in use" switch in the lists: CONT-115.
+
+#### 10. Rake check
+
+- **No look in a component, no visible literal:** parts and token classes; every text is an i18n key; lint passes.
+- **Everything is data:** the choice names editions as values, not as code paths in the engine; nothing in `engine` changes.
+- **Missing is not broken:** a bad stored value reads as `none`, as SHEET-13 does for every choice.
+- **Ids are stable:** no id changes; a hidden entry still opens by its id.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 892 files, no fixes; `pnpm typecheck` clean; `pnpm test` 213 files, 2632 passed, 0 failed, 49.8 s; `pnpm e2e` 145 passed, 0 failed, 2.0 min (all after the last rebase). Screenshots (`settings-prefer-dark.png`, `settings-prefer-light.png`, `library-prefer-dark.png`, 360×800) were sent in the chat; they are not committed.
+
+**Decisions (ADR 002):** "same entry" is the id after the pack's name, because the importers name both editions' entries by the same slug (CONT-68). The choice is a `settings` row, not a field of a pack's row, as CONT-02 §11 measured. The preference is applied before the edition filter, so with 2014 preferred the filter's "2024" lists only the 2024-only entries. The Settings group is built from SHEET-04's parts because BRIEF P10 is not drawn.
+
+**Differences from the row:** the badge is not new (CONT-19 made it).
+
+**Found, not fixed:** the app-wide search and Quick rules still show both copies. New row CONT-126.
+
+**Changelog:** one line.

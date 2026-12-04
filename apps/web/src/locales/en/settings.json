@@ -10,6 +10,13 @@
     "lb": "Pounds",
     "kg": "Kilograms"
   },
+  "library": {
+    "title": "Library",
+    "prefer": "Entries in both editions",
+    "none": "Both",
+    "2014": "Prefer 2014",
+    "2024": "Prefer 2024"
+  },
   "dice": {
     "title": "Dice",
     "rollMyself": "I roll myself",

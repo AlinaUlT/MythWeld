@@ -13,6 +13,9 @@ export const settingValues = {
   weight: ['lb', 'kg'],
   // "I roll myself" (SPEC §6.5): the person types what their own dice show.
   rollMyself: [false, true],
+  // CONT-58 (ADR 005 item 3.5): which copy of an entry that both editions have the lists show.
+  // `none` shows both copies.
+  preferEdition: ['none', '2014', '2024'],
 } as const;
 
 export type SettingKey = keyof typeof settingValues;
