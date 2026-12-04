@@ -469,7 +469,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-140 | The Sources e2e test waits for the switch's saved value before it leaves the page | XS | 🔲 |
 | CONT-143 | The Prefer 2014 e2e test waits for the saved setting before it checks the library list | XS | 🔲 |
 | CONT-144 | The roll dialog shows a situational bonus and adds it when the person switches it on (Stonecunning, Artificer's Lore, Dueling) | S | 🔲 |
-| CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | 🔲 |
+| CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
 - **CONT-119** — found by CONT-39: Staff of Fire, Healing and Power regain "1d6 + 4" or "2d8 + 4"
   charges at dawn, a roll that a `recovery` amount (a formula) cannot write, and each spell costs
@@ -632,10 +632,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     field in a `startingEquipment` option's item, so the slot holds the plain item and only the
     class's or background's words keep the note. The row adds an optional `note` to an option's item
     (a version step and the published JSON Schema, as CONT-71 did) and fills it from the source.
-  - **CONT-132** — found by CONT-81: `apps/web/e2e/library-prefer.spec.ts` (CONT-58) fails about one
-    run in six on a clean `main`: its last step clicks "Prefer 2024" and opens the library at once, before
-    the setting is saved, and still sees the 2014 Wizard. The row waits for the saved choice (the
-    radio checked, then the stored value) before `goto`.
+  - **CONT-143** — the same flake as CONT-132, filed twice. CONT-132's fix waits for the stored `preferEdition` row after both clicks in `library-prefer.spec.ts`, so it should close this row. The director starts this row and closes it as "already done" if the fix holds (CONT-132's §11 has the measurement).
 
 ---
 ## Phases 4–7 — cut when the phase before closes

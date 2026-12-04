@@ -7542,3 +7542,18 @@ SRD 5.2.1, Wizard, Scholar (level 2): choose one of Arcana, History, Investigati
 **Found, not fixed:** nothing.
 
 **Changelog:** one line.
+
+
+### CONT-132 The Prefer-edition e2e waits for the setting to be saved before it opens the library · XS
+
+**Hat:** The Prefer-edition e2e waits for the stored setting before it leaves the Settings page
+**Where:** `apps/web/e2e/library-prefer.spec.ts`
+**Depends on:** CONT-58
+**Screen:** No
+
+**What it should look like when done:**
+1. After each click on a "Prefer" radio, the test waits until the `preferEdition` row of the `settings` store holds the chosen value, and only then opens the library.
+2. The app is unchanged.
+
+**Tests:** `apps/web/e2e/library-prefer.spec.ts` (the one test, now with two waits on the stored row); control values are the radio's own values, `2014` and `2024`.
+**What came out of it:** Cause, measured in `apps/web/src/settings/useSettings.ts`: `changeSetting` shows the choice at once (the radio is checked) and calls `saveSetting` without waiting, so a `goto` right after the click can drop the IndexedDB write. The app is right by design (SHEET-13: a change shows at once and is saved after); the test was wrong, so only the test changed. The wait also covers the first click, which CONT-143 describes: CONT-143 is the same flake, filed twice, and this fix should close it; it is left open for the director. Proof: the spec alone, 30 of 30 passed in 41.1 s. Full `pnpm e2e` on the final tree, three runs in a row: 153 passed, 0 failed, 2.2 min; 153 passed, 0 failed, 2.1 min; 153 passed, 0 failed, 2.0 min. Before the rebase, three more runs had 153 passed, then 152 passed with 1 failed at `library.spec.ts:134` (the CONT-140 flake), then 153 passed; this spec passed in every run. Gate, 2026-12-04: lint clean (962 files); typecheck clean; `pnpm test` 234 files, 2825 passed, 0 failed, 67.2 s, then 2 passed, 3.3 s. Found, not fixed: `library.spec.ts` still fails in some full runs; CONT-140 owns it (in an earlier set of three runs on the unfixed tree it failed in all three). Changelog: no line, nothing a person can see.
