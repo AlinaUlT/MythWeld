@@ -6236,3 +6236,75 @@ Nothing to check.
 **Found, not fixed:** `syncEntityIndex` is called at start with every installed pack, so the `entityIndex` rows of a switched-off book are kept, and nothing resyncs when a switch changes (its header says rows of a pack no longer in use are dropped). Nothing reads the rows yet. Written as CONT-128. Also: until the first watch result lands (a few ms) the lists show every pack.
 
 **Changelog:** one line.
+
+
+### CONT-100 A spell's window shows its range, casting time, components and duration
+
+**Hat:** Fill a spell window's properties box
+**Depends on:** CONT-43, CONT-72
+**Size:** S
+**Screen:** Yes — the spell's entry window (CONT-19's window, CONT-43's topic); no board draws the box, it follows the other topics' boxes
+**SPEC:** §7.3
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/library/topics/spells.ts` — changes: `properties`. `apps/web/src/locales/en/libSpells.json` — new keys. `apps/web/test/entry-window.test.tsx` — one test's premise.
+
+#### 2. What is missing now
+
+The spells topic gave the window a type line and no `properties`, so the box under the type line was empty for a spell (`def.properties` undefined; measured by reading `topics/spells.ts`).
+
+#### 3. What it should look like when done
+
+1. A spell's box has rows Casting time, Range, Components, Duration, in that order; Bless (SRD 5.1) reads "1 action", "30 ft", "V, S, M (A sprinkling of holy water.)", "Concentration, up to 1 minute".
+2. A range with an area says it: Fireball "150 ft (20-ft sphere)"; a self range with an emanation "Self (30-ft emanation)"; a pack's own shape keeps its key ("10-ft wall").
+3. A material with a cost adds a row Material cost: "300 gp, consumed" or "50 gp".
+4. Each duration kind has words: instantaneous, timed (round, minute, hour, day, with "Concentration, up to" for a concentration spell), until dispelled, until dispelled or triggered, special.
+5. Every spell of both SRDs (319 + 339) gets four or five rows with no key left unsaid.
+
+#### 4. How to do it
+
+`rangeText`, `componentsText` and `durationText` build a `TopicText` each. Component letters, shapes and durations are i18next keys (`components.vsm`, `areaShape.sphere`, `duration.concentration.minute`), plural by `count`; the area is nested into the range with `$t(areaShape.<shape>)`.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The spell window at 360×800 (`spell-properties-dark.png`, `spell-properties-light.png`, Bless), sent in the chat. Keys of `libSpells`: `property.*`, `range.*`, `areaShape.*`, `components.*`, `materialCost.*`, `duration.*`.
+
+#### 7. Tests
+
+- `apps/web/test/cont-100-spell-properties.test.ts` — 7: Fireball, Detect Magic, Revivify, Shield, a kept cost with a sight range and "until dispelled or triggered", Wish's unlimited range, an emanation, a pack's own shape, a non-spell; and all 658 imported spells say four or five rows with no key, `$t(` or empty value.
+- `apps/web/e2e/library-spells.spec.ts` — 1, Chromium 360×800: Bless's four rows and values, no sideways scroll.
+- `apps/web/test/entry-window.test.tsx` — its "no box" test used the spells topic as the topic with no rows; it now takes the spells topic without `typeLine` and `properties`.
+- Control values: SRD 5.1's own spell lines (Fireball, Detect Magic, Revivify, Shield, Bless), written by hand.
+
+#### 8. Checked against the source
+
+SRD 5.1 spell lines: Fireball 150 feet, 20-foot-radius sphere, V S M (tiny ball of bat guano and sulfur), instantaneous; Detect Magic self, V S, concentration up to 10 minutes; Revivify touch, 300 gp diamonds consumed; Shield 1 reaction, 1 round; Bless 30 feet, concentration up to 1 minute.
+
+#### 9. Not in this ticket
+
+- A casting time's `note` (a reaction's trigger) is not shown; the spell's text says it.
+- A school and a class named by the pack, not by a key: CONT-101.
+
+#### 10. Rake check
+
+- **No visible literal, no look in a component:** every word is an i18n key; the box is CONT-19's.
+- **Everything is data:** a pack's own area shape and school key show as is.
+- **Stored units are feet:** a range is read in feet and said "ft".
+- **No rules text added:** the material words are the entity's own `components.m`.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 906 files, no fixes; `pnpm typecheck` clean; `pnpm test` 219 files, 2687 passed, 0 failed, 46.4 s; `pnpm e2e` 149 passed, 0 failed, 2.0 min. Screenshots (360×800) were sent in the chat; they are not committed.
+
+**Differences from the row:** the material's cost is its own row (the SRD words already name it, the row repeats it as a number); the casting time's `note` is left out (§9). One test of CONT-19 changed its premise (§7).
+
+**Found, not fixed:** the 2-column box has an odd count of rows when a spell has a material cost (five rows); the last cell is left empty. Cosmetic; no row written.
+
+**Changelog:** one line.

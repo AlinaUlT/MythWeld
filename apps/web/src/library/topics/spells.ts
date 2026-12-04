@@ -3,6 +3,8 @@
 // narrowed by level, school, class, casting time, concentration, ritual and components. Each
 // ruleset has its own entries (ADR 013 item 5), so nothing here reads the edition. Its text: the
 // `libSpells` namespace; a school or class is read by its key, so a pack's own key shows as is.
+// CONT-100: the window's properties box: casting time, range with its area, components with the
+// material's words, a material's cost, and the duration in words.
 import {
   Eye,
   Flame,
@@ -16,7 +18,7 @@ import {
   Wand,
 } from 'lucide-react';
 import type { AppEntity } from '../../content/packs';
-import type { TopicDef, TopicFilterValue, TopicText } from '../topic';
+import type { TopicDef, TopicFilterValue, TopicProperty, TopicText } from '../topic';
 import { SpellCasters } from '../windows/SpellCasters';
 
 type Spell = Extract<AppEntity, { type: 'spell' }>;
@@ -43,6 +45,47 @@ const timeText = (unit: string, count: number): TopicText => ({
   values: { count },
 });
 
+const AREA_SHAPES = ['sphere', 'cube', 'cone', 'cylinder', 'line', 'emanation'];
+
+const rangeText = (range: Spell['range']): TopicText => {
+  const { kind, distance, area } = range;
+  const base = kind === 'distance' ? 'distance' : kind;
+  if (area === undefined) {
+    return { key: `range.${base}`, values: { distance: distance ?? 0 } };
+  }
+  const known = AREA_SHAPES.includes(area.shape);
+  return {
+    key: `range.${base}Area`,
+    values: {
+      distance: distance ?? 0,
+      size: area.size,
+      shape: area.shape,
+      shapeKey: known ? area.shape : 'other',
+    },
+  };
+};
+
+const componentsText = (components: Spell['components']): TopicText => {
+  const flags = `${components.v ? 'v' : ''}${components.s ? 's' : ''}${
+    components.m === undefined ? '' : 'm'
+  }`;
+  return {
+    key: `components.${flags === '' ? 'none' : flags}`,
+    values: { material: components.m?.en ?? components.m?.ru ?? '' },
+  };
+};
+
+const durationText = (spell: Spell): TopicText => {
+  const { kind, value, unit } = spell.duration;
+  if (kind === 'timed') {
+    return {
+      key: spell.concentration ? `duration.concentration.${unit}` : `duration.timed.${unit}`,
+      values: { count: value ?? 0 },
+    };
+  }
+  return { key: `duration.${kind}` };
+};
+
 const one = (value: string, label: TopicText): TopicFilterValue => ({ value, label });
 
 export const topic: Partial<TopicDef> = {
@@ -64,6 +107,30 @@ export const topic: Partial<TopicDef> = {
             : 'typeLine.plain',
       values: { level: spell.level, school: spell.school },
     };
+  },
+  properties: (entity): readonly TopicProperty[] => {
+    const spell = spellOf(entity);
+    if (spell === undefined) return [];
+    const { castingTime, components } = spell;
+    const rows: TopicProperty[] = [
+      {
+        label: { key: 'property.castingTime' },
+        value: timeText(castingTime.unit, castingTime.value),
+      },
+      { label: { key: 'property.range' }, value: rangeText(spell.range) },
+      { label: { key: 'property.components' }, value: componentsText(components) },
+    ];
+    if (components.mCost !== undefined) {
+      rows.push({
+        label: { key: 'property.materialCost' },
+        value: {
+          key: components.mConsumed === true ? 'materialCost.consumed' : 'materialCost.value',
+          values: { amount: components.mCost.amount, unit: components.mCost.unit },
+        },
+      });
+    }
+    rows.push({ label: { key: 'property.duration' }, value: durationText(spell) });
+    return rows;
   },
   markers: [
     { id: 'v', symbol: { key: 'marker.v.symbol' }, label: { key: 'marker.v.label' } },

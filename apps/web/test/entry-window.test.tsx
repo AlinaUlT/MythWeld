@@ -63,7 +63,9 @@ describe('CONT-19 the entry window', () => {
   });
 
   it('draws no box when the topic gives no type line and no properties', () => {
-    const markup = draw(withText, topicDef('spells'));
+    // CONT-100: the spells topic has both now, so the topic here is one with neither.
+    const { typeLine: _line, properties: _rows, ...bare } = topicDef('spells');
+    const markup = draw(withText, bare);
     expect(markup).not.toContain('<dl');
     expect(markup).toContain('>Bless</h2>');
   });

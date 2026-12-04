@@ -64,3 +64,29 @@ test('CONT-44 a spell’s window lists the classes that have it, each with its r
   await page.evaluate(() => document.documentElement.classList.remove('dark'));
   await page.screenshot({ path: testInfo.outputPath('spell-casters-light.png') });
 });
+
+// CONT-100: the window's properties box. Bless in the SRD 5.1 mini-pack (read from the pack file and
+// the SRD's own line): 1 action, 30 feet, V S M (a sprinkling of holy water), concentration, up to
+// 1 minute.
+test('CONT-100 the spell window shows its range, casting time, components and duration', async ({
+  page,
+}, testInfo) => {
+  await page.goto('library/spells?entry=srd-2014%3Aspell%2Fbless');
+  const win = page.getByTestId('entry-window');
+  await expect(win.locator('dl dt')).toHaveText([
+    'Casting time',
+    'Range',
+    'Components',
+    'Duration',
+  ]);
+  await expect(win.locator('dl dd')).toHaveText([
+    '1 action',
+    '30 ft',
+    'V, S, M (A sprinkling of holy water.)',
+    'Concentration, up to 1 minute',
+  ]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await page.screenshot({ path: testInfo.outputPath('spell-properties-dark.png') });
+  await page.evaluate(() => document.documentElement.classList.remove('dark'));
+  await page.screenshot({ path: testInfo.outputPath('spell-properties-light.png') });
+});

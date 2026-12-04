@@ -432,7 +432,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-97 | A feature's one-off boost has a path: Second Wind's healing, a bonus to a failed check, a move after a critical hit | M | 🔲 |
 | CONT-98 | A feature's skill choice and a rage's Strength check have a path (SRD 5.2.1's Primal Knowledge) | S | 🔲 |
 | CONT-99 | An effect can be limited to Strength attacks, and a feature can give advantage against the character | M | 🔲 |
-| CONT-100 | A spell's window shows its range, casting time, components and duration | S | 🔲 |
+| CONT-100 | A spell's window shows its range, casting time, components and duration | S | ✅ 2026-12-04 |
 | CONT-101 | A spell's school and class show their pack's names, not their keys | S | 🔲 |
 | CONT-102 | The library's search field shows one clear button, not two | XS | 🔲 |
 | CONT-103 | A trait can give a sense, a Fly Speed and a larger carrying capacity | M | 🔲 |
@@ -611,10 +611,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     Reckless Attack also gives attack rolls against the Barbarian advantage, which no target
     says. The row decides how an effect names the stat of an attack, and the target for rolls
     against the character, and narrows the files.
-  - **CONT-100** — found by CONT-43: the topic fills the window's type line ("Level 3, Evocation") but
-    not `properties`, the small box of range, casting time, components (with a material's cost) and
-    duration. It needs the range with its area (CONT-72's `range.area`), the components' material
-    text and each duration kind in words. The row writes them in `topics/spells.ts` and its keys.
   - **CONT-101** — found by CONT-43: a school or a class is named by a key in `libSpells`, so the eight
     SRD schools and eight casting classes read well and any other key (a homebrew school) shows as
     `school.<key>`. The name is the `spellSchool` or `class` entity's, and a topic's `of(entity)`

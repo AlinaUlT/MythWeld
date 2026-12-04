@@ -1,5 +1,8 @@
 {
-  "level": { "cantrip": "Cantrips", "n": "Level {{level}}" },
+  "level": {
+    "cantrip": "Cantrips",
+    "n": "Level {{level}}"
+  },
   "school": {
     "abjuration": "Abjuration",
     "conjuration": "Conjuration",
@@ -38,14 +41,34 @@
     "ritual": "Level {{level}}, $t(school.{{school}}) (ritual)"
   },
   "marker": {
-    "v": { "symbol": "V", "label": "Verbal component" },
-    "s": { "symbol": "S", "label": "Somatic component" },
-    "m": { "symbol": "M", "label": "Material component" },
-    "c": { "symbol": "C", "label": "Concentration" },
-    "r": { "symbol": "R", "label": "Ritual" }
+    "v": {
+      "symbol": "V",
+      "label": "Verbal component"
+    },
+    "s": {
+      "symbol": "S",
+      "label": "Somatic component"
+    },
+    "m": {
+      "symbol": "M",
+      "label": "Material component"
+    },
+    "c": {
+      "symbol": "C",
+      "label": "Concentration"
+    },
+    "r": {
+      "symbol": "R",
+      "label": "Ritual"
+    }
   },
-  "group": { "level": "Level", "school": "School" },
-  "sort": { "level": "Level" },
+  "group": {
+    "level": "Level",
+    "school": "School"
+  },
+  "sort": {
+    "level": "Level"
+  },
   "filter": {
     "level": "Level",
     "school": "School",
@@ -55,5 +78,78 @@
     "ritual": "Ritual",
     "components": "Components"
   },
-  "answer": { "yes": "Yes", "no": "No" }
+  "answer": {
+    "yes": "Yes",
+    "no": "No"
+  },
+  "property": {
+    "castingTime": "Casting time",
+    "range": "Range",
+    "components": "Components",
+    "materialCost": "Material cost",
+    "duration": "Duration"
+  },
+  "range": {
+    "self": "Self",
+    "touch": "Touch",
+    "sight": "Sight",
+    "unlimited": "Unlimited",
+    "special": "Special",
+    "distance": "{{distance}} ft",
+    "selfArea": "Self ($t(areaShape.{{shapeKey}}))",
+    "touchArea": "Touch ($t(areaShape.{{shapeKey}}))",
+    "sightArea": "Sight ($t(areaShape.{{shapeKey}}))",
+    "unlimitedArea": "Unlimited ($t(areaShape.{{shapeKey}}))",
+    "specialArea": "Special ($t(areaShape.{{shapeKey}}))",
+    "distanceArea": "{{distance}} ft ($t(areaShape.{{shapeKey}}))"
+  },
+  "areaShape": {
+    "sphere": "{{size}}-ft sphere",
+    "cube": "{{size}}-ft cube",
+    "cone": "{{size}}-ft cone",
+    "cylinder": "{{size}}-ft cylinder",
+    "line": "{{size}}-ft line",
+    "emanation": "{{size}}-ft emanation",
+    "other": "{{size}}-ft {{shape}}"
+  },
+  "components": {
+    "none": "None",
+    "v": "V",
+    "s": "S",
+    "vs": "V, S",
+    "m": "M ({{material}})",
+    "vm": "V, M ({{material}})",
+    "sm": "S, M ({{material}})",
+    "vsm": "V, S, M ({{material}})"
+  },
+  "materialCost": {
+    "value": "{{amount}} {{unit}}",
+    "consumed": "{{amount}} {{unit}}, consumed"
+  },
+  "duration": {
+    "instant": "Instantaneous",
+    "untilDispelled": "Until dispelled",
+    "untilDispelledOrTriggered": "Until dispelled or triggered",
+    "special": "Special",
+    "timed": {
+      "round_one": "{{count}} round",
+      "round_other": "{{count}} rounds",
+      "minute_one": "{{count}} minute",
+      "minute_other": "{{count}} minutes",
+      "hour_one": "{{count}} hour",
+      "hour_other": "{{count}} hours",
+      "day_one": "{{count}} day",
+      "day_other": "{{count}} days"
+    },
+    "concentration": {
+      "round_one": "Concentration, up to {{count}} round",
+      "round_other": "Concentration, up to {{count}} rounds",
+      "minute_one": "Concentration, up to {{count}} minute",
+      "minute_other": "Concentration, up to {{count}} minutes",
+      "hour_one": "Concentration, up to {{count}} hour",
+      "hour_other": "Concentration, up to {{count}} hours",
+      "day_one": "Concentration, up to {{count}} day",
+      "day_other": "Concentration, up to {{count}} days"
+    }
+  }
 }
