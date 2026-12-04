@@ -5576,7 +5576,7 @@ Read from 5e-database `e6edf9a` (`5e-SRD-Magic-Items.json`, both rulesets) and t
 
 #### 9. Not in this ticket
 
-- Staffs and wands that cast spells with charges (Staff of Fire, Healing, Power's spells, ENG-51's choice of the casting stat): a recovery of "1d6 + 4" is a roll and a spell costs several charges (new row CONT-119).
+- Staffs and wands that cast spells with charges (Staff of Fire, Healing, Power's spells, ENG-51's choice of the casting stat): a recovery of "1d6 + 4" is a roll and a spell costs several charges (new row CONT-125).
 - Boots of Striding and Springing (a speed that is at least 30), Goggles of Night and the Belt of Dwarvenkind's darkvision in SRD 5.2.1: no path for a speed floor or a sense (new row CONT-120; CONT-103 owns the sense).
 - Items of "any" base (Weapon +N, Armor +N, Flame Tongue, Frost Brand, Vorpal Sword) and items that name two (SRD 5.2.1's Elven Chain, Dwarven Plate, Oathbow, Hammer of Thunderbolts): new row CONT-121.
 - The 2024 families that are one entity with a table (Belt of Giant Strength, Ioun Stone, Dragon Scale Mail) and the 2014 Dragon Scale Mail colors: new row CONT-122.
@@ -5598,7 +5598,7 @@ Read from 5e-database `e6edf9a` (`5e-SRD-Magic-Items.json`, both rulesets) and t
 **Differences from §3:** none. One thing the first run showed: giving a magic weapon the category `weapon` put it in the weapon-mastery lists (3 tests failed: 45 and 45 options for 38, 24 for 19). It is fixed by §3 item 5, which reverses the filter half of CONT-67 (§3 item 3 there).
 
 **Found, not fixed:**
-- Charges that come back by a roll, and spells that cost several charges (new row CONT-119).
+- Charges that come back by a roll, and spells that cost several charges (new row CONT-125).
 - A speed that is at least a value, and a sense (new row CONT-120).
 - Items whose base is "any" or one of two (new row CONT-121).
 - The families that are one entity in SRD 5.2.1, and the 2014 Dragon Scale Mail colors (new row CONT-122).
@@ -5606,3 +5606,77 @@ Read from 5e-database `e6edf9a` (`5e-SRD-Magic-Items.json`, both rulesets) and t
 **Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
 
 ---
+
+---
+
+### CONT-44 A spell's window lists who can cast it in each ruleset
+
+**Hat:** List the classes that have a spell, per ruleset, in its window
+**Depends on:** CONT-43, CONT-19
+**Size:** S
+**Screen:** Yes — the spell window of `V3-Entry`, "who can use it" in `docs/design/BRIEF.md` Part 5
+**SPEC:** §7.3; ADR 012 item 4, ADR 013 items 4 and 5
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/library/windows/SpellCasters.tsx` — changes (CONT-03's empty file). `apps/web/src/library/topics/spells.ts` sets it as the topic's `extra`. Text: `apps/web/src/locales/en/libSpellCasters.json`.
+
+#### 2. What is missing now
+
+`SpellCasters.tsx` held `export {};` and `libSpellCasters.json` held `{}`. A spell's window showed the type line, the box, the text and "See full description", and no list of classes.
+
+#### 3. What it should look like when done
+
+1. Under the spell's text, a "Who can cast it" heading and one line for each class that has the spell, written "Cleric (2014)".
+2. A spell is one entry per ruleset (ADR 013 item 5). The window also lists the classes of the spell with the same key in every other installed pack, each with that pack's ruleset: "Wizard (2014)", then "Wizard (2024)". The window's own ruleset comes first.
+3. A class the spell's pack does not hold shows `Missing: <key> (<ruleset>)`, never an error.
+4. A spell with no class shows "No class has this spell in its source."
+5. SRD 5.1 Bless in the built-in packs reads "Cleric (2014)", "Paladin (2014)". No sideways scroll at 360 px.
+
+#### 4. How to do it
+
+`castersOf(spell, packs)` collects the spells of the same key (the entry's `key`, else the last part of its id) from every pack, puts the spell's own ruleset first, and names each class from the entities of that spell's own pack and ruleset. `SpellCasters` draws it; its `packs` prop defaults to the installed packs, so a test can pass others.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The spell window at 360×800, under the text. Keys: `libSpellCasters.title`, `.none`, `.caster`, `.missing`.
+
+#### 7. Tests
+
+- `apps/web/test/cont-44-spell-casters.test.tsx` — 6: Bless's two lines; Cure Wounds with the classes the mini-pack lacks shown as Missing; a made-up 2024 Bless after the 2014 one; the window's own ruleset first; the empty list and a non-spell entry; the topic's `extra`.
+- `apps/web/e2e/library-spells.spec.ts` — Bless's window at 360×800 lists the two lines; no sideways scroll.
+- Control numbers from: the mini-pack file's own `classes` for Bless and Cure Wounds (SRD 5.1's lines).
+
+#### 8. Checked against the source
+
+The source's spell files, fetched at the pinned commit: SRD 5.1's `5e-SRD-Spells.json` has `subclasses` on 185 of 319 spells (values `lore`, `land`, `life`, `devotion`, `fiend`); SRD 5.2.1's has no `subclasses` field on any of 339. The `spell` schema has `classes` only.
+
+#### 9. Not in this ticket
+
+- The subclasses that have a spell: the schema has no field, so the row cannot list them (new row CONT-125).
+- Real SRD spells in the app: CONT-61 puts the built packs in.
+
+#### 10. Rake check
+
+- **No look in a component:** token classes only, as `ClassWindow`.
+- **No visible literal:** every string is a `libSpellCasters` key; the ruleset is data.
+- **Missing is not broken:** a class the pack lacks shows `Missing: <key>`.
+- **Each ruleset's own entries:** no `if (ruleset …)`; the lists are read from each pack.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` clean; `pnpm typecheck` clean; `pnpm test` 212 files, 2626 passed, 0 failed, 44.3 s (6 new); `pnpm e2e` 144 passed, 0 failed, 1.8 min (1 new). 360×800 screenshots sent in the chat.
+
+**Differences from §3:** ADR 013 item 4 says "every class and subclass". Classes only: see below.
+
+**Found, not fixed:**
+- The `spell` schema has no subclass list, though SRD 5.1's source gives 185 spells one (CONT-07 dropped it). New row CONT-125: add the field (a stored-shape change: a migration step), fill it from the source, list the subclasses in this part of the window. SRD 5.2.1's source has none; its subclass spells come from the subclasses' features.
+- The built-in packs are mini-packs (SHEET-08): Cure Wounds shows "Missing: bard (2014)" and others until CONT-61.
+
+**Changelog:** one line.

@@ -376,7 +376,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-41 | The device keeps the search index | S | ✅ 2026-12-03 |
 | CONT-42 | Entry text links a word to its entry or rule | M | 🔲 |
 | CONT-43 | The Spells topic lists its spells by level with filters | M | ✅ 2026-12-03 |
-| CONT-44 | A spell's window lists who can cast it in each ruleset | S | 🔲 |
+| CONT-44 | A spell's window lists who can cast it in each ruleset | S | ✅ 2026-12-04 |
 | CONT-45 | The Classes topic opens a class with its level table | M | ✅ 2026-12-03 |
 | CONT-46 | The Species topic lists species or races by ruleset | S | ✅ 2026-12-03 |
 | CONT-47 | The Backgrounds topic lists its entries | S | ✅ 2026-12-03 |
@@ -457,6 +457,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-122 | The 2024 magic items that are one entity with a table, and the 2014 Dragon Scale Mail colors, have mechanics | M | 🔲 |
 | CONT-123 | A spell's effects count while its switch is on | M | 🔲 |
 | CONT-124 | Casting a spell turns its switch on, and a rest or the end of concentration turns it off | M | 🔲 |
+| CONT-125 | A spell keeps the subclasses that have it | S | 🔲 |
 
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
   gate) and runs every entity through the pack schema.
@@ -492,9 +493,9 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-42** — ADR 013 item 18: a word whose entry or rule exists is a link ("concentration" in a
   spell opens the Concentration rule); a word with no target stays plain; the link plugin of SPEC
   §4.2 reads `{@…}`.
-- **CONT-44** — ADR 013 item 4: "Wizard (2014)", "Wizard (2024)", each with its source.
 - **CONT-116** — found by CONT-20: SRD 5.2.1 gives 55 monsters a `gear` list ("Light Crossbow, Shortsword, Studded Leather Armor") and SRD 5.1 gives 36 abilities and SRD 5.2.1 gives 90 a `spellcasting` block with a spell list; the `monster` schema (CONT-06) has no field for either, so the import keeps them in the words only. The row adds the two fields to the schema (a stored-shape change: a migration step) and fills them.
 - **CONT-52** — needs CONT-20.
+- **CONT-125** — found by CONT-44: SRD 5.1's source gives 185 of 319 spells a `subclasses` list (`lore`, `land`, `life`, `devotion`, `fiend`) that CONT-07 drops, and the `spell` schema has no field for it; SRD 5.2.1's source has none. Add the field (a stored-shape change: a migration step), fill it, and list the subclasses in `library/windows/SpellCasters.tsx` (ADR 013 item 4).
 - **CONT-118** — found by CONT-54: a rule's `icon` key (ADR 014 item 5) has no vocabulary, so every card shows one generic icon. List the keys, set them in the importer, map them in `quickRules/TopicWindow.tsx`.
 - **CONT-55** — the bookmark button of ADR 013 items 6 and 17, in the entry window and the rule
   window; the table is CONT-02's.

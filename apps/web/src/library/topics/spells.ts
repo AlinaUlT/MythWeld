@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import type { AppEntity } from '../../content/packs';
 import type { TopicDef, TopicFilterValue, TopicText } from '../topic';
+import { SpellCasters } from '../windows/SpellCasters';
 
 type Spell = Extract<AppEntity, { type: 'spell' }>;
 const spellOf = (entity: AppEntity): Spell | undefined =>
@@ -45,6 +46,7 @@ const timeText = (unit: string, count: number): TopicText => ({
 const one = (value: string, label: TopicText): TopicFilterValue => ({ value, label });
 
 export const topic: Partial<TopicDef> = {
+  extra: SpellCasters,
   icon: (entity) => SCHOOL_ICONS[spellOf(entity)?.school ?? ''] ?? Sparkles,
   secondLine: (entity) => {
     const spell = spellOf(entity);

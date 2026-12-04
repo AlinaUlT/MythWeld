@@ -1,1 +1,6 @@
-{}
+{
+  "title": "Who can cast it",
+  "none": "No class has this spell in its source.",
+  "caster": "{{name}} ({{ruleset}})",
+  "missing": "Missing: {{id}}"
+}
