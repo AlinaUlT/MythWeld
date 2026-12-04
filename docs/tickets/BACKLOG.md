@@ -445,7 +445,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-110 | A feature's extra damage dice have a path: Sneak Attack and Cunning Strike | M | 🔲 |
 | CONT-111 | A proficiency choice can offer a skill or a tool, and SRD 5.1 has Thieves' Cant | S | 🔲 |
 | CONT-112 | Rolls made against a creature and automatic failures have a path (the conditions' attack, critical-hit and save rules) | M | 🔲 |
-| CONT-113 | A library card's second line can name pack entries (a background's skills) | XS | 🔲 |
+| CONT-113 | A library card's second line can name pack entries (a background's skills) | XS | ✅ 2026-12-04 |
 | CONT-114 | Settings opens the About screen, with thanks to ITS Theme and the support links | S | ✅ 2026-12-04 |
 | CONT-115 | The library, search and Quick rules leave out the books switched off on Sources | S | ✅ 2026-12-04 |
 | CONT-116 | A monster keeps its gear and the spells its spellcasting names | S | 🔲 |
@@ -653,9 +653,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     automatic critical hits within 5 feet, automatic failure of Strength and Dexterity saves and
     of sight or hearing checks have no target, so CONT-40's files leave them as text. The row
     decides the targets and how the sheet shows them, and adds them to those files.
-  - **CONT-113** — found by CONT-47: `TopicDef.secondLine(entity)` has no pack, so the Backgrounds
-    card says "2 skills" and only the window names them. The row gives `secondLine` the entry's
-    pack, as `properties` has it, and the card names the skills.
   - **CONT-117** — found by CONT-36: golden B stores the human's feat pick under
     `srd-2024:feature/versatile#feat`, the mini-pack's part name; the real import names it
     `#origin-feat`, so golden B on the built entities has that one choice pending. CONT-61 swaps

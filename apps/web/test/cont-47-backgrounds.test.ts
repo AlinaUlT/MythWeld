@@ -85,11 +85,12 @@ describe('CONT-47 the Backgrounds topic', () => {
     expect(sections[0]?.items.map((each) => each.entity.name.en)).toEqual(['Acolyte', 'Soldier']);
   });
 
-  it('says how many fixed skills on the card, and nothing when it has none', () => {
-    expect(say(def.secondLine?.(acolyte) as TopicText)).toBe('2 skills');
-    expect(say(def.secondLine?.(soldier) as TopicText)).toBe('2 skills');
-    expect(def.secondLine?.(bare)).toBeUndefined();
-    expect(def.secondLine?.(pack[0] as AppEntity)).toBeUndefined();
+  it('names the fixed skills on the card from the entry pack, and nothing when it has none', () => {
+    // CONT-113: a key the pack has no skill for ('zzz') shows as it is.
+    expect(say(def.secondLine?.(acolyte, pack) as TopicText)).toBe('Insight, Religion');
+    expect(say(def.secondLine?.(soldier, pack) as TopicText)).toBe('Athletics, zzz');
+    expect(def.secondLine?.(bare, pack)).toBeUndefined();
+    expect(def.secondLine?.(pack[0] as AppEntity, pack)).toBeUndefined();
   });
 
   it('gives a type line only to a background', () => {

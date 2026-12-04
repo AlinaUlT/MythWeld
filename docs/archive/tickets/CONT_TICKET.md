@@ -6856,3 +6856,18 @@ ADR 005 item 4: the About screen thanks ITS Theme; only its colour values are us
 **Changelog:** one line.
 
 ---
+
+### CONT-113 A library card's second line can name pack entries (a background's skills) · XS
+
+**Hat:** The Backgrounds card names the skills from the entry's pack
+**Where:** `apps/web/src/library/topics/backgrounds.ts`, `apps/web/src/locales/en/libBackgrounds.json`
+**Depends on:** CONT-101
+**Screen:** Library, Backgrounds (`docs/design/mockups/`, BRIEF Part 5); the card keeps its layout, only the text changes
+
+**What it should look like when done:**
+1. The card's second line is the fixed skills' names from the entry's own pack: "Insight, Religion"; a key the pack has no skill for shows as it is.
+2. A background with no fixed skills has no second line.
+3. The `secondLine_one` and `secondLine_other` count keys are gone.
+
+**Tests:** `apps/web/test/cont-47-backgrounds.test.ts` and `apps/web/e2e/library-backgrounds.spec.ts` — names written by hand from the made-up pack and from the SRD Acolyte (Insight, Religion) and Soldier (Athletics, Intimidation).
+**What came out of it:** CONT-101 had already given `secondLine` its optional `pack` argument, so only the topic and the locale changed. Gate, 2026-12-04: lint 931 files clean; typecheck clean; `pnpm test` 227 files, 2763 passed, 0 failed, 58.3 s, then speed 2 passed; `pnpm e2e` 151 passed, 0 failed, 2.1 min. Found, not fixed: nothing. Changelog: one line.

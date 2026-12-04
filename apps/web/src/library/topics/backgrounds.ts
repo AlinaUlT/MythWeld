@@ -1,5 +1,5 @@
 // CONT-47: the Backgrounds topic (ADR 012 item 3). A background is one entry per ruleset (ADR 013
-// item 5), so nothing here reads the edition. Its card says how many skills it gives; its window has the
+// item 5), so nothing here reads the edition. Its card names the skills it gives; its window has the
 // type line and a box with what its grants give: ability scores, feat, skills, tools, languages and
 // feature. Everything is read from the entry's `grants`, and a name from the entry's own pack (a
 // key the pack does not name shows as it is). Its text: the `libBackgrounds` namespace.
@@ -61,13 +61,17 @@ function proficiencyRow(
 }
 
 export const topic: Partial<TopicDef> = {
-  secondLine: (entity) => {
+  // CONT-113: the card names the fixed skills, from the entry's own pack (a key the pack lacks shows as it is).
+  secondLine: (entity, pack = []) => {
     const background = backgroundOf(entity);
     if (background === undefined) return undefined;
     const skills = fixedKeys(proficiencies(background, 'skill'));
     return skills.length === 0
       ? undefined
-      : { key: 'secondLine', values: { count: skills.length } };
+      : {
+          key: 'secondLine',
+          values: { names: skills.map((key) => keyName('skill', key, pack)).join(', ') },
+        };
   },
   typeLine: (entity) => (backgroundOf(entity) === undefined ? undefined : { key: 'typeLine' }),
   properties: (entity, pack): readonly TopicProperty[] => {

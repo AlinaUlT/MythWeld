@@ -1,6 +1,5 @@
 {
-  "secondLine_one": "{{count}} skill",
-  "secondLine_other": "{{count}} skills",
+  "secondLine": "{{names}}",
   "typeLine": "Background",
   "abilities": "Ability scores",
   "feat": "Feat",

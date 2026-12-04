@@ -9,11 +9,11 @@ const main = (page: Page) => page.getByRole('main');
 const entry = (page: Page, id: string) => main(page).locator(`[data-entry="${id}"]`);
 const windowOf = (page: Page) => page.getByTestId('entry-window');
 
-test('CONT-47 the cards say how many skills each background gives', async ({ page }, testInfo) => {
+test('CONT-47 the cards name the skills each background gives', async ({ page }, testInfo) => {
   await page.goto('library/backgrounds');
   await expect(main(page).locator('[data-entry]')).toHaveCount(2);
-  await expect(entry(page, 'srd-2014:background/acolyte')).toContainText('2 skills');
-  await expect(entry(page, 'srd-2024:background/soldier')).toContainText('2 skills');
+  await expect(entry(page, 'srd-2014:background/acolyte')).toContainText('Insight, Religion');
+  await expect(entry(page, 'srd-2024:background/soldier')).toContainText('Athletics, Intimidation');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   await page.screenshot({ path: testInfo.outputPath('backgrounds-dark.png') });
   await page.evaluate(() => document.documentElement.classList.remove('dark'));
