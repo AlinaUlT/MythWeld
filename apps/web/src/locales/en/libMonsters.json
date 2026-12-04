@@ -1,1 +1,53 @@
-{}
+{
+  "secondLine": "CR {{rating}} · {{sizes}} {{type}}",
+  "typeLine": "{{sizes}} {{type}}",
+  "heading": { "rating": "CR {{rating}}" },
+  "plain": "{{text}}",
+  "feet": "{{feet}} ft.",
+  "property": {
+    "rating": "Challenge",
+    "ratingOnly": "{{rating}}",
+    "ratingXp": "{{rating}} ({{xp}} XP)",
+    "armorClass": "Armor class",
+    "hitPoints": "Hit points",
+    "hitPointsValue": "{{average}} ({{formula}})"
+  },
+  "speed": {
+    "walk": "Walking speed",
+    "fly": "Flying speed",
+    "swim": "Swimming speed",
+    "climb": "Climbing speed",
+    "burrow": "Burrowing speed"
+  },
+  "marker": {
+    "legendary": { "symbol": "L", "label": "Legendary actions" },
+    "lair": { "symbol": "Lr", "label": "Has a lair" }
+  },
+  "group": { "rating": "Challenge rating", "creatureType": "Creature type", "size": "Size" },
+  "sort": { "rating": "Challenge rating", "hitPoints": "Hit points", "armorClass": "Armor class" },
+  "filter": { "creatureType": "Creature type", "size": "Size" },
+  "size": {
+    "tiny": "Tiny",
+    "small": "Small",
+    "medium": "Medium",
+    "large": "Large",
+    "huge": "Huge",
+    "gargantuan": "Gargantuan"
+  },
+  "creatureType": {
+    "aberration": "Aberration",
+    "beast": "Beast",
+    "celestial": "Celestial",
+    "construct": "Construct",
+    "dragon": "Dragon",
+    "elemental": "Elemental",
+    "fey": "Fey",
+    "fiend": "Fiend",
+    "giant": "Giant",
+    "humanoid": "Humanoid",
+    "monstrosity": "Monstrosity",
+    "ooze": "Ooze",
+    "plant": "Plant",
+    "undead": "Undead"
+  }
+}

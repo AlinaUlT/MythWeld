@@ -384,7 +384,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-49 | The equipment topics list their entries | M | ✅ 2026-12-04 |
 | CONT-50 | The Magic items topic lists its entries | S | ✅ 2026-12-04 |
 | CONT-51 | The Conditions topic lists its entries | XS | ✅ 2026-12-04 |
-| CONT-52 | The Monsters topic lists its entries | M | 🔲 |
+| CONT-52 | The Monsters topic lists its entries | M | ✅ 2026-12-04 |
 | CONT-53 | Quick rules show their topics as cards | M | ✅ 2026-12-03 |
 | CONT-54 | A Quick rules topic or rule opens in a floating window | M | ✅ 2026-12-04 |
 | CONT-55 | A bookmark is kept from an entry's window | S | ✅ 2026-12-04 |
@@ -493,7 +493,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   spell opens the Concentration rule); a word with no target stays plain; the link plugin of SPEC
   §4.2 reads `{@…}`.
 - **CONT-116** — found by CONT-20: SRD 5.2.1 gives 55 monsters a `gear` list ("Light Crossbow, Shortsword, Studded Leather Armor") and SRD 5.1 gives 36 abilities and SRD 5.2.1 gives 90 a `spellcasting` block with a spell list; the `monster` schema (CONT-06) has no field for either, so the import keeps them in the words only. The row adds the two fields to the schema (a stored-shape change: a migration step) and fills them.
-- **CONT-52** — needs CONT-20.
 - **CONT-125** — found by CONT-44: SRD 5.1's source gives 185 of 319 spells a `subclasses` list (`lore`, `land`, `life`, `devotion`, `fiend`) that CONT-07 drops, and the `spell` schema has no field for it; SRD 5.2.1's source has none. Add the field (a stored-shape change: a migration step), fill it, and list the subclasses in `library/windows/SpellCasters.tsx` (ADR 013 item 4).
 - **CONT-126** — found by CONT-58: "prefer 2014" or "prefer 2024" (`settings.preferEdition`) is read only by the library page's lists, through `library/list.ts` `preferred()`. The app-wide search (CONT-17) still lists both copies of an entry both editions have. The row makes search read the same setting and the same function.
 - **CONT-118** — found by CONT-54: a rule's `icon` key (ADR 014 item 5) has no vocabulary, so every card shows one generic icon. List the keys, set them in the importer, map them in `quickRules/TopicWindow.tsx`.

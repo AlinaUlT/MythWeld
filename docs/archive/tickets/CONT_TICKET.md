@@ -5911,4 +5911,25 @@ ADR 013 items 6 and 17 (the button's place and the section) and ADR 014 item 13 
 
 **Found, not fixed:** nothing outside the hat.
 
+---
+
+### CONT-52 The Monsters topic lists its entries · M
+
+**Hat:** The Monsters topic groups, marks, shows and narrows the monsters
+**Where:** `apps/web/src/library/topics/monsters.ts` — it was empty; `apps/web/src/locales/en/libMonsters.json` — the texts
+**Depends on:** CONT-18 (the list), CONT-19 (the window), CONT-20 (the import)
+**Screen:** Yes — no `Monsters` list board exists; the list follows `V3-Library` and the window `V3-Entry` (BRIEF P7). A stat block's screen is not this row's.
+
+**What it should look like when done:**
+1. A card's second line says the challenge rating, the sizes and the creature type ("CR 1/4 · Medium Humanoid"); ratings below 1 are written 1/8, 1/4, 1/2.
+2. The list opens grouped by challenge rating from the lowest; it can be grouped by creature type or by size instead, and sorted by challenge rating, hit points or armor class.
+3. Two marks, with a legend: legendary actions, and a lair (the monster has `xpInLair`).
+4. The window's type line says the sizes and the creature type; its box has Challenge (with XP when known), Armor class, Hit points ("256 (19d12)") and each speed the monster has, in feet.
+5. The list can be narrowed by creature type and by size (a two-size monster matches both).
+
+**Tests:** `apps/web/test/library-monsters.test.ts` — 8: the topic's own filter, the rating order with fractions, the two other groupings, card and type line, marks, the box, the two sorts, the two filters. `apps/web/e2e/library-monsters.spec.ts` — 1, Chromium 360×800: the page opens, no sideways scroll. `library-list.test.ts` — one line: its "default group is none" check named this topic; it names Conditions, and Monsters is checked to open on the rating. Control values: the SRD 5.1 Goblin (CR 1/4, 50 XP, AC 15, 7 (2d6)), Giant Rat (CR 1/8, 25 XP) and Adult Red Dragon (CR 17, 18,000 XP, AC 19, 256 (19d12), speeds 40/40/80) as the import gives them.
+
+**What came out of it:** Gate, 2026-12-04: `pnpm lint` 898 files, no fixes; `pnpm typecheck` clean; `pnpm test` 216 files, 2659 passed, 0 failed, 61.0 s (after the last rebase); `pnpm e2e` 147 passed, 0 failed, 2.3 min. Screenshots (`monsters-dark.png`, `monsters-light.png`, 360×800) were sent in the chat; they are not committed. The built-in packs hold no monsters until CONT-61, so the unit test writes its entries and the screenshots show an empty list.
+**Decisions (ADR 002):** the creature types are listed in the alphabet and the sizes smallest first, a key a pack adds comes after them (the way magic items treat rarities); the sorts put the highest value first; the box shows the armor class values of all the monster's ways, joined; the box leaves out the six scores, saves, senses and the abilities (the stat block's screen).
+**Found, not fixed:** nothing new. CONT-116 (gear and spellcasting fields) still stands.
 **Changelog:** one line.
