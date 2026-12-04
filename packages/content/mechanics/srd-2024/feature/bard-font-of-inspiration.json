@@ -20,6 +20,11 @@
           }
         ]
       }
+    },
+    {
+      "id": "slot-for-inspiration",
+      "kind": "slotRegain",
+      "resource": "bardicInspiration"
     }
   ]
 }

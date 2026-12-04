@@ -60,6 +60,7 @@ export * from './sheet-roll';
 export * from './sheet-spells';
 export * from './sheet-turn';
 export * from './size';
+export * from './slot-regain';
 export * from './spell-dice';
 export * from './spell-switches';
 export * from './spell-uses';

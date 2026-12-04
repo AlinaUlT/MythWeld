@@ -115,6 +115,8 @@ import {
   setRowQuantity,
   setTempHp,
   shortRest,
+  slotRegainsOf,
+  slotToUse,
   spellCastingStat,
   spellDice,
   spendInspiration,
@@ -269,6 +271,9 @@ export interface SheetSystem {
   spells(character: AppCharacter, computed: AppComputed): SpellsShown;
   spendSlot: typeof spendSlot;
   regainSlot: typeof regainSlot;
+  /** CONT-80: a slot spent to regain a use of a resource, and the resources a grant offers it for. */
+  slotToUse: typeof slotToUse;
+  slotRegainsOf: typeof slotRegainsOf;
   /** The cast panel's spell: its cast, what forbids it now, its dice and its stat (SHEET-47). */
   castSpell: typeof castSpell;
   castWarnings: typeof castWarnings;
@@ -403,6 +408,8 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     spells: fifthEditionSpells,
     spendSlot,
     regainSlot,
+    slotToUse,
+    slotRegainsOf,
     castSpell,
     castWarnings,
     spellDice,

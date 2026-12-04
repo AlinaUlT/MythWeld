@@ -23,6 +23,9 @@
   "left": "{{left}} of {{max}} left",
   "use": "Use {{name}}",
   "useButton": "Use",
+  "slotRegain": "Regain one use with a spell slot",
+  "slotRegainLevel": "Level {{level}} slot, {{left}} left",
+  "slotRegainPact": "Pact slot, {{left}} left",
   "recovery": {
     "all": {
       "short": "all on a short rest",

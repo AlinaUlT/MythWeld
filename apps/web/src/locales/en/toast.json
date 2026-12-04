@@ -14,6 +14,7 @@
     "castSpell": "{{name}} cast",
     "spendSlot": "Spell slot spent",
     "regainSlot": "Spell slot regained",
+    "slotToUse": "{{name}} regained with a slot",
     "endConcentration": "Concentration ended",
     "applyDamage": "Damage taken",
     "applyHealing": "Healed",

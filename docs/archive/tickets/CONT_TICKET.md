@@ -7312,3 +7312,94 @@ SRD 5.2.1, Innate Sorcery: "Sorcerer spells" get +1 to the save DC and Advantage
 **Changelog:** one line.
 
 Differences from the row: the class mode lives at `classes.<key>.spell.attackMode`, so a sheet roll of a class's spell attack no longer reads `spell.attackMode`.
+
+---
+
+### CONT-80 A feature can spend a spell slot to regain one use of a resource
+
+**Hat:** A `slotRegain` grant and one action that turns a spell slot into a use of a resource
+**Depends on:** CONT-23 (the Bard's resource), CONT-82 (the schema slot)
+**Size:** S
+**Screen:** Yes, a small part of the Features tab (board V3-Features, `docs/design/BRIEF.md` Part 5, row P4); no board draws it
+**SPEC:** §5.5 (grants), §5.8 (migrations), §6.4 (slots); ADR 004, ADR 014 item 10
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/slot-regain.ts` — new: `slotToUse` (the action) and `slotRegainsOf`.
+- `packages/system-5e/src/system.ts` — the `slotRegain` grant kind; module version 14 to 15.
+- `packages/system-5e/src/{character,pack}.ts` — the two no-op steps.
+- `packages/content/mechanics/srd-2024/feature/bard-font-of-inspiration.json` — the grant.
+- `apps/web/src/sheet/sections/FeatureList.tsx`, `apps/web/src/systems.ts`, `apps/web/src/locales/en/{features,toast}.json` — the buttons.
+- `apps/web/public/schema/5e/pack.schema.json` — regenerated.
+
+#### 2. What is missing now
+
+Measured on `5295070`: no action changes a slot and a resource's uses together, and no schema field says a feature allows it. The 2024 Font of Inspiration file holds the resource grant only. `cast` (`casting.ts`) is not touched, since rows 87 and 104 edit it.
+
+#### 3. What it should look like when done
+
+1. A `slotRegain` grant, `{ kind: 'slotRegain', resource: <key> }`, is a fifth-edition grant kind.
+2. `slotToUse(character, index, { slot, resource }, stamp)` spends one slot (a level 1 to 9 slot, or `pact`) and gives back one use of `resource`, as one entry with two changes; undoing the entry restores both.
+3. It is refused as `notOffered` when no grant the character has names the resource, as `noUseSpent` when no use is spent, and with the slot's own refusals (`noSlotLeft`, `badLevel`).
+4. A level 5 Bard with CHA 16 in SRD 5.2.1 who has spent 2 of 3 uses and no slot: a level 1 slot gives slots spent `{ "1": 1 }` and uses spent 1. SRD 5.1 offers nothing.
+5. The Features tab shows, under a resource's uses, one button for each slot level with a slot left ("Level 1 slot, 2 left"; "Pact slot, N left"), only while a use is spent and the character has such a grant.
+6. The module version is 15 with a no-op step for characters and for packs, each tested; the published JSON Schema is regenerated.
+
+#### 4. How to do it
+
+Add the grant kind beside `expandedSpells`; write `slot-regain.ts` on top of `spendSlot` (so the slot rules are the cast's) and `settled`; add the grant to the 2024 file; add the buttons to `Uses` as `SlotRegain`; bump the version and add the steps.
+
+**Technical choices (ADR 002):**
+- **A grant kind of `system-5e`, not a field on the core resource grant:** slots are fifth edition's, and the core names no game (ADR 004). A feature field would not do, because a mechanics file holds only effects or grants (CONT-16).
+- **No slot level is fixed:** SRD 5.2.1 says "a spell slot", so any level, and pact slots, are offered.
+- **`spendSlot` is called, not copied,** and its change is put in the new entry, so a refusal of a slot is the slot's own.
+- **A new function in its own file,** so the cast action is not changed.
+
+#### 5. Stored data
+
+A new grant kind only; no stored field changes shape. Module version 14 → 15; step `14 → 15` in both lists is a copy. Tests: `character.test.ts`, "CONT-80", for each list, with a frozen input.
+
+#### 6. What a person will see
+
+The Features tab at 360×800, under a resource's circles and "n of m left": a line "Regain one use with a spell slot" and one secondary button for each slot level with a slot left, wrapped. States: no button while no use is spent, or no slot is left, or no grant offers it (nothing is drawn). Keys in `features.json`: `slotRegain`, `slotRegainLevel` ("Level {{level}} slot, {{left}} left"), `slotRegainPact` ("Pact slot, {{left}} left"); `toast.json`: `done.slotToUse` ("{{name}} regained with a slot"). No board draws the buttons; they use the existing secondary button part. The built-in packs carry no Bard until CONT-61, so no screenshot of a real Bard exists; the draw is tested on a made-up feat.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-80.test.ts` — on the real built entities: SRD 5.2.1 names `bardicInspiration`, SRD 5.1 none; a level 1 slot and a level 3 slot each give one of 3 uses back; one entry with two changes, undone whole; the four refusals.
+- `packages/system-5e/test/character.test.ts` — the two steps; `entity-types.test.ts` — the kind list.
+- `apps/web/test/features.test.tsx` — the buttons on a made-up feat: shown with a use spent, not shown with none spent or no slot left; `toast.test.tsx` — the action has its text.
+- Control numbers from: SRD 5.2.1's Bard table (4/3/2 slots at level 5) and Bardic Inspiration's `max(1, CHA mod)`, worked by hand.
+
+#### 8. Checked against the source
+
+- SRD 5.2.1 Bard, Font of Inspiration: "you can expend a spell slot (no action required) to regain one expended use of Bardic Inspiration" (as the row's note, from CONT-23 §8). The short and long rest recovery stays as CONT-23 wrote it.
+- SRD 5.1's Font of Inspiration gives uses back on a short rest only; it has no slot rule, so its file is not changed.
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Sorcery points and slots (CONT-92) and the cast action's other changes (CONT-87, CONT-104).
+- A board for the buttons: the Features board does not draw them.
+
+#### 10. Rake check
+
+- The core names no game: the grant kind, the action and the buttons' data are in `system-5e`; `schema` and `engine` are untouched.
+- A stored-shape change has a migration and its test: §5.
+- Golden values: no expected value changed; only the fixtures' version number went 14 → 15.
+- No look in a component: the buttons use the `button-secondary` part and the existing text classes; every string is an i18next key.
+- Everything is data: the resource key is in the pack file, not in code.
+- Manual overrides and `compute()` are not touched.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04, after the last rebase (on `2761b65`):** `pnpm lint` 962 files, no fixes; `pnpm typecheck` clean; `pnpm test` 234 files, 2825 passed, 0 failed, 60.8 s (plus 2 passed in the second suite); `pnpm e2e` 151 passed, 1 failed in the full run, 152 passed, 0 failed in the run before the rebase's other rows landed. The failures are `library.spec.ts` lines 104 and 134 (the Sources switch, CONT-140's flaky specs): each passes alone, 104 three times and 134 twice, and neither touches this row. New tests: 6 in `engine-cont-80.test.ts`, 2 in `features.test.tsx`, 2 migration tests; `entity-types.test.ts` and `toast.test.tsx` each gained one list row.
+
+**Published schema:** `pack.schema.json` 111,622 → 112,197 bytes; regenerated, under the 150,000 limit.
+
+**Difference from the row:** the row lists "the sheet's slot and resource trackers"; both are used through `spendSlot` and the resource path, and neither file changed.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.

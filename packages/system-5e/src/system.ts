@@ -22,7 +22,7 @@ export const FIFTH_EDITION_SYSTEM = '5e';
  * The stored shape of the module's part of a file: a pack's entities, a character's own entities
  * and its `systemData` (ENG-39). A change to it needs a step in each list of migrations.
  */
-export const FIFTH_EDITION_SCHEMA_VERSION = 14;
+export const FIFTH_EDITION_SCHEMA_VERSION = 15;
 
 /** The highest level a class or a character reaches, in both editions. */
 export const MAX_LEVEL = 20;
@@ -168,10 +168,21 @@ export const expandedSpellsGrantSchema = grantBaseSchema.safeExtend({
   fixed: uniqueList(entityIdSchema),
 });
 
+/**
+ * CONT-80: a spell slot the person may spend, with no action, to regain one use of the resource
+ * `resource` (a key some `resource` grant gives): SRD 5.2.1's Font of Inspiration. The grant gives
+ * nothing itself; the sheet reads it (`slotRegainsOf`).
+ */
+export const slotRegainGrantSchema = grantBaseSchema.safeExtend({
+  kind: z.literal('slotRegain'),
+  resource: entityKeySchema,
+});
+
 /** Fifth edition's grants, prerequisites, entity base and core types. */
 export const fifthEdition = systemSchemasOf(fifthEditionLists, [
   spellGrantSchema,
   itemGrantSchema,
   startingEquipmentGrantSchema,
   expandedSpellsGrantSchema,
+  slotRegainGrantSchema,
 ]);

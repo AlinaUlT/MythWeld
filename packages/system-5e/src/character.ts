@@ -87,6 +87,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 13 → 14 (CONT-82): a weapon may say `ammunition` and an item `storage`; both are optional, so a
   // version 13 item is kept as it is.
   (file) => ({ ...file }),
+  // 14 → 15 (CONT-80): `slotRegain` is a new grant kind, and no version 14 file has one, so its own
+  // entities are kept as they are.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */

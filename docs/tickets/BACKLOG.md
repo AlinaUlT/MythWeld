@@ -412,7 +412,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-77 | A choice between two bundles of features has a place in a pack (SRD 5.2.1's Divine Order) | M | 🔲 |
 | CONT-78 | A spell's damage can be one of several, repeat on a later turn, or grow in two dice | M | 🔲 |
 | CONT-79 | Song of Rest's extra healing joins a short rest's Hit Dice | S | 🔲 |
-| CONT-80 | A feature can spend a spell slot to regain one use of a resource | S | 🔲 |
+| CONT-80 | A feature can spend a spell slot to regain one use of a resource | S | ✅ 2026-12-04 |
 | CONT-81 | An effect can name every skill or every stat at once | M | ✅ 2026-12-04 |
 | CONT-82 | A weapon names its ammunition and a bundle its container | S | ✅ 2026-12-04 |
 | CONT-83 | A spell list picked at each long rest is a choice a pack can say (SRD 5.2.1's Circle of the Land Spells) | M | 🔲 |
@@ -522,9 +522,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     Hit Dice on a short rest an extra 1d6 (1d8 at level 9, 1d10 at 13, 1d12 at 17). A short rest
     (ENG-21) spends the Hit Dice the person rolled and has no hook for a bonus to what they give.
     The row adds one, reads the die from the class table's `songOfRestDie`, and writes the file.
-  - **CONT-80** — found by CONT-23: SRD 5.2.1's Font of Inspiration lets the Bard spend a spell
-    slot, with no action, to regain one use of Bardic Inspiration. No action turns a slot into a
-    use of a resource; the row adds it (the sheet's slot and resource trackers) and writes the file.
   - **CONT-83** — found by CONT-25: SRD 5.2.1's Circle of the Land Spells (Druid level 3) says that on
     each Long Rest the person picks one of four lands (arid, polar, temperate, tropical) and has
     that land's spells prepared. The import has no entity per land, a mechanics file cannot add one

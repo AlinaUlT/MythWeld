@@ -113,6 +113,7 @@ describe('SHEET-23 the undo toast', () => {
       'castSpell',
       'spendSlot',
       'regainSlot',
+      'slotToUse',
       'endConcentration',
       'applyDamage',
       'applyHealing',

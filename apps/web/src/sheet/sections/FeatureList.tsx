@@ -69,6 +69,45 @@ export function Recovery({ resource }: { resource: string }) {
   );
 }
 
+/**
+ * CONT-80: the slots a grant lets the person spend to regain one use of `resource`: one button for
+ * each spell level, and the pact slots, that still has one left; none while no use is spent.
+ */
+function SlotRegain({ resource, spent }: { resource: string; spent: number }) {
+  const { t } = useTranslation('features');
+  const { character, content, computed, system } = useSheet();
+  const { slots } = system.spells(character, computed);
+  if (spent < 1 || !system.slotRegainsOf(computed.grants).includes(resource)) return null;
+  const open = slots.filter(({ max, spent: used }) => max > used);
+  if (open.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-1" data-testid="slot-regain">
+      <span className="text-12 text-muted">{t('slotRegain')}</span>
+      <div className="flex flex-wrap gap-2">
+        {open.map(({ slot, level, max, spent: used }) => (
+          <Part
+            key={slot === 'pact' ? 'pact' : level}
+            as="button"
+            type="button"
+            name="button-secondary"
+            data-slot={slot === 'pact' ? 'pact' : level}
+            onClick={() =>
+              perform(character, (stamp) =>
+                system.slotToUse(character, content.index, { slot, resource }, stamp),
+              ).catch((error: unknown) => console.error(error))
+            }
+            className="flex h-control items-center px-3 text-13 font-semibold"
+          >
+            {slot === 'pact'
+              ? t('slotRegainPact', { left: max - used })
+              : t('slotRegainLevel', { level, left: max - used })}
+          </Part>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Uses({ resource, name }: { resource: string; name?: string }) {
   const { t } = useTranslation('features');
   const { character, computed } = useSheet();
@@ -108,6 +147,7 @@ function Uses({ resource, name }: { resource: string; name?: string }) {
           {t('useButton')}
         </Part>
       </div>
+      <SlotRegain resource={resource} spent={uses.spent} />
     </div>
   );
 }

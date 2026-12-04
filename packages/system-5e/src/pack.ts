@@ -46,6 +46,9 @@ export const FIFTH_EDITION_PACK_MIGRATIONS: readonly Migration[] = [
   // 13 → 14: CONT-82: a weapon's `ammunition` and an item's `storage` are optional, so each entity
   // is kept as it is.
   (file) => ({ ...file }),
+  // 14 → 15: CONT-80: `slotRegain` is a new grant kind, and no version 14 pack has one, so each
+  // entity is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** A fifth-edition content pack: its entities are fifth edition's union (ENG-32). */

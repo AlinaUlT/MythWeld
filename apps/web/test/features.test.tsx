@@ -204,3 +204,48 @@ describe('CONT-124 active spells on the Features tab', () => {
     expect(withWard(false)).not.toContain('Active spells');
   });
 });
+
+describe('CONT-80 a spell slot regains a use on the Features tab', () => {
+  // Golden A: a cleric 1 with two level 1 slots. The made-up feat has 2 uses of `spark` and lets a
+  // slot give one back.
+  const feat = {
+    id: 'character:feat/sparked',
+    type: 'feat',
+    ruleset: 'any',
+    name: { en: 'Sparked' },
+    source: { pack: 'character' },
+    grants: [
+      {
+        id: 'spark',
+        kind: 'resource',
+        key: 'spark',
+        label: { en: 'Spark' },
+        uses: { max: '2', recovery: [{ on: 'long', amount: 'all' }] },
+      },
+      { id: 'for-spark', kind: 'slotRegain', resource: 'spark' },
+    ],
+  };
+  const sparked = (uses: number, slots: Record<string, number> = {}) =>
+    drawn({
+      ...goldenA,
+      localEntities: [feat],
+      state: { ...goldenA.state, resources: { spark: uses } },
+      systemData: {
+        ...goldenA.systemData,
+        feats: [{ id: feat.id }],
+        state: { ...goldenA.systemData.state, slotsSpent: slots },
+      },
+    });
+
+  it('offers the level 1 slot while a use is spent: "Level 1 slot, 2 left"', () => {
+    const html = sparked(1);
+    expect(html).toContain('data-testid="slot-regain"');
+    expect(text(html)).toContain('|Regain one use with a spell slot|');
+    expect(text(html)).toContain('|Level 1 slot, 2 left|');
+  });
+
+  it('offers nothing while no use is spent, nor when every slot is spent', () => {
+    expect(sparked(0)).not.toContain('data-testid="slot-regain"');
+    expect(sparked(1, { '1': 2 })).not.toContain('data-testid="slot-regain"');
+  });
+});

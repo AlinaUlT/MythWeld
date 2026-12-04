@@ -20,7 +20,7 @@
     },
     "systemSchemaVersion": {
       "type": "number",
-      "const": 14
+      "const": 15
     },
     "title": {
       "$ref": "#/$defs/__schema2"
@@ -2880,6 +2880,30 @@
             "id",
             "kind",
             "fixed"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/__schema19"
+            },
+            "atLevel": {
+              "$ref": "#/$defs/__schema33"
+            },
+            "kind": {
+              "type": "string",
+              "const": "slotRegain"
+            },
+            "resource": {
+              "$ref": "#/$defs/__schema10"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "resource"
           ],
           "additionalProperties": false
         }
