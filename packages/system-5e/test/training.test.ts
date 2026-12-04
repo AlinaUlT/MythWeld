@@ -181,8 +181,11 @@ const STR_DEX_MODES = {
   'init.mode': -1,
 };
 
-/** 6 checks, 6 saves, 18 skills, initiative, spell attacks, the death save. */
-const MODES = 34;
+/**
+ * 6 checks, 6 saves, 18 skills, initiative, spell attacks, the death save, and the spell attack of
+ * the one casting class each character here has (CONT-93).
+ */
+const MODES = 35;
 
 describe('ENG-46 armor without training', () => {
   it('gives the 2014 wizard in chain mail disadvantage on Strength and Dexterity, and no spells', () => {

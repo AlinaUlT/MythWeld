@@ -199,7 +199,12 @@ describe('ENG-34 roll modes', () => {
   it("gives each golden's d20 tests a mode: Stealth's −1 from the chain mail worn, the rest 0", () => {
     const a = computed(goldenA);
     const b = computed(goldenB);
-    expect(modesOf(a)).toEqual(modesWith({ 'skills.stealth.mode': -1 }, 'warhammer'));
+    expect(modesOf(a)).toEqual(
+      modesWith(
+        { 'skills.stealth.mode': -1, 'classes.cleric.spell.attackMode': 0 }, // CONT-93: a casting class
+        'warhammer',
+      ),
+    );
     expect(modesOf(b)).toEqual(modesWith({ 'skills.stealth.mode': -1 }, 'greatsword'));
     expect(stepsOf(a, 'skills.stealth.mode')).toEqual(['entity srd-2014:item/chain-mail -1 -1']);
     expect(stepsOf(b, 'skills.stealth.mode')).toEqual(['entity srd-2024:item/chain-mail -1 -1']);

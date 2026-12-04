@@ -49,11 +49,17 @@ function computed(character: CharacterInput): Computed<FifthEditionEntity> {
   return compute(one, index, fifthEditionModule);
 }
 
-/** Path → value, for every path that starts with one of `prefixes`, in the order computed. */
+/** CONT-93: a casting class's own DC bonus and spell attack mode; tested apart at the end. */
+const CLASS_NAMED = /^spell\.dc\.bonus\.class\.|^classes\.[^.]+\.spell\.attackMode$/;
+
+/**
+ * Path → value, for every path that starts with one of `prefixes`, in the order computed, but the
+ * per-class paths of CONT-93.
+ */
 function valuesUnder(result: Computed<FifthEditionEntity>, ...prefixes: string[]) {
   return Object.fromEntries(
-    Object.entries(result.values).filter(([path]) =>
-      prefixes.some((prefix) => path.startsWith(prefix)),
+    Object.entries(result.values).filter(
+      ([path]) => !CLASS_NAMED.test(path) && prefixes.some((prefix) => path.startsWith(prefix)),
     ),
   );
 }
@@ -268,6 +274,7 @@ describe('ENG-15 spellcasting', () => {
       { kind: 'path', path: 'abilities.wis.mod', value: 3, change: 3 },
       { kind: 'path', path: 'prof', value: 2, change: 2 },
       { kind: 'path', path: 'spell.dc.bonus', value: 0, change: 0 },
+      { kind: 'path', path: 'spell.dc.bonus.class.cleric', value: 0, change: 0 }, // CONT-93
     ]);
     expect(a.breakdown['classes.cleric.spell.attack']).toEqual([
       { kind: 'path', path: 'abilities.wis.mod', value: 3, change: 3 },
@@ -627,6 +634,38 @@ describe('ENG-15 spellcasting', () => {
       },
       untrainedChainMail,
     ]);
+  });
+
+  it("limits an effect to one class's spells by naming the class in its target (CONT-93)", () => {
+    // Made up: a feat naming the wizard. Golden C 2024: both classes' DC are 13 (above).
+    const wizardOnly: EntityInput = {
+      id: 'character:feat/wizard-only',
+      type: 'feat',
+      ruleset: 'any',
+      name: { en: 'Wizard only' },
+      source,
+      effects: [
+        { id: 'dc', target: 'spell.dc.bonus.class.wizard', op: 'add', value: 1 },
+        { id: 'adv', target: 'roll.attack.spell.class.wizard', op: 'advantage', value: true },
+      ],
+    };
+    const plain = computed(goldenC2024);
+    const named = computed({
+      ...goldenC2024,
+      localEntities: [...goldenC2024.localEntities, wizardOnly],
+      systemData: {
+        ...goldenC2024.systemData,
+        feats: [...goldenC2024.systemData.feats, { id: 'character:feat/wizard-only' }],
+      },
+    });
+    expect(plain.values['spell.dc.bonus.class.wizard']).toBe(0);
+    expect(plain.values['classes.wizard.spell.attackMode']).toBe(0);
+    expect(named.values['classes.wizard.spell.dc']).toBe(14);
+    expect(named.values['classes.paladin.spell.dc']).toBe(13);
+    expect(named.values['classes.wizard.spell.attackMode']).toBe(1);
+    expect(named.values['classes.paladin.spell.attackMode']).toBe(0);
+    expect(named.values['spell.attackMode']).toBe(0);
+    expect(named.values['spell.dc.bonus']).toBe(0);
   });
 
   it('gives a character who casts nothing the bonus targets only', () => {

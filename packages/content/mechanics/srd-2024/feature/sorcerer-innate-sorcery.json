@@ -11,14 +11,14 @@
   "effects": [
     {
       "id": "save-dc",
-      "target": "spell.dc.bonus",
+      "target": "spell.dc.bonus.class.sorcerer",
       "op": "add",
       "value": 1,
       "toggle": { "label": { "en": "Innate Sorcery active" }, "default": false }
     },
     {
       "id": "attack-advantage",
-      "target": "roll.attack.spell",
+      "target": "roll.attack.spell.class.sorcerer",
       "op": "advantage",
       "value": true,
       "toggle": { "label": { "en": "Innate Sorcery active" }, "default": false }

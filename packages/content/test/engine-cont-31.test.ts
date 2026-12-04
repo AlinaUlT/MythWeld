@@ -147,7 +147,7 @@ describe('CONT-31 the Sorcerer of SRD 5.2.1', () => {
     const off = sorcerer('2024', { level: 5 }).result;
     // 8 + proficiency +3 + CHA +3.
     expect(off.values['classes.sorcerer.spell.dc']).toBe(14);
-    expect(off.values['spell.attackMode']).toBe(0);
+    expect(off.values['classes.sorcerer.spell.attackMode']).toBe(0);
     const on = sorcerer('2024', {
       level: 5,
       toggles: {
@@ -156,7 +156,9 @@ describe('CONT-31 the Sorcerer of SRD 5.2.1', () => {
       },
     }).result;
     expect(on.values['classes.sorcerer.spell.dc']).toBe(15);
-    expect(on.values['spell.attackMode']).toBe(1);
+    // CONT-93: the file names the Sorcerer, so the advantage is the class's, not every spell's.
+    expect(on.values['classes.sorcerer.spell.attackMode']).toBe(1);
+    expect(on.values['spell.attackMode']).toBe(0);
   });
 
   it('has Sorcerous Restoration as one use from level 5, a long rest gives it back', () => {

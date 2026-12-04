@@ -7243,3 +7243,72 @@ No look and no string literal added to a component. The class name comes from th
 **Found, not fixed:** the invocations of SRD 5.1 are `feature` entities with prerequisites and no library window shows them. Nothing filed: a feature window is a screen question for the owner's design (BRIEF Part 5), not a row yet.
 
 **Changelog:** one line.
+
+---
+
+### CONT-93 A spell save DC or attack effect can name one class's spells
+
+**Hat:** An effect names the class whose spells it changes
+**Depends on:** CONT-31, CONT-99
+**Size:** S
+**Screen:** No
+**SPEC:** §5.4, §6.5
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/system-5e/src/spellcasting.ts`, `rolls.ts`, `sheet-roll.ts`; `packages/content/mechanics/srd-2024/feature/sorcerer-innate-sorcery.json`. Tests: `packages/system-5e/test/spellcasting.test.ts`, `rolls.test.ts`, `training.test.ts`, `packages/content/test/engine-cont-31.test.ts`.
+
+#### 2. What is missing now
+
+`spell.dc.bonus` and `roll.attack.spell` reach the spells of every class, so Innate Sorcery's +1 DC and spell-attack advantage (SRD 5.2.1 says "Sorcerer spells") also applied to a Wizard level of a multiclass character.
+
+#### 3. What it should look like when done
+
+1. An effect on `spell.dc.bonus.class.<key>` adds to the DC of that class's spells only.
+2. An effect on `roll.attack.spell.class.<key>` gives that class's spell attacks advantage or disadvantage only.
+3. The two effects of Innate Sorcery use them with the key `sorcerer`; the switches stay off by default.
+4. `spell.dc.bonus` and `roll.attack.spell` keep reaching every class.
+
+#### 4. How to do it
+
+Follows CONT-99's pattern (a target path that names a part, as `roll.attack.weapon.stat.<stat>`). Each casting class gets a zero step `spell.dc.bonus.class.<key>`, summed into `classes.<key>.spell.dc` after `spell.dc.bonus`, and a mode step `classes.<key>.spell.attackMode` that reads `roll.attack.spell`, `roll.attack.spell.class.<key>` and `roll.attack.all`. The roll dialog's test for `classes.<key>.spell.attack` reads that mode and those targets. The global `spell.attackMode` stays for stat-named castings (`abilities.<stat>.spell.attack`).
+
+#### 5. Stored data
+
+Nothing stored changes. Two derived paths per casting class are new; no schema or `schemaVersion` change.
+
+#### 6. What a person will see
+
+Not a screen. With Innate Sorcery on, the Sorcerer's spell DC and attack roll change and a Wizard level's do not.
+
+#### 7. Tests
+
+- `spellcasting.test.ts`: a made-up feat naming the wizard on golden C 2024: wizard DC 14, paladin 13; wizard spell attack mode 1, paladin 0, global 0.
+- `engine-cont-31.test.ts`: Innate Sorcery on moves `classes.sorcerer.spell.attackMode` to 1 and leaves `spell.attackMode` at 0.
+- Existing exact-list tests list the new zero paths; no expected value of a number changed.
+
+#### 8. Checked against the source
+
+SRD 5.2.1, Innate Sorcery: "Sorcerer spells" get +1 to the save DC and Advantage on attack rolls. Read from the pinned 5e-database file when CONT-31 was written.
+
+#### 9. Not in this ticket
+
+- Naming a class in a Cleric-style subclass's spell list, or other classes' effects: none exists yet.
+
+#### 10. Rake check
+
+- Everything is data: the class key is in the file; code builds the path from the class's key.
+- Missing is not broken: a class that does not cast has no such path, and an effect on it does nothing.
+- Manual overrides win: the DC step sits in the same sum as before.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 233 files, 2815 passed, 0 failed (after the last rebase), then speed 2 passed, 2.5 s. `pnpm e2e` not run: `apps/web` is untouched.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.
+
+Differences from the row: the class mode lives at `classes.<key>.spell.attackMode`, so a sheet roll of a class's spell attack no longer reads `spell.attackMode`.

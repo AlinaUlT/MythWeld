@@ -425,7 +425,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-90 | A choice's filter can keep the skills that lack Expertise | S | 🔲 |
 | CONT-91 | A fighting style's off-hand damage and a terrain's doubled proficiency have a path | M | 🔲 |
 | CONT-92 | Sorcery points can be gained from a slot, turned into a slot, and regained on a short rest up to a limit | M | 🔲 |
-| CONT-93 | A spell save DC or attack effect can name one class's spells | S | 🔲 |
+| CONT-93 | A spell save DC or attack effect can name one class's spells | S | ✅ 2026-12-04 |
 | CONT-94 | A feature adds to the attack or damage of one chosen weapon, or of a hit that spends a slot | M | 🔲 |
 | CONT-95 | A choice of spells can name another class's list (SRD 5.2.1's Blessed Warrior) | S | 🔲 |
 | CONT-96 | A feature can make the character immune to a disease (SRD 5.1's Divine Health) | S | 🔲 |
@@ -569,10 +569,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     Flexible Casting, SRD 5.2.1 Font of Magic) and SRD 5.2.1's Sorcerous Restoration (regain
     points up to half the Sorcerer level, once a long rest) have no action. CONT-31 gives the
     resource `sorceryPoints` and Sorcerous Restoration's one use; the row adds the actions.
-  - **CONT-93** — found by CONT-31: Innate Sorcery's +1 to the spell save DC and advantage on spell
-    attacks (SRD 5.2.1) say "Sorcerer spells", but `spell.dc.bonus` and `roll.attack.spell` reach
-    every class's spells. CONT-31's file is a toggle, off by default; the row lets an effect name
-    one class and narrows the file.
   - **CONT-94** — found by CONT-28: an effect's target is a weapon kind, never one weapon, so the
     Oath of Devotion's Sacred Weapon (Charisma modifier, minimum 1, to the attacks of the one
     weapon imbued; both SRDs) has no effect, and Divine Smite's extra radiant damage when a hit

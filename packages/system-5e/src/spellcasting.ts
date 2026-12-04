@@ -11,6 +11,7 @@ import type { FifthEditionCharacter } from './character';
 import { D20_BONUS_PATH, PROF_PATH, sumOf, zeroStep } from './checks';
 import { classesOf } from './classes';
 import type { ClassDef, FifthEditionEntity, SpellcastingDef, SubclassDef } from './entity-types';
+import { modeEffectsOf, modeOf, ROLL_MODE_PATHS, ROLL_TARGETS } from './rolls';
 import { type EditionRules, rulesOf } from './rulesets';
 import { MAX_SPELL_LEVEL } from './system';
 
@@ -26,6 +27,11 @@ export const SPELL_DC_BASE = 8;
 
 /** What every spell save DC adds (SPEC §5.4). */
 export const SPELL_DC_BONUS_PATH = 'spell.dc.bonus';
+
+/** CONT-93: the save DC bonus of one class's spells, from effects that name that class. */
+export function classSpellDcBonusPath(classKey: string): string {
+  return `${SPELL_DC_BONUS_PATH}.class.${classKey}`;
+}
 
 /** What every spell attack bonus adds (SPEC §5.4). */
 export const SPELL_ATTACK_BONUS_PATH = 'spell.attack.bonus';
@@ -164,7 +170,7 @@ function countStep(caster: Caster, count: string | readonly number[]): DerivedSt
 }
 
 /** The DC and attack bonus of spells cast with `stat`, as `<path>.dc` and `<path>.attack`. */
-function castingSteps(path: string, stat: string): Record<string, DerivedStep> {
+function castingSteps(path: string, stat: string, classKey?: string): Record<string, DerivedStep> {
   const mod = { path: `abilities.${stat}.mod` };
   return {
     [`${path}.dc`]: sumOf([
@@ -172,6 +178,7 @@ function castingSteps(path: string, stat: string): Record<string, DerivedStep> {
       mod,
       { path: PROF_PATH },
       { path: SPELL_DC_BONUS_PATH },
+      ...(classKey === undefined ? [] : [{ path: classSpellDcBonusPath(classKey) }]),
     ]),
     [`${path}.attack`]: sumOf([
       mod,
@@ -217,10 +224,11 @@ function multiclassRow(casterLevel: number): readonly number[] {
  * `spell.casterLevel` and `spell.slots.level1` to `level9`; with one casting by pact magic,
  * `spell.pact.level` and `spell.pact.slots`.
  */
-export function spellcastingSteps({
-  character,
-  gathered,
-}: DeriveInput<FifthEditionCharacter, FifthEditionEntity>): Record<string, DerivedStep> {
+export function spellcastingSteps(
+  input: DeriveInput<FifthEditionCharacter, FifthEditionEntity>,
+): Record<string, DerivedStep> {
+  const { character, gathered } = input;
+  const effects = modeEffectsOf(input);
   const steps: Record<string, DerivedStep> = {
     [SPELL_DC_BONUS_PATH]: zeroStep,
     [SPELL_ATTACK_BONUS_PATH]: zeroStep,
@@ -240,7 +248,10 @@ export function spellcastingSteps({
   for (const caster of casters) {
     const { key, def } = caster;
     const path = `classes.${key}.spell`;
-    Object.assign(steps, castingSteps(path, def.ability));
+    Object.assign(steps, castingSteps(path, def.ability, key));
+    steps[classSpellDcBonusPath(key)] = zeroStep;
+    steps[ROLL_MODE_PATHS.classSpellAttack(key)] = (_, readBy) =>
+      modeOf(effects, ROLL_TARGETS.spellAttack(key), [], readBy);
     if (def.preparedCount !== undefined) {
       steps[`${path}.prepared`] = countStep(caster, def.preparedCount);
     }

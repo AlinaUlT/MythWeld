@@ -103,8 +103,9 @@ export function fifthEditionRollTest(
     return {
       kind: 'spellAttack',
       bonus: path,
-      mode: ROLL_MODE_PATHS.spellAttack,
-      targets: ROLL_TARGETS.spellAttack(),
+      mode:
+        root === 'classes' ? ROLL_MODE_PATHS.classSpellAttack(key) : ROLL_MODE_PATHS.spellAttack,
+      targets: ROLL_TARGETS.spellAttack(root === 'classes' ? key : undefined),
     };
   }
   if (root === 'attacks' && last === 'hit' && extra === undefined) {

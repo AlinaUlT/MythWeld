@@ -84,7 +84,12 @@ export const ROLL_TARGETS = {
     'roll.attack.all',
   ],
   attacked: (): string[] => ['roll.attacked'],
-  spellAttack: (): string[] => ['roll.attack.spell', 'roll.attack.all'],
+  /** A spell attack; with `classKey`, one made with that class's spellcasting (CONT-93). */
+  spellAttack: (classKey?: string): string[] => [
+    'roll.attack.spell',
+    ...(classKey === undefined ? [] : [`roll.attack.spell.class.${classKey}`]),
+    'roll.attack.all',
+  ],
   deathSave: (): string[] => ['roll.deathSave', 'roll.save.all'],
 } as const;
 
@@ -95,6 +100,8 @@ export const ROLL_MODE_PATHS = {
   skill: (key: string) => `skills.${key}.mode`,
   init: 'init.mode',
   spellAttack: 'spell.attackMode',
+  /** The mode of an attack made with a class's spellcasting (CONT-93). */
+  classSpellAttack: (classKey: string) => `classes.${classKey}.spell.attackMode`,
   attacked: 'attacked.mode',
   deathSave: 'deathSave.mode',
 } as const;
