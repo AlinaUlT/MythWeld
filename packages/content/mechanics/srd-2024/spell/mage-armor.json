@@ -1,0 +1,17 @@
+{
+  "effects": [
+    {
+      "id": "armor-class",
+      "target": "ac.formulas",
+      "op": "append",
+      "value": "13 + @abilities.dex.mod",
+      "when": "!@armor.worn",
+      "toggle": {
+        "label": {
+          "en": "Mage Armor active"
+        },
+        "default": false
+      }
+    }
+  ]
+}

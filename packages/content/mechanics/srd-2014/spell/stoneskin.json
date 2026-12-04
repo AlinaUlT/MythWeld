@@ -1,0 +1,40 @@
+{
+  "effects": [
+    {
+      "id": "resist-bludgeoning",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "bludgeoning",
+      "toggle": {
+        "label": {
+          "en": "Stoneskin active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "resist-piercing",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "piercing",
+      "toggle": {
+        "label": {
+          "en": "Stoneskin active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "resist-slashing",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "slashing",
+      "toggle": {
+        "label": {
+          "en": "Stoneskin active"
+        },
+        "default": false
+      }
+    }
+  ]
+}

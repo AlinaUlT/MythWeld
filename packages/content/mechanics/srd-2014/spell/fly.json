@@ -1,0 +1,16 @@
+{
+  "effects": [
+    {
+      "id": "fly",
+      "target": "speed.fly.grant",
+      "op": "max",
+      "value": 60,
+      "toggle": {
+        "label": {
+          "en": "Fly active"
+        },
+        "default": false
+      }
+    }
+  ]
+}

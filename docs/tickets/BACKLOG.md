@@ -370,7 +370,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-35 | The 2024 species have mechanics | S | ✅ 2026-12-03 |
 | CONT-36 | The backgrounds have mechanics | S | ✅ 2026-12-04 |
 | CONT-37 | The feats have mechanics | S | ✅ 2026-12-03 |
-| CONT-38 | The spells that give features have mechanics | M | 🔲 |
+| CONT-38 | The spells that give features have mechanics | M | ✅ 2026-12-04 |
 | CONT-39 | The magic items with effects have mechanics | M | ✅ 2026-12-04 |
 | CONT-40 | The conditions have mechanics | S | ✅ 2026-12-03 |
 | CONT-41 | The device keeps the search index | S | ✅ 2026-12-03 |
@@ -464,20 +464,15 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-129 | A starting-equipment item keeps the note the SRD prints after it | S | 🔲 |
 | CONT-130 | The library names the class a prerequisite's level belongs to | S | 🔲 |
 | CONT-131 | A speed path holds a jump distance and an encumbered speed (Boots of Striding and Springing) | S | 🔲 |
+| CONT-132 | A weapon attack can use another stat and another damage die (Shillelagh) | M | 🔲 |
 | CONT-139 | The About screen links to Patreon and one-time tips | XS | 🔲 |
 | CONT-140 | The Sources e2e test waits for the switch's saved value before it leaves the page | XS | 🔲 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | 🔲 |
 
-- **CONT-38** — SPEC §6.8 item 3, ADR 021. Runs after CONT-123 and CONT-124: until the engine counts a
-  spell's effects, a mechanics file on a spell is data nothing reads. Writes the spells whose effects
-  change the sheet while they last (Mage Armor, Shield, Shield of Faith, Longstrider, Shillelagh,
-  Barkskin and the like), each with a switch. ENG-16: Shillelagh uses the casting stat for a club or
-  quarterstaff and a d8 (2024: a die that grows at levels 5, 11 and 17). Left out, measured: growth
-  and healing are written by the import already (CONT-07; CONT-65 reads them), and ENG-55's narrower
-  target is CONT-86.
 - **CONT-119** — found by CONT-39: Staff of Fire, Healing and Power regain "1d6 + 4" or "2d8 + 4"
   charges at dawn, a roll that a `recovery` amount (a formula) cannot write, and each spell costs
   1 to 6 charges. ENG-51's pick of the casting stat is already there (`abilityFrom`).
+- **CONT-132** — found by CONT-38: Shillelagh (both rulebooks) lets a club or quarterstaff attack with the casting stat instead of Strength and makes its damage die a d8 (2024: d10, d12 and 2d6 at levels 5, 11 and 17). The engine fixes a weapon's stat by its kind (`statOf`, `attacks.ts`) and takes the die from the item, and `attack.weapon.melee.bonus` would reach every melee weapon, so no effect says it. The row adds the targets for a stat swap and a die for named weapons, then writes the two Shillelagh files. Stays an ADR 021 spell: its switch is its cast.
 - **CONT-131** — found by CONT-120: the Boots of Striding and Springing also let the wearer jump three times as far (2014) or 30 feet for 10 feet of movement (2024), and their speed is not reduced by an encumbered load. No path computes a jump, and the app counts no carried weight against a speed. The row adds the paths the Boots, the Jump spell and Longstrider-like rules can write to.
 - **CONT-121** — found by CONT-39: the Weapon +N, Armor +N, Flame Tongue, Frost Brand and Vorpal
   Sword say "any sword" or "any armor", and SRD 5.2.1's Elven Chain, Dwarven Plate, Oathbow and

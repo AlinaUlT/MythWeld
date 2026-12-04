@@ -1,0 +1,16 @@
+{
+  "effects": [
+    {
+      "id": "sense",
+      "target": "senses.darkvision",
+      "op": "max",
+      "value": 150,
+      "toggle": {
+        "label": {
+          "en": "Darkvision active"
+        },
+        "default": false
+      }
+    }
+  ]
+}

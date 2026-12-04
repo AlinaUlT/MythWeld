@@ -6874,3 +6874,73 @@ ADR 005 item 4: the About screen thanks ITS Theme; only its colour values are us
 
 ---
 
+
+---
+
+### CONT-38 The spells that give features have mechanics
+
+**Hat:** Write the mechanics of the spells that change the sheet while they last
+**Depends on:** CONT-123, CONT-124
+**Size:** M
+**Screen:** No
+**SPEC:** §6.8 item 3; ADR 021
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/content/mechanics/srd-2014/spell/*.json` and `srd-2024/spell/*.json` — new, 11 files each. `packages/content/test/engine-cont-38.test.ts` — new. No code changes.
+
+#### 2. What is missing now
+
+No `spell` folder exists under `packages/content/mechanics/`: every imported spell carries `meta.manual: true` and no effect. CONT-123 and CONT-124 (ADR 021) made the engine count a spell's toggled effects and made a cast turn them on, so a mechanics file on a spell is now read.
+
+#### 3. What it should look like when done
+
+1. Each spell below has one effect per number it changes, each behind a switch whose default is off.
+2. Golden A (2014 hill dwarf cleric 1, DEX +0, speed 25, no gear: AC 10) and golden B (2024 human fighter 1, DEX +1, speed 30, no gear: AC 11) show, with the switch on: Mage Armor AC 13 / 14 (and chain mail's own AC when armor is worn); Shield AC 15 / 16; Shield of Faith 12 / 13; Barkskin 16 / 17, and plate armor's 18 / 19 when that is higher; Longstrider speed 35 / 40; Haste speed 50 / 60, AC 12 / 13 and advantage on DEX saves; Fly speed 60; Spider Climb a climb speed of 25 / 30; Stoneskin resistance to bludgeoning, piercing and slashing; Darkvision 60 (2014, a dwarf already has it) and 150 (2024); Pass without Trace Stealth +10.
+3. With the switch off, none of it changes.
+
+#### 4. How to do it
+
+One JSON file per spell and ruleset, `{ "effects": [...] }`, each effect with `toggle: { label, default: false }`. Mage Armor appends an `ac.formulas` candidate `13 + @abilities.dex.mod` when `!@armor.worn`; Barkskin appends the constant, 16 or 17 (the highest candidate counts, so it is a floor). Shield and Shield of Faith add to `ac.bonus`; Longstrider to `speed.walk.bonus`; Haste adds to `ac.bonus`, multiplies `speed.all.mul` by 2 and gives `roll.save.dex` advantage; Fly takes `speed.fly.grant` to at least 60; Spider Climb sets `speed.climb.match`; Stoneskin appends three damage types to `defenses.resist`; Darkvision takes `senses.darkvision` to at least 60 / 150; Pass without Trace adds 10 to `skills.stealth.bonus`.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. A cast of one of these spells shows "Active: <spell>" (CONT-124) and the numbers above.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-38.test.ts` — 11, on the real built entities: the build has no problem and the files are merged; every effect's switch defaults to off; each row of §3 for both goldens, on and off.
+- Control numbers: the SRD text of each spell (§8) and SPEC §6.7 goldens A and B; no value was copied from a run.
+
+#### 8. Checked against the source
+
+SRD 5.1 and 5.2.1 spell text, read from the pinned 5e-database files: Mage Armor (base AC 13 + DEX, ends if armor is donned), Shield (+5 AC), Shield of Faith (+2 AC), Barkskin (AC at least 16 in 2014, 17 in 2024), Longstrider (+10 feet), Haste (speed doubled, +2 AC, advantage on DEX saves), Fly (60 feet), Spider Climb (climb speed equal to walking), Stoneskin (resistance to bludgeoning, piercing, slashing), Darkvision (60 feet in 2014, 150 in 2024), Pass without Trace (+10 Stealth).
+
+#### 9. Not in this ticket
+
+- Shillelagh: the engine fixes a weapon's stat by its kind and takes the die from the item, so no effect writes a stat swap for a club or quarterstaff and a d8. CONT-132.
+- Aid, Warding Bond: Aid's bonus grows with the slot, which the engine does not know on a cast; Warding Bond depends on the distance to the caster and shares damage. Both stay words.
+- Rounds: Shield ends at the start of the next turn; the switch is turned off by hand (ADR 021 item 4).
+
+#### 10. Rake check
+
+- **Everything is data:** nothing is named in code; the files are data.
+- **Formulas never run code:** two formulas, `13 + @abilities.dex.mod` and a constant.
+- **Content and licensing:** the files carry numbers and labels, no SRD text.
+- **Manual overrides win:** no effect uses a phase that skips them.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 228 files, 2774 passed, 0 failed, 54.1 s, then speed 2 passed, 2.1 s. `pnpm e2e` not run: `apps/web` is untouched.
+
+**Differences from the row:** Shillelagh is not written: the row said the engine reads its stat swap and die, and it does not (CONT-132). Written beyond the row's list: Haste, Fly, Spider Climb, Stoneskin, Darkvision and Pass without Trace.
+
+**Found, not fixed:** Shillelagh (CONT-132). The 2014 Stoneskin resists only nonmagical damage; the resistance list holds a plain damage type, so it resists all of the three types. Barkskin is a base-AC candidate, so a shield's +2 still adds to it where the SRD's "AC can't be less than 16" would be read as a total.
+
+**Changelog:** one line.

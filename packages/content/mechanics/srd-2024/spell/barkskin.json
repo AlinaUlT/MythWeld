@@ -1,0 +1,16 @@
+{
+  "effects": [
+    {
+      "id": "armor-class",
+      "target": "ac.formulas",
+      "op": "append",
+      "value": "17",
+      "toggle": {
+        "label": {
+          "en": "Barkskin active"
+        },
+        "default": false
+      }
+    }
+  ]
+}

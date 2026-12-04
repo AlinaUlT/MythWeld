@@ -1,0 +1,40 @@
+{
+  "effects": [
+    {
+      "id": "ac",
+      "target": "ac.bonus",
+      "op": "add",
+      "value": 2,
+      "toggle": {
+        "label": {
+          "en": "Haste active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "speed",
+      "target": "speed.all.mul",
+      "op": "mul",
+      "value": 2,
+      "toggle": {
+        "label": {
+          "en": "Haste active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "dex-saves",
+      "target": "roll.save.dex",
+      "op": "advantage",
+      "value": true,
+      "toggle": {
+        "label": {
+          "en": "Haste active"
+        },
+        "default": false
+      }
+    }
+  ]
+}

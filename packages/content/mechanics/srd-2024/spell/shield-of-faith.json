@@ -1,0 +1,16 @@
+{
+  "effects": [
+    {
+      "id": "ac",
+      "target": "ac.bonus",
+      "op": "add",
+      "value": 2,
+      "toggle": {
+        "label": {
+          "en": "Shield of Faith active"
+        },
+        "default": false
+      }
+    }
+  ]
+}
