@@ -1366,3 +1366,26 @@ another in one chat; no prompt starts several chats.
 
 **Tests:** none; `pnpm lint && pnpm typecheck && pnpm test` stay green.
 **What came out of it:** Quality gate, 2026-12-03: `pnpm lint` 556 files, no fixes; `pnpm typecheck` clean; `pnpm test` 173 files, 2097 passed, 0 failed, 32.0 s (no code touched; e2e not run). Found, not fixed: nothing. No changelog line (nothing a person can see).
+
+---
+
+### OPS-37 Lint is green on main after the phase 3 rows · XS
+
+**Hat:** Lint is green on main after the phase 3 rows
+**Where:** `apps/web/test/phase3-frames.test.tsx` (the `cases` array), `apps/web/test/library-conditions.test.ts` (the `listed[0]` read)
+**Depends on:** Nothing
+**Screen:** No
+
+Measured on `main` at 47d404a: `pnpm lint` failed with two findings. Rows removed by different CONT chats
+left a multi-line `cases` array that the formatter wants on one line (format error), and
+`listed[0]!.entity` uses a non-null assertion (`lint/style/noNonNullAssertion`).
+
+**What it should look like when done:**
+1. `pnpm lint` reports no finding.
+2. `cases` in `phase3-frames.test.tsx` is one line, with the same single row.
+3. `library-conditions.test.ts` reads `listed[0]?.entity`, throws a clear error when it is missing, and
+   then checks the same values as before.
+4. No behaviour change and no expected value change.
+
+**Tests:** the two test files above, unchanged expectations; control numbers: the counts measured before the change (2522 tests, 140 e2e).
+**What came out of it:** Quality gate, 2026-12-04, on a clean `main`: `pnpm lint` 820 files, no findings; `pnpm typecheck` clean; `pnpm test` 205 files, 2522 passed, 0 failed, 43.0 s; `pnpm e2e` 140 passed, 0 failed, 2.0 min. Same counts as before the change. Found, not fixed: nothing. No changelog line (nothing a person can see).

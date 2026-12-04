@@ -22,7 +22,8 @@ describe('CONT-51 the Conditions topic', () => {
   it('lists Exhaustion with its six levels on the card, the type line and the box', () => {
     const listed = listedFor(def, packs);
     expect(listed.map(({ entity }) => entity.id)).toEqual(['srd-2024:condition/exhaustion']);
-    const entity = listed[0]!.entity;
+    const entity = listed[0]?.entity;
+    if (!entity) throw new Error('the Conditions topic listed no entity');
     expect(def.secondLine?.(entity)).toEqual({ key: 'levels.count', values: { count: 6 } });
     expect(def.typeLine?.(entity)).toEqual({ key: 'typeLine.levels', values: { count: 6 } });
     const rows = def.properties?.(entity, []) ?? [];

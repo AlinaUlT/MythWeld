@@ -33,9 +33,7 @@ function frame(markup: string) {
 }
 
 describe('CONT-03 the phase 3 pages', () => {
-  const cases = [
-    ['Bookmarks', '/bookmarks', paths.bookmarks, BookmarksPage, '/player'],
-  ] as const;
+  const cases = [['Bookmarks', '/bookmarks', paths.bookmarks, BookmarksPage, '/player']] as const;
 
   it.each(cases)(
     '%s opens with its title, a back arrow and nothing else',
