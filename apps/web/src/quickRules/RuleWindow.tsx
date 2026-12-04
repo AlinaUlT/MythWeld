@@ -1,10 +1,12 @@
 // CONT-54: a rule opens in a floating window over its topic's (ADR 013 item 18, board
 // `QuickRule`): its name and close; a small box with its topic, a link back, and its source; a
 // one-line summary; the full text. The screen behind, the topic's window included, is dimmed.
-// CONT-55: the bookmark button sits before Close. Its text: the `rulesRule` namespace.
+// CONT-55: the bookmark button sits before Close. CONT-42: a word in its text whose entry or rule
+// exists is a link. Its text: the `rulesRule` namespace.
 import { useTranslation } from 'react-i18next';
 import { descriptionOf } from '../content/descriptions';
 import type { InstalledPack } from '../content/packs';
+import { LinkedText } from '../library/LinkedText';
 import { BookmarkButton } from '../shared/BookmarkButton';
 import { Part } from '../theme/Part';
 import { type RuleItem, RulesWindow, SourceBadge } from './TopicWindow';
@@ -48,7 +50,12 @@ export function RuleWindow({ rule, topicName, packs, onClose, onBack }: RuleWind
       {text === undefined ? (
         <p className="text-14 text-muted">{t('noText')}</p>
       ) : (
-        <p className="text-16 leading-26 whitespace-pre-line">{text}</p>
+        <LinkedText
+          text={text}
+          ownId={rule.id}
+          {...(packs !== undefined && { packs })}
+          className="text-16 leading-26 whitespace-pre-line"
+        />
       )}
     </RulesWindow>
   );

@@ -5,5 +5,7 @@
   "notFoundTitle": "Not found",
   "notFound": "This entry is not in the library.",
   "rollDice": "Roll {{formula}}",
+  "openEntry": "Open {{name}}",
+  "openRule": "Open the rule {{name}}",
   "rollFailed": "That is not a roll the app can make."
 }

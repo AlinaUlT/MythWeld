@@ -5933,3 +5933,88 @@ ADR 013 items 6 and 17 (the button's place and the section) and ADR 014 item 13 
 **Decisions (ADR 002):** the creature types are listed in the alphabet and the sizes smallest first, a key a pack adds comes after them (the way magic items treat rarities); the sorts put the highest value first; the box shows the armor class values of all the monster's ways, joined; the box leaves out the six scores, saves, senses and the abilities (the stat block's screen).
 **Found, not fixed:** nothing new. CONT-116 (gear and spellcasting fields) still stands.
 **Changelog:** one line.
+
+---
+
+### CONT-42 Entry text links a word to its entry or rule
+
+**Hat:** A word of a text whose entry or rule exists is a link that opens it in a floating window
+**Depends on:** CONT-19 (the entry window), CONT-54 (the rule window)
+**Size:** M
+**Screen:** No new screen: the text inside the entry window (`V3-Entry`), the rule window (`QuickRule`) and the sheet's description
+**SPEC:** §4.2 (the link mark `{@…}`); ADR 013 item 18
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/library/term-links.ts` — new, pure. It builds the index of terms from the packs and cuts a text into plain pieces and links.
+`apps/web/src/library/LinkedText.tsx` — new: one paragraph with its links (and its dice), and the window a link opens.
+`windows/EntryWindow.tsx`, `quickRules/RuleWindow.tsx`, `shared/Description.tsx` — change: their text goes through `LinkedText`.
+`locales/en/libEntry.json` — two keys.
+
+#### 2. What is missing now
+
+Measured on `6f0c3a4`: the three places that show a text draw it as a plain `<p>`. No word opens anything, and `splitDice` is the only piece of the text the entry window makes tappable. The SPEC's `{@…}` mark is read nowhere (`grep -rn "{@" apps packages --include=*.ts*` finds one line in an importer comment, none in a reader).
+
+#### 3. What it should look like when done
+
+1. In a text, a word that is the name of a rule or of a condition is a link in any case ("concentration" opens the Concentration rule).
+2. A word that is the name of any other entry the library lists, or an alias of one, is a link only as it is written ("Fireball"); a lower-case "light" stays plain.
+3. A word is a whole word: "prone" inside "sprone" is not a link.
+4. A name in the other language matches too.
+5. A word with no target stays plain. The pieces joined give the text back.
+6. Only the first match of a target in one paragraph is a link.
+7. An entry never links to itself, nor to its copy in the other edition. A name both editions have opens the copy of the text's own ruleset.
+8. `{@kind id|label}` is a link when the id exists and its label as plain text when it does not; `{@roll …}` and `{@dc …}` are plain text.
+9. A link opens its entry in the entry window, or its rule in the rule window, over the screen; a link in that window opens another over it. Escape closes the top one only. Focus returns to the link.
+10. Dice stay tappable in the entry window and stay plain in the rule window.
+
+#### 4. How to do it
+
+`buildTermIndex` reads the names and aliases of every entity a library topic includes, then every rule, into a map from the lower-cased term to its targets, and one pattern of all terms, longest first. `splitLinks` runs the pattern over the text, drops matches inside a longer word, checks the case for entries, picks a target (not itself, own ruleset first) and keeps each target once. `LinkedText` draws the pieces, cuts the plain ones for dice, and holds the open target in state; the window is drawn in a portal in a `z-30` wrapper, so it is over every other window.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The text of an entry, a rule or a sheet description, with the linked words in bold with a dotted underline. A tap opens the window. Keys of `libEntry`: `openEntry` ("Open {{name}}"), `openRule` ("Open the rule {{name}}").
+The built-in packs carry no text and no rules yet (CONT-61), so no link shows in the running app until they do; no screenshot is possible.
+
+#### 7. Tests
+
+- `apps/web/test/cont-42-term-links.test.tsx` — 13: rule in any case; condition in any case and in the other language; entry only as written, alias, plain words; whole words; first match once; no self link, own ruleset first; the `{@…}` mark; no packs; the markup of a link and of dice; the rule window with its topic; the entry window.
+- Control numbers: invented entities in the built-in pack's frame; no rules text.
+
+#### 8. Checked against the source
+
+ADR 013 item 18 and SPEC §4.2. No rules fact is used.
+
+#### 9. Not in this ticket
+
+- The text of the SRDs and the rules in the built-in packs: CONT-61.
+- A subclass's own window and a species' lineages as links: they open through the same index once they are listed by a topic.
+- Plurals and other word forms ("conditions", "spells") are not matched.
+
+#### 10. Rake check
+
+- **No look in a component, no visible literal:** parts and token classes; the two labels are i18n keys; lint passes.
+- **Missing is not broken:** a target missing from the packs opens the entry window's "not in the library" line; a `{@…}` mark with an unknown id is its label.
+- **Everything is data:** the terms come from the packs and the topics' own `includes`, no name is written in code.
+- **Ids are stable:** nothing is renamed.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 901 files, no fixes; `pnpm typecheck` clean; `pnpm test` 217 files, 2672 passed, 0 failed, 57.1 s; `pnpm e2e` 147 passed, 0 failed, 2.2 min (all after the last rebase).
+
+**Decisions (ADR 002):** case rule (item 2 above) because the SRD text has no marks and a lower-case "light" is the word; first match once, so a paragraph is not a field of links; the same entry in the other edition counts as itself (the id after the pack's name, CONT-58). The sheet's description links too, with no own id (it holds the description only).
+
+**Differences from the row:** the `{@…}` reader is a small parser in the same file, not a react-markdown plugin: the texts are plain strings and the app draws no Markdown.
+
+**Not run:** the tap that opens a window has no browser test: the built-in packs have no text yet, and the app has no DOM test library. The windows are rendered by the unit tests; the tap is one `setState`.
+
+**Found, not fixed:** nothing new.
+
+**Changelog:** nothing yet: no built-in text has a link until CONT-61.

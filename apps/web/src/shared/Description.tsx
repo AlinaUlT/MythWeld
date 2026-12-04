@@ -1,7 +1,8 @@
 // SHEET-31: every entry on the sheet opens and closes its description in place (ADR 011): its row
 // is one button with the turning chevron; open, it shows the summary and "See full description",
 // which opens the exact text of the entry's source with that source named, or says the source has
-// none. The cast panel draws `DescriptionBody` alone, above "Cast" (ADR 011 item 2).
+// none. CONT-42: a word in the text whose entry or rule exists is a link. The cast panel draws
+// `DescriptionBody` alone, above "Cast" (ADR 011 item 2).
 import type { TFunction } from 'i18next';
 import { type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +13,7 @@ import {
   type EntryDescription,
 } from '../content/descriptions';
 import type { InstalledPack } from '../content/packs';
+import { LinkedText } from '../library/LinkedText';
 import { Chevron } from './Chevron';
 
 type DescriptionT = TFunction<'description'>;
@@ -34,7 +36,7 @@ function FullText({ description, t }: { description: EntryDescription; t: Descri
       {text === undefined ? (
         <p className="text-14 text-muted">{t('noText')}</p>
       ) : (
-        <p className="whitespace-pre-line text-15">{text}</p>
+        <LinkedText text={text} className="whitespace-pre-line text-15" />
       )}
       <p className="text-12 text-muted">{sourceLine(source, t)}</p>
       {source.kind === 'pack' && source.attribution !== undefined && (
@@ -58,7 +60,7 @@ export function DescriptionBody({
   return (
     <div className="flex flex-col">
       {description.summary !== undefined && (
-        <p className="whitespace-pre-line px-4 pb-3 text-15">{description.summary}</p>
+        <LinkedText text={description.summary} className="whitespace-pre-line px-4 pb-3 text-15" />
       )}
       <button
         type="button"

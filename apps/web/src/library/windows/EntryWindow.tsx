@@ -4,18 +4,20 @@
 // both); the full text, where each die ("1d10") is tappable and rolls (SHEET-39's dialog, for no
 // character); "See full description" with the text's source named (ADR 011). There is no "Damage
 // dice" list: the text already says how an entry grows. The list under the window is not touched, so
-// closing it returns to the same place. CONT-55: the bookmark button sits next to Share; the homebrew copy and edit
+// closing it returns to the same place. CONT-55: the bookmark button sits next to Share. CONT-42: a
+// word whose entry or rule exists is a link (`LinkedText`). The homebrew copy and edit
 // in "⋯" are phase 5. CONT-45: a topic may add a part of its own under the text (`extra`). Its text: the `libEntry` namespace.
 import { Share2, X } from 'lucide-react';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { descriptionOf, type EntryDescription } from '../../content/descriptions';
+import type { AppEntity } from '../../content/packs';
 import { BookmarkButton } from '../../shared/BookmarkButton';
 import { Chevron } from '../../shared/Chevron';
 import { sourceLine } from '../../shared/Description';
 import { useEscapeClose } from '../../shared/escape';
 import { Part } from '../../theme/Part';
-import { splitDice } from '../dice-text';
+import { LinkedText } from '../LinkedText';
 import { type Listed, nameOf } from '../list';
 import { SourceBadge } from '../SourceBadge';
 import type { TopicDef, TopicText } from '../topic';
@@ -27,46 +29,30 @@ function otherName(name: Readonly<Partial<Record<string, string>>>, language: st
   return Object.entries(name).find(([key, value]) => key !== shown && value !== undefined)?.[1];
 }
 
-/** One paragraph with its dice as buttons. */
-function Paragraph({ text, onRoll }: { text: string; onRoll: (formula: string) => void }) {
-  const { t } = useTranslation('libEntry');
-  return (
-    <p className="text-16 leading-relaxed">
-      {splitDice(text).map((piece, at) =>
-        piece.kind === 'text' ? (
-          // The pieces are cut from one string and never reorder, so a piece's place is its key.
-          // biome-ignore lint/suspicious/noArrayIndexKey: the pieces never change order.
-          <span key={at}>{piece.text}</span>
-        ) : (
-          <Part
-            as="button"
-            type="button"
-            // biome-ignore lint/suspicious/noArrayIndexKey: the pieces never change order.
-            key={at}
-            name="chip"
-            aria-label={t('rollDice', { formula: piece.formula })}
-            data-dice={piece.formula}
-            onClick={() => onRoll(piece.formula)}
-            className="mx-0.5 bg-soft px-1.5 font-bold underline decoration-dashed underline-offset-4"
-          >
-            {piece.text}
-          </Part>
-        ),
-      )}
-    </p>
-  );
-}
-
 /** The entry's text: a paragraph for each line, each die tappable. */
-function Text({ text, onRoll }: { text: string; onRoll: (formula: string) => void }) {
+function Text({
+  text,
+  onRoll,
+  entity,
+}: {
+  text: string;
+  onRoll: (formula: string) => void;
+  entity?: AppEntity;
+}) {
   return (
     <div className="flex flex-col gap-3">
       {text
         .split('\n')
         .filter((line) => line.trim() !== '')
         .map((line, at) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: the lines never change order.
-          <Paragraph key={at} text={line} onRoll={onRoll} />
+          <LinkedText
+            // biome-ignore lint/suspicious/noArrayIndexKey: the lines never change order.
+            key={at}
+            text={line}
+            onRoll={onRoll}
+            {...(entity !== undefined && { ownId: entity.id, ruleset: entity.ruleset })}
+            className="text-16 leading-relaxed"
+          />
         ))}
     </div>
   );
@@ -76,9 +62,11 @@ function Text({ text, onRoll }: { text: string; onRoll: (formula: string) => voi
 function Body({
   description,
   onRoll,
+  entity,
 }: {
   description: EntryDescription;
   onRoll: (formula: string) => void;
+  entity?: AppEntity;
 }) {
   const { t } = useTranslation('description');
   const [full, setFull] = useState(true);
@@ -86,8 +74,12 @@ function Body({
   const { summary, text, source } = description;
   return (
     <div className="flex flex-col gap-3">
-      {summary !== undefined && text !== undefined && <Text text={summary} onRoll={onRoll} />}
-      {text === undefined && summary !== undefined && <Text text={summary} onRoll={onRoll} />}
+      {summary !== undefined && text !== undefined && (
+        <Text text={summary} onRoll={onRoll} {...(entity !== undefined && { entity })} />
+      )}
+      {text === undefined && summary !== undefined && (
+        <Text text={summary} onRoll={onRoll} {...(entity !== undefined && { entity })} />
+      )}
       {text === undefined && summary === undefined && (
         <p className="text-14 text-muted">{t('noText')}</p>
       )}
@@ -102,7 +94,9 @@ function Body({
         <Chevron open={full} />
       </button>
       <div id={id} className="flex flex-col gap-3">
-        {full && text !== undefined && <Text text={text} onRoll={onRoll} />}
+        {full && text !== undefined && (
+          <Text text={text} onRoll={onRoll} {...(entity !== undefined && { entity })} />
+        )}
         {full && (
           <>
             <p className="text-12 text-muted">{sourceLine(source, t)}</p>
@@ -232,7 +226,13 @@ export function EntryWindow({ entry, def, say, onClose }: EntryWindowProps) {
             </Part>
           )}
 
-          {description !== undefined && <Body description={description} onRoll={setRolling} />}
+          {description !== undefined && (
+            <Body
+              description={description}
+              onRoll={setRolling}
+              {...(entry !== undefined && { entity: entry.entity })}
+            />
+          )}
           {entry !== undefined && def.extra !== undefined && <def.extra entry={entry} />}
         </div>
       </Part>

@@ -374,7 +374,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-39 | The magic items with effects have mechanics | M | ✅ 2026-12-04 |
 | CONT-40 | The conditions have mechanics | S | ✅ 2026-12-03 |
 | CONT-41 | The device keeps the search index | S | ✅ 2026-12-03 |
-| CONT-42 | Entry text links a word to its entry or rule | M | 🔲 |
+| CONT-42 | Entry text links a word to its entry or rule | M | ✅ 2026-12-04 |
 | CONT-43 | The Spells topic lists its spells by level with filters | M | ✅ 2026-12-03 |
 | CONT-44 | A spell's window lists who can cast it in each ruleset | S | ✅ 2026-12-04 |
 | CONT-45 | The Classes topic opens a class with its level table | M | ✅ 2026-12-03 |
@@ -489,9 +489,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-122** — found by CONT-39: SRD 5.2.1 has the Belt of Giant Strength, the Ioun Stone and the
   Dragon Scale Mail as one entity each, with the kinds in a table; SRD 5.1 has ten Dragon Scale Mail
   entities (+1 AC, a resistance by color) and the Potions and Horns that need the same split.
-- **CONT-42** — ADR 013 item 18: a word whose entry or rule exists is a link ("concentration" in a
-  spell opens the Concentration rule); a word with no target stays plain; the link plugin of SPEC
-  §4.2 reads `{@…}`.
 - **CONT-116** — found by CONT-20: SRD 5.2.1 gives 55 monsters a `gear` list ("Light Crossbow, Shortsword, Studded Leather Armor") and SRD 5.1 gives 36 abilities and SRD 5.2.1 gives 90 a `spellcasting` block with a spell list; the `monster` schema (CONT-06) has no field for either, so the import keeps them in the words only. The row adds the two fields to the schema (a stored-shape change: a migration step) and fills them.
 - **CONT-125** — found by CONT-44: SRD 5.1's source gives 185 of 319 spells a `subclasses` list (`lore`, `land`, `life`, `devotion`, `fiend`) that CONT-07 drops, and the `spell` schema has no field for it; SRD 5.2.1's source has none. Add the field (a stored-shape change: a migration step), fill it, and list the subclasses in `library/windows/SpellCasters.tsx` (ADR 013 item 4).
 - **CONT-126** — found by CONT-58: "prefer 2014" or "prefer 2024" (`settings.preferEdition`) is read only by the library page's lists, through `library/list.ts` `preferred()`. The app-wide search (CONT-17) still lists both copies of an entry both editions have. The row makes search read the same setting and the same function.
