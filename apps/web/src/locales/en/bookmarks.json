@@ -1,3 +1,12 @@
 {
-  "title": "Bookmarks"
+  "title": "Bookmarks",
+  "count_one": "{{count}} bookmark",
+  "count_other": "{{count}} bookmarks",
+  "empty": "Nothing bookmarked yet. Tap the bookmark in an entry or a rule to keep it here.",
+  "failed": "The bookmarks could not be read.",
+  "list": "Bookmarks",
+  "rule": "Quick rules",
+  "missing": "Missing: {{id}}",
+  "remove": "Remove bookmark {{name}}",
+  "removeFailed": "The bookmark could not be removed."
 }

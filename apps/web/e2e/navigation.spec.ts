@@ -184,7 +184,8 @@ test('CONT-03 each phase 3 tile opens its page, and the back arrow returns to th
     [en.player.library.title, 'library/spells', en.library.topics.spells, false],
     // CONT-53: Quick rules is filled.
     [en.player.quickRules.title, 'quick-rules', en.quickRules.title, false],
-    [en.player.bookmarks.title, 'bookmarks', en.bookmarks.title, true],
+    // CONT-56: Bookmarks is filled.
+    [en.player.bookmarks.title, 'bookmarks', en.bookmarks.title, false],
   ] as const) {
     await page.goto('player');
     await page.getByRole('link', { name }).tap();

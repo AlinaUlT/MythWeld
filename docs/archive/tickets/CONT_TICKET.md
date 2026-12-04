@@ -6018,3 +6018,80 @@ ADR 013 item 18 and SPEC §4.2. No rules fact is used.
 **Found, not fixed:** nothing new.
 
 **Changelog:** nothing yet: no built-in text has a link until CONT-61.
+
+---
+
+### CONT-56 The Bookmarks page lists the person's bookmarks
+
+**Hat:** The Bookmarks page lists, opens and removes the bookmarks
+**Depends on:** CONT-03 (the frame), CONT-55 (the rows)
+**Size:** S
+**Screen:** Yes — no `Bookmarks` board exists (BRIEF Part 5 lists it as "written in an ADR, not drawn yet"); the cards follow the Quick rules cards (CONT-53) and the library cards (CONT-18).
+**SPEC:** §7.3; ADR 013 item 17, ADR 014 item 13
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/pages/BookmarksPage.tsx` — changes (CONT-03 left the frame). `apps/web/src/bookmarks/items.ts` and `href.ts` — new: a stored row read against the packs, pure. `apps/web/src/db/bookmarks.ts` — gains `listBookmarks`. `apps/web/src/locales/en/bookmarks.json` — the texts. `apps/web/e2e/navigation.spec.ts` — the Bookmarks tile is no longer an empty page (one line, as CONT-57 did for Sources).
+
+#### 2. What is missing now
+
+Measured on `b23355f`: the page is the title and the back arrow, nothing else; `bookmarks.json` holds `title`. A bookmark made by CONT-55's button cannot be seen anywhere but in its own window.
+
+#### 3. What it should look like when done
+
+1. The page lists every row of the `bookmarks` table, newest first; rows made in the same instant go in id order.
+2. A card shows the name, the source badge and a second line: the library topic of an entry ("Spells"), or "Quick rules · <topic name>" for a rule.
+3. A tap on a card opens the entry over its topic's list (`/library/<topic>?entry=<id>`), or the rule on the Quick rules page (`/quick-rules?topic=<key>&rule=<id>`).
+4. Each card has a 44 × 44 × button that removes the row at once; the list watches the table, so a change made elsewhere shows without a reload.
+5. No rows: "Nothing bookmarked yet. Tap the bookmark in an entry or a rule to keep it here."
+6. A row whose id no installed pack holds, or whose kind does not fit the entity, shows "Missing: <id>" with no link and the same × button.
+7. A failed read says "The bookmarks could not be read."; a failed removal says "The bookmark could not be removed." and the row stays.
+
+#### 4. How to do it
+
+`itemOf(row, packs)` finds the entity in the packs, then: kind `rule` needs a `rule` entity (its `topic` is the Quick rules topic); kind `entry` takes the first topic of the library's picker order whose `topicDef(topic).includes(entity)`. The page subscribes with `liveQuery`, as the Characters page does.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The page at 360×800 (`bookmarks-dark.png`, `bookmarks-light.png` with Bless bookmarked, `bookmarks-empty.png`), sent in the chat. Keys of `bookmarks`: `title`, `count` (one/other), `empty`, `failed`, `list`, `rule` "Quick rules", `missing`, `remove` "Remove bookmark {{name}}", `removeFailed`.
+
+#### 7. Tests
+
+- `apps/web/test/cont-56-bookmarks.test.tsx` — 8: newest first with the id tie-break; an empty table; an entry found with its source, topic and address; a rule found with its Quick rules address; an unknown id and rows of the wrong kind kept as missing; the given order kept; the first topic that lists an entry; the frame before the rows are read.
+- `apps/web/e2e/bookmarks.spec.ts` — 1, Chromium 360×800: the empty page; a bookmark made in the Bless window is listed with its name, edition and topic; the × is at least 44 × 44; no sideways scroll; the card opens the window; × empties the list and a reload keeps it empty.
+- `apps/web/e2e/navigation.spec.ts` — the Bookmarks tile no longer expects an empty page.
+- Control values: the mini-pack's Bless (`srd-2014:spell/bless`, SHEET-08); the rule and its topic in the unit test are invented.
+
+#### 8. Checked against the source
+
+ADR 013 item 17 (the section, "stay on the device") and ADR 014 item 13 (a table outside any character). No rules fact is used.
+
+#### 9. Not in this ticket
+
+- A Bookmarks board and its design check: BRIEF Part 5 says none is drawn; the cards follow the existing lists.
+- The Quick rules page does not mount its topic and rule windows yet (CONT-54's windows have no page), so a rule's card lands on that page with the address ready.
+
+#### 10. Rake check
+
+- **A person's saved data:** rows are read and deleted on the device only; nothing uploads.
+- **No look in a component, no visible literal:** `card` and `icon-button` parts and token classes; every text is an i18n key.
+- **Missing is not broken:** a missing id is a card, not an error.
+- **Ids are stable:** a row follows its entity's id.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 905 files, no fixes; `pnpm typecheck` clean; `pnpm test` 218 files, 2680 passed, 0 failed, 57.7 s; `pnpm e2e` 148 passed, 0 failed, 2.4 min (all after the last rebase). Screenshots (360×800) were sent in the chat; they are not committed.
+
+**Decisions (ADR 002):** a row of the wrong kind for its id is treated as missing rather than guessed at; the library topic of an entry is the first in the picker's order that lists it; a bookmark made on a 2014 entry is listed whatever "prefer 2014/2024" says, since the person chose it.
+
+**Differences from the row:** none.
+
+**Found, not fixed:** `QuickRulesPage` does not draw `TopicWindow` or `RuleWindow`, so a rule's bookmark card, like the search cards, opens the page without a window. It is for the row that mounts them; written as CONT-127.
+
+**Changelog:** one line.
