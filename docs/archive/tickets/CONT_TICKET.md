@@ -5756,3 +5756,81 @@ ADR 005 item 3.5 and SPEC §7.3. No rules fact is used.
 **Found, not fixed:** the app-wide search and Quick rules still show both copies. New row CONT-126.
 
 **Changelog:** one line.
+
+---
+
+### CONT-21 The import's entry counts match the sources
+
+**Hat:** Count each type in each edition against the pinned source
+**Depends on:** CONT-20 (the last importer)
+**Size:** S
+**Screen:** No
+**SPEC:** §12 stage 3 gate ("all entities pass the schema, the number of entries matches the source")
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/test/import-counts.test.ts` — new. Nothing else changes.
+
+#### 2. What is missing now
+
+Each importer's own test checks its own type. Nothing adds the types up against the fetched files, so a whole source file dropped from an importer, or an entity type added without a source, passes every test. Measured at `e6edf9a`: SRD 5.1 imports 2056 entities in 24 types, SRD 5.2.1 imports 1977 in 26 types, 0 problems each.
+
+#### 3. What it should look like when done
+
+1. For each ruleset, the count of every entity type equals a number computed from the fetched source files, and no type is imported that the test does not list.
+2. The entity total equals the sum of those counts.
+3. Every entry of every one-to-one source file has an entity under its id.
+4. All ids are distinct.
+5. The entities open as a pack with nothing refused, no warning, and none lost.
+
+#### 4. How to do it
+
+One test file. A table says which source file makes each one-to-one type. The rest are rules taken from the importers' headers: features are `Features` + `Traits` + background features; items are `Equipment` + `Magic-Items` + `Poisons`; rules are every `Rules` entry that is not a chapter + `Alignments`; tool kinds are the distinct references of the tool groups of `Proficiencies`. Types with no source file are constants measured from the source (§8). The importers are not changed.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen.
+
+#### 7. Tests
+
+- `packages/content/test/import-counts.test.ts` — 10 tests, 5 per ruleset.
+- Control numbers: computed from the fetched files inside the test; the constants are in §8. A wrong constant (`areaShape` 5 to 4) was tried and fails 2 tests per edition; it was put back.
+
+#### 8. Checked against the source
+
+Measured from `5e-database` at `e6edf9a`:
+- Size: 6 distinct sizes in both editions' monsters. Creature types: the monsters' `type` has 15 (2014) and 16 (2024) distinct strings, because of swarm and sub-kind spellings; the importer's 14 types are the SRD's list. The constant is the importer's table, so this one is a guard against a type being added or removed, not a proof against the source.
+- Item rarity: 7 in 5.1 (6 names + `Varies`); 5.2.1's `rarity` text has 13 spellings of the same 6 rarities and "Rarity Varies". Constant 7.
+- Area shapes: 5 distinct `area_of_effect.type` in 5.1. 5.2.1 has none; its texts name the same 5 and the Emanation: 6.
+- Feat categories: 4 distinct `type` in 5.2.1's `Feats`; 5.1 has none.
+- Rule topics: 15 of ADR 013 item 18 plus 2 (5.1) or 1 (5.2.1) extra, as `rules.ts` states.
+- `Rules`: 0 chapters in 5.1 and 2 in 5.2.1; `Backgrounds`: 1 entry with a `feature` in 5.1, none in 5.2.1.
+
+#### 9. Not in this ticket
+
+- Counts inside an entity (levels of a class, entries of a spell list): each importer's own test.
+- Rules chapters not in 5e-database: CONT-73 derives them; here they are counted as the fetch left them.
+
+#### 10. Rake check
+
+- **No rules text without an open license:** the test asserts ids and numbers only.
+- **Measure, never estimate:** counts are computed from the files; constants are in §8.
+- **Everything is data / engine purity:** a test only; no code changes.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 893 files, no fixes; `pnpm typecheck` clean; `pnpm test` 214 files, 2642 passed, 0 failed, 63.2 s (plus 1 file, 2 passed, in the second project). `apps/web` is untouched, so no e2e.
+
+**Measured counts**, SRD 5.1 / SRD 5.2.1: spell 319 / 339, class 12 / 12, subclass 12 / 12, feature 446 / 299, species 9 / 9, lineage 4 / 24, background 1 / 4, feat 1 / 17, item 599 / 458, monster 334 / 341, rule 146 / 275, ruleTopic 17 / 16; total 2056 / 1977.
+
+**Differences from the row:** none. The first run passed at once, so the test was checked by breaking a constant (§7), and the pack check was fixed once, because its first form read a field that does not exist and checked nothing.
+
+**Found, not fixed:** the fixed-list types (creature types, rarities, sizes) have no file to count against, so the test cannot catch a missing one. Nothing else.
+
+**Changelog:** nothing a person can see.

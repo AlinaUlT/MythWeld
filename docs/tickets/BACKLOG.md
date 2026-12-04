@@ -353,7 +353,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-18 | The library page lists one topic under a search field | M | ✅ 2026-12-03 |
 | CONT-19 | An entry opens in a floating window over its list | M | ✅ 2026-12-03 |
 | CONT-20 | Monsters are imported from both SRDs | M | ✅ 2026-12-04 |
-| CONT-21 | The import's entry counts match the sources | S | 🔲 |
+| CONT-21 | The import's entry counts match the sources | S | ✅ 2026-12-04 |
 | CONT-22 | The Barbarian's levels 1 to 5 have mechanics in both SRDs | S | ✅ 2026-12-03 |
 | CONT-23 | The Bard's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
 | CONT-24 | The Cleric's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
@@ -460,8 +460,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-125 | A spell keeps the subclasses that have it | S | 🔲 |
 | CONT-126 | Search leaves out the copy of an entry that the preferred edition does not have | S | 🔲 |
 
-- **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
-  gate) and runs every entity through the pack schema.
 - **CONT-38** — SPEC §6.8 item 3, ADR 021. Runs after CONT-123 and CONT-124: until the engine counts a
   spell's effects, a mechanics file on a spell is data nothing reads. Writes the spells whose effects
   change the sheet while they last (Mage Armor, Shield, Shield of Faith, Longstrider, Shillelagh,
