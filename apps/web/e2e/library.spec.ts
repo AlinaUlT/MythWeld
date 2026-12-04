@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { APP_BASE_PATH } from '../src/config/app';
+import { DB_NAME } from '../src/db/db';
 import { en } from '../src/i18n/namespaces';
 
 // CONT-18: the library page, in Chromium at 360×800, over the built-in mini-packs (SHEET-08): SRD 5.1
@@ -11,6 +12,28 @@ const main = (page: Page) => page.getByRole('main');
 const entries = (page: Page) => main(page).locator('[data-entry]');
 const search = (page: Page, topic: string) =>
   page.getByRole('searchbox', { name: lib.search.replace('{{topic}}', topic) });
+/** CONT-140: the `inUse` field of a pack's row in IndexedDB, read without Dexie (`undefined`: no row or no field). */
+const storedInUse = (page: Page, packId: string) =>
+  page.evaluate(
+    ([name, id]) =>
+      new Promise<boolean | undefined>((resolve, reject) => {
+        const open = indexedDB.open(name as string);
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const get = db
+            .transaction('packs')
+            .objectStore('packs')
+            .get(id as string);
+          get.onerror = () => reject(get.error);
+          get.onsuccess = () => {
+            resolve((get.result as { inUse?: boolean } | undefined)?.inUse);
+            db.close();
+          };
+        };
+      }),
+    [DB_NAME, packId],
+  );
 const noOverflow = async (page: Page) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 
@@ -126,7 +149,12 @@ test('CONT-18 Sources turns a book off; CONT-115 it is the Sources page switch',
   await expect(entries(page)).toHaveCount(3);
   await page.goto('sources');
   await expect(page.getByRole('switch').nth(1)).toHaveAttribute('aria-checked', 'false');
+  // The page shows the switch at once and stores it a moment later: leaving before the row holds the
+  // new value would drop the save (CONT-140). Wait for the stored value, then leave.
+  const packId = await page.locator('li[data-pack]').nth(1).getAttribute('data-pack');
+  expect(packId).not.toBeNull();
   await page.getByRole('switch').nth(1).click();
+  await expect.poll(() => storedInUse(page, packId as string)).toBe(true);
   await page.goto('library/classes');
   await expect(entries(page)).toHaveCount(6);
 });
@@ -135,8 +163,11 @@ test('CONT-115 a book switched off on the Sources page leaves the library list a
   page,
 }) => {
   await page.goto('sources');
+  const firstId = await page.locator('li[data-pack]').first().getAttribute('data-pack');
+  expect(firstId).not.toBeNull();
   await page.getByRole('switch').first().click();
   await expect(page.getByRole('switch').first()).toHaveAttribute('aria-checked', 'false');
+  await expect.poll(() => storedInUse(page, firstId as string)).toBe(false);
   await page.goto('library/classes');
   await expect(entries(page)).toHaveCount(3);
   await search(page, lib.topics.classes).fill('cleric');
@@ -145,6 +176,7 @@ test('CONT-115 a book switched off on the Sources page leaves the library list a
   await expect(entries(page)).toHaveCount(1);
   await page.goto('sources');
   await page.getByRole('switch').first().click();
+  await expect.poll(() => storedInUse(page, firstId as string)).toBe(true);
   await page.goto('library/classes');
   await expect(entries(page)).toHaveCount(6);
 });

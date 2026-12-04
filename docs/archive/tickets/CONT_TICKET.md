@@ -7776,3 +7776,17 @@ SRD 5.1 Stonecunning and Artificer's Lore, as CONT-109 §8. `[ПРОВЕРИТЬ
 **Found, not fixed:** the web app's built-in packs are the hand-written golden packs (`packages/content/src/packs`), with no `mechanics/` merge, so Stonecunning is not an effect in the running app. CONT-61 (the built-in packs are the full SRDs) already owns it, so no new row.
 
 **Changelog:** one line.
+
+### CONT-140 The Sources e2e test waits for the switch's saved value before it leaves the page · XS
+
+**Hat:** The Sources e2e tests wait for the stored switch value before they leave the Sources page
+**Where:** `apps/web/e2e/library.spec.ts`
+**Depends on:** CONT-115
+**Screen:** No
+
+**What it should look like when done:**
+1. After each click on a Sources page switch, the test waits until the pack's row in the `packs` store holds the new `inUse` value, and only then opens the library.
+2. The app is unchanged.
+
+**Tests:** `apps/web/e2e/library.spec.ts`, the test "CONT-18 Sources turns a book off; CONT-115 it is the Sources page switch" and its neighbour "CONT-115 a book switched off on the Sources page leaves the library list and its search"; a helper `storedInUse` reads the row with raw IndexedDB. Control values are the switch's own states (`true` after the second click of the first test, `false` then `true` in the second).
+**What came out of it:** Cause, read in `apps/web/src/pages/SourcesPage.tsx`: `change` sets the page state at once (so `aria-checked` flips) and calls `savePackInUse` without waiting. Waiting for `aria-checked` proves nothing about the store, and a `goto` right after the click can drop the IndexedDB write. The app is right by design; the test was wrong, so only the test changed. The neighbour test (CONT-115) had the same two clicks and failed once in a three-run set before the fix, so it got the same wait (same file, same cause). Gate, after rebasing on a009194 (CONT-132 is on main since 7053e51): `pnpm lint` clean; `pnpm typecheck` clean; `pnpm test` 238 files, 2841 passed, 0 failed, 48.1 s, then 2 passed, 2.3 s. `pnpm e2e` three full runs: 155 passed, 0 failed, 1.8 min; 155 passed, 0 failed, 1.8 min; 155 passed, 0 failed, 1.8 min (an earlier set on 7053e51 gave 153, 153, 153, all 0 failed). Before the fix (three full runs, own tree): `library.spec.ts` failed once (the CONT-115 neighbour), the CONT-18 Sources test passed in all three; the other failures were `library-prefer.spec.ts`, CONT-132's. After the fix and with CONT-132 on main, nothing failed in three runs, so the green runs are the two fixes together; the CONT-18 test did not fail in my runs before the fix either (the row's 4 in 9 was not reproduced here), so the fix is proved by the cause and the wait, not by a before/after failure count. Found, not fixed: nothing. Changelog: no line, nothing a person can see.
