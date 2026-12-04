@@ -37,7 +37,6 @@ const def = topicDef('species');
 const base: Choices = {
   query: '',
   edition: '',
-  off: [],
   group: 'edition',
   sort: SORT_NAME,
   filters: {},

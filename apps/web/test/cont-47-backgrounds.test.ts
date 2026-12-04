@@ -65,7 +65,6 @@ const def = topicDef('backgrounds');
 const base: Choices = {
   query: '',
   edition: '',
-  off: [],
   group: 'none',
   sort: SORT_NAME,
   filters: {},

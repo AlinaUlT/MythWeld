@@ -71,7 +71,6 @@ const def = topicDef('spells');
 const base: Choices = {
   query: '',
   edition: '',
-  off: [],
   group: 'level',
   sort: SORT_NAME,
   filters: {},

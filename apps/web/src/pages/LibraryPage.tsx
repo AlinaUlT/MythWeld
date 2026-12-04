@@ -11,7 +11,9 @@ import { Funnel, Library, Search, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
-import { installedPacks } from '../content/packs';
+import { type InstalledPack, installedPacks } from '../content/packs';
+import { savePackInUse } from '../content/sources';
+import { usePacksInUse } from '../content/usePacksInUse';
 import {
   type Choices,
   defaultGroup,
@@ -46,7 +48,6 @@ function choicesOf(params: URLSearchParams, def: TopicDef): Choices {
   return {
     query: params.get('q') ?? '',
     edition: params.get('edition') ?? '',
-    off: (params.get('off') ?? '').split(',').filter((id) => id !== ''),
     group: params.get('group') ?? defaultGroup(def),
     sort: params.get('sort') ?? SORT_NAME,
     filters,
@@ -68,10 +69,11 @@ function Topic({ topic }: { topic: LibraryTopic }) {
   const location = useLocation();
   const [sheet, setSheet] = useState<Sheet | undefined>();
   const def = topicDef(topic);
-  const packs = installedPacks().packs;
-  const everything = listedFor(def, packs);
+  // CONT-115: the lists hold the books in use (Sources); a link still opens an entry of any book.
+  const everything = listedFor(def, installedPacks().packs);
+  const inUse = usePacksInUse();
   // CONT-58: "prefer 2014" or "prefer 2024" leaves out the other copy; a link still opens it.
-  const listed = preferred(everything, useSettings().preferEdition);
+  const listed = preferred(listedFor(def, inUse), useSettings().preferEdition);
   const choices = choicesOf(params, def);
   const { sections, count } = sectionsOf(def, listed, choices);
   const narrowing = narrowedBy(choices);
@@ -275,12 +277,7 @@ function Topic({ topic }: { topic: LibraryTopic }) {
         />
       )}
       {sheet === 'sources' && (
-        <SourcesSheet
-          listed={listed}
-          choices={choices}
-          change={change}
-          onClose={() => setSheet(undefined)}
-        />
+        <SourcesSheet listed={everything} inUse={inUse} onClose={() => setSheet(undefined)} />
       )}
     </Page>
   );
@@ -499,28 +496,25 @@ function Choice({
   );
 }
 
+/** CONT-115: the same switches as the Sources page; the lists follow them at once. */
 function SourcesSheet({
   listed,
-  choices,
-  change,
+  inUse,
   onClose,
 }: {
   listed: readonly Listed[];
-  choices: Choices;
-  change: (patch: Record<string, string>) => void;
+  inUse: readonly InstalledPack[];
   onClose: () => void;
 }) {
   const { t } = useTranslation('library');
   const packs = installedPacks().packs;
-  const toggled = (id: string, on: boolean) =>
-    (on ? choices.off.filter((each) => each !== id) : [...choices.off, id]).join(',');
   return (
     <BottomSheet title={t('sourcesTitle')} onClose={onClose}>
       <div className="flex flex-col gap-3 pb-2">
         <p className="text-13 text-muted">{t('sourcesHint')}</p>
         <ul className="flex flex-col gap-2">
           {packs.map(({ pack }) => {
-            const on = !choices.off.includes(pack.id);
+            const on = inUse.some((each) => each.pack.id === pack.id);
             const entries = listed.filter((each) => each.pack.pack.id === pack.id).length;
             return (
               <li key={pack.id}>
@@ -533,7 +527,11 @@ function SourcesSheet({
                   <input
                     type="checkbox"
                     checked={on}
-                    onChange={(event) => change({ off: toggled(pack.id, event.target.checked) })}
+                    onChange={(event) =>
+                      savePackInUse(pack.id, event.target.checked).catch((error: unknown) =>
+                        console.error(error),
+                      )
+                    }
                     className="size-5 shrink-0"
                   />
                   <span className="flex min-w-0 grow flex-col">

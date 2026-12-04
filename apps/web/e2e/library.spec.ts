@@ -101,7 +101,9 @@ test('CONT-18 a search finds a name by a slip, says when nothing is found, and c
   await expect(page).toHaveURL('library/spells');
 });
 
-test('CONT-18 Sources turns a pack off, and the choice stays in the address', async ({ page }) => {
+test('CONT-18 Sources turns a book off; CONT-115 it is the Sources page switch', async ({
+  page,
+}) => {
   await page.goto('library/classes');
   await main(page).getByRole('button', { name: lib.sources }).tap();
   const dialog = page.getByRole('dialog', { name: lib.sourcesTitle });
@@ -110,19 +112,41 @@ test('CONT-18 Sources turns a pack off, and the choice stays in the address', as
   await expect(dialog.getByText('SRD 5.1')).toBeVisible();
   await expect(dialog.getByText('3 entries')).toHaveCount(2);
 
-  // The box is controlled by the address, so its state follows the navigation a moment later.
   await dialog.getByRole('checkbox').nth(1).click();
   await expect(dialog.getByRole('checkbox').nth(1)).not.toBeChecked();
-  await expect(page).toHaveURL(/off=srd-2024/);
+  // The counts stay: the sheet still shows what the book holds.
+  await expect(dialog.getByText('3 entries')).toHaveCount(2);
   await dialog.getByRole('button', { name: lib.done }).tap();
   await expect(entries(page)).toHaveText([/Cleric/, /Paladin/, /Wizard/]);
-  // The Filter button says a choice is in force.
-  await expect(
-    main(page).getByRole('button', { name: lib.filterActive.replace('{{count}}', '1') }),
-  ).toBeVisible();
+  // A book switched off is not a narrowing choice in the address, and not one the Filter counts.
+  await expect(page).not.toHaveURL(/off=/);
 
+  // The choice is the Sources page's switch, kept on the device.
   await page.reload();
   await expect(entries(page)).toHaveCount(3);
+  await page.goto('sources');
+  await expect(page.getByRole('switch').nth(1)).toHaveAttribute('aria-checked', 'false');
+  await page.getByRole('switch').nth(1).click();
+  await page.goto('library/classes');
+  await expect(entries(page)).toHaveCount(6);
+});
+
+test('CONT-115 a book switched off on the Sources page leaves the library list and its search', async ({
+  page,
+}) => {
+  await page.goto('sources');
+  await page.getByRole('switch').first().click();
+  await expect(page.getByRole('switch').first()).toHaveAttribute('aria-checked', 'false');
+  await page.goto('library/classes');
+  await expect(entries(page)).toHaveCount(3);
+  await search(page, lib.topics.classes).fill('cleric');
+  await expect(entries(page)).toHaveCount(0);
+  await page.goto('library/classes?q=fighter');
+  await expect(entries(page)).toHaveCount(1);
+  await page.goto('sources');
+  await page.getByRole('switch').first().click();
+  await page.goto('library/classes');
+  await expect(entries(page)).toHaveCount(6);
 });
 
 test('CONT-18 Filter keeps one edition, and "Show everything" brings the rest back', async ({

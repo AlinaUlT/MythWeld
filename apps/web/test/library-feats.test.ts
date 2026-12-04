@@ -13,7 +13,6 @@ const listed = listedFor(def, packs);
 const none: Choices = {
   query: '',
   edition: '',
-  off: [],
   group: 'category',
   sort: 'name',
   filters: {},

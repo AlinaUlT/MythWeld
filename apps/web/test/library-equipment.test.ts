@@ -14,7 +14,6 @@ const itemDef = topicDef('items');
 const none = (group: string): Choices => ({
   query: '',
   edition: '',
-  off: [],
   group,
   sort: 'name',
   filters: {},

@@ -54,3 +54,11 @@ export async function savePackInUse(id: string, inUse: boolean, table = db.packs
   const row: PackRow = { ...(await table.get(id)), id, inUse };
   await table.put(row);
 }
+
+/** The packs the person has in use, in their order. Pure: a pack never switched is in use. */
+export function packsInUse(
+  packs: readonly InstalledPack[],
+  inUse: Readonly<Record<string, boolean>>,
+): InstalledPack[] {
+  return packs.filter(({ pack }) => inUse[pack.id] ?? true);
+}

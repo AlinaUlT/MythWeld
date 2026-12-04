@@ -5,7 +5,7 @@
 import { ChevronRight, Search, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
-import { installedPacks } from '../content/packs';
+import { usePacksInUse } from '../content/usePacksInUse';
 import { SourceBadge } from '../library/SourceBadge';
 import { ruleHits, ruleHref, topicCards, topicHref } from '../quickRules/topics';
 import { Page } from '../shell/Page';
@@ -15,7 +15,8 @@ import { Part } from '../theme/Part';
 export function QuickRulesPage() {
   const { t } = useTranslation('quickRules');
   const [params, setParams] = useSearchParams();
-  const packs = installedPacks().packs;
+  // CONT-115: the topics and the search hold the books in use; a link still opens a rule.
+  const packs = usePacksInUse();
   const query = params.get('q') ?? '';
   const searching = query.trim() !== '';
   const topics = topicCards(packs);

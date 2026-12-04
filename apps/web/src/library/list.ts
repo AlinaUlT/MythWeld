@@ -18,8 +18,6 @@ export interface Choices {
   readonly query: string;
   /** One edition (`2014`), or `''` for both. */
   readonly edition: string;
-  /** The packs turned off, by id. */
-  readonly off: readonly string[];
   /** A grouping's id: `none`, `source` or one of the topic's. */
   readonly group: string;
   /** A sort's id: `name`, `source` or one of the topic's. */
@@ -76,19 +74,17 @@ export const defaultGroup = (def: TopicDef): string => def.groupings?.[0]?.id ??
 const byName = (a: Listed, b: Listed) =>
   nameOf(a.entity).localeCompare(nameOf(b.entity), 'en') || a.entity.id.localeCompare(b.entity.id);
 
-/** How many of the person's narrowing choices are in force: edition, packs off, filters. */
+/** How many of the person's narrowing choices are in force: edition and filters. */
 export function narrowedBy(choices: Choices): number {
   return (
     (choices.edition === '' ? 0 : 1) +
-    choices.off.length +
     Object.values(choices.filters).filter((value) => value !== '').length
   );
 }
 
 /** What the choices leave of the listed entries, before search, grouping and order. */
 export function narrowed(def: TopicDef, listed: readonly Listed[], choices: Choices): Listed[] {
-  return listed.filter(({ entity, pack }) => {
-    if (choices.off.includes(pack.pack.id)) return false;
+  return listed.filter(({ entity }) => {
     if (choices.edition !== '' && entity.ruleset !== choices.edition) return false;
     return (def.filters ?? []).every((filter) => {
       const wanted = choices.filters[filter.id];

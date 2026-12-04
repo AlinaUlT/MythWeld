@@ -447,7 +447,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-112 | Rolls made against a creature and automatic failures have a path (the conditions' attack, critical-hit and save rules) | M | 🔲 |
 | CONT-113 | A library card's second line can name pack entries (a background's skills) | XS | 🔲 |
 | CONT-114 | Settings opens the About screen, with thanks to ITS Theme and the support links | S | 🔲 |
-| CONT-115 | The library, search and Quick rules leave out the books switched off on Sources | S | 🔲 |
+| CONT-115 | The library, search and Quick rules leave out the books switched off on Sources | S | ✅ 2026-12-04 |
 | CONT-116 | A monster keeps its gear and the spells its spellcasting names | S | 🔲 |
 | CONT-117 | The golden characters' Versatile pick uses the real import's part name | XS | 🔲 |
 | CONT-118 | Quick rules' rules get icons by key | S | 🔲 |
@@ -490,6 +490,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-125** — found by CONT-44: SRD 5.1's source gives 185 of 319 spells a `subclasses` list (`lore`, `land`, `life`, `devotion`, `fiend`) that CONT-07 drops, and the `spell` schema has no field for it; SRD 5.2.1's source has none. Add the field (a stored-shape change: a migration step), fill it, and list the subclasses in `library/windows/SpellCasters.tsx` (ADR 013 item 4).
 - **CONT-126** — found by CONT-58: "prefer 2014" or "prefer 2024" (`settings.preferEdition`) is read only by the library page's lists, through `library/list.ts` `preferred()`. The app-wide search (CONT-17) still lists both copies of an entry both editions have. The row makes search read the same setting and the same function.
 - **CONT-127** — found by CONT-56: `pages/QuickRulesPage.tsx` imports neither `TopicWindow` nor `RuleWindow`, so a topic card, a search card and a rule's bookmark card open the page at `?topic=` or `?rule=` with no window. The row mounts them over the page, reading `topic` and `rule` in the address (CONT-54).
+- **CONT-128** — found by CONT-115: `main.tsx` calls `syncEntityIndex` with every installed pack, so the `entityIndex` rows of a book switched off on Sources are kept, and a switch changing later does not resync them. Pass the packs in use and resync when a switch changes. Nothing reads the rows yet.
 - **CONT-118** — found by CONT-54: a rule's `icon` key (ADR 014 item 5) has no vocabulary, so every card shows one generic icon. List the keys, set them in the importer, map them in `quickRules/TopicWindow.tsx`.
 - **CONT-60** — a check over the build (SPEC §6.8, gate): each feature has effects or `meta.manual:
   true`; each mechanized entity has a unit test.
@@ -672,11 +673,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     Theme. BRIEF P10 puts About in Settings, with thanks to ITS Theme and the support links (ADR 005
     items 7.4 and the Patreon item). The row adds the About row to Settings and the thanks to the
     About screen; the support links need the owner's URLs (a stop).
-  - **CONT-115** — found by CONT-57: the Sources page stores `inUse` on each pack's row
-    (`content/sources.ts`), and no list reads it. The library has its own Sources sheet that keeps
-    its choice in the address (CONT-18), and search and Quick rules read every installed pack. The
-    row makes one choice: the lists read `inUse`, and the library sheet either uses it or goes.
-    CONT-58's "prefer 2014" shares the same place.
   - **CONT-117** — found by CONT-36: golden B stores the human's feat pick under
     `srd-2024:feature/versatile#feat`, the mini-pack's part name; the real import names it
     `#origin-feat`, so golden B on the built entities has that one choice pending. CONT-61 swaps

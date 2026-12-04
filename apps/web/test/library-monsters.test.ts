@@ -16,7 +16,6 @@ const def = topicDef('monsters');
 const none: Choices = {
   query: '',
   edition: '',
-  off: [],
   group: 'rating',
   sort: 'name',
   filters: {},

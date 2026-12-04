@@ -12,7 +12,6 @@ const def = topicDef('magic-items');
 const none: Choices = {
   query: '',
   edition: '',
-  off: [],
   group: 'rarity',
   sort: 'name',
   filters: {},

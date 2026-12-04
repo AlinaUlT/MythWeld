@@ -6163,3 +6163,76 @@ Nothing to check: no rules fact, ADR 021 only.
 **Found, not fixed:** nothing.
 
 **Changelog:** nothing; no screen changes until CONT-124.
+
+---
+
+### CONT-115 The library, search and Quick rules leave out the books switched off on Sources
+
+**Hat:** Make the lists read the Sources switches
+**Depends on:** CONT-57, CONT-58
+**Size:** S
+**Screen:** No new screen. The library's Sources sheet (board "Library") and the Sources page (board "Sources") keep their look.
+**SPEC:** §3 (packs), §9 (search); ADR 003 item 7, ADR 010 item 2, ADR 013 items 17 and 18
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/content/usePacksInUse.ts` — new, a hook that watches the switches and returns the installed packs that are in use. `content/sources.ts` gets the pure `packsInUse()`. `pages/LibraryPage.tsx` and `pages/QuickRulesPage.tsx` read the hook; `library/list.ts` loses the `off` choice.
+
+#### 2. What is missing now
+
+CONT-57 stores `inUse` in each pack's row, and no list reads it (`grep inUse apps/web/src` found only `content/sources.ts` and `SourcesPage.tsx`). The library has its own Sources sheet that keeps its choice in the address (`?off=srd-2024`), so a book switched off on the Sources page still fills the library, and Quick rules read every installed pack.
+
+#### 3. What it should look like when done
+
+1. With SRD 5.1 switched off on the Sources page, `/library/classes` lists 3 entries (all 2024) and a search for "cleric" finds none.
+2. The library's Sources sheet shows the same switches: a box unticked there is the switch off on the Sources page, kept after a reload.
+3. A book switched off is not a Filter choice and is not in the address (`off=` is gone).
+4. Quick rules topics and rule search read the packs in use.
+5. A link to an entry or a rule of a switched-off book still opens it.
+6. A fresh device lists both SRDs.
+
+#### 4. How to do it
+
+Decision (ADR 002): the library's own sheet stays, as the board draws it, and writes the stored switch; the address no longer carries `off`. A hook watches the `packs` table with `liveQuery`, so a switch changes every open list at once. Until the first read lands, every pack is in use, which is what a fresh device holds. Windows, links and the term index keep reading every installed pack.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a new screen. The Sources sheet's counts still show what each book holds, switched on or off.
+
+#### 7. Tests
+
+- `apps/web/test/cont-115-in-use.test.ts` — 4: both SRDs in use when nothing is stored; a switched-off pack left out and taken back; the Classes topic lists only 2024 entries with 2014 off and none with both off; Quick rules topics and search with a pack off.
+- `apps/web/test/library-list.test.ts` and eight sibling tests — the `off` choice is gone.
+- `apps/web/e2e/library.spec.ts` — the Sources sheet test now checks the Sources page switch and the reload; a new test switches a book off on the Sources page and checks the list and its search.
+- Control values: the Classes topic of the mini-packs, three classes in each SRD (cleric, paladin, wizard in 5.1; fighter, paladin, wizard in 5.2.1).
+
+#### 8. Checked against the source
+
+Nothing to check.
+
+#### 9. Not in this ticket
+
+- The device's search rows (`entityIndex`) are still written for every installed pack: CONT-128.
+- The app-wide search honouring "prefer 2014": CONT-126.
+
+#### 10. Rake check
+
+- **A person's saved data:** the switch is the same row CONT-57 writes; nothing new is stored.
+- **No visible literal, no look in a component:** no new text or style.
+- **Missing is not broken:** a link to a switched-off book's entry opens it; nothing throws.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 907 files, no fixes; `pnpm typecheck` clean; `pnpm test` 220 files, 2688 passed, 0 failed, 57.4 s (after the last rebase); `pnpm e2e` 149 passed, 0 failed, 2.3 min.
+
+**Differences from the row:** none. The row left "the sheet uses it or goes"; it uses it. The sheet's switch is no longer a Filter choice, so the Filter button's count does not include it.
+
+**Found, not fixed:** `syncEntityIndex` is called at start with every installed pack, so the `entityIndex` rows of a switched-off book are kept, and nothing resyncs when a switch changes (its header says rows of a pack no longer in use are dropped). Nothing reads the rows yet. Written as CONT-128. Also: until the first watch result lands (a few ms) the lists show every pack.
+
+**Changelog:** one line.

@@ -23,7 +23,6 @@ const { packs } = installBuiltInPacks();
 const base: Choices = {
   query: '',
   edition: '',
-  off: [],
   group: 'none',
   sort: SORT_NAME,
   filters: {},
@@ -134,30 +133,18 @@ describe('CONT-18 narrowing, order and groups', () => {
     ]);
   });
 
-  it('keeps one edition, or leaves out a pack that is turned off', () => {
+  it('keeps one edition', () => {
     expect(editionsOf(classes)).toEqual(['2014', '2024']);
     expect(names({ edition: '2024' })).toEqual([
       'srd-2024:class/fighter',
       'srd-2024:class/paladin',
       'srd-2024:class/wizard',
     ]);
-    expect(names({ off: ['srd-2024'] })).toEqual([
-      'srd-2014:class/cleric',
-      'srd-2014:class/paladin',
-      'srd-2014:class/wizard',
-    ]);
-    expect(names({ off: ['srd-2014', 'srd-2024'] })).toEqual([]);
-    expect(sectionsOf(classDef, classes, { ...base, off: ['srd-2014', 'srd-2024'] })).toEqual({
-      sections: [],
-      count: 0,
-    });
   });
 
   it('counts the narrowing choices in force', () => {
     expect(narrowedBy(base)).toBe(0);
-    expect(
-      narrowedBy({ ...base, edition: '2014', off: ['srd-2024'], filters: { school: 'x', y: '' } }),
-    ).toBe(3);
+    expect(narrowedBy({ ...base, edition: '2014', filters: { school: 'x', y: '' } })).toBe(2);
   });
 });
 
