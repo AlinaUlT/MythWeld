@@ -102,4 +102,25 @@ describe('CONT-48 the Feats topic', () => {
     ]);
     expect(def.properties?.(feat({}), [])).toEqual([]);
   });
+
+  it('CONT-130 names the class of a class-level prerequisite, or says Missing for an unknown key', () => {
+    const pack = [
+      { id: 'p:class/warlock', type: 'class', key: 'warlock', name: { en: 'Warlock' } },
+    ] as unknown as AppEntity[];
+    const rows = def.properties?.(
+      feat({
+        prerequisites: [
+          { kind: 'level', min: 5, class: 'warlock' },
+          { kind: 'level', min: 7, class: 'nope' },
+          { kind: 'level', min: 3 },
+        ],
+      }),
+      pack,
+    );
+    expect(rows?.map((row) => [row.value.key, row.value.values])).toEqual([
+      ['prerequisite.classLevel', { name: 'Warlock', min: 5 }],
+      ['prerequisite.missing', { id: 'nope' }],
+      ['prerequisite.level', { min: 3 }],
+    ]);
+  });
 });

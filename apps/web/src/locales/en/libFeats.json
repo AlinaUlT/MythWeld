@@ -22,6 +22,7 @@
     "label": "Prerequisite",
     "ability": "{{name}} {{min}} or higher",
     "level": "Level {{min}} or higher",
+    "classLevel": "{{name}} level {{min}}",
     "entity": "{{name}}",
     "missing": "Missing: {{id}}",
     "proficiency": "Proficiency: {{name}}",

@@ -7179,3 +7179,67 @@ Pure `system-5e` change, no UI. Stats come from `ATTACK_STATS`. Manual overrides
 #### 11. What came out of it
 
 Gate, 2026-12-04: `pnpm lint` no fixes; `pnpm typecheck` clean; `pnpm test` 2789 passed, 0 failed, 45.0 s plus 2 passed in the second suite. `pnpm e2e` not run: `apps/web` is untouched. Existing tests changed only where a step or a mode was added (`damage.weapon.stat.str.bonus` in a damage breakdown, `attacked.mode` in the mode lists); no golden value changed. Found, not fixed: nothing. Changelog: one line.
+
+---
+
+### CONT-130 The library names the class a prerequisite's level belongs to · S
+
+**Hat:** The Feats topic shows a class-level prerequisite with its class's name
+**Depends on:** CONT-71 (`class` on a `level` prerequisite), CONT-48 (the Feats topic)
+**Size:** S
+**Screen:** No (the existing window's box, no new state)
+**SPEC:** §5.5 (prerequisites), §8.2 (missing is not broken), §9 (strings)
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/library/topics/feats.ts` — `prerequisiteText`, the `level` case. `apps/web/src/locales/en/libFeats.json` — `prerequisite.classLevel`. `apps/web/test/library-feats.test.ts` — one new test.
+
+#### 2. What is missing now
+
+Read 2026-12-04: a `level` prerequisite with `class` (CONT-71) showed "Level N or higher", as if it were the character's level.
+
+#### 3. What it should look like when done
+
+1. `{ kind: 'level', min: 5, class: 'warlock' }` shows "Warlock level 5", the name from the entity with that `key` in the entry's own pack.
+2. A key no entity in the pack has shows "Missing: <key>".
+3. A `level` with no `class` shows "Level N or higher", as before.
+
+#### 4. How to do it
+
+A `hasKey` check beside `keyName`; the `level` case picks `prerequisite.classLevel`, `prerequisite.missing` or `prerequisite.level`. The text is an i18next key.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The prerequisite row of a feat's window reads "Warlock level 5" where it read "Level 5 or higher".
+
+#### 7. Tests
+
+- `apps/web/test/library-feats.test.ts` — one test: a class that the pack has, a class it has not, and a level with no class. Expected rows written by hand.
+
+#### 8. Checked against the source
+
+Nothing to check.
+
+#### 9. Not in this ticket
+
+- A window for a feature: no topic lists `feature` entities, so the 21 invocations (features, SRD 5.1) have no window to show the text in.
+
+#### 10. Rake check
+
+No look and no string literal added to a component. The class name comes from the pack, never from code.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 960 files, no fixes; `pnpm typecheck` clean; `pnpm test` 233 files, 2814 passed, 0 failed, 64.7 s; `pnpm e2e` 153 passed, 0 failed, 2.1 min.
+
+**Differences from the row:** "the same text in the feature's window": no library topic lists `feature` entities (only `feats.ts` reads `prerequisites`), so there is no feature window. The text is ready for it; the window itself is not this row.
+
+**Found, not fixed:** the invocations of SRD 5.1 are `feature` entities with prerequisites and no library window shows them. Nothing filed: a feature window is a screen question for the owner's design (BRIEF Part 5), not a row yet.
+
+**Changelog:** one line.

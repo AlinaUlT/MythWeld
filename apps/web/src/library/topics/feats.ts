@@ -37,6 +37,9 @@ const keyName = (key: string, pack: readonly AppEntity[]): string => {
   return found === undefined ? key : textOf(found.name, key);
 };
 
+const hasKey = (key: string, pack: readonly AppEntity[]): boolean =>
+  pack.some((entity) => 'key' in entity && entity.key === key);
+
 const prerequisiteText = (
   need: NonNullable<Feat['prerequisites']>[number],
   pack: readonly AppEntity[],
@@ -48,7 +51,15 @@ const prerequisiteText = (
         values: { name: keyName(need.key, pack), min: need.min },
       };
     case 'level':
-      return { key: 'prerequisite.level', values: { min: need.min } };
+      // CONT-130: a level of a class names the class, from the feat's own pack by its key.
+      return need.class === undefined
+        ? { key: 'prerequisite.level', values: { min: need.min } }
+        : hasKey(need.class, pack)
+          ? {
+              key: 'prerequisite.classLevel',
+              values: { name: keyName(need.class, pack), min: need.min },
+            }
+          : { key: 'prerequisite.missing', values: { id: need.class } };
     case 'entity': {
       const found = pack.find((entity) => entity.id === need.id);
       return found === undefined

@@ -462,7 +462,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-127 | The Quick rules page draws the topic and rule windows its cards and bookmarks open | S | ✅ 2026-12-04 |
 | CONT-141 | The sheet shows the senses and the carrying capacity, and warns past the limit | S | 🔲 |
 | CONT-129 | A starting-equipment item keeps the note the SRD prints after it | S | 🔲 |
-| CONT-130 | The library names the class a prerequisite's level belongs to | S | 🔲 |
+| CONT-130 | The library names the class a prerequisite's level belongs to | S | ✅ 2026-12-04 |
 | CONT-131 | A speed path holds a jump distance and an encumbered speed (Boots of Striding and Springing) | S | 🔲 |
 | CONT-142 | A weapon attack can use another stat and another damage die (Shillelagh) | M | 🔲 |
 | CONT-139 | The About screen links to Patreon and one-time tips | XS | 🔲 |
@@ -646,10 +646,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     field in a `startingEquipment` option's item, so the slot holds the plain item and only the
     class's or background's words keep the note. The row adds an optional `note` to an option's item
     (a version step and the published JSON Schema, as CONT-71 did) and fills it from the source.
-  - **CONT-130** — found by CONT-71: a `level` prerequisite may name a class (`class`: the 21
-    invocations of SRD 5.1 ask a level of the warlock), and `apps/web/src/library/topics/feats.ts`
-    shows it as "level N" with no class. The row shows "Warlock level 5", the class named from the
-    pack by its key, with "Missing" for a key no pack has; the same text in the feature's window.
   - **CONT-132** — found by CONT-81: `apps/web/e2e/library-prefer.spec.ts` (CONT-58) fails about one
     run in six on a clean `main`: its last step clicks "Prefer 2024" and opens the library at once, before
     the setting is saved, and still sees the 2014 Wizard. The row waits for the saved choice (the
