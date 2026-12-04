@@ -3,6 +3,8 @@
 // narrowed by level, school, class, casting time, concentration, ritual and components. Each
 // ruleset has its own entries (ADR 013 item 5), so nothing here reads the edition. Its text: the
 // `libSpells` namespace; a school or class is read by its key, so a pack's own key shows as is.
+// CONT-101: a school or a class is named by the `spellSchool` or `class` entity its own pack holds
+// for the key (SPEC §8.2: one the pack lacks shows `Missing: <key>`), so a homebrew school reads well.
 // CONT-100: the window's properties box: casting time, range with its area, components with the
 // material's words, a material's cost, and the duration in words.
 import {
@@ -18,8 +20,9 @@ import {
   Wand,
 } from 'lucide-react';
 import type { AppEntity } from '../../content/packs';
+import { nameOf } from '../list';
 import type { TopicDef, TopicFilterValue, TopicProperty, TopicText } from '../topic';
-import { SpellCasters } from '../windows/SpellCasters';
+import { keyOf, SpellCasters } from '../windows/SpellCasters';
 
 type Spell = Extract<AppEntity, { type: 'spell' }>;
 const spellOf = (entity: AppEntity): Spell | undefined =>
@@ -38,8 +41,21 @@ const SCHOOL_ICONS: Readonly<Record<string, LucideIcon>> = {
 
 const levelText = (level: number): TopicText =>
   level === 0 ? { key: 'level.cantrip' } : { key: 'level.n', values: { level } };
-const schoolText = (key: string): TopicText => ({ key: `school.${key}`, values: {} });
-const classText = (key: string): TopicText => ({ key: `class.${key}` });
+type Pack = readonly AppEntity[];
+
+/** The name of the entity of `type` that has `key` in the pack, or `undefined` when it has none. */
+const nameIn = (pack: Pack, type: 'spellSchool' | 'class', key: string): string | undefined => {
+  const found = pack.find((entity) => entity.type === type && keyOf(entity) === key);
+  return found === undefined ? undefined : nameOf(found);
+};
+const named = (pack: Pack, type: 'spellSchool' | 'class', key: string): TopicText => {
+  const name = nameIn(pack, type, key);
+  return name === undefined
+    ? { key: 'missing', values: { id: key } }
+    : { key: 'name', values: { name } };
+};
+const schoolText = (pack: Pack, key: string) => named(pack, 'spellSchool', key);
+const classText = (pack: Pack, key: string) => named(pack, 'class', key);
 const timeText = (unit: string, count: number): TopicText => ({
   key: `time.${unit}`,
   values: { count },
@@ -91,13 +107,14 @@ const one = (value: string, label: TopicText): TopicFilterValue => ({ value, lab
 export const topic: Partial<TopicDef> = {
   extra: SpellCasters,
   icon: (entity) => SCHOOL_ICONS[spellOf(entity)?.school ?? ''] ?? Sparkles,
-  secondLine: (entity) => {
+  secondLine: (entity, pack = []) => {
     const spell = spellOf(entity);
-    return spell === undefined ? undefined : schoolText(spell.school);
+    return spell === undefined ? undefined : schoolText(pack, spell.school);
   },
-  typeLine: (entity) => {
+  typeLine: (entity, pack = []) => {
     const spell = spellOf(entity);
     if (spell === undefined) return undefined;
+    const school = nameIn(pack, 'spellSchool', spell.school);
     return {
       key:
         spell.level === 0
@@ -105,7 +122,11 @@ export const topic: Partial<TopicDef> = {
           : spell.ritual
             ? 'typeLine.ritual'
             : 'typeLine.plain',
-      values: { level: spell.level, school: spell.school },
+      values: {
+        level: spell.level,
+        school: school ?? spell.school,
+        ...(school === undefined && { context: 'missing' }),
+      },
     };
   },
   properties: (entity): readonly TopicProperty[] => {
@@ -162,9 +183,9 @@ export const topic: Partial<TopicDef> = {
     {
       id: 'school',
       label: { key: 'group.school' },
-      of: (entity) => {
+      of: (entity, pack = []) => {
         const school = spellOf(entity)?.school ?? '';
-        return { key: school, heading: schoolText(school), order: 0 };
+        return { key: school, heading: schoolText(pack, school), order: 0 };
       },
     },
   ],
@@ -187,15 +208,16 @@ export const topic: Partial<TopicDef> = {
     {
       id: 'school',
       label: { key: 'filter.school' },
-      of: (entity) => {
+      of: (entity, pack = []) => {
         const spell = spellOf(entity);
-        return spell === undefined ? undefined : one(spell.school, schoolText(spell.school));
+        return spell === undefined ? undefined : one(spell.school, schoolText(pack, spell.school));
       },
     },
     {
       id: 'class',
       label: { key: 'filter.class' },
-      of: (entity) => spellOf(entity)?.classes.map((key) => one(key, classText(key))),
+      of: (entity, pack = []) =>
+        spellOf(entity)?.classes.map((key) => one(key, classText(pack, key))),
     },
     {
       id: 'castingTime',

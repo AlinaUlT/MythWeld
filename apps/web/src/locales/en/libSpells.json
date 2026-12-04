@@ -3,26 +3,6 @@
     "cantrip": "Cantrips",
     "n": "Level {{level}}"
   },
-  "school": {
-    "abjuration": "Abjuration",
-    "conjuration": "Conjuration",
-    "divination": "Divination",
-    "enchantment": "Enchantment",
-    "evocation": "Evocation",
-    "illusion": "Illusion",
-    "necromancy": "Necromancy",
-    "transmutation": "Transmutation"
-  },
-  "class": {
-    "bard": "Bard",
-    "cleric": "Cleric",
-    "druid": "Druid",
-    "paladin": "Paladin",
-    "ranger": "Ranger",
-    "sorcerer": "Sorcerer",
-    "warlock": "Warlock",
-    "wizard": "Wizard"
-  },
   "time": {
     "action_one": "{{count}} action",
     "action_other": "{{count}} actions",
@@ -36,9 +16,12 @@
     "hour_other": "{{count}} hours"
   },
   "typeLine": {
-    "cantrip": "Cantrip, $t(school.{{school}})",
-    "plain": "Level {{level}}, $t(school.{{school}})",
-    "ritual": "Level {{level}}, $t(school.{{school}}) (ritual)"
+    "cantrip": "Cantrip, {{school}}",
+    "cantrip_missing": "Cantrip, Missing: {{school}}",
+    "plain": "Level {{level}}, {{school}}",
+    "plain_missing": "Level {{level}}, Missing: {{school}}",
+    "ritual": "Level {{level}}, {{school}} (ritual)",
+    "ritual_missing": "Level {{level}}, Missing: {{school}} (ritual)"
   },
   "marker": {
     "v": {
@@ -151,5 +134,7 @@
       "day_one": "Concentration, up to {{count}} day",
       "day_other": "Concentration, up to {{count}} days"
     }
-  }
+  },
+  "name": "{{name}}",
+  "missing": "Missing: {{id}}"
 }

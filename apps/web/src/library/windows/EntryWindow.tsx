@@ -132,7 +132,8 @@ export function EntryWindow({ entry, def, say, onClose }: EntryWindowProps) {
     entry === undefined ? undefined : descriptionOf(entry.entity, i18n.language, [entry.pack]);
   const name = entry === undefined ? t('notFoundTitle') : nameOf(entry.entity);
   const other = entry === undefined ? undefined : otherName(entry.entity.name, i18n.language);
-  const typeLine = entry === undefined ? undefined : def.typeLine?.(entry.entity);
+  const typeLine =
+    entry === undefined ? undefined : def.typeLine?.(entry.entity, entry.pack.pack.entities);
   const properties =
     entry === undefined ? [] : (def.properties?.(entry.entity, entry.pack.pack.entities) ?? []);
 

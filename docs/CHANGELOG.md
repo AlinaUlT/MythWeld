@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-04 · CONT-101 · A spell's school and class in the Library show the names their pack gives them: a homebrew school reads "Chronomancy" on the card, in the window's type line, in the school headings and in the filters, and a key the pack has no entity for reads "Missing: <key>".
 - 2026-12-04 · CONT-120 · Boots of Striding and Springing, attuned, make a walking speed below 30 feet into 30 (a dwarf's 25 becomes 30) and take no speed away for heavy armor you lack the Strength for. The Goggles of Night and the 2024 Belt of Dwarvenkind give Darkvision, which the sheet does not show yet.
 - 2026-12-04 · CONT-126 · With "Prefer 2014" or "Prefer 2024" set in Settings, the Quick rules search leaves out the other edition's copy of a rule both editions have, as the Library lists already do; a rule only the other edition has still shows.
 - 2026-12-04 · CONT-124 · Casting a spell switches on its effects, and a long rest, or the end of its concentration, switches them off. The Features tab shows a card "Active spells" and the cast panel a row "Active: <spell>", each with the switch to turn it off by hand. No built-in spell has such an effect until CONT-38.

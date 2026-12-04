@@ -45,7 +45,7 @@ export interface TopicGroup {
 export interface TopicGrouping {
   readonly id: string;
   readonly label: TopicText;
-  readonly of: (entity: AppEntity) => TopicGroup;
+  readonly of: (entity: AppEntity, pack?: readonly AppEntity[]) => TopicGroup;
 }
 
 /** A way to order the list, beside A–Z and the source. Ties go to the name. */
@@ -68,12 +68,19 @@ export interface TopicFilterValue {
 export interface TopicFilter {
   readonly id: string;
   readonly label: TopicText;
-  readonly of: (entity: AppEntity) => TopicFilterValue | readonly TopicFilterValue[] | undefined;
+  readonly of: (
+    entity: AppEntity,
+    pack?: readonly AppEntity[],
+  ) => TopicFilterValue | readonly TopicFilterValue[] | undefined;
 }
 
 /** The values an entry has for a filter: none, one or several. */
-export function filterValues(filter: TopicFilter, entity: AppEntity): readonly TopicFilterValue[] {
-  const has = filter.of(entity);
+export function filterValues(
+  filter: TopicFilter,
+  entity: AppEntity,
+  pack: readonly AppEntity[] = [],
+): readonly TopicFilterValue[] {
+  const has = filter.of(entity, pack);
   if (has === undefined) return [];
   return 'value' in has ? [has] : has;
 }
@@ -91,10 +98,13 @@ export interface TopicDef {
   readonly includes: (entity: AppEntity) => boolean;
   /** The icon of an entry's kind (spells: the school). */
   readonly icon: (entity: AppEntity) => LucideIcon;
-  /** The card's second line (spells: the school). */
-  readonly secondLine?: (entity: AppEntity) => TopicText | undefined;
+  /**
+   * The card's second line (spells: the school). CONT-101: `pack` is the entries of the entry's own
+   * pack, so a topic can name a key by the entity the pack holds for it.
+   */
+  readonly secondLine?: (entity: AppEntity, pack?: readonly AppEntity[]) => TopicText | undefined;
   /** The window's type line, under the name (a spell: "Cantrip, Evocation"). */
-  readonly typeLine?: (entity: AppEntity) => TopicText | undefined;
+  readonly typeLine?: (entity: AppEntity, pack?: readonly AppEntity[]) => TopicText | undefined;
   /** The window's properties box; none, no box. `pack` is the entries of the entry's own pack. */
   readonly properties?: (entity: AppEntity, pack: readonly AppEntity[]) => readonly TopicProperty[];
   /** CONT-45: a part under the window's text that is the topic's own (a class's level table). */

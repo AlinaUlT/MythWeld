@@ -332,7 +332,7 @@ function Card({
 }) {
   const { entity, pack } = each;
   const Icon = def.icon(entity);
-  const second = def.secondLine?.(entity);
+  const second = def.secondLine?.(entity, pack.pack.entities);
   const carried = new Set(def.markersOf?.(entity) ?? []);
   const marks = (def.markers ?? []).filter((marker) => carried.has(marker.id));
   return (
@@ -414,8 +414,9 @@ function FilterSheet({
         )}
         {(def.filters ?? []).map((filter) => {
           const values = new Map<string, TopicText>();
-          for (const { entity } of listed) {
-            for (const has of filterValues(filter, entity)) values.set(has.value, has.label);
+          for (const { entity, pack } of listed) {
+            for (const has of filterValues(filter, entity, pack.pack.entities))
+              values.set(has.value, has.label);
           }
           return (
             <Choice

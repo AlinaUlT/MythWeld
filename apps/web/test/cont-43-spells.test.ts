@@ -9,6 +9,23 @@ import { filterValues, type TopicText, topicDef } from '../src/library/topic';
 // of evocation; Detect Magic is a divination, concentration and ritual, V S; Shield is an
 // abjuration, one reaction, V S; Fireball is a level 3 evocation, V S M, one action).
 
+// CONT-101: a school or a class is named by the entity its own pack holds for the key.
+const named = (type: string, key: string, name: string) =>
+  ({
+    id: `p:${type}/${key}`,
+    type,
+    key,
+    ruleset: '2014',
+    name: { en: name },
+  }) as unknown as AppEntity;
+const cap = (key: string) => `${key.charAt(0).toUpperCase()}${key.slice(1)}`;
+const packEntities: AppEntity[] = [
+  ...['abjuration', 'divination', 'evocation', 'nothing'].map((k) =>
+    named('spellSchool', k, cap(k)),
+  ),
+  ...['bard', 'cleric', 'sorcerer', 'wizard'].map((k) => named('class', k, cap(k))),
+];
+
 const spell = (
   id: string,
   name: string,
@@ -38,7 +55,9 @@ const spell = (
     ritual: over.ritual ?? false,
     classes: over.classes,
   } as unknown as AppEntity,
-  pack: { pack: { id: 'p', title: { en: 'P' }, entities: [] } } as unknown as Listed['pack'],
+  pack: {
+    pack: { id: 'p', title: { en: 'P' }, entities: packEntities },
+  } as unknown as Listed['pack'],
 });
 
 const fireBolt = spell('p:spell/fire-bolt', 'Fire Bolt', {
@@ -128,10 +147,14 @@ describe('CONT-43 the marks, the icon and the second line', () => {
   });
 
   it('says the school on the card and the level and school in the window', () => {
-    expect(say(def.secondLine?.(fireBolt.entity) as TopicText)).toBe('Evocation');
-    expect(say(def.typeLine?.(fireBolt.entity) as TopicText)).toBe('Cantrip, Evocation');
-    expect(say(def.typeLine?.(fireball.entity) as TopicText)).toBe('Level 3, Evocation');
-    expect(say(def.typeLine?.(detectMagic.entity) as TopicText)).toBe(
+    expect(say(def.secondLine?.(fireBolt.entity, packEntities) as TopicText)).toBe('Evocation');
+    expect(say(def.typeLine?.(fireBolt.entity, packEntities) as TopicText)).toBe(
+      'Cantrip, Evocation',
+    );
+    expect(say(def.typeLine?.(fireball.entity, packEntities) as TopicText)).toBe(
+      'Level 3, Evocation',
+    );
+    expect(say(def.typeLine?.(detectMagic.entity, packEntities) as TopicText)).toBe(
       'Level 1, Divination (ritual)',
     );
   });
@@ -184,8 +207,8 @@ describe('CONT-43 the filters', () => {
 
   it('names each value in English', () => {
     const label = (id: string, each: Listed) =>
-      filterValues(def.filters?.find((f) => f.id === id) as never, each.entity).map((v) =>
-        say(v.label),
+      filterValues(def.filters?.find((f) => f.id === id) as never, each.entity, packEntities).map(
+        (v) => say(v.label),
       );
     expect(label('level', fireBolt)).toEqual(['Cantrips']);
     expect(label('castingTime', shield)).toEqual(['1 reaction']);

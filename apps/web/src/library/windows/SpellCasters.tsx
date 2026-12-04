@@ -11,7 +11,7 @@ import { type Listed, nameOf } from '../list';
 type Spell = Extract<AppEntity, { type: 'spell' }>;
 
 /** An entry's key: its own, or the last part of its id (the mini-packs name none). */
-const keyOf = (entity: AppEntity) => entity.key ?? parseEntityId(entity.id)?.slug;
+export const keyOf = (entity: AppEntity) => entity.key ?? parseEntityId(entity.id)?.slug;
 
 /** One line of the list. */
 export interface Caster {

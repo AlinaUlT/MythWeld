@@ -6704,3 +6704,76 @@ Not a screen.
 **Found, not fixed:** the Boots' jump and the encumbrance half have no path (§9); written as CONT-131.
 
 **Changelog:** one line; the Speed on the sheet is visible.
+
+### CONT-101 A spell's school and class show their pack's names, not their keys
+
+**Hat:** Name a spell's school and class by the pack's own entity
+**Depends on:** CONT-43, CONT-100
+**Size:** S
+**Screen:** Yes — the Library's Spells topic (CONT-43's boards; no new board, the text on the card, the window and the filter sheet is the same)
+**SPEC:** §7.3, §8.2
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/library/topics/spells.ts` — changes. `topic.ts` (the hooks take the entry's pack), `list.ts`, `LibraryPage.tsx`, `windows/EntryWindow.tsx` (pass it), `windows/SpellCasters.tsx` (exports `keyOf`), `locales/en/libSpells.json`.
+
+#### 2. What is missing now
+
+`schoolText(key)` is `school.<key>` and `classText(key)` is `class.<key>`, and `libSpells` holds those keys for the eight SRD schools and eight casting classes only. A homebrew school `chronomancy` read `school.chronomancy` on the card, in the window's type line, in the school headings and in both filters. A topic's `of(entity)` had no way to reach the `spellSchool` or `class` entity.
+
+#### 3. What it should look like when done
+
+1. The card's second line, the type line, the school heading and the school filter say the `spellSchool` entity's name from the spell's own pack: "Chronomancy".
+2. The class filter says the `class` entity's name: "Time Warden".
+3. A key the pack has no entity for says `Missing: <key>` (SPEC §8.2), in the type line too: "Level 2, Missing: gone".
+4. The eight `school.*` and eight `class.*` keys are gone from `libSpells`; no name is kept in the text.
+
+#### 4. How to do it
+
+1. `secondLine`, `typeLine`, a grouping's `of` and a filter's `of` take an optional second argument, the entries of the entry's own pack (the way `properties` already did). `filterValues` takes it too. The page, `list.ts` and the window pass `each.pack.pack.entities`.
+2. `spells.ts` finds the entity of the type and key (`keyOf` of CONT-44: its `key`, or the last part of its id) and says it with the key `name` (`{{name}}`), or `missing` (`Missing: {{id}}`).
+3. The type line takes the name as `{{school}}`; a missing one adds the i18next context `missing`, and `typeLine.*_missing` read "Missing: <key>".
+4. Technical choice (ADR 002): the pack is the entry's own pack, as CONT-44 does for the classes; a homebrew spell whose school only another pack holds shows `Missing: <key>`.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The Library at Spells, 360×800: the same texts as before for the built-in packs ("Evocation", "Cantrip, Evocation", "Level 1, Divination (ritual)", the class filter "Wizard"). New English keys: `name`, `missing`, `typeLine.cantrip_missing`, `typeLine.plain_missing`, `typeLine.ritual_missing`. Removed: `school.*`, `class.*`.
+
+#### 7. Tests
+
+- `apps/web/test/cont-101-spell-names.test.ts` — a made-up pack with a school "Chronomancy" and a class "Time Warden": the card and the type line, `Missing: gone` for a school the pack lacks, the school headings, the school and class filter labels.
+- `apps/web/test/cont-43-spells.test.ts` — its pack now holds the schools and classes it names; the expected texts did not change.
+- `apps/web/e2e/library-spells.spec.ts` — unchanged; it reads "Evocation" over the built-in mini-pack.
+- Control numbers from: the names written by hand in the test's pack.
+
+#### 8. Checked against the source
+
+Nothing to check. The schools and classes of both built-in packs are entities (`spellSchool`, `class`) made by the import (CONT-71 and earlier).
+
+#### 9. Not in this ticket
+
+- Looking the key up in other installed packs when the entry's own pack lacks it: a new decision for the owner if it is wanted.
+- The sheet's cast panel names a school by `computed.byKey`, already by entity (`CastPanel.tsx`).
+
+#### 10. Rake check
+
+- **No user-facing string literal in a component:** the words are `libSpells` keys; the names come from entities.
+- **Missing is not broken:** a missing entity shows `Missing: <key>` and never throws.
+- **Everything is data:** a school is no longer a key list in code; a custom school works as an SRD one.
+- **No ruleset checks:** nothing reads the edition.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 924 files, no fixes; `pnpm typecheck` clean; `pnpm test` 225 files, 2742 passed, 0 failed, 48.4 s, then speed 2 passed; `pnpm e2e` 150 passed, 0 failed, 1.9 min (an earlier full run had one `library-prefer.spec.ts` failure under load; it passed 3 of 3 alone and in the second full run).
+
+**Differences from the row:** none. The hooks' pack argument is optional, so the other topics and their tests did not change.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.

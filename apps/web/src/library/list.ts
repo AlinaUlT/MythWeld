@@ -84,12 +84,12 @@ export function narrowedBy(choices: Choices): number {
 
 /** What the choices leave of the listed entries, before search, grouping and order. */
 export function narrowed(def: TopicDef, listed: readonly Listed[], choices: Choices): Listed[] {
-  return listed.filter(({ entity }) => {
+  return listed.filter(({ entity, pack }) => {
     if (choices.edition !== '' && entity.ruleset !== choices.edition) return false;
     return (def.filters ?? []).every((filter) => {
       const wanted = choices.filters[filter.id];
       if (wanted === undefined || wanted === '') return true;
-      const has = filterValues(filter, entity);
+      const has = filterValues(filter, entity, pack.pack.entities);
       return has.length === 0 || has.some((each) => each.value === wanted);
     });
   });
@@ -122,7 +122,7 @@ export function sectionsOf(
   if (grouping !== undefined) {
     const groups = new Map<string, { order: number; section: Section & { items: Listed[] } }>();
     for (const each of ordered) {
-      const { key, heading, order } = grouping.of(each.entity);
+      const { key, heading, order } = grouping.of(each.entity, each.pack.pack.entities);
       const found = groups.get(key) ?? { order, section: { key, heading, items: [] } };
       found.section.items.push(each);
       groups.set(key, found);
