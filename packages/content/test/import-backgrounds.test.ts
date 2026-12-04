@@ -112,7 +112,8 @@ describe('CONT-10 SRD 5.1', () => {
         from: ['srd-2014:item/amulet', 'srd-2014:item/emblem', 'srd-2014:item/reliquary'],
       },
     });
-    expect(acolyte.grants).toHaveLength(5);
+    // CONT-71: the sixth grant is the 15 gp (`starting-equipment`).
+    expect(acolyte.grants).toHaveLength(6);
   });
 
   it('keeps the suggested characteristics in its words: 8 traits, 6 ideals, 6 bonds, 6 flaws', () => {

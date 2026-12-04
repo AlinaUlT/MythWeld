@@ -158,6 +158,9 @@ export const subclassDefSchema = base.safeExtend({
   key: entityKeySchema,
   classKey: entityKeySchema,
   spellcasting: spellcastingDefSchema.optional(),
+  // CONT-71: the subclass's own table (SRD 5.1's Lore bard's secrets, Devotion paladin's aura),
+  // read as `@classes.<classKey>.subclass.table.<column>` by the class level it is had at.
+  levels: listWithUnique(classLevelSchema, 'level').min(1).optional(),
 });
 export type SubclassDef = z.infer<typeof subclassDefSchema>;
 

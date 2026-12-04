@@ -6390,3 +6390,101 @@ Not a screen. The breakdown label `carryingCapacity` is the only visible text.
 **Found, not fixed:** nothing on the sheet shows a sense or the carrying capacity, and `Items.tsx` counts no limit; written as CONT-128. A character's `speed.fly` shows only where a row draws it.
 
 **Changelog:** nothing a person can see changes.
+
+---
+
+### CONT-71 The schemas hold the class and background values the imports left out
+
+**Hat:** The schemas get the class and background fields the imports left out, and the imports fill them
+**Depends on:** CONT-08 (the classes), CONT-10 (the backgrounds), CONT-70 (the last schema version step)
+**Size:** M
+**Screen:** No
+**SPEC:** §3 (both SRDs), §5.5 (grants), §5.7 (the published JSON Schema), §5.8 (migrations); ADR 003, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/system.ts` — changes: two grant kinds, `startingEquipment` and `expandedSpells`.
+- `packages/system-5e/src/starting-equipment.ts` — new: reads a `startingEquipment` answer (items, pending choices, warnings, gold).
+- `packages/system-5e/src/expanded-spells.ts` — new: reads the spells an `expandedSpells` grant adds.
+- `packages/system-5e/src/entity-types.ts` — a subclass's `levels`. `module.ts` — the hooks. `character.ts`, `pack.ts` — version 12 → 13 and its steps.
+- `packages/schema/src/prerequisite.ts`, `packages/engine/src/prerequisites.ts`, `packages/engine/src/compute.ts` — a `level` prerequisite may name a class; a module may list ids a character has that are not gathered.
+- `packages/content/src/import/startingEquipment.ts` — new: the source's choices as slots. `classes.ts`, `backgrounds.ts` — fill the new fields.
+- `apps/web/public/schema/5e/pack.schema.json` — regenerated.
+
+#### 2. What is missing now
+
+1. No grant holds a starting package or gold. SRD 5.1's Acolyte has `starting_gold` (15 gp); SRD 5.2.1's four backgrounds and twelve classes say "Choose A or B"; SRD 5.1's classes have 39 `starting_equipment_options`. The importers give them no grant; the words keep every line.
+2. SRD 5.1's Sorcerer `creating_spell_slots` (a list) has no column. Lore's `additional_magical_secrets_max_lvl` and Devotion's `aura_range` (7 `subclass_specific` entries) have no table.
+3. SRD 5.1's Fiend list (10 spells) is spells to choose from, not spells always prepared; `classes.ts` imports no grant for it.
+4. 21 invocations of SRD 5.1 have `prerequisites` in the source; the importer drops them. A `level` prerequisite is the character's level, but "5th level" in an invocation is a warlock level.
+
+#### 3. What it should look like when done
+
+1. `startingEquipment` grants: slots of options, each option with `items`, `any` (picks), `gold`. 39 slots in SRD 5.1's classes, 12 in SRD 5.2.1's, one in each of its 4 backgrounds, the Acolyte's 15 gp.
+2. A stored answer (`<entityId>#<grantId>-<slotId>` = option id, then the picks) gives the option's items as an `item` grant beside the grant; unanswered slots are pending choices; a class taken after the first gives none.
+3. The Sorcerer's table has `creatingSpellSlots1` to `5` from level 2; Lore and Devotion have `levels`; `@classes.<key>.subclass.table.<column>` reads them.
+4. The Fiend's 10 spells are `expandedSpells` grants at levels 1, 3, 5, 7, 9, and give nothing.
+5. The 21 invocations have prerequisites; the level is `{ kind: 'level', min, class: 'warlock' }`; a known or prepared spell meets an `entity` prerequisite.
+6. Version 12 → 13 with a step for characters and for packs, each tested; the published JSON Schema regenerated.
+
+#### 4. How to do it
+
+1. Schemas first (§1), then the module's reading, then the importers, then tests, then `pack-schema.test.ts --update`.
+2. An option is one answer; a slot of one option is no choice. `any` is one pick of one item from `from`, with `qty` of it ("any two simple weapons" is two entries).
+3. The import of a choice follows the source's `option_type`: `counted_reference` (an item, or a category when its `url` names one), `choice` (a category, or a list of categories: SRD 5.2.1's Monk), `multiple` (a package), `money`.
+4. The items an answer gives are an `item` grant, `<grantId>-chosen`, made by the module's `grantsOf`; gathering then looks them up and warns for one no pack has.
+
+#### 5. Stored data
+
+`FIFTH_EDITION_SCHEMA_VERSION` 12 → 13. Every change is additive (two grant kinds, `levels` on a subclass, `class` on a `level` prerequisite), so both steps return the file as it is. Each has a test (`character.test.ts`, "CONT-71"). A new stored shape for a character's answers is a `choices` key; nothing else in `CharacterDoc` changes.
+
+#### 6. What a person will see
+
+Not a screen.
+
+#### 7. Tests
+
+- `packages/system-5e/test/cont-71.test.ts` — 16: the schema accepts and refuses; answers give items, pending choices, gold, warnings; a later class gives none; an expanded list; a subclass's table; a class-level prerequisite; a known spell meets an `entity` prerequisite.
+- `packages/content/test/import-cont-71.test.ts` — 15: counts and shapes of both imports, every named item is in the pack.
+- `character.test.ts` — the two version steps. `pack-json-schema.test.ts` — three more checks the JSON Schema cannot say.
+- Control numbers: measured from 5e-database at `e6edf9a` by a script outside the repository (§8).
+
+#### 8. Checked against the source
+
+5e-bits/5e-srd-api at `e6edf9a`, read by script, 2026-12-04: 2014 `Classes` 39 `starting_equipment_options` (option types: `counted_reference` 63, `choice` 19, `multiple` 8); 2024 `Classes` 12 (one each; `multiple` 13, `money` 25, `choice` 3); 2014 Acolyte `starting_gold` 15 gp; 2024 `Backgrounds` 4 `equipment_options`. 2014 `Levels` `class_specific.creating_spell_slots` is a list of five `{spell_slot_level, sorcery_point_cost}` pairs (2, 3, 5, 6, 7) at level 2 and after, empty at level 1. `subclass_specific`: Lore 3 entries (levels 3, 6, 14: 0, 3, 3), Devotion 4 (7, 15, 18, 20: 10, 10, 30, 30). The Fiend's `spells`: 10, with `Warlock 1/3/5/7/9`. 2014 `Features` with `prerequisites`: 21 (`level` 16, `feature` 5, `spell` 3); 2024 has 0. No `[ПРОВЕРИТЬ]` is involved.
+
+#### 9. Not in this ticket
+
+- Putting the items and the gold of an answer into the inventory and the coins, and asking for the answers: the creation wizard (phase 4).
+- Offering the expanded list's spells next to the class list: the wizard and the level-up (phase 4).
+- Showing a class-level prerequisite with its class's name in the library (`apps/web/src/library/topics/feats.ts` shows "level N").
+
+#### 10. Rake check
+
+- **Everything is data / the core names no game:** the new grant kinds are in `system-5e`; the core got one optional field (`class` on `level`) and one optional hook (`hasIds`); neither names a spell or an item.
+- **No ruleset checks scattered:** the importer's two rulesets differ in the source's shape, not in an `if`.
+- **Missing is not broken:** an item no pack has is a `missing` warning; an answer the slot does not offer is a warning, never a block.
+- **Ids are stable:** slot and option ids come from position (`choice-1`, `a`), the grant's id is `starting-equipment`.
+- **A stored-shape change has a migration and its test:** §5.
+- **Golden values:** no expected value changed; the fixtures' version number went 12 → 13.
+- **No rules text in a test:** ids, keys, counts and shapes.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 923 files, no fixes; `pnpm typecheck` clean; `pnpm test` 224 files, 2739 passed, 0 failed, 55.6 s, then speed 2 passed (after the rebase onto CONT-103); coverage statements 99.03 % (4521/4565), lines 99.79 % (3948/3956). `pnpm e2e`: 150 passed, 0 failed, 2.1 min.
+
+**Published schema:** `pack.schema.json` 107,490 → 111,951 bytes.
+
+**Differences from the row:**
+- "Reads it in the engine's inventory step": there is no step that fills the inventory from grants, and an `item` grant's items are looked up, not had (ENG-49). The module gives the chosen items as an `item` grant and reports gold with `startingGoldOf`; the wizard puts them in the inventory.
+- The `entity` prerequisite for a spell would have been unmet for every character, since a known spell is no gathered entity. A module may now list such ids (`hasIds`); fifth edition lists the spells in `systemData.spells`.
+- The Sorcerer's level-1 row has no `creatingSpellSlots` columns (the source's list is empty there); the old table test now says so.
+- Fighter (SRD 5.2.1) has three options, A, B and C.
+
+**Found, not fixed:**
+- SRD 5.2.1 prints "Book (prayers)" and similar notes after an item; the source's `note` has no field, so the slot's item is the plain item. The words keep the note. New row CONT-129.
+- The library shows a `level` prerequisite as "level N" even with a class. New row CONT-130.
+
+**Changelog:** nothing for the changelog; a person sees nothing yet.

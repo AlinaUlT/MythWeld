@@ -17,6 +17,8 @@ export interface PrerequisiteInput<E extends GatherableEntity> {
   entities: readonly HadEntity<E>[];
   proficiencies: readonly ProficiencyGiven[];
   values: Readonly<Record<string, FormulaValue>>;
+  /** CONT-71: ids the character has that are no gathered entity (a known spell); `entity` reads them. */
+  hasIds?: readonly string[];
   /** The prerequisites that apply to an entity on this character. */
   prerequisitesOf: (entity: E) => readonly Prerequisite[];
 }
@@ -32,7 +34,10 @@ export function prerequisiteWarnings<E extends GatherableEntity>(
   input: PrerequisiteInput<E>,
 ): PrerequisiteWarning[] {
   const { entities, proficiencies, values } = input;
-  const had = new Set<string>(entities.map(({ entity }) => entity.id));
+  const had = new Set<string>([
+    ...entities.map(({ entity }) => entity.id),
+    ...(input.hasIds ?? []),
+  ]);
   const read = (path: string) => values[path];
   const warnings: PrerequisiteWarning[] = [];
   for (const { entity } of entities) {
@@ -43,7 +48,11 @@ export function prerequisiteWarnings<E extends GatherableEntity>(
           met = numberAt(values, `abilities.${prerequisite.key}.score`) >= prerequisite.min;
           break;
         case 'level':
-          met = numberAt(values, 'level') >= prerequisite.min;
+          met =
+            numberAt(
+              values,
+              prerequisite.class === undefined ? 'level' : `classes.${prerequisite.class}.level`,
+            ) >= prerequisite.min;
           break;
         case 'entity':
           met = had.has(prerequisite.id);
@@ -91,7 +100,9 @@ function describe(prerequisite: Prerequisite): string {
     case 'ability':
       return `${prerequisite.key} ${prerequisite.min}`;
     case 'level':
-      return `level ${prerequisite.min}`;
+      return prerequisite.class === undefined
+        ? `level ${prerequisite.min}`
+        : `${prerequisite.class} level ${prerequisite.min}`;
     case 'entity':
       return prerequisite.id;
     case 'proficiency':

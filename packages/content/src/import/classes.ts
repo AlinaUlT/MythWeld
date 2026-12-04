@@ -10,6 +10,7 @@ import {
   proficienciesOf,
   type SourceEntry,
 } from './frame.ts';
+import { type SourceChoice, startingEquipmentGrant } from './startingEquipment.ts';
 
 // CONT-08: the 12 classes and 12 subclasses of each SRD, and their features as `feature` entities.
 // A class's features are `entity` grants, one for each level that gives some (`features-<level>`,
@@ -206,15 +207,18 @@ function classLevels(input: ImportInput, cls: string): Map<number, SourceEntry> 
 
 /**
  * The columns of one row of a class's table, as numbers: a count by its name, a pair of numbers
- * (`martial_arts`: `dice_count`, `dice_value`) as two columns, a flag as 1 or 0. A list (SRD 5.1's
- * Sorcerer's `creating_spell_slots`) has no column (CONT-08 §11).
+ * (`martial_arts`: `dice_count`, `dice_value`) as two columns, a flag as 1 or 0. CONT-71: a list of
+ * pairs of a level and a cost (SRD 5.1's Sorcerer's `creating_spell_slots`) is one column for each
+ * level, named by it: `creatingSpellSlots1` is the sorcery points a 1st-level slot costs.
  */
-function columnsOf(row: SourceEntry): Record<string, number> {
+function columnsOf(row: SourceEntry, field = 'class_specific'): Record<string, number> {
   const columns: Record<string, number> = {};
-  for (const [name, value] of Object.entries(
-    (row.class_specific as Record<string, unknown>) ?? {},
-  )) {
-    if (typeof value === 'number') columns[camel(name)] = value;
+  for (const [name, value] of Object.entries((row[field] as Record<string, unknown>) ?? {})) {
+    if (Array.isArray(value)) {
+      for (const pair of value as { spell_slot_level: number; sorcery_point_cost: number }[]) {
+        columns[camel(`${name}_${pair.spell_slot_level}`)] = pair.sorcery_point_cost;
+      }
+    } else if (typeof value === 'number') columns[camel(name)] = value;
     else if (typeof value === 'boolean') columns[camel(name)] = value ? 1 : 0;
     else if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
       for (const [part, number] of Object.entries(value)) {
@@ -231,6 +235,23 @@ function levelTable(rows: Map<number, SourceEntry>) {
     return { level, ...(Object.keys(columns).length > 0 && { table: columns }) };
   });
   return table.some((row) => 'table' in row) ? table : undefined;
+}
+
+/**
+ * CONT-71: a subclass's table, from its levels' `subclass_specific` (SRD 5.1's Lore bard's
+ * `additional_magical_secrets_max_lvl`, Devotion paladin's `aura_range`). The source names a value
+ * at the level it changes; each level from the first holds the latest, as a class's table does.
+ */
+function subclassTable(own: readonly SourceEntry[]) {
+  const by = new Map(
+    own.map((entry) => [Number(entry.level), columnsOf(entry, 'subclass_specific')]),
+  );
+  let latest: Record<string, number> = {};
+  const rows = LEVELS.flatMap((level) => {
+    latest = { ...latest, ...by.get(level) };
+    return Object.keys(latest).length > 0 ? [{ level, table: { ...latest } }] : [];
+  });
+  return rows.length > 0 ? rows : undefined;
 }
 
 // --- Spellcasting
@@ -329,7 +350,7 @@ interface StartingItem {
   quantity: number;
 }
 
-/** SRD 5.1's fixed starting items. The choices and SRD 5.2.1's packages are CONT-71's. */
+/** SRD 5.1's fixed starting items. The choices and SRD 5.2.1's packages are `startingEquipment`. */
 function equipmentGrants(input: ImportInput, entry: SourceEntry): Grant[] {
   const fixed = (entry.starting_equipment as StartingItem[] | undefined) ?? [];
   if (fixed.length === 0) return [];
@@ -499,6 +520,10 @@ function classesOf(input: ImportInput, casting: ReturnType<typeof spellcastingDe
         byTextRule(input, entry, grant),
       ),
       ...equipmentGrants(input, entry),
+      ...startingEquipmentGrant(
+        input,
+        entry.starting_equipment_options as SourceChoice[] | undefined,
+      ),
     ];
     return {
       ...baseOf(input, 'class', entry),
@@ -534,16 +559,17 @@ interface SourceSubclassSpell {
  * SRD 5.1's subclass spells (a domain's, an oath's) as `spell` grants, by the class level that
  * gives them. A spell that also needs a feature (the Land druid's circle spells, each needs the
  * terrain chosen) is the grant of that feature, not of the subclass: `own` has the subclass's,
- * `byFeature` the features'. They are always prepared, for a class that prepares its spells.
+ * `byFeature` the features'. They are always prepared, for a class that prepares its spells; for
+ * one that does not, they are the spells added to the list to choose from.
  */
 function subclassSpells(input: ImportInput, casting: ReturnType<typeof spellcastingDefs>) {
   const own = new Map<string, Grant[]>();
   const byFeature = new Map<string, Grant[]>();
   for (const entry of input.files.Subclasses ?? []) {
     // Where a class does not prepare its spells (the Warlock knows them), a subclass's list is an
-    // expanded list to choose from, not spells it always has prepared: no grant holds that
-    // (CONT-08 §11).
-    if (casting.get((entry.class as Ref).index)?.preparation !== 'prepared') continue;
+    // expanded list to choose from, not spells it always has prepared: an `expandedSpells` grant
+    // (CONT-71), which gives none.
+    const expanded = casting.get((entry.class as Ref).index)?.preparation !== 'prepared';
     const groups = new Map<string, { feature?: string; level: number; spells: string[] }>();
     for (const given of (entry.spells as SourceSubclassSpell[] | undefined) ?? []) {
       const level = levelOf(given.prerequisites.find((p) => p.type === 'level')?.index ?? '');
@@ -561,13 +587,15 @@ function subclassSpells(input: ImportInput, casting: ReturnType<typeof spellcast
     for (const { feature, level, spells } of [...groups.values()].sort(
       (a, b) => a.level - b.level,
     )) {
-      const grant = {
-        id: `domain-spells-${level}`,
-        kind: 'spell',
-        atLevel: level,
-        fixed: spells,
-        alwaysPrepared: true,
-      };
+      const grant = expanded
+        ? { id: `expanded-spells-${level}`, kind: 'expandedSpells', atLevel: level, fixed: spells }
+        : {
+            id: `domain-spells-${level}`,
+            kind: 'spell',
+            atLevel: level,
+            fixed: spells,
+            alwaysPrepared: true,
+          };
       const target = feature === undefined ? own : byFeature;
       const owner = feature ?? entry.index;
       target.set(owner, [...(target.get(owner) ?? []), grant]);
@@ -584,16 +612,46 @@ function subclassesOf(input: ImportInput, spells: Map<string, Grant[]>) {
       ...featureGrants(input, featuresByLevel(own)),
       ...(spells.get(entry.index) ?? []),
     ];
+    const table = subclassTable(own);
     return {
       ...baseOf(input, 'subclass', entry),
       key: keyOf(entry.index),
       classKey: keyOf((entry.class as Ref).index),
+      ...(table !== undefined && { levels: table }),
       ...(grants.length > 0 && { grants }),
     };
   });
 }
 
 // --- The features
+
+/**
+ * CONT-71: what a feature asks of the character, in the schema's kinds. SRD 5.1's 21 invocations:
+ * "5th level" is a level of the class that owns the feature (the warlock's), a feature is the
+ * entity the character has, and a spell is the entity of that spell. The source names an entry by
+ * its `url`. Throws for a kind not read.
+ */
+function featurePrerequisites(input: ImportInput, entry: SourceEntry): Record<string, unknown>[] {
+  const needs =
+    (entry.prerequisites as
+      | { type: string; level?: number; feature?: string; spell?: string }[]
+      | undefined) ?? [];
+  const owner = (entry.class as Ref | undefined)?.index;
+  return needs.map((need) => {
+    const last = (url: string | undefined): string => String(url).split('/').pop() as string;
+    switch (need.type) {
+      case 'level':
+        if (owner === undefined) throw new Error(`"${entry.index}" asks a level of no class.`);
+        return { kind: 'level', min: need.level, class: keyOf(owner) };
+      case 'feature':
+        return { kind: 'entity', id: entityIdOf(input.packId, 'feature', last(need.feature)) };
+      case 'spell':
+        return { kind: 'entity', id: entityIdOf(input.packId, 'spell', last(need.spell)) };
+      default:
+        throw new Error(`The prerequisite type "${need.type}" of "${entry.index}" is not read.`);
+    }
+  });
+}
 
 /** A feature: its words, and the choice among its sub-features that the source names. */
 function featuresOf(input: ImportInput, spells: Map<string, Grant[]>) {
@@ -618,14 +676,27 @@ function featuresOf(input: ImportInput, spells: Map<string, Grant[]>) {
           ]),
       ...(spells.get(entry.index) ?? []),
     ];
-    return { ...baseOf(input, 'feature', entry), ...(grants.length > 0 && { grants }) };
+    const prerequisites = featurePrerequisites(input, entry);
+    return {
+      ...baseOf(input, 'feature', entry),
+      ...(prerequisites.length > 0 && { prerequisites }),
+      ...(grants.length > 0 && { grants }),
+    };
   });
 }
 
 export const classes: Importer = {
   types: ['class', 'subclass', 'feature'],
   files: {
-    '2014': ['Classes', 'Subclasses', 'Levels', 'Features', 'Proficiencies', 'Ability-Scores'],
+    '2014': [
+      'Classes',
+      'Subclasses',
+      'Levels',
+      'Features',
+      'Proficiencies',
+      'Ability-Scores',
+      'Equipment-Categories',
+    ],
     '2024': [
       'Classes',
       'Subclasses',

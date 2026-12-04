@@ -11,6 +11,7 @@ import {
   type SourceEntry,
   slugOf,
 } from './frame.ts';
+import { type SourceChoice, startingEquipmentGrant } from './startingEquipment.ts';
 
 // CONT-10: the backgrounds of both SRDs, as `background` entities, and SRD 5.1's background
 // feature as a `feature` entity. What a background gives is its grants (the stat increases, the
@@ -284,6 +285,7 @@ function backgrounds2014(input: ImportInput) {
           ]
         : []),
       ...equipmentGrants(input, entry),
+      ...startingEquipmentGrant(input, undefined, gold),
     ];
     made.push({
       ...baseOf(input, 'background', entry),
@@ -322,7 +324,8 @@ function backgrounds2024(input: ImportInput) {
     const choice = entry.proficiency_choices as
       | (Options<{ item: Ref }> & { desc: string })[]
       | undefined;
-    const equipment = (entry.equipment_options as { desc: string }[] | undefined) ?? [];
+    const equipment =
+      (entry.equipment_options as (SourceChoice & { desc: string })[] | undefined) ?? [];
     if ((choice?.length ?? 0) > 1)
       throw new Error(`"${entry.index}" has several proficiency choices.`);
     const skills = fixed.filter((ref) => known.get(ref.index)?.category === 'skill');
@@ -358,6 +361,8 @@ function backgrounds2024(input: ImportInput) {
         fixed: ['common'],
         choose: { count: 2, from: STANDARD_LANGUAGES_2024.map(keyOf) },
       },
+      // CONT-71: "Choose A or B: (A) items; or (B) 50 GP".
+      ...startingEquipmentGrant(input, equipment),
     ];
     return { ...baseOf(input, 'background', entry), text: { en: words.join('\n\n') }, grants };
   });
@@ -367,7 +372,7 @@ export const backgrounds: Importer = {
   types: ['background', 'feature'],
   files: {
     '2014': ['Backgrounds', 'Proficiencies', 'Equipment-Categories', 'Alignments'],
-    '2024': ['Backgrounds', 'Proficiencies', 'Ability-Scores'],
+    '2024': ['Backgrounds', 'Proficiencies', 'Ability-Scores', 'Equipment-Categories'],
   },
   run: (input) => (input.ruleset === '2014' ? backgrounds2014(input) : backgrounds2024(input)),
 };

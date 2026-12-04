@@ -80,6 +80,10 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 11 → 12 (CONT-70): an item may say `throwRange`, `quantity`, `tool` and `transport`, and an
   // armor `donMinutes` and `doffMinutes`; all are optional, so a version 11 item is kept as it is.
   (file) => ({ ...file }),
+  // 12 → 13 (CONT-71): `startingEquipment` and `expandedSpells` are new grant kinds, a subclass may
+  // say `levels`, and a `level` prerequisite may say `class`; no version 12 file has any, so its
+  // own entities are kept as they are.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */

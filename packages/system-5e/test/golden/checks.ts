@@ -38,6 +38,12 @@ export function idsNamedBy(entity: FifthEditionEntity): string[] {
       ids.push(...(grant.fixed ?? []), ...listed(grant.choose));
     } else if (grant.kind === 'item') {
       ids.push(...(grant.fixed ?? []).map((item) => item.id), ...listed(grant.choose));
+    } else if (grant.kind === 'expandedSpells') {
+      ids.push(...grant.fixed);
+    } else if (grant.kind === 'startingEquipment') {
+      for (const { items, any } of grant.slots.flatMap((slot) => slot.options)) {
+        ids.push(...(items ?? []).map((item) => item.id), ...(any ?? []).flatMap((e) => e.from));
+      }
     }
   }
   return ids;

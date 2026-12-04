@@ -4,6 +4,7 @@ import {
   entityKeySchema,
   grantBaseSchema,
   listWithUniqueIds,
+  slugSchema,
   systemListsOf,
   systemSchemasOf,
   uniqueList,
@@ -21,7 +22,7 @@ export const FIFTH_EDITION_SYSTEM = '5e';
  * The stored shape of the module's part of a file: a pack's entities, a character's own entities
  * and its `systemData` (ENG-39). A change to it needs a step in each list of migrations.
  */
-export const FIFTH_EDITION_SCHEMA_VERSION = 12;
+export const FIFTH_EDITION_SCHEMA_VERSION = 13;
 
 /** The highest level a class or a character reaches, in both editions. */
 export const MAX_LEVEL = 20;
@@ -120,5 +121,57 @@ export const itemGrantSchema = withFixedOrChoose(
   }),
 );
 
+/**
+ * CONT-71: what a class or a background gives at the start, where a person chooses. A `slot` is one
+ * choice, and an `option` is what one answer gives: items (`items`, each with how many), items the
+ * person picks from a list (`any`: one pick of one item from `from`, with `qty` of it), an amount of
+ * money (`gold`), or several of these (SRD 5.2.1: "Choose A or B: (A) items; or (B) 50 GP"; SRD
+ * 5.1: "(a) a rapier or (b) a longsword"). A slot with one option is no choice. A package is no
+ * fixed `item` grant, since that would give it to a person who takes the gold.
+ */
+const startingOptionSchema = z
+  .strictObject({
+    id: slugSchema,
+    items: listWithUniqueIds(z.strictObject({ id: entityIdSchema, qty: z.int().positive() }))
+      .min(1)
+      .optional(),
+    any: z
+      .array(z.strictObject({ from: uniqueList(entityIdSchema), qty: z.int().positive() }))
+      .min(1)
+      .optional(),
+    gold: z.strictObject({ amount: z.number().positive(), unit: z.enum(COINS) }).optional(),
+  })
+  .refine(
+    (option) => option.items !== undefined || option.any !== undefined || option.gold !== undefined,
+    'Needs `items`, `any` or `gold`.',
+  )
+  .meta({ anyOf: [{ required: ['items'] }, { required: ['any'] }, { required: ['gold'] }] });
+
+/** One choice of a `startingEquipment` grant. */
+export const startingSlotSchema = z.strictObject({
+  id: slugSchema,
+  options: listWithUniqueIds(startingOptionSchema).min(1),
+});
+
+/** The starting equipment an entity gives, as choices (CONT-71). */
+export const startingEquipmentGrantSchema = grantBaseSchema.safeExtend({
+  kind: z.literal('startingEquipment'),
+  slots: listWithUniqueIds(startingSlotSchema).min(1),
+});
+
+/**
+ * Spells an entity adds to the list the person chooses from, and gives none (CONT-71): SRD 5.1's
+ * Fiend patron's expanded spell list. `atLevel` is the class level that adds them.
+ */
+export const expandedSpellsGrantSchema = grantBaseSchema.safeExtend({
+  kind: z.literal('expandedSpells'),
+  fixed: uniqueList(entityIdSchema),
+});
+
 /** Fifth edition's grants, prerequisites, entity base and core types. */
-export const fifthEdition = systemSchemasOf(fifthEditionLists, [spellGrantSchema, itemGrantSchema]);
+export const fifthEdition = systemSchemasOf(fifthEditionLists, [
+  spellGrantSchema,
+  itemGrantSchema,
+  startingEquipmentGrantSchema,
+  expandedSpellsGrantSchema,
+]);

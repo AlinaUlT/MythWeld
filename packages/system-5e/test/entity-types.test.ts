@@ -226,7 +226,7 @@ describe('ENG-32 fifth-edition entity types', () => {
         { ...klass, levels: [{ level: 1, features: ['hb-test:feature/first-light'] }] },
         'levels.0.features',
       ],
-      [{ ...subclass, levels: [{ level: 3, features: [] }] }, 'levels'],
+      [{ ...subclass, levels: [{ level: 3, features: [] }] }, 'levels.0.features'],
       [{ ...subclass, alwaysPrepared: [{ level: 3, spells: [] }] }, 'alwaysPrepared'],
       [{ ...species, traits: ['hb-test:feature/glow'] }, 'traits'],
       [{ ...species, lineages: ['hb-test:lineage/ember'] }, 'lineages'],
@@ -505,7 +505,14 @@ describe('ENG-32 fifth-edition entity types', () => {
     expectTypeOf<FifthEditionEntity['ruleset']>().toEqualTypeOf<'2014' | '2024' | 'any'>();
     type Grant = NonNullable<FifthEditionEntity['grants']>[number];
     expectTypeOf<Grant['kind']>().toEqualTypeOf<
-      'entity' | 'proficiency' | 'abilityScore' | 'resource' | 'spell' | 'item'
+      | 'entity'
+      | 'proficiency'
+      | 'abilityScore'
+      | 'resource'
+      | 'spell'
+      | 'item'
+      | 'startingEquipment'
+      | 'expandedSpells'
     >();
     expectTypeOf<Extract<Grant, { kind: 'proficiency' }>['level']>().toEqualTypeOf<
       0.5 | 1 | 2 | undefined

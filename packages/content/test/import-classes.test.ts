@@ -284,7 +284,15 @@ describe('CONT-08 the numbers of the source', () => {
       paladin: ['auraRange'],
       ranger: ['favoredEnemies', 'favoredTerrain'],
       rogue: ['sneakAttackDiceCount', 'sneakAttackDiceValue'],
-      sorcerer: ['sorceryPoints', 'metamagicKnown'],
+      sorcerer: [
+        'sorceryPoints',
+        'metamagicKnown',
+        'creatingSpellSlots1',
+        'creatingSpellSlots2',
+        'creatingSpellSlots3',
+        'creatingSpellSlots4',
+        'creatingSpellSlots5',
+      ],
       warlock: [
         'invocationsKnown',
         'mysticArcanumLevel6',
@@ -323,8 +331,16 @@ describe('CONT-08 the numbers of the source', () => {
           made.levels?.map((r) => r.level),
           key,
         ).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
-        for (const r of made.levels ?? [])
-          expect(Object.keys(r.table ?? {}).sort(), `${key} ${r.level}`).toEqual([...want].sort());
+        for (const r of made.levels ?? []) {
+          // CONT-71: at level 1 the Sorcerer's list of costs is empty (no Font of Magic yet).
+          const wanted =
+            ruleset === '2014' && key === 'sorcerer' && r.level === 1
+              ? want.filter((column) => !column.startsWith('creatingSpellSlots'))
+              : want;
+          expect(Object.keys(r.table ?? {}).sort(), `${key} ${r.level}`).toEqual(
+            [...wanted].sort(),
+          );
+        }
       }
     },
   );
@@ -358,15 +374,12 @@ describe('CONT-08 the numbers of the source', () => {
       unarmoredMovementBonus: 10,
     });
     expect(row(classOf('2024', 'warlock'), 5)).toEqual({ eldritchInvocations: 5 });
-    // A flag is 1 or 0; a list (the Sorcerer's `creating_spell_slots`) is no column.
+    // A flag is 1 or 0; a list (the Sorcerer's `creating_spell_slots`) is a column for each level.
     const flags = classOf('2014', 'druid').levels?.flatMap((r) => [
       r.table?.wildShapeSwim,
       r.table?.wildShapeFly,
     ]);
     expect(new Set(flags)).toEqual(new Set([0, 1]));
-    expect(
-      classOf('2014', 'sorcerer').levels?.every((r) => !('creatingSpellSlots' in (r.table ?? {}))),
-    ).toBe(true);
   });
 
   it('SRD 5.1: the fixed starting items are an item grant; SRD 5.2.1 has none (a package or gold)', () => {

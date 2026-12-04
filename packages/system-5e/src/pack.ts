@@ -39,6 +39,10 @@ export const FIFTH_EDITION_PACK_MIGRATIONS: readonly Migration[] = [
   // 11 → 12: CONT-70: an item's new fields (`throwRange`, `quantity`, `tool`, `transport`, an
   // armor's `donMinutes` and `doffMinutes`) are optional, so each entity is kept as it is.
   (file) => ({ ...file }),
+  // 12 → 13: CONT-71: `startingEquipment` and `expandedSpells` are new grant kinds, a subclass may
+  // say `levels`, and a `level` prerequisite may say `class`; no version 12 pack has any, so each
+  // entity is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** A fifth-edition content pack: its entities are fifth edition's union (ENG-32). */
@@ -63,6 +67,8 @@ export const FIFTH_EDITION_CHECKS_LEFT_OUT = [
   "Grant ids differ in a class's `multiclass.grants`, and from the ids in its `grants`.",
   "An `item` grant's `fixed` list names each item once.",
   "A cantrip's `upgrades` give each level once.",
+  'A `startingEquipment` grant gives each slot id once, and a slot each option id once.',
+  'A subclass gives each level once in `levels`.',
 ] as const;
 
 /** The fifth-edition pack as draft 2020-12 JSON Schema: the file the app publishes. */

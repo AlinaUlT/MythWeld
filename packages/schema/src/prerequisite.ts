@@ -7,7 +7,13 @@ import { l10nSchema, visibleTextSchema } from './text';
 export function prerequisiteSchemaOf<C extends z.ZodType<string>>(proficiencyCategory: C) {
   return z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('ability'), key: entityKeySchema, min: z.int() }),
-    z.strictObject({ kind: z.literal('level'), min: z.int().positive() }),
+    // CONT-71: `class` makes it a level of that class (SRD 5.1's warlock invocations: "5th level"
+    // of the warlock); without it, the character's level.
+    z.strictObject({
+      kind: z.literal('level'),
+      min: z.int().positive(),
+      class: entityKeySchema.optional(),
+    }),
     z.strictObject({ kind: z.literal('entity'), id: entityIdSchema }),
     z.strictObject({
       kind: z.literal('proficiency'),

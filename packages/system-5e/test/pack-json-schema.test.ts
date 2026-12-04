@@ -19,6 +19,7 @@ import {
   gear,
   klass,
   spell,
+  subclass,
   weapon,
 } from './entities.ts';
 
@@ -103,10 +104,11 @@ describe('ENG-38 fifth-edition pack JSON Schema', () => {
     }
   });
 
-  it('lists in its description the 5 checks a JSON Schema cannot say', () => {
+  it('lists in its description the 7 checks a JSON Schema cannot say', () => {
     const [own] = klass.grants;
     const [kit] = background.grants.filter((grant) => grant.id === 'kit');
     const twice = { ...kit, fixed: [kit?.fixed?.[0], kit?.fixed?.[0]] };
+    const slot = { id: 's', options: [{ id: 'a', gold: { amount: 1, unit: 'gp' } }] };
     const left = [
       [
         'a long range below the normal one',
@@ -122,6 +124,27 @@ describe('ENG-38 fifth-edition pack JSON Schema', () => {
       ],
       ["a multiclass grant id of the class's own", { ...klass, multiclass: { grants: [own] } }],
       ["an item grant's item twice", { ...background, grants: [twice] }],
+      [
+        'a starting equipment slot id twice',
+        {
+          ...background,
+          grants: [{ id: 'start', kind: 'startingEquipment', slots: [slot, slot] }],
+        },
+      ],
+      [
+        'a starting equipment option id twice',
+        {
+          ...background,
+          grants: [
+            {
+              id: 'start',
+              kind: 'startingEquipment',
+              slots: [{ id: 's', options: [slot.options[0], slot.options[0]] }],
+            },
+          ],
+        },
+      ],
+      ['a subclass level twice', { ...subclass, levels: [{ level: 3 }, { level: 3 }] }],
     ] as const;
     for (const [check, entity] of left) {
       const json = packOf(entity);
@@ -139,6 +162,8 @@ describe('ENG-38 fifth-edition pack JSON Schema', () => {
         "- Grant ids differ in a class's `multiclass.grants`, and from the ids in its `grants`.",
         "- An `item` grant's `fixed` list names each item once.",
         "- A cantrip's `upgrades` give each level once.",
+        '- A `startingEquipment` grant gives each slot id once, and a slot each option id once.',
+        '- A subclass gives each level once in `levels`.',
       ].join('\n'),
     );
   });

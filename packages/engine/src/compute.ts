@@ -145,6 +145,12 @@ export interface SystemModule<C, E extends GatherableEntity = GatherableEntity> 
    */
   prerequisitesOf?(character: C, entity: E): readonly Prerequisite[];
   /**
+   * CONT-71: ids the character has for an `entity` prerequisite without gathering them: the spells
+   * a fifth-edition character knows (an invocation asks for "the eldritch blast cantrip"). They give
+   * no effects or grants; only a prerequisite reads them.
+   */
+  hasIds?(character: C): readonly string[];
+  /**
    * SHEET-22: the places in the module's part of the character that name an effect by its part (a
    * fifth-edition pinned AC calculation). An action that takes an entity from the character drops
    * each that names one of that entity's effects, as it drops the entity's stored switches.
@@ -339,6 +345,7 @@ function computeOnce<C extends CharacterCore<E>, E extends GatherableEntity>(
     entities: gathered.entities,
     proficiencies: gathered.proficiencies,
     values: derived.values,
+    hasIds: system.hasIds?.(character) ?? [],
     prerequisitesOf:
       prerequisitesOf === undefined
         ? (entity) => entity.prerequisites ?? []
