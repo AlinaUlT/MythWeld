@@ -35,6 +35,10 @@
     "plus": "+{{value}}",
     "minus": "−{{value}}"
   },
+  "weight": {
+    "lb": "{{value, number}} lb",
+    "kg": "{{value, number}} kg"
+  },
   "distance": {
     "ft": "{{value, number}} ft",
     "m": "{{value, number}} m",

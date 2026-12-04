@@ -2,6 +2,7 @@ import type { Computed, EntityFinder } from '@grimoire/engine';
 import type { FifthEditionCharacter } from './character';
 import type { FifthEditionEntity } from './entity-types';
 import { needsAttunement } from './equipment';
+import { CAPACITY_CARRY } from './senses';
 
 // SHEET-50: what the Gear tab names for a fifth-edition character (SPEC §7.2): the inventory in
 // the order the character keeps it, each row under the row it is inside, with its item's weight
@@ -49,6 +50,10 @@ export interface GearShown {
   /** What the character carries, in pounds: each row's weight times its quantity, contents too. */
   weight: number;
   warnings: GearWarning[];
+  /** CONT-141: the carrying capacity in pounds, when `compute()` gives one. */
+  capacity?: number;
+  /** CONT-141: what is carried is more than the capacity. Warned; never refused (SPEC §8.2). */
+  overCapacity: boolean;
 }
 
 /** The most steps down the rows inside rows followed: far above any real depth. */
@@ -60,7 +65,7 @@ function isGearRule(rule: string): rule is GearRule {
 
 export function fifthEditionGear(
   character: FifthEditionCharacter,
-  computed: Pick<Computed<FifthEditionEntity>, 'warnings'>,
+  computed: Pick<Computed<FifthEditionEntity>, 'warnings' | 'values'>,
   find: EntityFinder<FifthEditionEntity>,
 ): GearShown {
   const rows = character.systemData.inventory;
@@ -114,5 +119,15 @@ export function fifthEditionGear(
         ]
       : [],
   );
-  return { rows: shown, weight, warnings };
+  const limit = Object.hasOwn(computed.values, CAPACITY_CARRY)
+    ? computed.values[CAPACITY_CARRY]
+    : undefined;
+  const capacity = typeof limit === 'number' && Number.isFinite(limit) ? limit : undefined;
+  return {
+    rows: shown,
+    weight,
+    warnings,
+    ...(capacity !== undefined && { capacity }),
+    overCapacity: capacity !== undefined && weight > capacity,
+  };
 }

@@ -67,6 +67,7 @@ import {
   fifthEditionRestDice,
   fifthEditionRestLines,
   fifthEditionRollTest,
+  fifthEditionSenses,
   fifthEditionSituational,
   fifthEditionSpells,
   fifthEditionTurn,
@@ -366,6 +367,8 @@ export interface SheetSystem {
   pathParts(path: string): readonly PathPart[];
   /** The stats, saves, skills and passive values the Main tab shows (SHEET-32). */
   checks(computed: AppComputed): ChecksShown;
+  /** CONT-141: the senses the character has, for the Main tab. */
+  senses: typeof fifthEditionSenses;
   /** SHEET-79: the key path behind a number, a skill's stat, when it has one. */
   keyOf: typeof fifthEditionKeyOf;
   /** The inspiration held, its stars and the edition's own maximum (ADR 009 item 5, SHEET-55). */
@@ -390,6 +393,7 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     casting: fifthEditionCasting,
     hitPoints: fifthEditionHitPoints,
     checks: fifthEditionChecks,
+    senses: fifthEditionSenses,
     keyOf: fifthEditionKeyOf,
     features: fifthEditionFeatures,
     conditions: fifthEditionConditions,

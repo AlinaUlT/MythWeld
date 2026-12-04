@@ -28,7 +28,7 @@ export interface BreakdownSheetProps {
 export function BreakdownSheet({ path, format = 'plain', onClose }: BreakdownSheetProps) {
   const { t } = useTranslation('breakdown');
   const { t: ts } = useTranslation('sheet');
-  const { distance } = useSettings();
+  const { distance, weight } = useSettings();
   const { computed, system } = useSheet();
   // SHEET-79: a number rolled with a stat (a skill) links to where the stat comes from.
   const [statOpen, setStatOpen] = useState(false);
@@ -37,8 +37,8 @@ export function BreakdownSheet({ path, format = 'plain', onClose }: BreakdownShe
   const statEntry = stat === undefined ? undefined : computed.byKey.ability?.[stat];
   const view = breakdownOf(computed, system, path, t);
   const shown = (change: number, first: boolean) =>
-    formatNumber(change, format === 'plain' && !first ? 'signed' : format, ts, distance);
-  const total = formatNumber(view.total, format, ts, distance);
+    formatNumber(change, format === 'plain' && !first ? 'signed' : format, ts, distance, weight);
+  const total = formatNumber(view.total, format, ts, distance, weight);
   return (
     <>
       <BottomSheet title={t('title')} onClose={onClose}>
@@ -104,7 +104,11 @@ export function BreakdownSheet({ path, format = 'plain', onClose }: BreakdownShe
             </Part>
           )}
           <BaseChoice path={path} />
-          <OverrideEditor path={path} distance={format === 'distance'} />
+          <OverrideEditor
+            path={path}
+            distance={format === 'distance'}
+            pounds={format === 'weight'}
+          />
         </div>
       </BottomSheet>
       {statOpen && keyPath !== undefined && (

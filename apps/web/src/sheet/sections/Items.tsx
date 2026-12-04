@@ -6,6 +6,7 @@
 // its "Undo" toast. Adding an item from the packs is the creation form's (SHEET-28) and, later, the
 // library's; a free-text item is SHEET-52's (the "+" in edit mode), and its words show under its name.
 import { finderOf } from '@grimoire/engine';
+import { CARRYING_CAPACITY_PATH } from '@grimoire/system-5e';
 import { Minus, Pencil, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +18,7 @@ import { perform } from '../changes';
 import { nameIn } from '../names';
 import { EditCustomPanel } from '../panels/EditCustomPanel';
 import { useSheet } from '../SheetContext';
+import { SheetNumber } from '../SheetNumber';
 import { SwitchRow } from '../SwitchRow';
 
 const stepper = 'flex size-control shrink-0 items-center justify-center text-text';
@@ -71,6 +73,24 @@ export function Items() {
         <p className="text-13 text-muted" data-testid="carried">
           {t('carrying', { weight: weightOf(gear.weight) })}
         </p>
+        {gear.capacity !== undefined && (
+          <SheetNumber
+            path={CARRYING_CAPACITY_PATH}
+            label={t('capacity')}
+            format="weight"
+            className="flex min-h-control items-center justify-between gap-2 text-left"
+            labelClassName="text-13 text-muted"
+            valueClassName="text-15 font-bold"
+          />
+        )}
+        {gear.overCapacity && gear.capacity !== undefined && (
+          <p className="bg-warn-bg px-3 py-2 text-13 text-warn-text" role="alert">
+            {t('overCapacity', {
+              weight: weightOf(gear.weight),
+              capacity: weightOf(gear.capacity),
+            })}
+          </p>
+        )}
         {gear.warnings.map((warning) => (
           <p
             // A rule that is broken twice (two armors) reads the same each time.

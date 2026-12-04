@@ -460,7 +460,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-125 | A spell keeps the subclasses that have it | S | 🔲 |
 | CONT-126 | Search leaves out the copy of an entry that the preferred edition does not have | S | ✅ 2026-12-04 |
 | CONT-127 | The Quick rules page draws the topic and rule windows its cards and bookmarks open | S | ✅ 2026-12-04 |
-| CONT-141 | The sheet shows the senses and the carrying capacity, and warns past the limit | S | 🔲 |
+| CONT-141 | The sheet shows the senses and the carrying capacity, and warns past the limit | S | ✅ 2026-12-04 |
 | CONT-129 | A starting-equipment item keeps the note the SRD prints after it | S | 🔲 |
 | CONT-130 | The library names the class a prerequisite's level belongs to | S | ✅ 2026-12-04 |
 | CONT-131 | A speed path holds a jump distance and an encumbered speed (Boots of Striding and Springing) | S | 🔲 |
@@ -809,6 +809,3 @@ Three things can change this order, and all are the owner's decision (SPEC §14)
 | OPS-37 | Lint is green on main after the phase 3 rows | XS | ✅ 2026-12-04 |
 | OPS-38 | Duplicate ticket ids in the backlog get distinct ids | XS | ✅ 2026-12-04 |
 | OPS-39 | A prompt runs the rest of phase 3 through sub-chats in lanes | XS | ✅ 2026-12-04 |
-- **CONT-141** — found by CONT-103: `senses.<kind>`, `speed.fly` and `capacity.carry` are computed, with
-  breakdowns, and no screen reads them. The row shows them on the sheet and warns when the gear's weight
-  passes `capacity.carry` (SRD 5.1 "Lifting and Carrying"). A screen row: the 360×800 screenshot goes in the chat.

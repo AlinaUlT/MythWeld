@@ -3,6 +3,8 @@
   "none": "Nothing is carried.",
   "missing": "Missing: {{id}}",
   "carrying": "Carrying {{weight}}",
+  "capacity": "Carrying capacity",
+  "overCapacity": "Carrying {{weight}}: more than the {{capacity}} you can carry.",
   "weight": {
     "lb": "{{value, number}} lb",
     "kg": "{{value, number}} kg"

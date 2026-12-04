@@ -5,6 +5,13 @@
   "skills": "Skills",
   "passives": "Passive checks",
   "passive": "Passive {{skill}}",
+  "senses": "Senses",
+  "sense": {
+    "darkvision": "Darkvision",
+    "blindsight": "Blindsight",
+    "tremorsense": "Tremorsense",
+    "truesight": "Truesight"
+  },
   "prof": {
     "none": "Not proficient",
     "half": "Half proficiency",

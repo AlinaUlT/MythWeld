@@ -26,9 +26,11 @@ export interface OverrideEditorProps {
   path: string;
   /** The number is a distance, stored in feet. */
   distance?: boolean;
+  /** CONT-141: the number is a weight, stored in pounds. */
+  pounds?: boolean;
 }
 
-export function OverrideEditor({ path, distance = false }: OverrideEditorProps) {
+export function OverrideEditor({ path, distance = false, pounds = false }: OverrideEditorProps) {
   const { t } = useTranslation('breakdown');
   const { character, computed, editing } = useSheet();
   const total = numberAt(computed, path);
@@ -49,6 +51,7 @@ export function OverrideEditor({ path, distance = false }: OverrideEditorProps) 
       total={total}
       stored={stored}
       distance={distance}
+      pounds={pounds}
     />
   );
 }
@@ -58,7 +61,7 @@ interface FormProps extends OverrideEditorProps {
   stored: { value: number | boolean | string; note?: string } | undefined;
 }
 
-function Form({ path, total, stored, distance }: FormProps) {
+function Form({ path, total, stored, distance, pounds }: FormProps) {
   const { t } = useTranslation('breakdown');
   const { character, computed } = useSheet();
   const id = useId();
@@ -98,6 +101,7 @@ function Form({ path, total, stored, distance }: FormProps) {
           onChange={(event: { target: { value: string } }) => setText(event.target.value)}
         />
         {distance && <p className="text-12 text-muted">{t('override.feet')}</p>}
+        {pounds && <p className="text-12 text-muted">{t('override.pounds')}</p>}
         {text.trim() !== '' && value === undefined && (
           <p className="text-12 text-warn-text" role="alert">
             {t('override.notANumber')}

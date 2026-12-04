@@ -7557,3 +7557,85 @@ SRD 5.2.1, Wizard, Scholar (level 2): choose one of Arcana, History, Investigati
 
 **Tests:** `apps/web/e2e/library-prefer.spec.ts` (the one test, now with two waits on the stored row); control values are the radio's own values, `2014` and `2024`.
 **What came out of it:** Cause, measured in `apps/web/src/settings/useSettings.ts`: `changeSetting` shows the choice at once (the radio is checked) and calls `saveSetting` without waiting, so a `goto` right after the click can drop the IndexedDB write. The app is right by design (SHEET-13: a change shows at once and is saved after); the test was wrong, so only the test changed. The wait also covers the first click, which CONT-143 describes: CONT-143 is the same flake, filed twice, and this fix should close it; it is left open for the director. Proof: the spec alone, 30 of 30 passed in 41.1 s. Full `pnpm e2e` on the final tree, three runs in a row: 153 passed, 0 failed, 2.2 min; 153 passed, 0 failed, 2.1 min; 153 passed, 0 failed, 2.0 min. Before the rebase, three more runs had 153 passed, then 152 passed with 1 failed at `library.spec.ts:134` (the CONT-140 flake), then 153 passed; this spec passed in every run. Gate, 2026-12-04: lint clean (962 files); typecheck clean; `pnpm test` 234 files, 2825 passed, 0 failed, 67.2 s, then 2 passed, 3.3 s. Found, not fixed: `library.spec.ts` still fails in some full runs; CONT-140 owns it (in an earlier set of three runs on the unfixed tree it failed in all three). Changelog: no line, nothing a person can see.
+
+---
+
+### CONT-141 The sheet shows the senses and the carrying capacity, and warns past the limit
+
+**Hat:** Show two computed numbers on the sheet
+**Depends on:** CONT-103 (the paths `senses.<kind>` and `capacity.carry`), SHEET-50 (the Gear tab)
+**Size:** S
+**Screen:** Yes — the Main and Gear tabs; no board draws these two numbers, so they use the chips of the passive checks (`V3-Sheet`) and the Gear tab's amber warning (BRIEF Part 5, sheet)
+**SPEC:** §6.1, §7.2, §7.5, §8.2
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/sheet/sections/Senses.tsx` — new: the Main tab's senses.
+- `packages/system-5e/src/sheet-senses.ts` — new: which senses the character has. `sheet-gear.ts` — the capacity and whether the weight is over it.
+- `apps/web/src/sheet/sections/Items.tsx` — the capacity number and the warning; `tabs.ts`, `systems.ts` — the section and `senses`.
+- `SheetNumber.tsx`, `BreakdownSheet.tsx`, `OverrideEditor.tsx`, `SheetContext.ts` — a `weight` format (pounds stored, shown in lb or kg).
+- `apps/web/src/locales/en/` — `checks`, `gear`, `sheet`, `breakdown`.
+
+#### 2. What is missing now
+
+Measured on `5295070`: no screen reads `senses.*` or `capacity.carry`. The Gear tab says "Carrying 61 lb" and has no limit.
+
+#### 3. What it should look like when done
+
+1. Under "Passive checks", a "Senses" section has one chip for each sense above 0 ("Darkvision 60 ft"); with none, no section.
+2. A long press on a chip opens its breakdown, named "Darkvision".
+3. The Gear tab shows "Carrying capacity 255 lb" (Strength 17 × 15) under the carried weight; it opens its breakdown, and can be overridden by hand in pounds.
+4. Weight above the capacity shows an amber alert, "Carrying 261 lb: more than the 255 lb you can carry."; weight equal to it shows none. Nothing is removed or refused.
+5. Distances and weights follow the person's ft/m/sq and lb/kg settings.
+
+#### 4. How to do it
+
+`fifthEditionSenses` reads `computed.values`; `fifthEditionGear` reads `capacity.carry` and sets `overCapacity` when the weight is above it. Both are named by the module, so a system with other senses fills its own.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Main tab, 360×800: "Senses" chips, in the passive checks' style. Gear tab: the capacity line and the amber alert. Keys: `checks:senses`, `checks:sense.<kind>`, `gear:capacity`, `gear:overCapacity`, `sheet:weight.lb|kg`, `breakdown:override.pounds`.
+
+#### 7. Tests
+
+- `packages/system-5e/test/cont-141.test.ts` — 3: senses above 0 only, the limit is exclusive, no limit given.
+- `apps/web/test/cont-141-senses-capacity.test.tsx` — 6: no section for a human, a sense with its range and path, capacity 255 lb, no warning at 255 lb, a warning at 256 lb, lb to kg.
+- `apps/web/e2e/cont-141-senses-capacity.spec.ts` — 2: both tabs at 360×800, the breakdown opens.
+- Control numbers from: golden B's STR 17 (SPEC §6.7) and the rule Strength × 15 (§8).
+
+#### 8. Checked against the source
+
+- Capacity = Strength × 15, ×2 per size above Medium: read for CONT-103 (SRD 5.1 "Lifting and Carrying"; SRD 5.2.1 `rule/carrying-capacity`), see its §8. This row did not read the SRD text again.
+- "Past the limit" means weight above `capacity.carry`, as the row says. The SRDs' encumbrance variants (lower thresholds) are not used.
+
+#### 9. Not in this ticket
+
+- A Fly Speed on the sheet (CONT-103 left it to the row that draws speeds).
+- Encumbrance's speed penalty; the SRD's variant thresholds and a push, drag or lift limit.
+
+#### 10. Rake check
+
+- **No look in a component / no literal:** tokens and parts as the passive chips; every text is an i18next key.
+- **UI reads only `Computed`:** both numbers are `SheetNumber`s on a path, with breakdowns.
+- **Manual overrides win:** the capacity and a sense take the usual override form.
+- **Stored units:** pounds and feet stored; conversion only on screen.
+- **Missing is not broken:** no `capacity.carry` means no line and no warning.
+- **Golden values:** none changed.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 965 files, no fixes; `pnpm typecheck` clean; `pnpm test` 235 files, 2824 passed, 0 failed, 47.5 s, then 2 passed in the second suite; `pnpm e2e` 155 passed, 0 failed, 1.8 min (two runs before it had the Sources and Prefer 2014 library tests fail on a race that `origin/main` has without this commit: CONT-140 and CONT-143 own it).
+
+**Decisions (ADR 002):** the capacity is a `SheetNumber` with a new `weight` format, so it follows lb/kg and opens a breakdown; the override form says "Type pounds". "Past the limit" is weight above `capacity.carry`; the line is amber and refuses nothing. The senses use the passive checks' chips; no board draws them.
+
+**Differences from the row:** `sheet.test.tsx` counted 14 sections; it counts 15 now (the Senses section). No golden value changed.
+
+**Found, not fixed:** the built-in packs hold only the mini SRD, with no species that has a sense, so no character gets a sense from its species in the app yet; the tests and screenshots set one by hand. No other row needed.
+
+**Changelog:** one line.

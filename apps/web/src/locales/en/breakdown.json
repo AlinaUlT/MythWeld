@@ -11,6 +11,7 @@
     "locked": "Turn on Edit to override this number by hand.",
     "value": "Number",
     "feet": "Type feet: the number is kept in feet.",
+    "pounds": "Type pounds: the number is kept in pounds.",
     "notANumber": "Type a number, like 12 or -1.",
     "note": "Note",
     "notePlaceholder": "Why, for example: Belt of power",
@@ -70,7 +71,15 @@
     "speed": "Speed",
     "walk": "walking",
     "d20": "d20",
-    "size": "size"
+    "size": "size",
+    "senses": "",
+    "darkvision": "Darkvision",
+    "blindsight": "Blindsight",
+    "tremorsense": "Tremorsense",
+    "truesight": "Truesight",
+    "capacity": "carrying",
+    "carry": "capacity",
+    "sizeUp": "size counted as larger"
   },
   "rule": {
     "proficiencyBonus": "Proficiency bonus",

@@ -15,12 +15,13 @@ import { FeatureList } from './sections/FeatureList';
 import { Items } from './sections/Items';
 import { NotesText } from './sections/NotesText';
 import { SavingThrows } from './sections/SavingThrows';
+import { Senses } from './sections/Senses';
 import { Skills } from './sections/Skills';
 import { SpellList } from './sections/SpellList';
 import { TurnList } from './sections/TurnList';
 
 export const SHEET_TABS = [
-  { id: 'main', sections: [Conditions, Abilities, SavingThrows, Skills] },
+  { id: 'main', sections: [Conditions, Abilities, SavingThrows, Skills, Senses] },
   { id: 'turn', sections: [TurnList] },
   { id: 'combat', sections: [Attacks, Conditions, Concentration, DeathSaves] },
   { id: 'spells', sections: [SpellList] },

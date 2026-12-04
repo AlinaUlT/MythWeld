@@ -57,6 +57,7 @@ export * from './sheet-hit-points';
 export * from './sheet-paths';
 export * from './sheet-rest';
 export * from './sheet-roll';
+export * from './sheet-senses';
 export * from './sheet-spells';
 export * from './sheet-turn';
 export * from './size';
