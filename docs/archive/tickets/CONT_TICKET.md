@@ -6387,7 +6387,7 @@ Not a screen. The breakdown label `carryingCapacity` is the only visible text.
 
 **Differences from the row:** CONT-34's test "leaves Darkvision with no effect" now says Darkvision gives `senses.darkvision` max 60; that test described the state this row ends. No golden value changed.
 
-**Found, not fixed:** nothing on the sheet shows a sense or the carrying capacity, and `Items.tsx` counts no limit; written as CONT-128. A character's `speed.fly` shows only where a row draws it.
+**Found, not fixed:** nothing on the sheet shows a sense or the carrying capacity, and `Items.tsx` counts no limit; written as CONT-141. A character's `speed.fly` shows only where a row draws it.
 
 **Changelog:** nothing a person can see changes.
 
@@ -6685,7 +6685,7 @@ Not a screen.
 
 - The jump distance of the Boots (three times, or 30 feet for 10 of movement): no path computes a jump.
 - The encumbrance half of "isn't reduced": the app does not count a carried weight against a speed.
-- Showing a sense on the sheet: CONT-128.
+- Showing a sense on the sheet: CONT-141.
 
 #### 10. Rake check
 
@@ -6924,7 +6924,7 @@ SRD 5.1 and 5.2.1 spell text, read from the pinned 5e-database files: Mage Armor
 
 #### 9. Not in this ticket
 
-- Shillelagh: the engine fixes a weapon's stat by its kind and takes the die from the item, so no effect writes a stat swap for a club or quarterstaff and a d8. CONT-132.
+- Shillelagh: the engine fixes a weapon's stat by its kind and takes the die from the item, so no effect writes a stat swap for a club or quarterstaff and a d8. CONT-142.
 - Aid, Warding Bond: Aid's bonus grows with the slot, which the engine does not know on a cast; Warding Bond depends on the distance to the caster and shares damage. Both stay words.
 - Rounds: Shield ends at the start of the next turn; the switch is turned off by hand (ADR 021 item 4).
 
@@ -6939,9 +6939,9 @@ SRD 5.1 and 5.2.1 spell text, read from the pinned 5e-database files: Mage Armor
 
 **Gate, 2026-12-04:** `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 228 files, 2774 passed, 0 failed, 54.1 s, then speed 2 passed, 2.1 s. `pnpm e2e` not run: `apps/web` is untouched.
 
-**Differences from the row:** Shillelagh is not written: the row said the engine reads its stat swap and die, and it does not (CONT-132). Written beyond the row's list: Haste, Fly, Spider Climb, Stoneskin, Darkvision and Pass without Trace.
+**Differences from the row:** Shillelagh is not written: the row said the engine reads its stat swap and die, and it does not (CONT-142). Written beyond the row's list: Haste, Fly, Spider Climb, Stoneskin, Darkvision and Pass without Trace.
 
-**Found, not fixed:** Shillelagh (CONT-132). The 2014 Stoneskin resists only nonmagical damage; the resistance list holds a plain damage type, so it resists all of the three types. Barkskin is a base-AC candidate, so a shield's +2 still adds to it where the SRD's "AC can't be less than 16" would be read as a total.
+**Found, not fixed:** Shillelagh (CONT-142). The 2014 Stoneskin resists only nonmagical damage; the resistance list holds a plain damage type, so it resists all of the three types. Barkskin is a base-AC candidate, so a shield's +2 still adds to it where the SRD's "AC can't be less than 16" would be read as a total.
 
 **Changelog:** one line.
 ---

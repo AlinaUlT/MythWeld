@@ -460,11 +460,11 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-125 | A spell keeps the subclasses that have it | S | 🔲 |
 | CONT-126 | Search leaves out the copy of an entry that the preferred edition does not have | S | ✅ 2026-12-04 |
 | CONT-127 | The Quick rules page draws the topic and rule windows its cards and bookmarks open | S | ✅ 2026-12-04 |
-| CONT-128 | The sheet shows the senses and the carrying capacity, and warns past the limit | S | 🔲 |
+| CONT-141 | The sheet shows the senses and the carrying capacity, and warns past the limit | S | 🔲 |
 | CONT-129 | A starting-equipment item keeps the note the SRD prints after it | S | 🔲 |
 | CONT-130 | The library names the class a prerequisite's level belongs to | S | 🔲 |
 | CONT-131 | A speed path holds a jump distance and an encumbered speed (Boots of Striding and Springing) | S | 🔲 |
-| CONT-132 | A weapon attack can use another stat and another damage die (Shillelagh) | M | 🔲 |
+| CONT-142 | A weapon attack can use another stat and another damage die (Shillelagh) | M | 🔲 |
 | CONT-139 | The About screen links to Patreon and one-time tips | XS | 🔲 |
 | CONT-140 | The Sources e2e test waits for the switch's saved value before it leaves the page | XS | 🔲 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | 🔲 |
@@ -472,7 +472,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-119** — found by CONT-39: Staff of Fire, Healing and Power regain "1d6 + 4" or "2d8 + 4"
   charges at dawn, a roll that a `recovery` amount (a formula) cannot write, and each spell costs
   1 to 6 charges. ENG-51's pick of the casting stat is already there (`abilityFrom`).
-- **CONT-132** — found by CONT-38: Shillelagh (both rulebooks) lets a club or quarterstaff attack with the casting stat instead of Strength and makes its damage die a d8 (2024: d10, d12 and 2d6 at levels 5, 11 and 17). The engine fixes a weapon's stat by its kind (`statOf`, `attacks.ts`) and takes the die from the item, and `attack.weapon.melee.bonus` would reach every melee weapon, so no effect says it. The row adds the targets for a stat swap and a die for named weapons, then writes the two Shillelagh files. Stays an ADR 021 spell: its switch is its cast.
+- **CONT-142** — found by CONT-38: Shillelagh (both rulebooks) lets a club or quarterstaff attack with the casting stat instead of Strength and makes its damage die a d8 (2024: d10, d12 and 2d6 at levels 5, 11 and 17). The engine fixes a weapon's stat by its kind (`statOf`, `attacks.ts`) and takes the die from the item, and `attack.weapon.melee.bonus` would reach every melee weapon, so no effect says it. The row adds the targets for a stat swap and a die for named weapons, then writes the two Shillelagh files. Stays an ADR 021 spell: its switch is its cast.
 - **CONT-131** — found by CONT-120: the Boots of Striding and Springing also let the wearer jump three times as far (2014) or 30 feet for 10 feet of movement (2024), and their speed is not reduced by an encumbered load. No path computes a jump, and the app counts no carried weight against a speed. The row adds the paths the Boots, the Jump spell and Longstrider-like rules can write to.
 - **CONT-121** — found by CONT-39: the Weapon +N, Armor +N, Flame Tongue, Frost Brand and Vorpal
   Sword say "any sword" or "any armor", and SRD 5.2.1's Elven Chain, Dwarven Plate, Oathbow and
@@ -839,8 +839,9 @@ Three things can change this order, and all are the owner's decision (SPEC §14)
 | OPS-34 | The rows found in wave 7's last batch join wave 8 | XS | ✅ 2026-11-04 |
 | OPS-35 | Phase 3 is cut into rows that run in waves | S | ✅ 2026-11-08 |
 | OPS-36 | A prompt runs a pack of rows through sub-chats in stages | XS | ✅ 2026-12-03 |
-| OPS-37 | A prompt runs the rest of phase 3 through sub-chats in lanes | XS | ✅ 2026-12-04 |
 | OPS-37 | Lint is green on main after the phase 3 rows | XS | ✅ 2026-12-04 |
-- **CONT-128** — found by CONT-103: `senses.<kind>`, `speed.fly` and `capacity.carry` are computed, with
+| OPS-38 | Duplicate ticket ids in the backlog get distinct ids | XS | ✅ 2026-12-04 |
+| OPS-39 | A prompt runs the rest of phase 3 through sub-chats in lanes | XS | ✅ 2026-12-04 |
+- **CONT-141** — found by CONT-103: `senses.<kind>`, `speed.fly` and `capacity.carry` are computed, with
   breakdowns, and no screen reads them. The row shows them on the sheet and warns when the gear's weight
   passes `capacity.carry` (SRD 5.1 "Lifting and Carrying"). A screen row: the 360×800 screenshot goes in the chat.

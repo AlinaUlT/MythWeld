@@ -1392,7 +1392,7 @@ left a multi-line `cases` array that the formatter wants on one line (format err
 
 ---
 
-### OPS-37 A prompt runs the rest of phase 3 through sub-chats in lanes · XS
+### OPS-39 A prompt runs the rest of phase 3 through sub-chats in lanes · XS
 
 **Hat:** A prompt directs the rest of phase 3 through sub-chats, lane by lane
 **Where:** `PROMPTS.md` — prompt 10 and its line in the closing table
@@ -1418,3 +1418,27 @@ notes, as the waves of OPS-35 were; the director's check is what makes them safe
 
 **Tests:** none; `pnpm lint && pnpm typecheck && pnpm test` stay green.
 **What came out of it:** Quality gate, 2026-12-04: `pnpm lint` 905 files, no fixes; `pnpm typecheck` clean; `pnpm test` 218 files, 2680 passed, 0 failed, 44.4 s (no code touched; e2e not run). Found, not fixed: nothing. No changelog line (nothing a person can see).
+
+---
+
+### OPS-38 Duplicate ticket ids in the backlog get distinct ids · XS
+
+**Hat:** Duplicate ticket ids in the backlog get distinct ids
+**Where:** `docs/tickets/BACKLOG.md`, `docs/archive/tickets/CONT_TICKET.md`, `docs/archive/tickets/OPS_TICKET.md`
+**Depends on:** Nothing
+**Screen:** No
+
+Chats that filed rows at the same time picked the same id. Measured with grep over `docs/`, `apps/` and
+`packages/`, and with `git log -S` for which row came first:
+- CONT-128: the `entityIndex` resync (found by CONT-115, 17:38) and the senses and carrying capacity on the sheet (found by CONT-103, 17:41).
+- CONT-132: the Prefer-edition e2e wait (found by CONT-81, 18:17) and Shillelagh (found by CONT-38, 18:28).
+- OPS-37: Lint is green on main (05:45) and the lanes prompt (17:22).
+
+**What it should look like when done:**
+1. The earlier row keeps the id: CONT-128 is the `entityIndex` resync, CONT-132 is the Prefer-edition e2e wait, OPS-37 is "Lint is green on main".
+2. The later row gets the next free id: senses row CONT-128 → CONT-141, Shillelagh CONT-132 → CONT-142, lanes prompt OPS-37 → OPS-39 (OPS-38 is this ticket).
+3. Every citation of a later row follows it: its table row and note in `BACKLOG.md`, and the closed tickets' §11 lines that cite it. No id is used by two rows.
+4. No code, no row's meaning and no commit message changes.
+
+**Tests:** none; `pnpm lint && pnpm typecheck && pnpm test` stay green.
+**What came out of it:** Quality gate, 2026-12-04: `pnpm lint` 959 files, no fixes; `pnpm typecheck` clean; `pnpm test` 232 files, 2805 passed, 0 failed, 63.3 s
