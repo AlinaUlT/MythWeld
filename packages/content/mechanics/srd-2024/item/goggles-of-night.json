@@ -1,0 +1,5 @@
+{
+  "effects": [
+    { "id": "sense", "target": "senses.darkvision", "op": "add", "value": 60, "phase": "final" }
+  ]
+}

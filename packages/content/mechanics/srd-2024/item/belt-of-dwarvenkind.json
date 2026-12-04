@@ -8,6 +8,7 @@
     }
   ],
   "effects": [
+    { "id": "darkvision", "target": "senses.darkvision", "op": "max", "value": 60 },
     {
       "id": "toughness",
       "target": "abilities.con.score",

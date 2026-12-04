@@ -6628,3 +6628,79 @@ Nothing to check: no rules fact, ADR 021 only.
 **Found, not fixed:** nothing.
 
 **Changelog:** one line.
+
+---
+
+### CONT-120 An item can make a speed at least a value, and the Goggles of Night give a sense
+
+**Hat:** An item makes a speed at least a value
+**Depends on:** CONT-39 (the magic items' mechanics), CONT-103 (the path for a sense)
+**Size:** S
+**Screen:** No
+**SPEC:** §5.4 (effects), §6.1; ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/combat.ts` — changes: `speed.<kind>.min`, a floor on a speed's base.
+- `packages/content/mechanics/srd-2014/item/` and `srd-2024/item/` — new: `boots-of-striding-and-springing.json`, `goggles-of-night.json`. `srd-2024/item/belt-of-dwarvenkind.json` — a Darkvision effect.
+- `packages/content/test/engine-cont-120.test.ts` — new.
+
+#### 2. What is missing now
+
+1. A speed is a base (a species', a `speed.<kind>.grant`) plus bonuses, with no floor. No effect can say "your speed becomes 30 feet unless it is higher".
+2. The three items have no mechanics: `packages/content/mechanics/*/item/` has no file for the Boots of Striding and Springing or the Goggles of Night, and the 2024 Belt of Dwarvenkind has no Darkvision effect.
+
+#### 3. What it should look like when done
+
+1. `speed.<kind>.min` (an effect with `max`) makes the base the larger of the source's, the grant and the floor; what the character adds still counts on top. The breakdown names `speed.<kind>.min` when the floor is the base.
+2. Boots of Striding and Springing, attuned: the SRD 5.1 Dwarf's 25 feet is 30; a speed of 30 or 35 is unchanged; the speed is not reduced for heavy armor (Strength 8 in chain mail: 20 without the boots, 30 with them). Not attuned: nothing.
+3. Goggles of Night: Darkvision 60 for a character without it, 120 for one with 60. The 2024 Belt of Dwarvenkind, attuned: Darkvision 60; a 120-foot Darkvision stays 120.
+
+#### 4. How to do it
+
+`speedOf` reads `speed.<kind>.min` and takes `max(own, grant, floor)` as the base. The Boots set `speed.armorReduction` to 0, as the SRD 5.1 Dwarf does (ENG-45). The Goggles add 60 to `senses.darkvision` in the `final` phase, so they apply after every species' `max`, whatever the order of the entities.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-120.test.ts` — the numbers of §3 on the real built entities, both rulesets, attuned and not.
+- Control numbers from: SRD 5.1 Dwarf speed 25 and Darkvision 60, Human 30; SRD 5.2.1 Wood Elf 35, High Elf Darkvision 60, Dwarf 120; the items' text below.
+
+#### 8. Checked against the source
+
+- Boots of Striding and Springing, `5e-SRD-Magic-Items.json` (both rulesets): 2014 "your walking speed becomes 30 feet, unless your walking speed is higher, and your speed isn't reduced if you are encumbered or wearing heavy armor"; 2024 "your Speed becomes 30 feet unless your Speed is higher, and your Speed isn't reduced by you carrying weight in excess of your carrying capacity or wearing Heavy Armor".
+- Goggles of Night: "you have darkvision out to a range of 60 feet. If you already have darkvision, wearing the goggles increases its range by 60 feet." (2024 the same, "Darkvision").
+- 2024 Belt of Dwarvenkind: "If you aren't a dwarf or duergar, you gain … Darkvision. You have Darkvision with a range of 60 feet."
+
+#### 9. Not in this ticket
+
+- The jump distance of the Boots (three times, or 30 feet for 10 of movement): no path computes a jump.
+- The encumbrance half of "isn't reduced": the app does not count a carried weight against a speed.
+- Showing a sense on the sheet: CONT-128.
+
+#### 10. Rake check
+
+- **Everything is data:** the floor is a path any effect can target; no item id appears in code.
+- **Manual overrides always win:** the floor is in the base of the speed; the `speed.all.mul` of a condition still applies after it.
+- **Each system's rules live in its module:** the change is in `system-5e`.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 930 files, no fixes; `pnpm typecheck` clean; `pnpm test` 226 files, 2760 passed, 0 failed, 60.2 s, plus the speed project 2 passed, 0 failed. `pnpm e2e` not run: `apps/web` is untouched.
+
+**Decisions (ADR 002):** the floor is on the base, before bonuses, so Longstrider on top of the Boots is 40, as in the rules. The Boots' words "isn't reduced by heavy armor" are `speed.armorReduction` set to 0. The Goggles use the `final` phase for their `add`, not the order of the entities. The 2024 Belt's Darkvision is a plain `max 60`: a dwarf or duergar already has 60 or more, so the rule's exception changes nothing.
+
+**Differences from the row:** the row's title named the Goggles; the 2024 Belt of Dwarvenkind, in the row's note, is done with them.
+
+**Found, not fixed:** the Boots' jump and the encumbrance half have no path (§9); written as CONT-131.
+
+**Changelog:** one line; the Speed on the sheet is visible.

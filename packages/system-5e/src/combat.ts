@@ -321,13 +321,19 @@ function speedOf(
     }
     // A trait's own number (Dragon Wings: 60 feet) is a base like a species', the larger of the two.
     const grant = read(`speed.${kind}.grant`);
-    const base = Math.max(own, grant);
+    // CONT-120: a trait that makes a speed at least a value (Boots of Striding and Springing: 30
+    // feet "unless your speed is higher") is a floor on the base, so what the character adds to
+    // the speed still counts on top of it.
+    const floor = read(`speed.${kind}.min`);
+    const base = Math.max(own, grant, floor);
     if (base <= 0) return { value: 0, steps: [] };
     const reduction = read(ARMOR_REDUCTION_PATH);
     const steps: BreakdownStep[] = [
-      grant > own || giver === undefined
-        ? { kind: 'path', path: `speed.${kind}.grant`, value: grant, change: grant }
-        : { kind: 'entity', source: giver.id, label: giver.name, value: base, change: base },
+      floor > Math.max(own, grant)
+        ? { kind: 'path', path: `speed.${kind}.min`, value: floor, change: floor }
+        : grant > own || giver === undefined
+          ? { kind: 'path', path: `speed.${kind}.grant`, value: grant, change: grant }
+          : { kind: 'entity', source: giver.id, label: giver.name, value: base, change: base },
       // `0 - x`, not `-x`: no reduction is a change of 0, never −0.
       { kind: 'path', path: ARMOR_REDUCTION_PATH, value: reduction, change: 0 - reduction },
     ];
@@ -387,6 +393,7 @@ export function combatSteps(
     steps[`speed.${kind}.bonus`] = zero;
     steps[`speed.${kind}.grant`] = zero;
     steps[`speed.${kind}.match`] = zero;
+    steps[`speed.${kind}.min`] = zero;
     steps[`speed.${kind}`] = speedOf(kind, sources);
   }
   return steps;

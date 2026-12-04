@@ -452,7 +452,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-117 | The golden characters' Versatile pick uses the real import's part name | XS | 🔲 |
 | CONT-118 | Quick rules' rules get icons by key | S | 🔲 |
 | CONT-119 | A resource's recovery can be a roll, and a spell can cost several charges (the staffs and wands) | M | 🔲 |
-| CONT-120 | An item can make a speed at least a value, and the Goggles of Night give a sense | S | 🔲 |
+| CONT-120 | An item can make a speed at least a value, and the Goggles of Night give a sense | S | ✅ 2026-12-04 |
 | CONT-121 | A magic weapon or armor of "any" base, or of one of two, takes the base the person picks | M | 🔲 |
 | CONT-122 | The 2024 magic items that are one entity with a table, and the 2014 Dragon Scale Mail colors, have mechanics | M | 🔲 |
 | CONT-123 | A spell's effects count while its switch is on | M | ✅ 2026-12-04 |
@@ -463,6 +463,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-128 | The sheet shows the senses and the carrying capacity, and warns past the limit | S | 🔲 |
 | CONT-129 | A starting-equipment item keeps the note the SRD prints after it | S | 🔲 |
 | CONT-130 | The library names the class a prerequisite's level belongs to | S | 🔲 |
+| CONT-131 | A speed path holds a jump distance and an encumbered speed (Boots of Striding and Springing) | S | 🔲 |
 
 - **CONT-38** — SPEC §6.8 item 3, ADR 021. Runs after CONT-123 and CONT-124: until the engine counts a
   spell's effects, a mechanics file on a spell is data nothing reads. Writes the spells whose effects
@@ -474,9 +475,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-119** — found by CONT-39: Staff of Fire, Healing and Power regain "1d6 + 4" or "2d8 + 4"
   charges at dawn, a roll that a `recovery` amount (a formula) cannot write, and each spell costs
   1 to 6 charges. ENG-51's pick of the casting stat is already there (`abilityFrom`).
-- **CONT-120** — found by CONT-39: Boots of Striding and Springing make the walking speed 30 "unless
-  higher", and the speed is a base plus bonuses with no floor. The Goggles of Night and the 2024
-  Belt of Dwarvenkind give Darkvision; CONT-103 owns the path for a sense.
+- **CONT-131** — found by CONT-120: the Boots of Striding and Springing also let the wearer jump three times as far (2014) or 30 feet for 10 feet of movement (2024), and their speed is not reduced by an encumbered load. No path computes a jump, and the app counts no carried weight against a speed. The row adds the paths the Boots, the Jump spell and Longstrider-like rules can write to.
 - **CONT-121** — found by CONT-39: the Weapon +N, Armor +N, Flame Tongue, Frost Brand and Vorpal
   Sword say "any sword" or "any armor", and SRD 5.2.1's Elven Chain, Dwarven Plate, Oathbow and
   Hammer of Thunderbolts name two base items. A magic item cannot have a block until the base is

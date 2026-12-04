@@ -1,0 +1,6 @@
+{
+  "effects": [
+    { "id": "speed", "target": "speed.walk.min", "op": "max", "value": 30 },
+    { "id": "heavy-armor", "target": "speed.armorReduction", "op": "set", "value": 0 }
+  ]
+}
