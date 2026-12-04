@@ -4,6 +4,7 @@
 // (the importer's order, ADR 013's); a search lists rules, best match first, never topics.
 import { buildSearchIndex, search } from '@grimoire/engine';
 import type { AppEntity, InstalledPack } from '../content/packs';
+import { preferred } from '../library/list';
 
 /** One topic card: the topic's key and its name. */
 export interface TopicCard {
@@ -33,14 +34,25 @@ export function topicCards(packs: readonly InstalledPack[]): TopicCard[] {
   return [...cards.values()];
 }
 
-/** The rules whose name matches `query`, best match first; none for an empty query. */
-export function ruleHits(packs: readonly InstalledPack[], query: string): RuleHit[] {
+/**
+ * The rules whose name matches `query`, best match first; none for an empty query. CONT-126: with an
+ * edition preferred (`settings.preferEdition`, `none` by default), the other edition's copy of a rule
+ * both editions have is left out, by the same `preferred()` the library's lists use (CONT-58).
+ */
+export function ruleHits(
+  packs: readonly InstalledPack[],
+  query: string,
+  edition = 'none',
+): RuleHit[] {
   if (query.trim() === '') return [];
   const topics = new Map(topicCards(packs).map((card) => [card.key, card]));
-  const rules = packs.flatMap((pack) =>
-    pack.pack.entities
-      .filter((entity) => entity.type === 'rule')
-      .map((entity) => ({ entity, pack })),
+  const rules = preferred(
+    packs.flatMap((pack) =>
+      pack.pack.entities
+        .filter((entity) => entity.type === 'rule')
+        .map((entity) => ({ entity, pack })),
+    ),
+    edition,
   );
   const byId = new Map(rules.map((each) => [each.entity.id, each]));
   const hits: RuleHit[] = [];

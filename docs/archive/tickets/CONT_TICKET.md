@@ -6488,3 +6488,68 @@ Not a screen.
 - The library shows a `level` prerequisite as "level N" even with a class. New row CONT-130.
 
 **Changelog:** nothing for the changelog; a person sees nothing yet.
+
+
+---
+
+### CONT-126 Search leaves out the copy of an entry that the preferred edition does not have
+
+**Hat:** The Quick rules search reads the preferred edition
+**Depends on:** CONT-58, CONT-17
+**Size:** S
+**Screen:** No (the existing Quick rules page, no new state)
+**SPEC:** §9 (search); ADR 005 item 3.5
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/quickRules/topics.ts` — `ruleHits` takes the edition. `apps/web/src/pages/QuickRulesPage.tsx` passes `settings.preferEdition`. `apps/web/test/quick-rules.test.tsx` — new tests.
+
+#### 2. What is missing now
+
+Measured 2026-12-04: the Library's lists already apply `preferred()` (CONT-58) before searching, so its search is covered. `ruleHits` (the Quick rules search) did not read the setting: a rule in both editions was listed twice whatever `preferEdition` held.
+
+#### 3. What it should look like when done
+
+1. With `none`, a search lists both copies of a rule both editions have.
+2. With `2014`, only the 2014 copy; with `2024`, only the 2024 copy.
+3. A rule only the other edition has stays in the list.
+
+#### 4. How to do it
+
+`ruleHits(packs, query, edition = 'none')` runs the rules through `library/list.ts` `preferred()` before building the search index. The page passes `useSettings().preferEdition`.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a new screen. The Quick rules search shows one card instead of two for a rule both editions have, when an edition is preferred.
+
+#### 7. Tests
+
+- `apps/web/test/quick-rules.test.tsx` — four tests: both copies by default and with `none`; 2014 only; 2024 only; a rule only one edition has is kept. Expected lists are written by hand from the fixture packs.
+
+#### 8. Checked against the source
+
+Nothing to check.
+
+#### 9. Not in this ticket
+
+- The Library's own search: it already reads the setting through its lists (CONT-58).
+
+#### 10. Rake check
+
+No look and no string literal added to a component. No edition check outside `preferred()`.
+
+#### 11. What came out of it
+
+**Measured:** gate green after the change: lint clean, typecheck clean, `2692 passed, 0 failed, 61.8 s` (220 files) in `pnpm test`; e2e result in the commit report.
+
+**Differences from the row:** the row spoke of "the app-wide search"; the only search not already covered was Quick rules', so that is what changed. Two equal matches come back in the engine's order, so the new test sorts ids before comparing.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.

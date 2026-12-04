@@ -100,3 +100,41 @@ describe('CONT-53 the page', () => {
     expect(markup).toContain('value="zzzz"');
   });
 });
+
+// CONT-126: the search reads the preferred edition. The fixtures above carry no `ruleset` on their
+// entities, so these two packs are written with it; "sneaking" is the rule both editions have.
+describe('CONT-126 the search with an edition preferred', () => {
+  const withRuleset = (pack: InstalledPack, ruleset: string): InstalledPack =>
+    ({
+      ...pack,
+      pack: {
+        ...pack.pack,
+        entities: pack.pack.entities.map((entity) => ({ ...entity, ruleset })),
+      },
+    }) as unknown as InstalledPack;
+  const a = withRuleset(old, '2014');
+  const b = withRuleset(recent, '2024');
+  const ids = (edition?: string) =>
+    ruleHits([a, b], 'sneak', edition)
+      .map((hit) => hit.entity.id)
+      .sort(); // two equal matches: their order is the engine's (CONT-17), not this ticket's
+
+  it('lists both copies by default and with none preferred', () => {
+    expect(ids()).toEqual(['p-new:rule/sneaking', 'p-old:rule/sneaking']);
+    expect(ids('none')).toEqual(['p-new:rule/sneaking', 'p-old:rule/sneaking']);
+  });
+
+  it('leaves out the 2024 copy when 2014 is preferred', () => {
+    expect(ids('2014')).toEqual(['p-old:rule/sneaking']);
+  });
+
+  it('leaves out the 2014 copy when 2024 is preferred', () => {
+    expect(ids('2024')).toEqual(['p-new:rule/sneaking']);
+  });
+
+  it('keeps a rule only the other edition has', () => {
+    expect(ruleHits([a, b], 'swim', '2024').map((hit) => hit.entity.id)).toEqual([
+      'p-old:rule/swimming',
+    ]);
+  });
+});

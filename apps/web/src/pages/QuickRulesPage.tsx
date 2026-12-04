@@ -8,6 +8,7 @@ import { Link, useSearchParams } from 'react-router';
 import { usePacksInUse } from '../content/usePacksInUse';
 import { SourceBadge } from '../library/SourceBadge';
 import { ruleHits, ruleHref, topicCards, topicHref } from '../quickRules/topics';
+import { useSettings } from '../settings/useSettings';
 import { Page } from '../shell/Page';
 import { paths } from '../shell/routes';
 import { Part } from '../theme/Part';
@@ -20,7 +21,8 @@ export function QuickRulesPage() {
   const query = params.get('q') ?? '';
   const searching = query.trim() !== '';
   const topics = topicCards(packs);
-  const hits = ruleHits(packs, query);
+  // CONT-126: the search leaves out the other edition's copy, as the library does (CONT-58).
+  const hits = ruleHits(packs, query, useSettings().preferEdition);
 
   /** Changes the search; an empty one leaves the address. */
   const type = (value: string) =>

@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-04 · CONT-126 · With "Prefer 2014" or "Prefer 2024" set in Settings, the Quick rules search leaves out the other edition's copy of a rule both editions have, as the Library lists already do; a rule only the other edition has still shows.
 - 2026-12-04 · CONT-115 · A book switched off on the Sources page leaves the Library lists and their search, and Quick rules' topics and search; switched back on, it returns. The Library's own Sources sheet now holds the same switches, so the two agree and the choice is kept after a reload. A link to an entry of a switched-off book still opens it.
 - 2026-12-04 · CONT-100 · A spell's window in the Library has a box under its type line with the casting time, the range (with its area: "150 ft (20-ft sphere)"), the components (with the material in words), the material's cost when it has one, and the duration ("Concentration, up to 10 minutes"). All 658 spells of the two rulebooks have it.
 - 2026-12-04 · CONT-56 · The Bookmarks page lists what the person bookmarked, newest first: each card has the name, the source badge and the kind ("Spells", or "Quick rules · <topic>"); a tap opens the entry's or the rule's window, and the × on a card removes the bookmark. With none, the page says so. A bookmark whose entry is not in the installed packs shows "Missing: <id>" and can still be removed.
