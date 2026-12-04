@@ -6095,3 +6095,71 @@ ADR 013 item 17 (the section, "stay on the device") and ADR 014 item 13 (a table
 **Found, not fixed:** `QuickRulesPage` does not draw `TopicWindow` or `RuleWindow`, so a rule's bookmark card, like the search cards, opens the page without a window. It is for the row that mounts them; written as CONT-127.
 
 **Changelog:** one line.
+
+---
+
+### CONT-123 A spell's effects count while its switch is on
+
+**Hat:** The engine names a listed spell whose switch is on
+**Depends on:** Nothing
+**Size:** M
+**Screen:** No
+**SPEC:** §6.8 item 3; ADR 021 item 1
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/spell-switches.ts` — new: `switchedSpells`. `packages/system-5e/src/module.ts` — `entities` adds its result.
+
+#### 2. What is missing now
+
+`fifthEditionModule.entities` names the species, background, classes, feats, equipped items and the unconscious condition. It names no spell, so a spell's own `effects` never apply (ADR 021 context).
+
+#### 3. What it should look like when done
+
+1. A spell in any class's or subclass's `known` or `prepared` list, with a toggled effect whose switch is on, is named: its effects and grants apply.
+2. The switch is the effect's part `<spell id>#<effect id>` in `state.toggles`; unset, the effect's `toggle.default` decides.
+3. A listed spell with every switch off is not had, as today. A spell on no list is not had, whatever its switch.
+
+#### 4. How to do it
+
+`switchedSpells(character, find)` collects the listed ids once, keeps those that are spells with a toggled effect that is on, and returns `{ id }` for each. `entities` spreads it. `activeEffects` still filters each effect by its own switch.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. The cast panel and "Active: <spell>" are CONT-124.
+
+#### 7. Tests
+
+- `packages/system-5e/test/cont-123.test.ts` — 4, on a made-up spell with a toggled `ac.bonus` +2 on golden A: off (stored false, or unset) is the AC without the spell; on is 2 higher; an unset switch follows `default: true`; an unlisted spell is not had even with its switch on.
+- Control numbers: the effect's own +2, compared with golden A's AC without the spell; no value is copied from a run.
+
+#### 8. Checked against the source
+
+Nothing to check: no rules fact, ADR 021 only.
+
+#### 9. Not in this ticket
+
+- Casting turns the switch on, a rest or the end of concentration turns it off, "Active: <spell>": CONT-124.
+- The spells' mechanics files: CONT-38.
+
+#### 10. Rake check
+
+- **Everything is data:** no spell id or effect is named in code.
+- **Missing is not broken:** a listed id no pack has is skipped here; gathering already warns for a named one.
+- **A stored-shape change needs a migration:** none changes.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 907 files, no fixes; `pnpm typecheck` clean; `pnpm test` 219 files, 2684 passed, 0 failed, 59.9 s (speed project 2 passed, 2.3 s). `pnpm e2e` not run: `apps/web` is untouched.
+
+**Differences from the row:** none. A spell with a default-on switch counts with nothing stored, as `activeEffects` does for any effect.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** nothing; no screen changes until CONT-124.

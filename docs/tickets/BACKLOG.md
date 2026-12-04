@@ -455,7 +455,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-120 | An item can make a speed at least a value, and the Goggles of Night give a sense | S | 🔲 |
 | CONT-121 | A magic weapon or armor of "any" base, or of one of two, takes the base the person picks | M | 🔲 |
 | CONT-122 | The 2024 magic items that are one entity with a table, and the 2014 Dragon Scale Mail colors, have mechanics | M | 🔲 |
-| CONT-123 | A spell's effects count while its switch is on | M | 🔲 |
+| CONT-123 | A spell's effects count while its switch is on | M | ✅ 2026-12-04 |
 | CONT-124 | Casting a spell turns its switch on, and a rest or the end of concentration turns it off | M | 🔲 |
 | CONT-125 | A spell keeps the subclasses that have it | S | 🔲 |
 | CONT-126 | Search leaves out the copy of an entry that the preferred edition does not have | S | 🔲 |
@@ -468,10 +468,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   quarterstaff and a d8 (2024: a die that grows at levels 5, 11 and 17). Left out, measured: growth
   and healing are written by the import already (CONT-07; CONT-65 reads them), and ENG-55's narrower
   target is CONT-86.
-- **CONT-123** — ADR 021 item 1. `fifthEditionModule.entities` names a spell whose switch
-  (`state.toggles`) is on, so its effects and grants apply; a known spell with its switch off is
-  not had, as today. The switch is the toggle part id the Features tab already keeps. No stored
-  field changes. Test on a made-up spell with a toggled `ac.bonus` effect.
 - **CONT-124** — ADR 021 items 2 and 3. The cast action (`casting.ts`) turns on the switches of the
   spell's toggled effects in the same log entry; a long rest turns off every spell's switches, and so
   does the end of concentration for a concentration spell (`CONCENTRATION_PATH` and `deathChanges`

@@ -37,6 +37,7 @@ import { isProficientWith } from './proficient-with';
 import { rollModeSteps } from './rolls';
 import { sizeKeys } from './size';
 import { spellDiceSteps } from './spell-dice';
+import { switchedSpells } from './spell-switches';
 import { spellUsesGrants } from './spell-uses';
 import { spellcastingSteps } from './spellcasting';
 import { trainingSteps, untrainedEffects } from './training';
@@ -168,6 +169,8 @@ export const fifthEditionModule: SystemModule<FifthEditionCharacter, FifthEditio
       // Only an equipped item's effects and grants apply (SPEC §5.3), so only those are named,
       // and of those only what the rules let count (ENG-44).
       ...equipmentOf(character, find).named,
+      // CONT-123: a listed spell whose switch is on is had (ADR 021 item 1).
+      ...switchedSpells(character, find),
       // The condition the 0 hit points, or a knock-out, give (ENG-62, ENG-65).
       ...unconsciousNamed(character, find, findKey, without),
     ];
