@@ -5100,3 +5100,91 @@ The license text and link are the packs' `license` field, which SHEET-09 took wo
 **Changelog:** one line.
 
 ---
+
+### CONT-20 Monsters are imported from both SRDs
+
+**Hat:** The monsters of both SRDs become `monster` entities
+**Depends on:** CONT-06 (the type), CONT-04 (the frame), CONT-68 (`keyOf`)
+**Size:** M
+**Screen:** No
+**SPEC:** §3.1 (monsters in both SRDs), §5.1, §5.3; ADR 003; ADR 010 item 3
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/src/import/monsters.ts` — changes: from the empty importer to the real one.
+- `packages/content/test/import-monsters.test.ts` — new.
+
+#### 2. What is missing now
+
+Measured on `ad0de45`: `monsters` names no type and no file, and makes nothing. The source at `e6edf9a` has 334 monsters in SRD 5.1 and 341 in SRD 5.2.1.
+
+#### 3. What it should look like when done
+
+1. The importer makes `monster`: 334 and 341, 0 problems in both rulesets. An id is `<pack>:monster/<source slug>`.
+2. A number a table reads is a number: hit points and their formula, armor class (one for each way it is worked out), speed and senses in feet, the six scores, saves and skills (the monster's own bonus), challenge rating, proficiency bonus, experience (and, in SRD 5.2.1, in its lair: 29).
+3. An ability keeps its words, its attack bonus, its damage parts that have dice, its save and DC, and its usage (times a day with the lair's, recharge die, rest). Counts: SRD 5.1 — traits 551, actions 841, reactions 12, legendary actions 99; SRD 5.2.1 — 354, 838, bonus actions 89, reactions 24, legendary actions 87.
+4. A swarm's creature type is the type of what it is made of (`beast`, `undead`), and the entity is tagged `swarm`: 10 and 7. Only the 14 creature types of CONT-14 occur.
+5. "Medium or small" is two sizes (30 in SRD 5.2.1). A condition immunity is listed once. A monster's `forms` are the ids of its imported forms (18 in each ruleset).
+6. The 45 SRD 5.1 monsters that have a description keep it as their words.
+
+#### 4. How to do it
+
+1. The mapping CONT-06's test wrote moves into the importer, with the frame's `keyOf` for every key (a skill `sleight-of-hand` is `sleightOfHand`, as the hand-written packs write it).
+2. A swarm: the source's type is a phrase ("swarm of Tiny beasts"). The key is the last word without its plural "s"; the `swarm` tag keeps what the phrase said. The size stays the monster's own (Medium for most, Large for SRD 5.2.1's swarm of bats).
+3. Armor class: the source's `type` is the kind (SRD 5.1 only); the note is its `desc` (3), else the names of the armor it lists (34 in SRD 5.1, 28 in SRD 5.2.1).
+4. Left out, because the schema has no field for it (and a field is a stored-shape change, so its own row): `gear`, the `spellcasting` block's spell list, a multiattack's structured actions, `choose` damage parts (the words say what they pick), and `image` (a path on the source's site: no external request, and the artwork's license is not the SRD's).
+5. An unknown usage kind throws, so a source change is never imported as a wrong shape.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. The built-in packs do not carry the import yet; the Monsters topic is CONT-52.
+
+#### 7. Tests
+
+- `packages/content/test/import-monsters.test.ts` — 28: for each ruleset, 0 problems and one monster for each stat block with the source's slug; the counts of swarms, hover, two-size monsters, subtypes, words, lair experience, languages and condition immunities; every save, skill and armor class (and notes); every ability in its list; attack bonuses, DCs, damage parts and the three usages; forms resolve to imported monsters; the creature types are exactly the 14; each condition once; distances are whole feet. The stat blocks of the SRD 5.1 Aboleth, swarm of bats, Acolyte and Flying Sword, and the SRD 5.2.1 swarm of bats, Adult Red Dragon, Assassin and Bandit; no `image` or `gear`.
+- Control numbers from: §8, measured by a script outside the repository.
+
+#### 8. Checked against the source
+
+5e-bits/5e-srd-api at `e6edf9a`, measured 2026-12-04:
+- 334 and 341 monsters, no repeated index, every index a slug.
+- Totals: saves 321 and 279; skills 393 and 447; armor classes 341 and 341; damage parts with dice 655 and 733; attacks 545 and 440; DCs 129 and 243; usages per day 40 and 61, recharge 65 and 88, rest 12 and 1; hover 7 and 17; subtypes 76 and 0 (SRD 5.2.1 has none); languages not empty 200 and 341; monsters with a condition immunity 92 and 98.
+- Types: "swarm of Tiny beasts" (10, SRD 5.1), "swarm of tiny beasts" (6) and "swarm of tiny undead" (1) (SRD 5.2.1). Swarms are Medium, except SRD 5.2.1's swarm of bats (Large).
+- Not in the schema: `gear` (SRD 5.2.1, 55 monsters), `spellcasting` (SRD 5.1: 36 traits; SRD 5.2.1: 3 traits, 60 actions, 17 bonus actions, 7 legendary actions, 3 reactions), `image` (all).
+- No `[ПРОВЕРИТЬ]` is involved.
+
+#### 9. Not in this ticket
+
+- The Monsters topic of the library: CONT-52.
+- The built-in packs carrying the import: the build's own row.
+- A monster's gear and spell list as fields: CONT-116.
+- Structured multiattack and an attack's parsed range and reach: no row yet; the words are held.
+
+#### 10. Rake check
+
+- **Ids are stable:** an id is the source's slug; no clash with another type (the type is in the id).
+- **Everything is data:** scores, saves, skills and senses use the source's keys; no stat or skill is named in the code.
+- **Stored units are feet:** speeds and senses are converted from "40 ft." in the importer, once.
+- **Missing is not broken:** a monster with no languages, no saves or no abilities simply lacks the field; a form that is not imported is left out.
+- **No rules text:** the test asserts ids, keys, counts and numbers; the one phrase it reads is the Acolyte's first words, as a value of the field.
+- **Only open content:** both sources are the SRDs; the artwork path is not imported.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 821 files, no fixes; `pnpm typecheck` clean; `pnpm test` 206 files, 2550 passed, 0 failed, 46.5 s (28 new), then speed 2 passed; coverage statements 98.98 % (4379/4424), lines 99.79 % (3824/3832). No `pnpm e2e`: `apps/web` is not touched.
+
+**First run:** all 28 passed at once; the importer is the mapping CONT-06's test already proved on all 675 stat blocks, with the swarm type, the armor note and the forms added.
+
+**Differences from the row:** none.
+
+**Found, not fixed:** `gear` and the `spellcasting` spell lists are held in the words only; new row CONT-116 (a schema change with a migration). The 16 SRD 5.1 `choose` damage parts, the 134 SRD 5.1 monsters with no language, and a multiattack's structure stay in the words.
+
+**Changelog:** nothing for the changelog; a person sees nothing yet.
+
+---

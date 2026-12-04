@@ -352,7 +352,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-17 | Search finds a name by prefix, case, accent or typo | M | ✅ 2026-12-02 |
 | CONT-18 | The library page lists one topic under a search field | M | ✅ 2026-12-03 |
 | CONT-19 | An entry opens in a floating window over its list | M | ✅ 2026-12-03 |
-| CONT-20 | Monsters are imported from both SRDs | M | 🔲 |
+| CONT-20 | Monsters are imported from both SRDs | M | ✅ 2026-12-04 |
 | CONT-21 | The import's entry counts match the sources | S | 🔲 |
 | CONT-22 | The Barbarian's levels 1 to 5 have mechanics in both SRDs | S | ✅ 2026-12-03 |
 | CONT-23 | The Bard's levels 1 to 5 have mechanics in both SRDs | M | ✅ 2026-12-03 |
@@ -448,8 +448,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-113 | A library card's second line can name pack entries (a background's skills) | XS | 🔲 |
 | CONT-114 | Settings opens the About screen, with thanks to ITS Theme and the support links | S | 🔲 |
 | CONT-115 | The library, search and Quick rules leave out the books switched off on Sources | S | 🔲 |
+| CONT-116 | A monster keeps its gear and the spells its spellcasting names | S | 🔲 |
 
-- **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
   gate) and runs every entity through the pack schema.
 - **CONT-36** — CONT-10 imported each background's stats, origin feat, skills, tool and languages
@@ -476,6 +476,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   §4.2 reads `{@…}`.
 - **CONT-44** — ADR 013 item 4: "Wizard (2014)", "Wizard (2024)", each with its source.
 - **CONT-49** — ADR 010 item 3: Armor, Weapons and Items.
+- **CONT-116** — found by CONT-20: SRD 5.2.1 gives 55 monsters a `gear` list ("Light Crossbow, Shortsword, Studded Leather Armor") and SRD 5.1 gives 36 abilities and SRD 5.2.1 gives 90 a `spellcasting` block with a spell list; the `monster` schema (CONT-06) has no field for either, so the import keeps them in the words only. The row adds the two fields to the schema (a stored-shape change: a migration step) and fills them.
 - **CONT-52** — needs CONT-20.
 - **CONT-54** — ADR 013 item 18; board `QuickRule`: the rule's window over the topic's, everything
   behind dimmed; a small box with the topic (a link back) and the source, a one-line summary, the
