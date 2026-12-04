@@ -32,6 +32,34 @@ const TOPICS: readonly (readonly [key: string, name: string])[] = [
 ];
 
 /**
+ * CONT-118: the icon of each topic, by key (ADR 014 item 5). A rule has the icon of its topic, so
+ * its card in Quick rules draws the picture of the part of the turn it belongs to. The keys are the
+ * vocabulary; `apps/web/src/quickRules/TopicWindow.tsx` maps each to a picture, and a key it does
+ * not know draws the generic one. Decision (ADR 002): per topic, because the source marks no
+ * rule with a picture, and a topic is the nearest thing a person looks for.
+ */
+export const RULE_ICON_OF_TOPIC: Readonly<Record<string, string>> = {
+  move: 'move',
+  action: 'action',
+  bonusAction: 'bonusAction',
+  reaction: 'reaction',
+  combat: 'combat',
+  otherActions: 'interaction',
+  environment: 'environment',
+  damageAndAttack: 'damage',
+  hitPointsDeathAndRest: 'health',
+  abilitiesAndSkills: 'ability',
+  origins: 'origin',
+  conditionsAndDiseases: 'condition',
+  activeClassFeatures: 'feature',
+  spells: 'spell',
+  multiclassing: 'multiclass',
+  equipment: 'equipment',
+  appendix: 'appendix',
+  glossary: 'glossary',
+};
+
+/**
  * The topics a ruleset's rules need besides those: the two chapters of SRD 5.1's rules that none
  * holds (Equipment, Appendix), named as the source names them, and the terms of SRD 5.2.1's
  * "Rules Glossary" that no topic holds.
@@ -264,7 +292,12 @@ function rulesOf(input: ImportInput) {
   };
   return entries
     .filter((entry) => entry.kind !== 'chapter')
-    .map((entry) => ({ ...baseOf(input, 'rule', entry), topic: topicOf(entry) }));
+    .map((entry) => {
+      const topic = topicOf(entry);
+      const icon = RULE_ICON_OF_TOPIC[topic];
+      if (icon === undefined) throw new Error(`The topic "${topic}" has no icon.`);
+      return { ...baseOf(input, 'rule', entry), topic, icon };
+    });
 }
 
 export const rules: Importer = {

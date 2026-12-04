@@ -7025,3 +7025,20 @@ Changelog: one line.
 **What came out of it:** One class added to the input. Gate, 2026-12-04: lint 959 files clean; typecheck clean; `pnpm test` 2807 passed, 0 failed (2805 in `apps/web`, 2 in the other package); `pnpm e2e` 153 passed, 0 failed, 2.1 min. The test reads the stylesheet, not `getComputedStyle`: Chromium reports `auto` for this pseudo-element on the Quick rules field too, which already hides it. Found, not fixed: nothing. Changelog: one line.
 
 ---
+### CONT-118 Quick rules' rules get icons by key · S
+
+**Hat:** A rule's card draws the icon its key names
+**Where:** `packages/content/src/import/rules.ts`, `apps/web/src/quickRules/TopicWindow.tsx`
+**Depends on:** CONT-54
+**Screen:** Quick rules, a topic's window (`docs/design/mockups/`, board `QuickRule`; BRIEF Part 5); the card keeps its layout, only the picture changes
+
+**What it should look like when done:**
+1. Each rule carries an `icon` key: the key of its topic's picture, 18 keys (`move`, `action`, `bonusAction`, `reaction`, `combat`, `interaction`, `environment`, `damage`, `health`, `ability`, `origin`, `condition`, `feature`, `spell`, `multiclass`, `equipment`, `appendix`, `glossary`).
+2. The topic window draws a picture for each key; an unknown key, or a rule with none, draws the generic scroll.
+3. No schema change: `icon` was already an optional key on `rule` (ADR 014 item 5).
+
+**Tests:** `packages/content/test/import-rules.test.ts` (both rulesets: each rule's icon, the table's size, four keys written by hand) and `apps/web/test/rule-icons.test.ts` (18 keys, 18 different pictures, the fallback).
+**What came out of it:** Decision (ADR 002): the key is per topic, because the source marks no rule with a picture. Gate, 2026-12-04: lint clean; typecheck clean; `pnpm test` 231 files, 2790 passed, 0 failed, 48.8 s, then the new file 2 passed; `pnpm e2e` 152 passed, 0 failed, 2.0 min (two earlier full runs each had one failure at `library.spec.ts:104`, the timing flake CONT-140 already holds; it passes alone). Found, not fixed: nothing new. Changelog: one line.
+
+---
+

@@ -3,7 +3,30 @@
 // name and its source. `RulesWindow` is the shell both windows draw: a floating panel that
 // leaves a strip of the screen above it, over a dimmed screen. Its text: the `rulesTopic`
 // namespace.
-import { ChevronRight, ScrollText, Share2, X } from 'lucide-react';
+import {
+  BookOpen,
+  Boxes,
+  ChevronRight,
+  Cloud,
+  Dices,
+  Footprints,
+  Hand,
+  Heart,
+  Layers,
+  type LucideIcon,
+  Paperclip,
+  ScrollText,
+  Share2,
+  ShieldAlert,
+  Shirt,
+  Sparkles,
+  Star,
+  Swords,
+  Timer,
+  User,
+  X,
+  Zap,
+} from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type Described, descriptionOf } from '../content/descriptions';
@@ -13,6 +36,36 @@ import { Part } from '../theme/Part';
 
 /** A rule as a window needs it: its words and source, the topic it sits under, an icon key. */
 export type RuleItem = Described & { topic: string; icon?: string };
+
+/**
+ * CONT-118: the picture of each icon key a rule carries (the importer's `RULE_ICON_OF_TOPIC`). A
+ * key not listed here, or a rule with none, draws the generic scroll.
+ */
+const RULE_ICONS: Readonly<Record<string, LucideIcon>> = {
+  move: Footprints,
+  action: Zap,
+  bonusAction: Timer,
+  reaction: Hand,
+  combat: Swords,
+  interaction: Boxes,
+  environment: Cloud,
+  damage: Dices,
+  health: Heart,
+  ability: Star,
+  origin: User,
+  condition: ShieldAlert,
+  feature: Sparkles,
+  spell: BookOpen,
+  multiclass: Layers,
+  equipment: Shirt,
+  appendix: Paperclip,
+  glossary: ScrollText,
+};
+
+/** The icon of a rule's key. */
+export function ruleIcon(key: string | undefined): LucideIcon {
+  return (key !== undefined && RULE_ICONS[key]) || ScrollText;
+}
 
 /** The source of an entry as a small marker: the book it names, as the pack words it. */
 export function SourceBadge({
@@ -34,6 +87,11 @@ export function SourceBadge({
       {label}
     </Part>
   );
+}
+
+function RuleGlyph({ icon }: { icon: string | undefined }) {
+  const Icon = ruleIcon(icon);
+  return <Icon className="size-[18px]" />;
 }
 
 export interface RulesWindowProps {
@@ -145,7 +203,7 @@ export function TopicWindow({ topic, rules, packs, onClose, onOpenRule }: TopicW
                   aria-hidden
                   className="flex size-[34px] shrink-0 items-center justify-center rounded-pill bg-soft"
                 >
-                  <ScrollText className="size-[18px]" />
+                  <RuleGlyph icon={rule.icon} />
                 </span>
                 <b className="min-w-0 grow truncate">
                   {descriptionOf(rule, i18n.language, packs).name}

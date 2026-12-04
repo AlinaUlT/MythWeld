@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PACK_OF, RULESETS, type Ruleset, runImport, slugOf } from '../src/import/frame.ts';
-import { rules } from '../src/import/rules.ts';
+import { RULE_ICON_OF_TOPIC, rules } from '../src/import/rules.ts';
 import { readSourceFile, SOURCE_DIR } from '../src/import/source.ts';
 import {
   DERIVED_RULES_PATH,
@@ -252,8 +252,16 @@ describe('CONT-15 SRD 5.1', () => {
     }
   });
 
-  it('has no icon: the source has none', () => {
-    for (const e of all('2014', 'rule')) expect(e.icon, e.id).toBeUndefined();
+  it('gives each rule the icon of its topic (CONT-118)', () => {
+    const topic = all('2014', 'rule');
+    for (const e of topic) expect(e.icon, e.id).toBe(RULE_ICON_OF_TOPIC[String(e.topic)]);
+    expect(new Set(topic.map((e) => e.icon)).size).toBeGreaterThan(1);
+    // Written by hand, not read back from the table: the topics a person opens first.
+    expect(RULE_ICON_OF_TOPIC.move).toBe('move');
+    expect(RULE_ICON_OF_TOPIC.damageAndAttack).toBe('damage');
+    expect(RULE_ICON_OF_TOPIC.hitPointsDeathAndRest).toBe('health');
+    expect(RULE_ICON_OF_TOPIC.spells).toBe('spell');
+    expect(Object.keys(RULE_ICON_OF_TOPIC).length).toBe(18);
   });
 });
 
@@ -416,9 +424,9 @@ describe('CONT-73 SRD 5.2.1', () => {
     expect(get('hit-points-rules-glossary').topic).toBe('hitPointsDeathAndRest');
   });
 
-  it('has no icon, and no character a PDF reader leaves of its own: no soft hyphen, no line-end hyphen of a word', () => {
+  it('has the icon of its topic, and no character a PDF reader leaves of its own: no soft hyphen, no line-end hyphen of a word', () => {
     for (const e of rules()) {
-      expect(e.icon, e.id).toBeUndefined();
+      expect(e.icon, e.id).toBe(RULE_ICON_OF_TOPIC[String(e.topic)]);
       expect(e.text?.en ?? '', e.id).not.toMatch(/[\u00a0\u00ad\u200b\ufeff]/);
       expect(e.text?.en ?? '', e.id).not.toMatch(/[a-z]-\n/);
     }

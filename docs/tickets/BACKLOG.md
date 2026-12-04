@@ -450,7 +450,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-115 | The library, search and Quick rules leave out the books switched off on Sources | S | ✅ 2026-12-04 |
 | CONT-116 | A monster keeps its gear and the spells its spellcasting names | S | 🔲 |
 | CONT-117 | The golden characters' Versatile pick uses the real import's part name | XS | 🔲 |
-| CONT-118 | Quick rules' rules get icons by key | S | 🔲 |
+| CONT-118 | Quick rules' rules get icons by key | S | ✅ 2026-12-04 |
 | CONT-119 | A resource's recovery can be a roll, and a spell can cost several charges (the staffs and wands) | M | 🔲 |
 | CONT-120 | An item can make a speed at least a value, and the Goggles of Night give a sense | S | ✅ 2026-12-04 |
 | CONT-121 | A magic weapon or armor of "any" base, or of one of two, takes the base the person picks | M | 🔲 |
@@ -486,7 +486,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-139** — found by CONT-114: the About screen's Support section draws a link for each URL in `apps/web/src/config/support.ts` (`patreon`, `tips`), both empty because the owner has no Patreon yet. The row sets the URLs the owner gives (a stop for them) and adds a test that each set URL opens in a new tab. Until then nothing shows.
 - **CONT-140** — found by CONT-114: `apps/web/e2e/library.spec.ts` "CONT-18 Sources turns a book off; CONT-115 it is the Sources page switch" clicks the Sources page switch and goes straight to `library/classes`. In a full `pnpm e2e` run it failed 4 times in 9 ("Expected 6, Received 3" at the last `toHaveCount`); alone it passed 12 of 12. The switch's value is probably not stored when the page is left. The row waits for the stored value (the switch's `aria-checked` or the `settings` row) before the `goto`.
 - **CONT-128** — found by CONT-115: `main.tsx` calls `syncEntityIndex` with every installed pack, so the `entityIndex` rows of a book switched off on Sources are kept, and a switch changing later does not resync them. Pass the packs in use and resync when a switch changes. Nothing reads the rows yet.
-- **CONT-118** — found by CONT-54: a rule's `icon` key (ADR 014 item 5) has no vocabulary, so every card shows one generic icon. List the keys, set them in the importer, map them in `quickRules/TopicWindow.tsx`.
 - **CONT-60** — a check over the build (SPEC §6.8, gate): each feature has effects or `meta.manual:
   true`; each mechanized entity has a unit test.
 - **CONT-61** — replaces the mini-pack of SHEET-08 in `BUILT_IN_PACKS`. The goldens and `pnpm e2e`
