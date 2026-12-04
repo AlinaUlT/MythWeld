@@ -6833,7 +6833,7 @@ ADR 005 item 4: the About screen thanks ITS Theme; only its colour values are us
 
 #### 9. Not in this ticket
 
-- The Patreon and one-time-tip URLs: CONT-129 (the owner has no Patreon yet).
+- The Patreon and one-time-tip URLs: CONT-139 (the owner has no Patreon yet).
 - A Purchases group, Language, Backup, AI: their own phases.
 
 #### 10. Rake check
