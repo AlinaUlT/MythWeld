@@ -157,7 +157,7 @@ function Topic({ topic }: { topic: LibraryTopic }) {
             aria-label={t('search', { topic: t(`topics.${topic}`) })}
             autoComplete="off"
             onChange={(event) => change({ q: event.target.value })}
-            className="min-w-0 grow bg-transparent text-16 text-text outline-none placeholder:text-muted"
+            className="min-w-0 grow bg-transparent text-16 text-text outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:appearance-none"
           />
           {searching && (
             <button

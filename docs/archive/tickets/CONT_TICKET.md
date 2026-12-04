@@ -7009,3 +7009,19 @@ Nothing to check.
 Gate: lint, typecheck and `pnpm test` green, 2805 passed, 0 failed, 55.4 s (232 files); new test file 6 tests. E2E after the last rebase: 152 passed, 0 failed, 2.1 min. Differences from §3: none. A close of the rule window with a `topic` still in the address returns to the topic window; with `rule` alone it returns to the bare page.
 Found, not fixed: the built-in packs have no rules, so the windows on this page cannot yet be seen in a browser or a screenshot (CONT-61 owns the content).
 Changelog: one line.
+
+### CONT-102 The library's search field shows one clear button, not two · XS
+
+**Hat:** The library's search field hides the browser's own clear button
+**Where:** `apps/web/src/pages/LibraryPage.tsx` — the search input; `apps/web/e2e/library.spec.ts` — one test
+**Depends on:** Nothing
+**Screen:** Library (`docs/design/mockups/`, BRIEF Part 5); the field keeps its layout, only the browser's button goes
+
+**What it should look like when done:**
+1. After a person types in the library's search field, the page's own clear button is the only one.
+2. The field hides the browser's button the way the Quick rules field does (`[&::-webkit-search-cancel-button]:appearance-none`).
+
+**Tests:** `apps/web/e2e/library.spec.ts` — one page clear button is shown, and the built stylesheet holds a rule that turns off the browser's button for the field; control values: one button, from the page's own markup.
+**What came out of it:** One class added to the input. Gate, 2026-12-04: lint 959 files clean; typecheck clean; `pnpm test` 2807 passed, 0 failed (2805 in `apps/web`, 2 in the other package); `pnpm e2e` 153 passed, 0 failed, 2.1 min. The test reads the stylesheet, not `getComputedStyle`: Chromium reports `auto` for this pseudo-element on the Quick rules field too, which already hides it. Found, not fixed: nothing. Changelog: one line.
+
+---

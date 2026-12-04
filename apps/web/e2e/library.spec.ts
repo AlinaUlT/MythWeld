@@ -181,3 +181,27 @@ test('CONT-18 Group and Sort re-order the list; a search ranks and leaves them o
   await expect(page.getByLabel(lib.group)).toBeDisabled();
   await noOverflow(page);
 });
+
+test("CONT-102 a typed search shows the page's own clear button, and the browser's is hidden", async ({
+  page,
+}) => {
+  await page.goto('library/spells');
+  const field = search(page, lib.topics.spells);
+  await field.fill('blss');
+  await expect(page.getByRole('button', { name: lib.clearSearch })).toHaveCount(1);
+  // Chromium reports a UA pseudo-element's computed style as `auto` whatever the sheet says, so the
+  // test reads the built stylesheet: a rule on the field's own class must turn the button's appearance off.
+  const hidden = await field.evaluate((el) => {
+    const find = (rules: CSSRuleList): boolean =>
+      [...rules].some(
+        (rule) =>
+          (rule instanceof CSSStyleRule &&
+            rule.selectorText.endsWith('::-webkit-search-cancel-button') &&
+            rule.style.getPropertyValue('appearance') === 'none' &&
+            el.matches(rule.selectorText.replace(/::-webkit-search-cancel-button$/, ''))) ||
+          (rule instanceof CSSGroupingRule && find(rule.cssRules)),
+      );
+    return [...document.styleSheets].some((sheet) => find(sheet.cssRules));
+  });
+  expect(hidden).toBe(true);
+});

@@ -434,7 +434,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-99 | An effect can be limited to Strength attacks, and a feature can give advantage against the character | M | 🔲 |
 | CONT-100 | A spell's window shows its range, casting time, components and duration | S | ✅ 2026-12-04 |
 | CONT-101 | A spell's school and class show their pack's names, not their keys | S | ✅ 2026-12-04 |
-| CONT-102 | The library's search field shows one clear button, not two | XS | 🔲 |
+| CONT-102 | The library's search field shows one clear button, not two | XS | ✅ 2026-12-04 |
 | CONT-103 | A trait can give a sense, a Fly Speed and a larger carrying capacity | M | ✅ 2026-12-04 |
 | CONT-104 | A cantrip a trait gives can be replaced after a long rest | S | 🔲 |
 | CONT-105 | A Monk with only a shield gets Armor Class from it, or the reason is written | XS | 🔲 |
@@ -602,8 +602,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     Reckless Attack also gives attack rolls against the Barbarian advantage, which no target
     says. The row decides how an effect names the stat of an attack, and the target for rolls
     against the character, and narrows the files.
-  - **CONT-102** — found by CONT-53: in Chromium the library page's search field shows the browser's clear
-    button beside its own; Quick rules hides the browser's (`[&::-webkit-search-cancel-button]:appearance-none`).
   - **CONT-104** — found by CONT-35: SRD 5.2.1's High Elf knows Prestidigitation and may swap it for
     another Wizard cantrip after each long rest; the grant is fixed. The row decides how a grant is
     changed after a rest.
