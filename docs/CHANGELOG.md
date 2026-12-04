@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-04 · CONT-57 · The Sources page lists SRD 5.1 and SRD 5.2.1 with their edition, version and license (a link opens the license text) and a switch for each: both are on at the first start, and a switch is kept on the device. No list reads the switch yet.
 - 2026-12-04 · CONT-59 · The About screen (`/about`) shows the attribution of SRD 5.1 and of SRD 5.2.1 word for word, each in a card with its edition badge and a link to the Creative Commons license, and the line "5E compatible." Settings does not link to it yet (CONT-114).
 - 2026-12-03 · CONT-46 · The Species topic of the Library lists the races of the 2014 rules under "Races (2014)" and the species of the 2024 rules under "Species (2024)", each card with its sizes and walking speed. An entry opens with its type line and a box of sizes, speeds and creature type; the list can be grouped by size, sorted by speed and filtered by size or creature type.
 - 2026-12-04 · CONT-51 · The Conditions topic of the Library says how many levels a condition has: Exhaustion reads "6 levels" on its card and in its window, with a "Levels" row. The built-in packs carry Exhaustion only, without its text, until CONT-61.

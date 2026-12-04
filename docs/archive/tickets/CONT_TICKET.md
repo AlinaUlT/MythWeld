@@ -5024,3 +5024,79 @@ No rules fact is used; the rarity keys and the attunement shape (`true`, or the 
 **Changelog:** none; a person sees no change until the packs carry magic items.
 
 ---
+
+### CONT-57 The Sources page lists every book with its license
+
+**Hat:** The Sources page lists each book on the device with its license and an in-use switch
+**Depends on:** CONT-03 (the frame), CONT-02 (the `packs` table)
+**Size:** S
+**Screen:** Yes — `V3-Sources` in `docs/design/mockups/`, P17 in `docs/design/BRIEF.md` Part 5
+**SPEC:** §5.7 (a pack's license); ADR 010 item 2, ADR 013 item 17
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/pages/SourcesPage.tsx` — changes: from the empty frame to the page.
+`apps/web/src/content/sources.ts` — new: the rows and the stored choice. `apps/web/src/db/db.ts` — `PackRow` gets `inUse`. `apps/web/src/locales/en/sources.json` — the texts. `apps/web/test/phase3-frames.test.tsx` and `e2e/navigation.spec.ts` — Sources is no longer an empty frame.
+
+#### 2. What is missing now
+
+`SourcesPage` draws the title and the back arrow, nothing else (`phase3-frames.test.tsx` pinned that). `PackRow` is `{ id }`.
+
+#### 3. What it should look like when done
+
+1. The page lists one row for each pack on the device: SRD 5.1 and SRD 5.2.1, from the packs' own `title`, `ruleset`, `version` and `license`.
+2. Each row says its license (the SPDX id, `CC-BY-4.0`, else the license's name), links to the license text, and carries a "built-in" chip.
+3. Each row has a switch for "in use". Both are on at the first start.
+4. A switch shows at once and is stored in the pack's `packs` row as `inUse`; it is still there after a reload. A pack with no row, or a row with no `inUse`, is in use.
+5. The switch is 44 px tall; the page has no sideways scroll at 360 px.
+
+#### 4. How to do it
+
+`sourceRows(packs, inUse)` is pure. `readPacksInUse` and `savePackInUse` read and write the field and keep the row's other fields. The page reads once, keeps the choices in state, and logs a failed save.
+
+#### 5. Stored data
+
+`PackRow` takes an optional `inUse: boolean`. The row's table exists (Dexie version 3), so there is no new version and no migration, as CONT-02 §11 measured.
+
+#### 6. What a person will see
+
+The player page's Sources tile opens it. States: the list (full), "No books are installed." (no packs). Keys of `sources`: `title`, `intro`, `badgeBuiltIn`, `line`, `licenseLine`, `licenseLink`, `noSources`.
+
+#### 7. Tests
+
+- `apps/web/test/cont-57-sources.test.tsx` — the rows (ids, rulesets and `CC-BY-4.0` read from the packs), the default of "in use", a pack with no title or link, the stored field (read, write, other fields kept, a non-boolean ignored), the page's markup.
+- `apps/web/e2e/sources.spec.ts` — Chromium at 360×800: both rows, license text and link, switches on and 44 px tall, no sideways scroll; a switch survives a reload and is stored as `{ id: 'srd-2014', inUse: false }`.
+- Control numbers: the license and titles are the packs' own (`packages/content/src/packs/`).
+
+#### 8. Checked against the source
+
+The license text and link are the packs' `license` field, which SHEET-09 took word for word from the SRD legal page. No rules fact is used.
+
+#### 9. Not in this ticket
+
+- Lists that honour the switch (the library, search, Quick rules): found, see §11.
+- Import a file, New pack and the groups for local and community packs: phase 5.
+- The attribution texts: CONT-59. "Prefer 2014": CONT-58.
+
+#### 10. Rake check
+
+- **No look in a component, no visible literal:** classes are tokens, shapes are parts, every text is an i18n key; lint passes.
+- **Only open content:** only the two built-in packs are listed.
+- **Missing is not broken:** a pack with no stored row reads as in use.
+- **No external request:** the license link opens only when the person taps it.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 812 files, no fixes; `pnpm typecheck` clean; `pnpm test` 201 files, 2503 passed, 0 failed, 36.6 s, then speed 2 passed; coverage statements 98.98 % (4379/4424), lines 99.79 % (3824/3832); `pnpm e2e` 134 passed, 0 failed, 1.8 min. Screenshots (`sources-dark.png`, `sources-light.png`, 360×800) were sent in the chat; they are not committed.
+
+**Decisions (ADR 002):** "in use" is a field of the pack's row, as CONT-02 said. The switch is a 44 px button around a smaller track, so the tap target is large. The groups the board names for local and community packs are not drawn, because only built-in packs exist.
+
+**Differences from the row:** none.
+
+**Found, not fixed:** nothing reads `inUse` yet. The library list still has its own Sources sheet, which keeps its choice in the address, and Quick rules and search read every installed pack. A switch here is stored but changes no list. New row CONT-115 makes the lists read it.
+
+**Changelog:** one line.
+
+---

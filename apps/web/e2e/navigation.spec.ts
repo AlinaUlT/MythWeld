@@ -178,7 +178,8 @@ test('CONT-03 each phase 3 tile opens its page, and the back arrow returns to th
   page,
 }) => {
   for (const [name, path, title, empty] of [
-    [en.player.sources.title, 'sources', en.sources.title, true],
+    // CONT-57: Sources is filled.
+    [en.player.sources.title, 'sources', en.sources.title, false],
     // CONT-18: the library is filled; its tile opens the first topic.
     [en.player.library.title, 'library/spells', en.library.topics.spells, false],
     // CONT-53: Quick rules is filled.

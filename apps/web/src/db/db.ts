@@ -20,9 +20,13 @@ export interface CharacterRow extends StoredObject {
   id: string;
 }
 
-/** An installed pack, keyed by its pack id. */
+/**
+ * An installed pack, keyed by its pack id. CONT-57: `inUse` is the person's switch on the Sources
+ * page; a row with none, or no row, reads as in use.
+ */
 export interface PackRow {
   id: string;
+  inUse?: boolean;
 }
 
 /** One display choice of the person, keyed by its name; its value is checked as it is read (SHEET-13). */

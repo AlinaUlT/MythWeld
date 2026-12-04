@@ -389,7 +389,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-54 | A Quick rules topic or rule opens in a floating window | M | 🔲 |
 | CONT-55 | A bookmark is kept from an entry's window | S | 🔲 |
 | CONT-56 | The Bookmarks page lists the person's bookmarks | S | 🔲 |
-| CONT-57 | The Sources page lists every book with its license | S | 🔲 |
+| CONT-57 | The Sources page lists every book with its license | S | ✅ 2026-12-04 |
 | CONT-58 | A ruleset switch hides the other edition's entries | S | 🔲 |
 | CONT-59 | The About screen shows both SRDs' attribution | S | ✅ 2026-12-04 |
 | CONT-60 | Every feature of levels 1 to 5 is mechanized or marked manual | S | 🔲 |
@@ -447,6 +447,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-112 | Rolls made against a creature and automatic failures have a path (the conditions' attack, critical-hit and save rules) | M | 🔲 |
 | CONT-113 | A library card's second line can name pack entries (a background's skills) | XS | 🔲 |
 | CONT-114 | Settings opens the About screen, with thanks to ITS Theme and the support links | S | 🔲 |
+| CONT-115 | The library, search and Quick rules leave out the books switched off on Sources | S | 🔲 |
 
 - **CONT-20** — takes the type CONT-06 made.
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
@@ -482,9 +483,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-55** — the bookmark button of ADR 013 items 6 and 17, in the entry window and the rule
   window; the table is CONT-02's.
 - **CONT-56** — ADR 013 item 17.
-- **CONT-57** — ADR 010 item 2, ADR 013 item 17; board `Sources`: both SRDs built in from the first
-  start, whether each is in use (ADR 009: several rulebooks at once). Packs of the person's own come
-  with phase 5.
 - **CONT-58** — SPEC §7.3: 2014, 2024 or both. ADR 005 item 3.5: a setting "prefer 2014" or "prefer
   2024" hides the other copy of an entry in lists; a badge shows each entry's edition.
 - **CONT-60** — a check over the build (SPEC §6.8, gate): each feature has effects or `meta.manual:
@@ -668,6 +666,11 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     Theme. BRIEF P10 puts About in Settings, with thanks to ITS Theme and the support links (ADR 005
     items 7.4 and the Patreon item). The row adds the About row to Settings and the thanks to the
     About screen; the support links need the owner's URLs (a stop).
+  - **CONT-115** — found by CONT-57: the Sources page stores `inUse` on each pack's row
+    (`content/sources.ts`), and no list reads it. The library has its own Sources sheet that keeps
+    its choice in the address (CONT-18), and search and Quick rules read every installed pack. The
+    row makes one choice: the lists read `inUse`, and the library sheet either uses it or goes.
+    CONT-58's "prefer 2014" shares the same place.
   - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
     `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
     them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where

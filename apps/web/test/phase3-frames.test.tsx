@@ -6,10 +6,9 @@ import '../src/i18n';
 import { en } from '../src/i18n/namespaces';
 import { BookmarksPage } from '../src/pages/BookmarksPage';
 import { LibraryPage } from '../src/pages/LibraryPage';
-import { SourcesPage } from '../src/pages/SourcesPage';
 import { libraryTopics, paths } from '../src/shell/routes';
 
-// CONT-03: the phase 3 screens' frames. Each page opens at its route with its title and a back
+// CONT-03: the phase 3 screens' frames Each page opens at its route with its title and a back
 // arrow, and holds nothing else until its row fills it. The files the later rows fill exist, each
 // under the row that owns it (the table in CONT-03 §11).
 
@@ -36,7 +35,6 @@ function frame(markup: string) {
 describe('CONT-03 the phase 3 pages', () => {
   const cases = [
     ['Bookmarks', '/bookmarks', paths.bookmarks, BookmarksPage, '/player'],
-    ['Sources', '/sources', paths.sources, SourcesPage, '/player'],
   ] as const;
 
   it.each(cases)(

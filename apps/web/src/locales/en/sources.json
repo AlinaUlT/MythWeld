@@ -1,3 +1,9 @@
 {
-  "title": "Sources"
+  "title": "Sources",
+  "intro": "Every book and pack on this device. Built-in, local and community stay in their own groups.",
+  "badgeBuiltIn": "built-in",
+  "line": "{{ruleset}} rules · version {{version}}",
+  "licenseLine": "License: {{license}}",
+  "licenseLink": "Read the license",
+  "noSources": "No books are installed."
 }
