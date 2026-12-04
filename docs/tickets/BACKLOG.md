@@ -413,7 +413,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-78 | A spell's damage can be one of several, repeat on a later turn, or grow in two dice | M | 🔲 |
 | CONT-79 | Song of Rest's extra healing joins a short rest's Hit Dice | S | 🔲 |
 | CONT-80 | A feature can spend a spell slot to regain one use of a resource | S | 🔲 |
-| CONT-81 | An effect can name every skill or every stat at once | M | 🔲 |
+| CONT-81 | An effect can name every skill or every stat at once | M | ✅ 2026-12-04 |
 | CONT-82 | A weapon names its ammunition and a bundle its container | S | 🔲 |
 | CONT-83 | A spell list picked at each long rest is a choice a pack can say (SRD 5.2.1's Circle of the Land Spells) | M | 🔲 |
 | CONT-84 | A language the source lists no entry for has a place in the pack (SRD 5.1's Druidic) | S | 🔲 |
@@ -466,6 +466,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-131 | A speed path holds a jump distance and an encumbered speed (Boots of Striding and Springing) | S | 🔲 |
 | CONT-139 | The About screen links to Patreon and one-time tips | XS | 🔲 |
 | CONT-140 | The Sources e2e test waits for the switch's saved value before it leaves the page | XS | 🔲 |
+| CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | 🔲 |
 
 - **CONT-38** — SPEC §6.8 item 3, ADR 021. Runs after CONT-123 and CONT-124: until the engine counts a
   spell's effects, a mechanics file on a spell is data nothing reads. Writes the spells whose effects
@@ -530,10 +531,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   - **CONT-80** — found by CONT-23: SRD 5.2.1's Font of Inspiration lets the Bard spend a spell
     slot, with no action, to regain one use of Bardic Inspiration. No action turns a slot into a
     use of a resource; the row adds it (the sheet's slot and resource trackers) and writes the file.
-  - **CONT-81** — found by CONT-23: an effect has one target, so Jack of All Trades is 18 effects
-    on the skills and, in SRD 5.1, 6 on the checks, and a homebrew skill or stat does not get it.
-    The row lets an effect name every skill or stat the character has at once, and CONT-23's two
-    files then shrink to one effect each.
   - **CONT-83** — found by CONT-25: SRD 5.2.1's Circle of the Land Spells (Druid level 3) says that on
     each Long Rest the person picks one of four lands (arid, polar, temperate, tropical) and has
     that land's spells prepared. The import has no entity per land, a mechanics file cannot add one
@@ -671,6 +668,10 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     invocations of SRD 5.1 ask a level of the warlock), and `apps/web/src/library/topics/feats.ts`
     shows it as "level N" with no class. The row shows "Warlock level 5", the class named from the
     pack by its key, with "Missing" for a key no pack has; the same text in the feature's window.
+  - **CONT-132** — found by CONT-81: `apps/web/e2e/library-prefer.spec.ts` (CONT-58) fails about one
+    run in six on a clean `main`: its last step clicks "Prefer 2024" and opens the library at once, before
+    the setting is saved, and still sees the 2014 Wizard. The row waits for the saved choice (the
+    radio checked, then the stored value) before `goto`.
 
 ---
 ## Phases 4–7 — cut when the phase before closes

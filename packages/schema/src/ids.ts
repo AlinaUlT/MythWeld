@@ -7,6 +7,10 @@ const CAMEL_STEP = '[a-z][a-zA-Z0-9]*';
 const CAMEL = new RegExp(`^${CAMEL_STEP}$`);
 // camelCase steps joined by single dots, with no wildcard: `abilities.san.score`.
 const PATH = new RegExp(`^${CAMEL_STEP}(?:\\.${CAMEL_STEP})*$`);
+// CONT-81: an effect's target may also hold one `*` step between named steps: `skills.*.prof`.
+const EFFECT_TARGET = new RegExp(
+  `^${CAMEL_STEP}(?:\\.${CAMEL_STEP})*(?:\\.\\*(?:\\.${CAMEL_STEP})+)?$`,
+);
 
 /** A pack's id: `srd-2014`, `srd-2024`, `hb-local`. */
 export const packIdSchema = z.string().regex(KEBAB);
@@ -79,6 +83,18 @@ export const entityKeySchema = z
 /** A place in the computed character that an effect targets (SPEC §5.4), such as `init.bonus`. */
 export const computedPathSchema = z.string().regex(PATH);
 export type ComputedPath = z.infer<typeof computedPathSchema>;
+
+/**
+ * CONT-81: where an effect lands: a computed path, or a pattern with one `*` step that stands
+ * for every key the character has there (`skills.*.prof`). Overrides and formulas still name one
+ * path (`computedPathSchema`).
+ */
+export const effectTargetSchema = z.string().regex(EFFECT_TARGET);
+
+/** Whether an effect target is a pattern (has a `*` step). */
+export function isWildcardTarget(target: string): boolean {
+  return target.includes('*');
+}
 
 /**
  * An edition of the entity's system (`2014`, `2024`), or `any`. The core names no game: the

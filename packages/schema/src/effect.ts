@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { formulaSchema } from './formula';
-import { computedPathSchema, slugSchema } from './ids';
+import { effectTargetSchema, isWildcardTarget, slugSchema } from './ids';
 import { l10nSchema, visibleTextSchema } from './text';
 
 /** When an effect applies (SPEC §6.1): with stat scores, with derived values, or last. */
@@ -26,7 +26,7 @@ const numberOrFormulaSchema = z.union([z.number(), formulaSchema]);
 /** The fields of an effect, whatever its op. */
 const effectFields = {
   id: slugSchema,
-  target: computedPathSchema,
+  target: effectTargetSchema,
   phase: effectPhaseSchema.optional(),
   priority: z.int().optional(),
   when: formulaSchema.optional(),
@@ -36,23 +36,33 @@ const effectFields = {
 };
 
 /** Passive mechanics of an entity (SPEC §5.4). `value` is checked against `op`. */
-export const effectSchema = z.discriminatedUnion('op', [
-  z.strictObject({
-    ...effectFields,
-    op: effectOpSchema.extract(['add', 'mul', 'max', 'min']),
-    value: numberOrFormulaSchema,
-  }),
-  z.strictObject({
-    ...effectFields,
-    op: z.literal('set'),
-    value: z.union([z.number(), z.boolean(), visibleTextSchema]),
-  }),
-  z.strictObject({ ...effectFields, op: z.literal('append'), value: visibleTextSchema }),
-  z.strictObject({
-    ...effectFields,
-    op: effectOpSchema.extract(['advantage', 'disadvantage']),
-    value: z.literal(true),
-  }),
-  z.strictObject({ ...effectFields, op: z.literal('note'), value: l10nSchema }),
-]);
+export const effectSchema = z
+  .discriminatedUnion('op', [
+    z.strictObject({
+      ...effectFields,
+      op: effectOpSchema.extract(['add', 'mul', 'max', 'min']),
+      value: numberOrFormulaSchema,
+    }),
+    z.strictObject({
+      ...effectFields,
+      op: z.literal('set'),
+      value: z.union([z.number(), z.boolean(), visibleTextSchema]),
+    }),
+    z.strictObject({ ...effectFields, op: z.literal('append'), value: visibleTextSchema }),
+    z.strictObject({
+      ...effectFields,
+      op: effectOpSchema.extract(['advantage', 'disadvantage']),
+      value: z.literal(true),
+    }),
+    z.strictObject({ ...effectFields, op: z.literal('note'), value: l10nSchema }),
+  ])
+  .refine(
+    ({ op, target }) =>
+      !isWildcardTarget(target) || ['add', 'mul', 'max', 'min', 'set'].includes(op),
+    {
+      message:
+        'A "*" target takes a number or a key (add, mul, max, min, set), not a list, a roll or a note.',
+      path: ['target'],
+    },
+  );
 export type Effect = z.infer<typeof effectSchema>;

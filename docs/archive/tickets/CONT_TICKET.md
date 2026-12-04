@@ -6871,3 +6871,6 @@ ADR 005 item 4: the About screen thanks ITS Theme; only its colour values are us
 
 **Tests:** `apps/web/test/cont-47-backgrounds.test.ts` and `apps/web/e2e/library-backgrounds.spec.ts` — names written by hand from the made-up pack and from the SRD Acolyte (Insight, Religion) and Soldier (Athletics, Intimidation).
 **What came out of it:** CONT-101 had already given `secondLine` its optional `pack` argument, so only the topic and the locale changed. Gate, 2026-12-04: lint 931 files clean; typecheck clean; `pnpm test` 227 files, 2763 passed, 0 failed, 58.3 s, then speed 2 passed; `pnpm e2e` 151 passed, 0 failed, 2.1 min. Found, not fixed: nothing. Changelog: one line.
+
+---
+

@@ -170,7 +170,16 @@ describe('ENG-04 effects, grants, prerequisites', () => {
   });
 
   it('accepts a target of camelCase steps joined by dots', () => {
-    for (const target of ['abilities.san.score', 'd20.all.bonus', 'init.bonus', 'speed']) {
+    // CONT-81: one `*` step between named steps stands for every key there.
+    for (const target of [
+      'abilities.san.score',
+      'd20.all.bonus',
+      'init.bonus',
+      'speed',
+      'skills.*.prof',
+      'abilities.*.score',
+      'a.b.*.c.d',
+    ]) {
       expect(
         issuePaths(effectSchema, { ...anEffect, target, op: 'add', value: 1 }),
         target,
@@ -182,7 +191,12 @@ describe('ENG-04 effects, grants, prerequisites', () => {
       'score.',
       'abilities..score',
       'abilities.San.score',
-      'abilities.*.score',
+      '*.score',
+      'abilities.*',
+      'abilities.*.*',
+      'abilities.*.score.*',
+      'abilities.s*.score',
+      'abilities.**.score',
       'abilities.san-x.score',
       'abilities.1st.score',
     ]) {
@@ -190,6 +204,27 @@ describe('ENG-04 effects, grants, prerequisites', () => {
         issuePaths(effectSchema, { ...anEffect, target, op: 'add', value: 1 }),
         target,
       ).toEqual(['target']);
+    }
+  });
+
+  it('takes a `*` target for a number or a key, not for a list, a roll or a note', () => {
+    const target = 'skills.*.prof';
+    for (const effect of [
+      { op: 'add', value: 1 },
+      { op: 'max', value: '@level' },
+      { op: 'set', value: 'wis' },
+    ]) {
+      expect(issuePaths(effectSchema, { ...anEffect, target, ...effect })).toEqual([]);
+    }
+    for (const effect of [
+      { op: 'append', value: 'x' },
+      { op: 'advantage', value: true },
+      { op: 'disadvantage', value: true },
+      { op: 'note', value: { en: 'x' } },
+    ]) {
+      expect(issuePaths(effectSchema, { ...anEffect, target, ...effect }), effect.op).toEqual([
+        'target',
+      ]);
     }
   });
 

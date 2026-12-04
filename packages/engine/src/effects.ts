@@ -68,9 +68,16 @@ export interface EffectReader {
 /** The stat and the field an effect's target names, when it names a stat's score or maximum. */
 export function statTargetOf(target: string): { key: string; field: StatField } | undefined {
   const [first, key, field, ...rest] = target.split('.');
-  if (first !== STATS_PATH || key === undefined || rest.length > 0) return undefined;
+  if (first !== STATS_PATH || key === undefined || key === '*' || rest.length > 0) return undefined;
   const found = STAT_FIELDS.find((each) => each === field);
   return found === undefined ? undefined : { key, field: found };
+}
+
+/** CONT-81: whether `path` is one a target with a `*` step stands for: same steps, `*` is any. */
+export function targetMatches(pattern: string, path: string): boolean {
+  const want = pattern.split('.');
+  const have = path.split('.');
+  return want.length === have.length && want.every((step, i) => step === '*' || step === have[i]);
 }
 
 /** The phase an effect applies in: its own, else `base` for a stat's score or maximum. */

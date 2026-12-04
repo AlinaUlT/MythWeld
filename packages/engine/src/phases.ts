@@ -1,4 +1,4 @@
-import type { EffectPhase, EntityPartId } from '@grimoire/schema';
+import { type EffectPhase, type EntityPartId, isWildcardTarget } from '@grimoire/schema';
 import {
   type ComputedKey,
   type Derived,
@@ -18,6 +18,7 @@ import {
   numberChangeOf,
   phaseOf,
   statTargetOf,
+  targetMatches,
 } from './effects';
 import type { CharacterCore, GatherableEntity, Gathered } from './gather';
 import { applyEffects, type BasePhase, type BreakdownStep, type KeyStep } from './stats';
@@ -69,6 +70,8 @@ export interface Phases {
 interface LeftEffect {
   active: ActiveEffect;
   phase: EffectPhase;
+  /** Its place in gathering order, so an exact and a `*` target merge in that order. */
+  order: number;
 }
 
 /** The order effects apply in: by phase, then by priority; a stable sort keeps gathering order. */
@@ -116,6 +119,17 @@ export function phasesOf<E extends GatherableEntity>(
   }
 
   const byTarget = new Map<string, LeftEffect[]>();
+  // CONT-81: an effect whose target has a `*` step reaches every path of the pattern, however the
+  // character came by it (a homebrew skill included), so it is matched when a path is finished.
+  const wild: LeftEffect[] = [];
+  const reached = new Set<LeftEffect>();
+  const effectsOn = (path: string): LeftEffect[] => {
+    const hit = wild.filter(({ active }) => targetMatches(active.effect.target, path));
+    for (const each of hit) reached.add(each);
+    if (hit.length === 0) return byTarget.get(path) ?? [];
+    return [...(byTarget.get(path) ?? []), ...hit].sort((a, b) => a.order - b.order);
+  };
+  let order = 0;
   for (const active of activeEffects(gathered.entities, character.state.toggles)) {
     const { effect, part } = active;
     const phase = phaseOf(effect);
@@ -124,9 +138,14 @@ export function phasesOf<E extends GatherableEntity>(
       fixed(part);
       continue;
     }
+    const entry = { active, phase, order: order++ };
+    if (isWildcardTarget(effect.target)) {
+      wild.push(entry);
+      continue;
+    }
     const left = byTarget.get(effect.target) ?? [];
     byTarget.set(effect.target, left);
-    left.push({ active, phase });
+    left.push(entry);
   }
 
   const overrides = new Map<string, CharacterCore<E>['overrides'][number]>();
@@ -146,7 +165,7 @@ export function phasesOf<E extends GatherableEntity>(
       finished.add(path);
       const steps: BreakdownStep[] = [...own.steps];
       const numbers: (EffectNumber & { phase: EffectPhase })[] = [];
-      for (const { active, phase } of byTarget.get(path) ?? []) {
+      for (const { active, phase } of effectsOn(path)) {
         const reader = phase === 'base' ? baseReader : { read: readBy(active.part) };
         const number = effectNumber(active, reader, warn);
         if (number !== undefined) numbers.push({ ...number, phase });
@@ -181,7 +200,7 @@ export function phasesOf<E extends GatherableEntity>(
       finished.add(path);
       const steps: KeyStep[] = [...own.steps];
       const keys: (EffectKey & { phase: EffectPhase })[] = [];
-      for (const { active, phase } of byTarget.get(path) ?? []) {
+      for (const { active, phase } of effectsOn(path)) {
         const reader = phase === 'base' ? baseReader : { read: readBy(active.part) };
         const set = effectKey(active, own.keys, reader, warn);
         if (set !== undefined) keys.push({ ...set, phase });
@@ -226,6 +245,16 @@ export function phasesOf<E extends GatherableEntity>(
             message: `"${active.part}" changes ${target}, which the character has no value for; it is not applied.`,
           });
         }
+      }
+      for (const each of wild) {
+        if (reached.has(each) || numberChangeOf(each.active.effect) === undefined) continue;
+        const { target } = each.active.effect;
+        rest.push({
+          code: 'noTarget',
+          part: each.active.part,
+          target,
+          message: `"${each.active.part}" changes ${target}, which matches no value the character has; it is not applied.`,
+        });
       }
       for (const path of overrides.keys()) {
         if (finished.has(path)) continue;
