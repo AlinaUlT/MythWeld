@@ -1,1 +1,12 @@
-{}
+{
+  "typeLine": {
+    "plain": "Condition",
+    "levels_one": "Condition, {{count}} level",
+    "levels_other": "Condition, {{count}} levels"
+  },
+  "levels": {
+    "label": "Levels",
+    "count_one": "{{count}} level",
+    "count_other": "{{count}} levels"
+  }
+}

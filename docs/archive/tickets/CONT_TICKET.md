@@ -4847,6 +4847,22 @@ Nothing to check. The values are the pack files' fields; no rules text is writte
 
 **Found, not fixed:** a species' lineages (`lineage` entities, such as the hill dwarf) are not listed by the topic and not shown in a species window; they need a row once CONT-42 and CONT-61 are in.
 
+
+### CONT-51 The Conditions topic lists its entries · XS
+
+**Hat:** The Conditions topic says how many levels a condition has
+**Where:** `apps/web/src/library/topics/conditions.ts` — it was empty
+**Depends on:** CONT-18 (the list), CONT-19 (the window)
+**Screen:** Yes — the list follows `V3-Library` and the window `V3-Entry` (BRIEF P7); the condition's text is the window's own
+
+**What it should look like when done:**
+1. A condition with `maxLevel` says "<n> levels" ("1 level") on its card, "Condition, <n> levels" in the window's type line, and has a "Levels" row in the window's box.
+2. A condition with no levels has the type line "Condition", no second line and no box.
+
+**Tests:** `apps/web/test/library-conditions.test.ts` — 2: Exhaustion (6 levels) on the card, type line and box; a condition with no levels stays plain. `apps/web/e2e/library-conditions.spec.ts` — 1, Chromium 360×800: Exhaustion listed with "6 levels", no sideways scroll. Control values: Exhaustion's own `maxLevel: 6` in the pack file.
+
+**What came out of it:** Gate, 2026-12-04: `pnpm lint` 811 files, no fixes; `pnpm typecheck` clean; `pnpm test` 201 files, 2499 passed, 0 failed, 43.1 s; `pnpm e2e` 133 passed, 0 failed, 2.0 min. Screenshots (`conditions-dark.png`, `conditions-light.png`, 360×800) are in the e2e output folder; they are not committed. Decision (ADR 002): the text is the window's own, so the file adds only the levels. No difference from the row.
+**Found, not fixed:** the built-in packs hold one condition (Exhaustion of SRD 5.2.1) and it has no text or summary; the 2014 pack has none. The conditions and their text come with CONT-61's real packs.
 **Changelog:** one line.
 
 ---

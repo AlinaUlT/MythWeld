@@ -383,7 +383,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-48 | The Feats topic lists its entries | S | ✅ 2026-12-03 |
 | CONT-49 | The equipment topics list their entries | M | 🔲 |
 | CONT-50 | The Magic items topic lists its entries | S | 🔲 |
-| CONT-51 | The Conditions topic lists its entries | XS | 🔲 |
+| CONT-51 | The Conditions topic lists its entries | XS | ✅ 2026-12-04 |
 | CONT-52 | The Monsters topic lists its entries | M | 🔲 |
 | CONT-53 | Quick rules show their topics as cards | M | ✅ 2026-12-03 |
 | CONT-54 | A Quick rules topic or rule opens in a floating window | M | 🔲 |
@@ -475,7 +475,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-44** — ADR 013 item 4: "Wizard (2014)", "Wizard (2024)", each with its source.
 - **CONT-49** — ADR 010 item 3: Armor, Weapons and Items.
 - **CONT-50** — rarity and attunement as markers.
-- **CONT-51** — a condition's text, and its levels where it has them (exhaustion).
 - **CONT-52** — needs CONT-20.
 - **CONT-54** — ADR 013 item 18; board `QuickRule`: the rule's window over the topic's, everything
   behind dimmed; a small box with the topic (a link back) and the source, a one-line summary, the
