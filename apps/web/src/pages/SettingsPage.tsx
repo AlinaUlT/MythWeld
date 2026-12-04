@@ -1,12 +1,16 @@
 // SHEET-13: the person's display choices (SPEC §7.5, BRIEF P10, not drawn yet, so built from
 // SHEET-04's parts): the units shown, "I roll myself", the theme and the motion switch. Each takes
 // effect at once and is kept on the device. Language, backup, packs, AI and purchases come with
-// their phases.
+// their phases. CONT-114: the About group opens /about.
+
+import { ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { type SettingKey, type Settings, settingValues } from '../settings/settings';
 import { changeSetting, useSettings } from '../settings/useSettings';
 import { Page } from '../shell/Page';
+import { paths } from '../shell/routes';
 import { Part } from '../theme/Part';
 
 const row = 'flex min-h-control items-center gap-3 px-4 py-2.5';
@@ -134,6 +138,15 @@ export function SettingsPage() {
             label={t('theme.stillMotion')}
             hint={t('theme.stillMotionHint')}
           />
+        </Group>
+        <Group title={t('about.title')}>
+          <Link to={paths.about} className={`${row} group`}>
+            <span className="flex grow flex-col gap-0.5">
+              <span className="text-15">{t('about.open')}</span>
+              <span className="text-12 text-muted">{t('about.hint')}</span>
+            </span>
+            <ChevronRight aria-hidden className="size-5 shrink-0 text-muted" />
+          </Link>
         </Group>
       </div>
     </Page>

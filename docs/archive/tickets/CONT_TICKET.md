@@ -6777,3 +6777,82 @@ Nothing to check. The schools and classes of both built-in packs are entities (`
 **Found, not fixed:** nothing.
 
 **Changelog:** one line.
+
+---
+
+### CONT-114 Settings opens the About screen, with the thanks to ITS Theme
+
+**Hat:** Settings opens the About screen, which thanks ITS Theme
+**Depends on:** CONT-59 (the About screen)
+**Size:** S
+**Screen:** Yes — no board of Settings or the app's About exists; built from `SettingsPage`'s cards and BRIEF P10 frame 1 ("About (license credits, thanks to ITS Theme, support links)")
+**SPEC:** §11; ADR 005 item 4 and the Patreon item
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/pages/SettingsPage.tsx` — changes: an About group with one row that opens `/about`.
+- `apps/web/src/pages/AboutPage.tsx` — the Thanks section and the Support section.
+- `apps/web/src/config/support.ts` — new: the owner's support URLs, empty until she gives them.
+- `apps/web/src/locales/en/settings.json`, `aboutApp.json` — the text.
+- `apps/web/test/cont-114-settings-about.test.tsx` (new), `apps/web/test/about-app.test.tsx`, `apps/web/e2e/about.spec.ts`.
+
+#### 2. What is missing now
+
+Nothing links to `/about`; Settings has Units, Library, Dice and Theme only. The About screen does not thank ITS Theme, which ADR 005 item 4 asks for.
+
+#### 3. What it should look like when done
+
+1. Settings has an About group with the row "About the app" ("Licenses, thanks and support"); a tap opens `/about`.
+2. About has a Thanks card: "The first theme takes its colours from ITS Theme for Obsidian, by SlRvb." with "ITS Theme" a link the person opens (`noopener noreferrer`), and the line "Only the colour values are used, not its code."
+3. About has a Support section with one link for each support URL that is set. With none set the section is not drawn, so no placeholder address ships.
+4. No horizontal scroll at 360 px.
+
+#### 4. How to do it
+
+`config/support.ts` holds `SUPPORT_URLS` (`patreon`, `tips`), both `undefined`. The page keeps the ids whose URL is set. The ITS Theme link is the repository named in ADR 005's sources, read directly there.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Keys: `settings.about.{title,open,hint}`; `aboutApp.thanks.*`, `aboutApp.support.{title,patreon,tips}`. States: the Thanks card always; the Support section only when a URL is set (today: never).
+
+#### 7. Tests
+
+- `apps/web/test/cont-114-settings-about.test.tsx` — 2: the row links to `/about`; every support URL set is https.
+- `apps/web/test/about-app.test.tsx` — the ITS Theme link (3 links with `target`/`rel`), no Patreon or tip text while no URL is set.
+- `apps/web/e2e/about.spec.ts` — 1, Chromium 360×800: Settings → About by tap, the thanks, no Support heading, `scrollWidth` 360, two screenshots.
+
+#### 8. Checked against the source
+
+ADR 005 item 4: the About screen thanks ITS Theme; only its colour values are used (GPL-2.0 code is not copied). Repository URL from ADR 005's source list. Nothing else to check.
+
+#### 9. Not in this ticket
+
+- The Patreon and one-time-tip URLs: CONT-129 (the owner has no Patreon yet).
+- A Purchases group, Language, Backup, AI: their own phases.
+
+#### 10. Rake check
+
+- No look in a component: classes use tokens only. No visible string in a component: `aboutApp` and `settings` keys.
+- No external request: every link is opened by the person.
+- No invented URL: the support URLs are empty.
+- No game name or logo.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` no fixes; `pnpm typecheck` clean; `pnpm test` 222 files, 2698 passed, 0 failed; `pnpm e2e` 150 passed, 0 failed, 2.2 min (the e2e test added after that run, `about.spec.ts`, passed alone: 2 passed, 6.5 s). Screenshots (`settings-about-row.png`, `about-thanks.png`, 360×800) were sent in the chat; they are not committed.
+
+**Differences from §3:** the support links are not shown: the owner has no Patreon yet, so the row closes with the places and no URLs (decided by her in the chat).
+
+**Decisions (ADR 002):** the section hides while a URL is unset, so no placeholder ever ships.
+
+**Found, not fixed:** one full e2e run once failed at `library.spec.ts:104` (CONT-18/CONT-115, Sources switch); the file passes alone (8 of 8) and the next full run passed (150 of 150). Looks timing-dependent; not touched here.
+
+**Changelog:** one line.
+
+---

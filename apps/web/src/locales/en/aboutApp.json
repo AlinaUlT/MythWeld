@@ -1,5 +1,19 @@
 {
   "title": "About",
   "compatible": "5E compatible.",
-  "licenses": "Licenses"
+  "licenses": "Licenses",
+  "thanks": {
+    "title": "Thanks",
+    "itsTheme": {
+      "before": "The first theme takes its colours from ",
+      "name": "ITS Theme",
+      "after": " for Obsidian, by SlRvb.",
+      "note": "Only the colour values are used, not its code."
+    }
+  },
+  "support": {
+    "title": "Support",
+    "patreon": "Patreon",
+    "tips": "One-time tip"
+  }
 }

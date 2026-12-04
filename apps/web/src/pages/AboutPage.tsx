@@ -1,8 +1,10 @@
 // CONT-03: the About page's route and frame.
 // CONT-59: the attribution of both SRDs. Each built-in pack carries the statement of its SRD's legal
 // page word for word (SPEC §3.5, SHEET-09), so the page reads it from the pack and never writes it
-// again. The only phrase for the edition is "5E compatible"; no other mention of the publisher.
+// again. CONT-114: the thanks to ITS Theme (ADR 005 item 4) and the support links, which show only
+// once the owner's URL is set (config/support.ts). The only phrase for the edition is "5E compatible"; no other mention of the publisher.
 import { useTranslation } from 'react-i18next';
+import { SUPPORT_LINK_IDS, SUPPORT_URLS } from '../config/support';
 import { installedPacks } from '../content/packs';
 import { SourceBadge } from '../library/SourceBadge';
 import { Page } from '../shell/Page';
@@ -10,10 +12,15 @@ import { paths } from '../shell/routes';
 import { Part } from '../theme/Part';
 
 const link = 'text-strong underline underline-offset-2';
+const ITS_THEME_URL = 'https://github.com/SlRvb/Obsidian--ITS-Theme';
 
 export function AboutPage() {
   const { t } = useTranslation('aboutApp');
   const packs = installedPacks().packs.filter((each) => each.origin === 'builtIn');
+  const support = SUPPORT_LINK_IDS.flatMap((id) => {
+    const url = SUPPORT_URLS[id];
+    return url === undefined ? [] : [{ id, url }];
+  });
   return (
     <Page title={t('title')} back={paths.settings}>
       <div className="flex flex-col gap-6 px-4 pt-2 pb-10">
@@ -58,6 +65,37 @@ export function AboutPage() {
             );
           })}
         </section>
+        <section className="flex flex-col gap-2">
+          <h2 className="px-1 text-13 font-semibold text-muted">{t('thanks.title')}</h2>
+          <Part as="article" name="card" fill="card" className="flex flex-col gap-1 px-4 py-3">
+            <p className="text-14">
+              {t('thanks.itsTheme.before')}
+              <a href={ITS_THEME_URL} target="_blank" rel="noopener noreferrer" className={link}>
+                {t('thanks.itsTheme.name')}
+              </a>
+              {t('thanks.itsTheme.after')}
+            </p>
+            <p className="text-13 text-muted">{t('thanks.itsTheme.note')}</p>
+          </Part>
+        </section>
+        {support.length > 0 && (
+          <section className="flex flex-col gap-2">
+            <h2 className="px-1 text-13 font-semibold text-muted">{t('support.title')}</h2>
+            <Part name="card" fill="card" className="flex flex-col divide-y divide-line">
+              {support.map(({ id, url }) => (
+                <a
+                  key={id}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`flex min-h-control items-center px-4 py-2.5 text-15 ${link}`}
+                >
+                  {t(`support.${id}`)}
+                </a>
+              ))}
+            </Part>
+          </section>
+        )}
       </div>
     </Page>
   );

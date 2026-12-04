@@ -46,10 +46,17 @@ describe('CONT-59 the About screen', () => {
         'https://creativecommons.org/licenses/by/4.0/legalcode',
         'Creative Commons Attribution 4.0 International',
       ],
+      ['https://github.com/SlRvb/Obsidian--ITS-Theme', 'ITS Theme'],
     ]);
-    expect(html.match(/target="_blank"[^>]*rel="noopener noreferrer"/g)).toHaveLength(2);
+    expect(html.match(/target="_blank"[^>]*rel="noopener noreferrer"/g)).toHaveLength(3);
     expect(html).toContain('>2014<');
     expect(html).toContain('>2024<');
+  });
+
+  it('thanks ITS Theme and shows no support link while the owner has set no URL', () => {
+    expect(paragraphs.join(' ')).toContain('by SlRvb.');
+    expect(html).not.toContain('Patreon');
+    expect(html).not.toContain('One-time tip');
   });
 
   it('says "5E compatible" and names no game, no logo, no other mention of the publisher', () => {

@@ -29,5 +29,10 @@
     "light": "Light",
     "stillMotion": "Stop animations",
     "stillMotionHint": "Nothing on screen moves, as when the phone asks for reduced motion."
+  },
+  "about": {
+    "title": "About",
+    "open": "About the app",
+    "hint": "Licenses, thanks and support"
   }
 }

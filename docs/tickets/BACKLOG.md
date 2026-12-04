@@ -446,7 +446,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-111 | A proficiency choice can offer a skill or a tool, and SRD 5.1 has Thieves' Cant | S | 🔲 |
 | CONT-112 | Rolls made against a creature and automatic failures have a path (the conditions' attack, critical-hit and save rules) | M | 🔲 |
 | CONT-113 | A library card's second line can name pack entries (a background's skills) | XS | 🔲 |
-| CONT-114 | Settings opens the About screen, with thanks to ITS Theme and the support links | S | 🔲 |
+| CONT-114 | Settings opens the About screen, with thanks to ITS Theme and the support links | S | ✅ 2026-12-04 |
 | CONT-115 | The library, search and Quick rules leave out the books switched off on Sources | S | ✅ 2026-12-04 |
 | CONT-116 | A monster keeps its gear and the spells its spellcasting names | S | 🔲 |
 | CONT-117 | The golden characters' Versatile pick uses the real import's part name | XS | 🔲 |
@@ -464,6 +464,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-129 | A starting-equipment item keeps the note the SRD prints after it | S | 🔲 |
 | CONT-130 | The library names the class a prerequisite's level belongs to | S | 🔲 |
 | CONT-131 | A speed path holds a jump distance and an encumbered speed (Boots of Striding and Springing) | S | 🔲 |
+| CONT-139 | The About screen links to Patreon and one-time tips | XS | 🔲 |
+| CONT-140 | The Sources e2e test waits for the switch's saved value before it leaves the page | XS | 🔲 |
 
 - **CONT-38** — SPEC §6.8 item 3, ADR 021. Runs after CONT-123 and CONT-124: until the engine counts a
   spell's effects, a mechanics file on a spell is data nothing reads. Writes the spells whose effects
@@ -486,6 +488,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-116** — found by CONT-20: SRD 5.2.1 gives 55 monsters a `gear` list ("Light Crossbow, Shortsword, Studded Leather Armor") and SRD 5.1 gives 36 abilities and SRD 5.2.1 gives 90 a `spellcasting` block with a spell list; the `monster` schema (CONT-06) has no field for either, so the import keeps them in the words only. The row adds the two fields to the schema (a stored-shape change: a migration step) and fills them.
 - **CONT-125** — found by CONT-44: SRD 5.1's source gives 185 of 319 spells a `subclasses` list (`lore`, `land`, `life`, `devotion`, `fiend`) that CONT-07 drops, and the `spell` schema has no field for it; SRD 5.2.1's source has none. Add the field (a stored-shape change: a migration step), fill it, and list the subclasses in `library/windows/SpellCasters.tsx` (ADR 013 item 4).
 - **CONT-127** — found by CONT-56: `pages/QuickRulesPage.tsx` imports neither `TopicWindow` nor `RuleWindow`, so a topic card, a search card and a rule's bookmark card open the page at `?topic=` or `?rule=` with no window. The row mounts them over the page, reading `topic` and `rule` in the address (CONT-54).
+- **CONT-139** — found by CONT-114: the About screen's Support section draws a link for each URL in `apps/web/src/config/support.ts` (`patreon`, `tips`), both empty because the owner has no Patreon yet. The row sets the URLs the owner gives (a stop for them) and adds a test that each set URL opens in a new tab. Until then nothing shows.
+- **CONT-140** — found by CONT-114: `apps/web/e2e/library.spec.ts` "CONT-18 Sources turns a book off; CONT-115 it is the Sources page switch" clicks the Sources page switch and goes straight to `library/classes`. In a full `pnpm e2e` run it failed 4 times in 9 ("Expected 6, Received 3" at the last `toHaveCount`); alone it passed 12 of 12. The switch's value is probably not stored when the page is left. The row waits for the stored value (the switch's `aria-checked` or the `settings` row) before the `goto`.
 - **CONT-128** — found by CONT-115: `main.tsx` calls `syncEntityIndex` with every installed pack, so the `entityIndex` rows of a book switched off on Sources are kept, and a switch changing later does not resync them. Pass the packs in use and resync when a switch changes. Nothing reads the rows yet.
 - **CONT-118** — found by CONT-54: a rule's `icon` key (ADR 014 item 5) has no vocabulary, so every card shows one generic icon. List the keys, set them in the importer, map them in `quickRules/TopicWindow.tsx`.
 - **CONT-60** — a check over the build (SPEC §6.8, gate): each feature has effects or `meta.manual:
@@ -652,10 +656,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   - **CONT-113** — found by CONT-47: `TopicDef.secondLine(entity)` has no pack, so the Backgrounds
     card says "2 skills" and only the window names them. The row gives `secondLine` the entry's
     pack, as `properties` has it, and the card names the skills.
-  - **CONT-114** — found by CONT-59: nothing links to `/about`; Settings has only Units, Dice and
-    Theme. BRIEF P10 puts About in Settings, with thanks to ITS Theme and the support links (ADR 005
-    items 7.4 and the Patreon item). The row adds the About row to Settings and the thanks to the
-    About screen; the support links need the owner's URLs (a stop).
   - **CONT-117** — found by CONT-36: golden B stores the human's feat pick under
     `srd-2024:feature/versatile#feat`, the mini-pack's part name; the real import names it
     `#origin-feat`, so golden B on the built entities has that one choice pending. CONT-61 swaps
