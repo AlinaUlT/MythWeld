@@ -319,6 +319,10 @@ describe('ENG-05 content pack', () => {
       ['grant ids unique', talentWith({ grants: [talent.grants[0], talent.grants[0]] })],
       ["a choice's count within its list", grantWith(1, { choose: { count: 2, from: ['a'] } })],
       [
+        "a choice's count within a filter's `keys` (CONT-85)",
+        grantWith(1, { choose: { count: 2, from: { type: 'talent', keys: ['a'] } } }),
+      ],
+      [
         'a pattern no longer than `from`',
         grantWith(3, { mode: 'distribute', values: undefined, from: ['grit'], patterns: [[1, 1]] }),
       ],

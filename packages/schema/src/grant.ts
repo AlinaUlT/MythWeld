@@ -49,7 +49,9 @@ export type UsesDef = z.infer<typeof usesDefSchema>;
  * the character is proficient with (SRD 5.2.1's weapon mastery choices of the paladin, ranger and
  * rogue). A tag such as `melee` says "Melee weapons" (the barbarian's choice), the import tagging
  * each weapon. CONT-64: gathering reads `proficient` through the module's `proficientWith`; a
- * system that gives none leaves the flag out of the match.
+ * system that gives none leaves the flag out of the match. CONT-85: `keys` keeps only the entries
+ * with one of those keys, so a named list can be narrowed to what the character is proficient with
+ * (SRD 5.2.1's Scholar: six skills "in which you have proficiency").
  */
 const chooseFilterSchema = z
   .strictObject({
@@ -57,6 +59,7 @@ const chooseFilterSchema = z
     tag: visibleTextSchema.optional(),
     category: entityKeySchema.optional(),
     proficient: z.boolean().optional(),
+    keys: uniqueList(entityKeySchema).optional(),
   })
   .refine(
     (filter) =>
@@ -72,10 +75,13 @@ function chooseOf<T extends z.ZodType>(item: T) {
       count: z.int().positive(),
       from: z.union([uniqueList(item), chooseFilterSchema]),
     })
-    .refine((choose) => !Array.isArray(choose.from) || choose.count <= choose.from.length, {
-      message: 'Asks for more items than the list holds.',
-      path: ['count'],
-    });
+    .refine(
+      (choose) => {
+        const named = Array.isArray(choose.from) ? choose.from : choose.from.keys;
+        return named === undefined || choose.count <= named.length;
+      },
+      { message: 'Asks for more items than the list holds.', path: ['count'] },
+    );
 }
 
 /** A choice among keys: skills, stats, a system's proficiencies. */

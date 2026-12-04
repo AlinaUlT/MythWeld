@@ -417,7 +417,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-82 | A weapon names its ammunition and a bundle its container | S | ✅ 2026-12-04 |
 | CONT-83 | A spell list picked at each long rest is a choice a pack can say (SRD 5.2.1's Circle of the Land Spells) | M | 🔲 |
 | CONT-84 | A language the source lists no entry for has a place in the pack (SRD 5.1's Druidic) | S | 🔲 |
-| CONT-85 | A choice can name its list and still keep only what the character is proficient with (SRD 5.2.1's Scholar) | S | 🔲 |
+| CONT-85 | A choice can name its list and still keep only what the character is proficient with (SRD 5.2.1's Scholar) | S | ✅ 2026-12-04 |
 | CONT-86 | A bonus to damage can be limited to one spell, a school or a damage type | M | 🔲 |
 | CONT-87 | A spell a feature gives can be cast at will, or once with a Pact slot | M | 🔲 |
 | CONT-88 | Eldritch Invocations are a choice with the class table's count | M | 🔲 |
@@ -533,11 +533,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     `Languages` file has no Druidic, so the `language` grant has nothing to name (SRD 5.2.1 has
     `srd-2024:language/druidic`). The row decides where the entry comes from and gives it to the
     SRD 5.1 Druid.
-  - **CONT-85** — found by CONT-33: SRD 5.2.1's Scholar offers one of Arcana, History, Investigation,
-    Medicine, Nature, Religion "in which you have proficiency". A choice's `from` is a list or a
-    filter, never both, so the file uses the filter `{ type: skill, proficient: true }` and offers
-    every skill the character is proficient with, Stealth too. The row lets a choice keep a named
-    list down to what the character is proficient with, and narrows Scholar's file to the six.
   - **CONT-86** — found by CONT-32: Agonizing Blast adds Charisma to Eldritch Blast's damage (SRD 5.1)
     or to one chosen cantrip (SRD 5.2.1); Elemental Affinity (a damage type), Empowered Evocation (a
     school) and both Potent Spellcastings (a class's cantrips) are the same shape. ENG-55's

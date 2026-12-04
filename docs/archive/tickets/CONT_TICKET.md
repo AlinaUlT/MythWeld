@@ -7414,6 +7414,14 @@ The Features tab at 360×800, under a resource's circles and "n of m left": a li
 **Screen:** No
 **SPEC:** §5.4
 
+### CONT-85 A choice can name its list and still keep only what the character is proficient with
+
+**Hat:** A choice filter can name the keys it may find
+**Depends on:** CONT-64 (the `proficient` filter), CONT-23 (`proficient` on skills), CONT-33 (Scholar's file)
+**Size:** S
+**Screen:** No
+**SPEC:** §5.5 (grants, `Choose`); ADR 002, ADR 004
+
 ---
 
 #### 1. Where the code lives
@@ -7473,3 +7481,64 @@ Not a screen. See §11: the roll dialog does not show a situational bonus yet.
 **Found, not fixed:** the roll dialog offers only advantage and disadvantage from a situational effect, so these bonuses (and Dueling's, Bracers of Archery's) are not shown on a roll. Filed as CONT-144.
 
 **Changelog:** nothing; a person sees no change.
+**Main file:** `packages/schema/src/grant.ts` — changes: the choice filter gets `keys`. `packages/engine/src/gather.ts` — changes: `matches` reads it. `packages/content/mechanics/srd-2024/feature/wizard-scholar.json` — changes.
+
+#### 2. What is missing now
+
+A choice's `from` is a list or a filter, never both. Scholar's file used `{ type: skill, proficient: true }`, so a Wizard proficient with Stealth was offered Stealth. Measured before the change: the new Scholar test with skills Arcana, History and Stealth offered all three.
+
+#### 3. What it should look like when done
+
+1. A filter may carry `keys`, a list of keys; the filter finds only entries with one of them, then applies its other fields.
+2. A Wizard proficient with Arcana, History and Stealth is offered Arcana and History at Scholar, not Stealth.
+3. A filter with `keys` and a `count` above the length of `keys` is refused by the schema.
+4. The published `pack.schema.json` is regenerated.
+
+#### 4. How to do it
+
+Add `keys: uniqueList(entityKeySchema).optional()` to the filter and widen the count check to read `keys`. Add one clause to `matches`. List the six skills in Scholar's file.
+
+**Technical choices (ADR 002):**
+- **`keys` inside the filter, not `proficient` beside a list:** every place that reads a filter (the options, the not-an-option warning, the wait for proficiencies gathered later) then works unchanged.
+- **Keys, not ids:** a proficiency choice names keys, as `fixed` does. An entity choice would name the same keys.
+
+#### 5. Stored data
+
+Nothing stored changes. A pack file may carry a new optional field; no `schemaVersion` bump, as the field is optional and no file stored before has it.
+
+#### 6. What a person will see
+
+Not a screen. The Scholar choice lists six skills, not every skill of the character.
+
+#### 7. Tests
+
+- `packages/engine/test/cont-85.test.ts` — made-up cards: a filter with `keys` and `proficient` offers only the card both agree on; a filter with `keys` alone offers the named cards; a pick outside the names warns.
+- `packages/content/test/engine-cont-33.test.ts` — Scholar never offers Stealth.
+- `packages/schema/test/pack.test.ts` — the count check over `keys`.
+- Control numbers from: SRD 5.2.1 Scholar, the six names (§8); the made-up cards are read by hand.
+
+#### 8. Checked against the source
+
+SRD 5.2.1, Wizard, Scholar (level 2): choose one of Arcana, History, Investigation, Medicine, Nature and Religion "in which you have proficiency". From the row's note, written by CONT-33 from the same text. `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- A web screen for the choice; the pending-choices list already shows the options.
+- SRD 5.1: it has no such choice.
+
+#### 10. Rake check
+
+- The core names no game: `keys` is a plain list of keys; `proficient` stays the module's to say.
+- Missing is not broken: a key with no entry is simply not found.
+- Golden values: none changed.
+- A stored-shape change needs a migration: none, §5.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04, after the last rebase (on `3c485d0`):** `pnpm lint` 966 files, no fixes; `pnpm typecheck` clean; `pnpm test` 236 files, 2832 passed, 0 failed, 56.4 s; `pnpm e2e` 153 passed, 0 failed, 2.1 min. New tests: 2 in `cont-85.test.ts`, 1 in `engine-cont-33.test.ts`, 1 row in `pack.test.ts`.
+
+**Published schema:** `pack.schema.json` 112,197 → 112,427 bytes; regenerated, under the 150,000 limit.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.

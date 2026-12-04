@@ -43,6 +43,8 @@ export interface ChooseFilter {
   readonly category?: string;
   /** CONT-64: only the entries the character is (`true`) or is not (`false`) proficient with. */
   readonly proficient?: boolean;
+  /** CONT-85: only the entries with one of these keys. */
+  readonly keys?: readonly string[];
 }
 
 /**
@@ -335,6 +337,7 @@ function matches<E extends GatherableEntity>(
     (filter.type === undefined || entity.type === filter.type) &&
     (filter.tag === undefined || (entity.tags ?? []).includes(filter.tag)) &&
     (filter.category === undefined || category === filter.category) &&
+    (filter.keys === undefined || (entity.key !== undefined && filter.keys.includes(entity.key))) &&
     (filter.proficient === undefined ||
       proficient === undefined ||
       proficient(entity) === filter.proficient)

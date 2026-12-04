@@ -129,6 +129,12 @@ describe('CONT-33 SRD 5.2.1 Scholar', () => {
     expect(choice?.grant).toMatchObject({ level: 2, choose: { count: 1 } });
   });
 
+  it('offers only the six skills it names, never Stealth, even when proficient with it', () => {
+    const picked = [...SKILLS, 'stealth'];
+    const choice = wizard('2024', { skills: picked }).pendingChoices.find((p) => p.part === part);
+    expect([...(choice?.options ?? [])].sort()).toEqual(SKILLS);
+  });
+
   it('is not offered before level 2', () => {
     expect(wizard('2024', { level: 1 }).pendingChoices.map((p) => p.part)).not.toContain(part);
   });
