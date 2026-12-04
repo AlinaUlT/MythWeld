@@ -1,1 +1,40 @@
-{}
+{
+  "rarity": {
+    "common": "Common",
+    "uncommon": "Uncommon",
+    "rare": "Rare",
+    "very-rare": "Very Rare",
+    "legendary": "Legendary",
+    "artifact": "Artifact",
+    "varies": "Varies"
+  },
+  "attunement": { "yes": "Requires attunement", "by": "Requires attunement by {{who}}" },
+  "typeLine": {
+    "plain": "Magic item, {{rarity}}",
+    "attune": "Magic item, {{rarity}} (requires attunement)",
+    "attuneBy": "Magic item, {{rarity}} (requires attunement by {{who}})"
+  },
+  "property": {
+    "rarity": "Rarity",
+    "attunement": "Attunement",
+    "bonus": "Bonus",
+    "bonusValue": "+{{bonus}}"
+  },
+  "marker": {
+    "common": { "symbol": "C", "label": "Common" },
+    "uncommon": { "symbol": "U", "label": "Uncommon" },
+    "rare": { "symbol": "R", "label": "Rare" },
+    "very-rare": { "symbol": "VR", "label": "Very Rare" },
+    "legendary": { "symbol": "L", "label": "Legendary" },
+    "artifact": { "symbol": "A", "label": "Artifact" },
+    "varies": { "symbol": "V", "label": "Rarity varies" },
+    "attune": { "symbol": "At", "label": "Requires attunement" }
+  },
+  "group": { "rarity": "Rarity" },
+  "filter": {
+    "rarity": "Rarity",
+    "attunement": "Attunement",
+    "attunementYes": "Requires attunement",
+    "attunementNo": "No attunement"
+  }
+}

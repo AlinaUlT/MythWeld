@@ -4947,3 +4947,80 @@ Nothing stored changes.
 **Changelog:** one line.
 
 ---
+
+### CONT-50 The Magic items topic lists its entries
+
+**Hat:** The Magic items topic marks, groups, shows and narrows the magic items
+**Depends on:** CONT-18 (the list), CONT-19 (the window)
+**Size:** S
+**Screen:** Yes — no `Magic items` list board exists; the list follows `V3-Library` and the window `V3-Entry` (BRIEF P7)
+**SPEC:** §3.1, §5.1; ADR 010 item 3, ADR 012, ADR 013
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/library/topics/magicItems.ts` — changes: it was empty.
+- `apps/web/src/locales/en/libMagicItems.json` — the texts.
+- `apps/web/test/library-magic-items.test.ts`, `apps/web/e2e/library-magic-items.spec.ts` — new.
+- `apps/web/test/library-list.test.ts` — one line: its "default group is none" check named this topic; it names Monsters, which is still empty.
+
+#### 2. What is missing now
+
+Measured on `ea49738`: `topics/magicItems.ts` exports nothing, so the topic lists magic items flat, with no rarity, no attunement mark and no box.
+
+#### 3. What it should look like when done
+
+1. Rarity and attunement are marks on the card, with a legend: one mark per rarity of the import's table (common, uncommon, rare, very rare, legendary, artifact, varies) and one for attunement.
+2. The list is grouped by rarity in the table's order; a rarity a pack adds comes after them.
+3. The card's second line is the rarity; the window's type line adds "(requires attunement)" and, when the entry says who, "by <who>".
+4. The window's box has Rarity, Attunement (with who) and Bonus rows, each only when it applies.
+5. The list can be narrowed by rarity and by attunement.
+
+#### 4. How to do it
+
+The topic file only: `markers`, `markersOf`, `groupings`, `filters`, `secondLine`, `typeLine`, `properties`. The rarity keys are the seven `ITEM_RARITIES` of `smallTypes.ts` (CONT-14); any other key is handled as data.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+At 360×800, dark and light. Keys: `libMagicItems.*`. The built-in packs hold no magic items yet, so the list is empty until CONT-61.
+
+#### 7. Tests
+
+- `apps/web/test/library-magic-items.test.ts` — 6: what the topic lists; the groups and their order; the marks; the card line and type line; the box rows; the two filters.
+- `apps/web/e2e/library-magic-items.spec.ts` — 1, Chromium: the topic opens with no sideways scroll.
+- Control values are entries written in the test in the shape of the import (`item` with `magic`).
+
+#### 8. Checked against the source
+
+No rules fact is used; the rarity keys and the attunement shape (`true`, or the words of who) are read from `entity-types.ts` and the CONT-13 import.
+
+#### 9. Not in this ticket
+
+- An item's text and links from a word to an entry: CONT-42, CONT-61.
+- The magic weapons and armor in the Weapons and Armor topics: CONT-49.
+
+#### 10. Rake check
+
+- **Everything is data:** a rarity is a key; only the table's seven have a mark and a place in the order.
+- **No ruleset checks:** nothing reads the edition.
+- **No look in a component, no visible literal:** the file has keys only.
+- **Missing is not broken:** an unknown rarity shows its own key and has no mark.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 811 files, no fixes; `pnpm typecheck` clean; `pnpm test` 201 files, 2503 passed, 0 failed, 55.3 s; `pnpm e2e` 133 passed, 0 failed, 2.3 min. Screenshots (`magic-items-dark.png`, `magic-items-light.png`) were sent in the chat; they show an empty list, since no pack has magic items yet. They are not committed.
+
+**Decisions (ADR 002):** the attunement mark is one mark for "requires attunement"; who may attune is in the window, not on the card. The e2e checks the page only, because no built-in entry exists to list.
+
+**Differences from the row:** none.
+
+**Found, not fixed:** the list cannot be seen with entries in the browser until CONT-61 builds the real packs; the grouping, marks and box are proved by the unit test only.
+
+**Changelog:** none; a person sees no change until the packs carry magic items.
+
+---
