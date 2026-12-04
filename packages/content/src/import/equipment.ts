@@ -14,6 +14,7 @@ import {
 // gives its contents; a shield gives its armor class as an effect, as SPEC §5.3 writes it.
 // CONT-70: a thrown weapon's range, a bundle's quantity, a mount's or vehicle's speed and capacity,
 // a tool's ability, items and checks, and an armor's donning and doffing times are read as well.
+// CONT-82: a weapon's ammunition and a bundle's container (SRD 5.2.1) are read as item ids.
 
 /** A link to another entry of the source. */
 interface Ref {
@@ -108,13 +109,15 @@ interface Damage {
 }
 
 /** A weapon's block. Its kind and group are in its categories, in both SRDs. */
-function weaponOf(entry: SourceEntry, categories: ReadonlySet<string>) {
+function weaponOf(input: ImportInput, entry: SourceEntry, categories: ReadonlySet<string>) {
   const damage = entry.damage as Damage | undefined;
   const versatile = entry.two_handed_damage as Damage | undefined;
   const range = entry.range as { normal: number; long?: number } | undefined;
   const properties = ((entry.properties as Ref[] | undefined) ?? []).map((p) => keyOf(p.index));
   const mastery = entry.mastery as Ref | undefined;
   const thrown = entry.throw_range as { normal: number; long?: number } | undefined;
+  // CONT-82: the item a ranged weapon shoots, in the same pack.
+  const ammunition = entry.ammunition as Ref | undefined;
   return {
     group: categories.has('martial-weapons') ? 'martial' : 'simple',
     kind: categories.has('ranged-weapons') ? 'ranged' : 'melee',
@@ -125,6 +128,9 @@ function weaponOf(entry: SourceEntry, categories: ReadonlySet<string>) {
     ...(properties.length > 0 && { properties }),
     ...(range !== undefined && { range }),
     ...(thrown !== undefined && { throwRange: thrown }),
+    ...(ammunition !== undefined && {
+      ammunition: entityIdOf(input.packId, 'item', ammunition.index),
+    }),
     ...(mastery !== undefined && { mastery: keyOf(mastery.index) }),
   };
 }
@@ -244,6 +250,8 @@ function itemOf(
     ...(typeof vehicle === 'string' ? [vehicle] : []),
   ];
   const armorClass = entry.armor_class as ArmorClass | undefined;
+  // CONT-82: the item a bundle is kept in (SRD 5.2.1's `storage`), in the same pack.
+  const storage = entry.storage as Ref | undefined;
   return {
     ...baseOf(input, 'item', entry),
     ...wordsOf(entry),
@@ -252,10 +260,11 @@ function itemOf(
     ...(tags.length > 0 && { tags }),
     ...(weight > 0 && { weight }),
     ...(typeof entry.quantity === 'number' && { quantity: entry.quantity }),
+    ...(storage !== undefined && { storage: entityIdOf(input.packId, 'item', storage.index) }),
     // A price of 0 (SRD 5.1's seven free items) is no price: an amount is above 0.
     ...(cost !== undefined &&
       cost.quantity > 0 && { cost: { amount: cost.quantity, unit: cost.unit } }),
-    ...(category === 'weapon' && { weapon: weaponOf(entry, categories) }),
+    ...(category === 'weapon' && { weapon: weaponOf(input, entry, categories) }),
     ...(entry.speed !== undefined && { transport: transportOf(entry) }),
     ...(entry.ability !== undefined && { tool: toolOf(input, entry) }),
     ...(category === 'armor' && { armor: armorOf(entry, categories, listed) }),

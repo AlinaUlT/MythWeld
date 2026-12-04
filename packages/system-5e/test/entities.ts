@@ -268,6 +268,7 @@ export const weapon = {
     properties: ['longHaft'],
     range: { normal: 20, long: 60 },
     throwRange: { normal: 10, long: 30 },
+    ammunition: 'hb-test:item/oil-flask',
     mastery: 'nudge',
   },
   magic: { rarity: 'common', attunement: { en: 'by a lamplighter' }, bonus: 1 },
@@ -302,6 +303,7 @@ export const gear = {
   weight: 0.5,
   cost: { amount: 1, unit: 'cp' },
   quantity: 12,
+  storage: 'hb-test:item/lantern-pole',
 };
 
 /** CONT-70: a tool with the checks SRD 5.2.1 gives a tool, made up. */

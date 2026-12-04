@@ -420,6 +420,8 @@ const weaponSchema = z.strictObject({
   // CONT-70: the range a thrown weapon has when it is thrown (a dagger 20/60), beside its `range`
   // for the weapons that have one (a net's 5/15 stands alone).
   throwRange: rangeSchema.optional(),
+  // CONT-82: the item a ranged weapon shoots (SRD 5.2.1's blowgun shoots needles), an item id.
+  ammunition: entityIdSchema.optional(),
   mastery: entityKeySchema.optional(),
   // CONT-05: the kind of weapon a magic weapon is, a weapon's `key` ("Longsword, +1" has `longsword`;
   // dnd5e `type.baseItem`), so a proficiency or a mastery by that key still finds it. CONT-67: the
@@ -491,6 +493,8 @@ export const itemDefSchema = base
     cost: costSchema.optional(),
     // CONT-70: how many pieces one item is: a bundle of 20 arrows is one item with `quantity` 20.
     quantity: z.int().positive().optional(),
+    // CONT-82: the item a bundle is kept in (SRD 5.2.1's arrows in a quiver), an item id.
+    storage: entityIdSchema.optional(),
     weapon: weaponSchema.optional(),
     armor: armorSchema.optional(),
     // CONT-70: no category rule, since SRD 5.2.1's disguise kit is gear with a tool's checks.

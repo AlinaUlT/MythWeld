@@ -14,7 +14,9 @@ interface Item {
   weapon?: {
     range?: { normal: number; long?: number };
     throwRange?: { normal: number; long?: number };
+    ammunition?: string;
   };
+  storage?: string;
   armor?: { donMinutes?: number; doffMinutes?: number };
   transport?: { speed: { amount: number; per: string }; capacity?: number };
   tool?: {
@@ -53,8 +55,14 @@ describe.each(RULESETS)('CONT-70 the equipment values of %s', (ruleset) => {
   });
 
   it('gives a dagger its throwing range beside its reach, and a bow none', () => {
-    expect(item(ruleset, 'dagger').weapon?.throwRange).toEqual({ normal: 20, long: 60 });
-    expect(item(ruleset, 'javelin').weapon?.throwRange).toEqual({ normal: 30, long: 120 });
+    expect(item(ruleset, 'dagger').weapon?.throwRange).toEqual({
+      normal: 20,
+      long: 60,
+    });
+    expect(item(ruleset, 'javelin').weapon?.throwRange).toEqual({
+      normal: 30,
+      long: 120,
+    });
     // The melee reach stays in `range`, as CONT-12 reads it.
     expect(item(ruleset, 'dagger').weapon?.range).toEqual({ normal: 5 });
     expect(item(ruleset, 'longbow').weapon?.throwRange).toBeUndefined();
@@ -64,7 +72,10 @@ describe.each(RULESETS)('CONT-70 the equipment values of %s', (ruleset) => {
 describe('CONT-70 SRD 5.1', () => {
   it('has 8 weapons with a throwing range: the net is 5/15', () => {
     expect(slugsOf('2014', (i) => i.weapon?.throwRange !== undefined)).toHaveLength(8);
-    expect(item('2014', 'net').weapon?.throwRange).toEqual({ normal: 5, long: 15 });
+    expect(item('2014', 'net').weapon?.throwRange).toEqual({
+      normal: 5,
+      long: 15,
+    });
   });
 
   it('has the four bundles: arrows 20, needles 50, bolts 20, bullets 20', () => {
@@ -89,8 +100,13 @@ describe('CONT-70 SRD 5.1', () => {
       capacity: 540,
     });
     // 4 mph and 1.5 mph, at 5,280 feet to the mile.
-    expect(item('2014', 'galley').transport).toEqual({ speed: { amount: 21120, per: 'hour' } });
-    expect(item('2014', 'rowboat').transport?.speed).toEqual({ amount: 7920, per: 'hour' });
+    expect(item('2014', 'galley').transport).toEqual({
+      speed: { amount: 21120, per: 'hour' },
+    });
+    expect(item('2014', 'rowboat').transport?.speed).toEqual({
+      amount: 7920,
+      per: 'hour',
+    });
   });
 
   it('has no tool block and no donning time: the source has none', () => {
@@ -131,9 +147,18 @@ describe('CONT-70 SRD 5.2.1', () => {
   it('gives each of the 12 armors its donning and doffing minutes', () => {
     expect(slugsOf('2024', (i) => i.armor?.donMinutes !== undefined)).toHaveLength(12);
     expect(slugsOf('2024', (i) => i.armor?.doffMinutes !== undefined)).toHaveLength(12);
-    expect(item('2024', 'plate-armor').armor).toMatchObject({ donMinutes: 10, doffMinutes: 5 });
-    expect(item('2024', 'chain-shirt').armor).toMatchObject({ donMinutes: 5, doffMinutes: 1 });
-    expect(item('2024', 'padded-armor').armor).toMatchObject({ donMinutes: 1, doffMinutes: 1 });
+    expect(item('2024', 'plate-armor').armor).toMatchObject({
+      donMinutes: 10,
+      doffMinutes: 5,
+    });
+    expect(item('2024', 'chain-shirt').armor).toMatchObject({
+      donMinutes: 5,
+      doffMinutes: 1,
+    });
+    expect(item('2024', 'padded-armor').armor).toMatchObject({
+      donMinutes: 1,
+      doffMinutes: 1,
+    });
   });
 
   it('gives 37 tools their ability, 20 their crafted items and 36 their checks (57 in all)', () => {
@@ -157,9 +182,56 @@ describe('CONT-70 SRD 5.2.1', () => {
   });
 
   it('keeps a tool with an ability and no check: the glassblower’s tools', () => {
-    expect(item('2024', 'glassblowers-tools').tool).toMatchObject({ ability: 'int' });
+    expect(item('2024', 'glassblowers-tools').tool).toMatchObject({
+      ability: 'int',
+    });
     expect(item('2024', 'glassblowers-tools').tool?.utilize).toBeUndefined();
     expect(item('2024', 'bagpipes').tool?.ability).toBe('cha');
     expect(item('2024', 'bagpipes').tool?.craft).toBeUndefined();
+  });
+});
+
+// CONT-82: the counts and pairs below were measured from the source at `e6edf9a` by a script outside
+// the repository (9 weapons with `ammunition`, 5 items with `storage`, all in SRD 5.2.1).
+describe('CONT-82 ammunition and storage', () => {
+  it('gives the 9 weapons of SRD 5.2.1 the item they shoot', () => {
+    const shooting = made('2024')
+      .filter((i) => i.weapon?.ammunition !== undefined)
+      .map((i) => [i.id.split('/')[1], i.weapon?.ammunition]);
+    expect(shooting).toEqual([
+      ['blowgun', 'srd-2024:item/needles'],
+      ['hand-crossbow', 'srd-2024:item/bolts'],
+      ['heavy-crossbow', 'srd-2024:item/bolts'],
+      ['light-crossbow', 'srd-2024:item/bolts'],
+      ['longbow', 'srd-2024:item/arrows'],
+      ['musket', 'srd-2024:item/bullets-firearm'],
+      ['pistol', 'srd-2024:item/bullets-firearm'],
+      ['shortbow', 'srd-2024:item/arrows'],
+      ['sling', 'srd-2024:item/bullets-sling'],
+    ]);
+  });
+
+  it('gives the 5 bundles of SRD 5.2.1 their container', () => {
+    const kept = made('2024')
+      .filter((i) => i.storage !== undefined)
+      .map((i) => [i.id.split('/')[1], i.storage]);
+    expect(kept).toEqual([
+      ['arrows', 'srd-2024:item/quiver'],
+      ['bolts', 'srd-2024:item/case-crossbow-bolt'],
+      ['bullets-firearm', 'srd-2024:item/pouch'],
+      ['bullets-sling', 'srd-2024:item/pouch'],
+      ['needles', 'srd-2024:item/pouch'],
+    ]);
+  });
+
+  it('names an item the same pack has, and gives SRD 5.1 none', () => {
+    const ids = new Set(made('2024').map((i) => i.id));
+    for (const i of made('2024')) {
+      if (i.storage !== undefined) expect(ids.has(i.storage)).toBe(true);
+      if (i.weapon?.ammunition !== undefined) expect(ids.has(i.weapon.ammunition)).toBe(true);
+    }
+    expect(
+      slugsOf('2014', (i) => i.storage !== undefined || i.weapon?.ammunition !== undefined),
+    ).toEqual([]);
   });
 });

@@ -84,6 +84,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // say `levels`, and a `level` prerequisite may say `class`; no version 12 file has any, so its
   // own entities are kept as they are.
   (file) => ({ ...file }),
+  // 13 → 14 (CONT-82): a weapon may say `ammunition` and an item `storage`; both are optional, so a
+  // version 13 item is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */

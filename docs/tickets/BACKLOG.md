@@ -414,7 +414,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-79 | Song of Rest's extra healing joins a short rest's Hit Dice | S | 🔲 |
 | CONT-80 | A feature can spend a spell slot to regain one use of a resource | S | 🔲 |
 | CONT-81 | An effect can name every skill or every stat at once | M | ✅ 2026-12-04 |
-| CONT-82 | A weapon names its ammunition and a bundle its container | S | 🔲 |
+| CONT-82 | A weapon names its ammunition and a bundle its container | S | ✅ 2026-12-04 |
 | CONT-83 | A spell list picked at each long rest is a choice a pack can say (SRD 5.2.1's Circle of the Land Spells) | M | 🔲 |
 | CONT-84 | A language the source lists no entry for has a place in the pack (SRD 5.1's Druidic) | S | 🔲 |
 | CONT-85 | A choice can name its list and still keep only what the character is proficient with (SRD 5.2.1's Scholar) | S | 🔲 |
@@ -467,6 +467,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-142 | A weapon attack can use another stat and another damage die (Shillelagh) | M | 🔲 |
 | CONT-139 | The About screen links to Patreon and one-time tips | XS | 🔲 |
 | CONT-140 | The Sources e2e test waits for the switch's saved value before it leaves the page | XS | 🔲 |
+| CONT-143 | The Prefer 2014 e2e test waits for the saved setting before it checks the library list | XS | 🔲 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | 🔲 |
 
 - **CONT-119** — found by CONT-39: Staff of Fire, Healing and Power regain "1d6 + 4" or "2d8 + 4"
@@ -640,10 +641,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     `#origin-feat`, so golden B on the built entities has that one choice pending. CONT-61 swaps
     the packs; the row renames the key in the golden characters' choices (a key, never an expected
     value) and checks golden B computes with no pending choice on the full pack.
-  - **CONT-82** — found by CONT-70: SRD 5.2.1's `ammunition` (9 weapons name the item they shoot:
-    the blowgun's needles, the crossbows' bolts) and `storage` (5 bundles name their container:
-    arrows in a quiver) have no item field. The row adds them to the item schema (a version step
-    and the published JSON Schema, as CONT-70 did) and fills them in `equipment.ts`.
   - **CONT-129** — found by CONT-71: SRD 5.2.1 prints a note after an item of a starting package
     ("Book (prayers)", "Parchment (10 sheets)" in the Acolyte's package). The source's `note` has no
     field in a `startingEquipment` option's item, so the slot holds the plain item and only the

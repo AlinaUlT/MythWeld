@@ -43,6 +43,9 @@ export const FIFTH_EDITION_PACK_MIGRATIONS: readonly Migration[] = [
   // say `levels`, and a `level` prerequisite may say `class`; no version 12 pack has any, so each
   // entity is kept as it is.
   (file) => ({ ...file }),
+  // 13 → 14: CONT-82: a weapon's `ammunition` and an item's `storage` are optional, so each entity
+  // is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** A fifth-edition content pack: its entities are fifth edition's union (ENG-32). */
