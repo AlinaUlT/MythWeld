@@ -228,6 +228,7 @@ describe('CONT-04 the registry', () => {
       'magicItems',
       'smallTypes',
       'rules',
+      'alignmentsPoisons',
       'monsters',
     ]);
     for (const importer of Object.values(importers)) {

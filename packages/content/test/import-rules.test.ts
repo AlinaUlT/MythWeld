@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PACK_OF, RULESETS, type Ruleset, runImport, slugOf } from '../src/import/frame.ts';
-import { importers } from '../src/import/registry.ts';
+import { rules } from '../src/import/rules.ts';
 import { readSourceFile, SOURCE_DIR } from '../src/import/source.ts';
 import {
   DERIVED_RULES_PATH,
@@ -28,7 +28,7 @@ interface Made {
 const run = Object.fromEntries(
   RULESETS.map((ruleset) => [
     ruleset,
-    runImport({ ruleset, importers, read: (rs, file) => readSourceFile(rs, file) }),
+    runImport({ ruleset, importers: { rules }, read: (rs, file) => readSourceFile(rs, file) }),
   ]),
 ) as Record<Ruleset, ReturnType<typeof runImport>>;
 

@@ -5344,3 +5344,87 @@ No rules fact is used. Field shapes are read from `itemDefSchema` in `packages/s
 **Changelog:** one line.
 
 ---
+
+---
+
+### CONT-69 Alignments and poisons have a place in the packs
+
+**Hat:** The alignments and SRD 5.2.1's poisons are imported as entities
+**Depends on:** CONT-14 (the small types, `keyOf`), CONT-15 (the topics), CONT-12 (the items)
+**Size:** S
+**Screen:** No
+**SPEC:** §3.2, §5.1, §5.3; ADR 002 (a technical choice is made in the ticket), ADR 013 item 18 (the topics)
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/src/import/alignmentsPoisons.ts` (new). `registry.ts` gets one line.
+- Tests: `packages/content/test/import-alignments-poisons.test.ts` (new); `import-frame.test.ts` (the registry's list of importers); `import-rules.test.ts` (runs the rules importer alone).
+
+#### 2. What is missing now
+
+Measured on `ad0de45`: no importer reads `Alignments` (9 entries in 2014, 10 in 2024) or `Poisons` (14, 2024 only). `grep -rn "Alignments\|Poisons" packages/content/src` finds nothing.
+
+#### 3. What it should look like when done
+
+1. SRD 5.1 has 9 `rule` entities from `Alignments`, SRD 5.2.1 has 10 (the nine and `unaligned`), each under the topic `origins`, in the source's order, with the source's name; the words are `**Abbreviation.** LG`, a blank line, then the source's words.
+2. SRD 5.2.1 has 14 `item` entities from `Poisons`, alphabetical as the source: category `consumable`, `cost` in `gp` as the SRD prints it, tags `poison` and the kind (2 contact, 5 ingested, 3 inhaled, 4 injury), a `key` in camelCase, and the words `**Type.** Ingested poison`, a blank line, then the source's words.
+3. SRD 5.1 has no poison item: it prints its sample poisons inside its rules, which CONT-15 imports.
+4. The whole registry still runs with 0 problems in both rulesets, and no id is made twice.
+
+#### 4. How to do it
+
+1. Alignments are rules. No entity names an alignment by key (a monster's alignment is text, and the sheet keeps the character's as a note, SHEET-53), so a type with a key would have no reader. Alignment is a step of making a character, so the topic is `origins`, which had no rule in either ruleset.
+2. Poisons are items. They have a price and are bought; SRD 5.2.1's own "Poison, Basic" is an item. No field holds the kind, so it is a tag (for a filter) and a labelled line of the words (for a reader), as the species importer labels its fields.
+3. One importer file reads both, so one line in the registry. A poison of a kind the SRD does not name throws, so a new kind is never imported under a wrong tag.
+
+#### 5. Stored data
+
+Nothing stored changes. No schema, no new entity type, no migration.
+
+#### 6. What a person will see
+
+Not a screen.
+
+#### 7. Tests
+
+- `import-alignments-poisons.test.ts` — 12: no problem in either ruleset and in the whole registry; 9 and 10 rule ids in the source's order under `origins`; the abbreviation line and the words equal the source's; the topic exists in each ruleset; 14 item ids; each one's price, category and tags; the kinds counted 2, 5, 3, 4; the label line, the words and the key; no id twice; a made-up kind is refused.
+- `import-frame.test.ts` — the registry's list gains `alignmentsPoisons`.
+- `import-rules.test.ts` — runs the rules importer alone, since the whole registry now also makes rules of the topic `origins`; no expected value changed.
+- Control numbers from: §8.
+
+#### 8. Checked against the source
+
+SRD 5.2.1 PDF (CC-BY-4.0), SHA-256 `8974902d…`, read with `pdftotext` on 2026-12-04:
+- **Poisons:** pages 197 and 198, "Sample Poisons": 14 poisons in alphabetical order, each with a price in GP and a kind. Prices: Assassin's Blood 150, Burnt Othur Fumes 500, Crawler Mucus 200, Essence of Ether 300, Malice 250, Midnight Tears 1,500, Oil of Taggit 400, Pale Tincture 250, Purple Worm Poison 2,000, Serpent Venom 200, Spider's Sting 200, Torpor 600, Truth Serum 150, Wyvern Poison 1,200. Four kinds: contact, ingested, inhaled, injury. The source file (`2024/5e-SRD-Poisons.json`) agrees on all 14.
+- **Alignments:** SRD 5.2.1 "The Nine Alignments" (Step 4 of character creation) and "Unaligned Creatures"; the source file has 10, SRD 5.1's has 9 with `desc`.
+- No `[ПРОВЕРИТЬ]` is involved.
+
+#### 9. Not in this ticket
+
+- An alignment picker on the sheet that reads these entities: no row yet; the sheet's note stays text.
+- A poison's save DC and damage as numbers: they stay in the words, as the SRD prints them (a mechanics row, if one is wanted).
+- Poison items for SRD 5.1: its poisons are inside its rules.
+
+#### 10. Rake check
+
+- **Only openly licensed content:** SRD 5.1 and 5.2.1 files only; nothing copied from elsewhere.
+- **Core names no game:** all of it is in `packages/content`; engine and schema are untouched.
+- **Ids are stable:** the id is the source's slug; the test compares them.
+- **Missing is not broken:** a made-up poison kind fails the import, not the app.
+- **No rules text in a test:** the tests assert ids, counts, prices, tags and shapes; the words are compared with the source's own.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 832 files, no fixes; `pnpm typecheck` clean; `pnpm test` 209 files, 2592 passed, 0 failed, 50.5 s (12 new), then speed 2 passed; coverage statements 98.98 % (4379/4424), lines 99.79 % (3824/3832). No `pnpm e2e`: `apps/web` is not touched.
+
+**Results:** SRD 5.1 imports 9 alignment rules; SRD 5.2.1 imports 10 alignment rules and 14 poison items. After the row, `origins` holds 9 rules (SRD 5.1) and 10 (SRD 5.2.1), where it held none.
+
+**Differences from the row:** none. The row left the place to this ticket; the choice is §4 and needs no schema change.
+
+**Found, not fixed:**
+- `import-rules.test.ts` read the whole registry and counted every `rule` as one from `Rules`; it now runs the rules importer alone. Any later importer that makes rules would have broken it the same way.
+- The Quick rules topic `origins` now holds only alignments; the rows of the Quick rules screens (CONT-53, CONT-54) decide how it reads.
+
+**Changelog:** nothing for the changelog; a person sees nothing yet (the library screens that list rules and items are other rows).

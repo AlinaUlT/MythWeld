@@ -1,6 +1,7 @@
 // CONT-04: every importer, by the file it lives in. Each wave 2 and wave 3 row fills its own file
 // and never edits this one. `runImport` runs them in this order.
 
+import { alignmentsPoisons } from './alignmentsPoisons.ts';
 import { backgrounds } from './backgrounds.ts';
 import { classes } from './classes.ts';
 import { equipment } from './equipment.ts';
@@ -23,5 +24,6 @@ export const importers: Readonly<Record<string, Importer>> = {
   magicItems,
   smallTypes,
   rules,
+  alignmentsPoisons,
   monsters,
 };

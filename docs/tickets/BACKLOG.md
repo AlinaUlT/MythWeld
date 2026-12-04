@@ -401,7 +401,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-66 | A feat taken twice has choices of its own for each take | S | ✅ 2026-12-02 |
 | CONT-67 | A magic weapon counts as the weapon it is a kind of | S | ✅ 2026-12-02 |
 | CONT-68 | The key and proficiency helpers live in the import frame | S | ✅ 2026-12-03 |
-| CONT-69 | Alignments and poisons have a place in the packs | S | 🔲 |
+| CONT-69 | Alignments and poisons have a place in the packs | S | ✅ 2026-12-04 |
 | CONT-70 | The item schema holds the equipment values the import left out | M | ✅ 2026-12-03 |
 | CONT-71 | The schemas hold the class and background values the imports left out | M | 🔲 |
 | CONT-72 | SRD 5.2.1's spell areas and the damages the source lists no field for are imported | M | ✅ 2026-12-03 |
@@ -673,10 +673,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     `#origin-feat`, so golden B on the built entities has that one choice pending. CONT-61 swaps
     the packs; the row renames the key in the golden characters' choices (a key, never an expected
     value) and checks golden B computes with no pending choice on the full pack.
-  - **CONT-69** — found by CONT-14: the source has 9 alignments (SRD 5.1; SRD 5.2.1 has 10, with
-    `unaligned`) and 14 poisons (SRD 5.2.1 only, with a cost and a kind) and no importer takes
-    them. An alignment has no entity type; a poison is an item or a `rule`. The row decides where
-    each goes, after reading the SRD's own text, and imports them.
   - **CONT-82** — found by CONT-70: SRD 5.2.1's `ammunition` (9 weapons name the item they shoot:
     the blowgun's needles, the crossbows' bolts) and `storage` (5 bundles name their container:
     arrows in a quiver) have no item field. The row adds them to the item schema (a version step
