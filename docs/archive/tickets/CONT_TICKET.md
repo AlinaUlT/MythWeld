@@ -6887,6 +6887,16 @@ ADR 005 item 4: the About screen thanks ITS Theme; only its colour values are us
 
 ---
 
+### CONT-99 An effect can be limited to Strength attacks, and a feature can give advantage against the character
+
+**Hat:** An effect names the stat an attack uses, and the rolls made against the character
+**Depends on:** CONT-22, CONT-81
+**Size:** M
+**Screen:** No
+**SPEC:** §5.4, §6.5
+
+---
+
 #### 1. Where the code lives
 
 **Main files:** `packages/content/mechanics/srd-2014/spell/*.json` and `srd-2024/spell/*.json` — new, 11 files each. `packages/content/test/engine-cont-38.test.ts` — new. No code changes.
@@ -6944,6 +6954,7 @@ SRD 5.1 and 5.2.1 spell text, read from the pinned 5e-database files: Mage Armor
 **Found, not fixed:** Shillelagh (CONT-142). The 2014 Stoneskin resists only nonmagical damage; the resistance list holds a plain damage type, so it resists all of the three types. Barkskin is a base-AC candidate, so a shield's +2 still adds to it where the SRD's "AC can't be less than 16" would be read as a total.
 
 **Changelog:** one line.
+
 ---
 
 ### CONT-127 The Quick rules page draws the topic and rule windows its cards and bookmarks open
@@ -7042,3 +7053,49 @@ Changelog: one line.
 
 ---
 
+**Main file:** `packages/system-5e/src/attacks.ts` — changes. `rolls.ts` (targets, `attacked.mode`), `sheet-roll.ts` (the dialog's targets), the four Rage and Reckless Attack mechanics files in `packages/content/mechanics/`.
+
+#### 2. What is missing now
+
+Rage's damage is on `damage.weapon.melee.bonus` and Reckless Attack's advantage on `roll.attack.weapon.melee`: both kind-wide, so a finesse weapon used with Dexterity gets them. No target says "rolls against the character".
+
+#### 3. What it should look like when done
+
+1. `damage.weapon.stat.<stat>.bonus` is added to the damage of a weapon attacking with `<stat>` (the stat `statOf` picks, finesse included).
+2. `roll.attack.weapon.stat.<stat>` gives advantage or disadvantage to the attacks made with `<stat>`.
+3. `roll.attacked` gives the mode `attacked.mode` of attack rolls against the character.
+4. Rage (both SRDs) uses the first, Reckless Attack (both SRDs) the second, and has a second switch on the third.
+
+#### 4. How to do it
+
+New paths in `attacks.ts` (`damageStatBonusPath`), the stat added to `ROLL_TARGETS.weaponAttack`, `attacked` added to `ROLL_TARGETS` and `ROLL_MODE_PATHS`, the four files edited.
+
+#### 5. Stored data
+
+Nothing stored changes. Targets are strings; no schema field, no `schemaVersion`.
+
+#### 6. What a person will see
+
+Not a screen. Reckless Attack lists one more switch.
+
+#### 7. Tests
+
+- `packages/system-5e/test/attacks.test.ts` — a Strength-only effect on a finesse weapon: applies with Strength +3, not with Dexterity 18; values worked out by hand.
+- `packages/content/test/engine-cont-22.test.ts` — Rage's +2 on the new path, `attacked.mode` 1 only with the second switch, both SRDs.
+
+#### 8. Checked against the source
+
+Rage's damage and Reckless Attack's advantage are on attacks "using Strength" in both SRDs (CONT-22 §8). Reckless Attack gives attack rolls against the character advantage until the next turn.
+
+#### 9. Not in this ticket
+
+- The roll dialog does not show `attacked.mode` yet; no screen reads it.
+- A stat other than Strength and Dexterity for an attack: no system rule picks one.
+
+#### 10. Rake check
+
+Pure `system-5e` change, no UI. Stats come from `ATTACK_STATS`. Manual overrides unchanged. No stored shape changes.
+
+#### 11. What came out of it
+
+Gate, 2026-12-04: `pnpm lint` no fixes; `pnpm typecheck` clean; `pnpm test` 2789 passed, 0 failed, 45.0 s plus 2 passed in the second suite. `pnpm e2e` not run: `apps/web` is untouched. Existing tests changed only where a step or a mode was added (`damage.weapon.stat.str.bonus` in a damage breakdown, `attacked.mode` in the mode lists); no golden value changed. Found, not fixed: nothing. Changelog: one line.

@@ -91,6 +91,14 @@ export function damageBonusPath(kind: WeaponKind): string {
   return `damage.weapon.${kind}.bonus`;
 }
 
+/**
+ * CONT-99: what every damage roll of a weapon attacking with `stat` adds, `damage.weapon.stat.<stat>.bonus`.
+ * Rage's bonus is on `str`: a finesse weapon used with Dexterity does not get it.
+ */
+export function damageStatBonusPath(stat: string): string {
+  return `damage.weapon.stat.${stat}.bonus`;
+}
+
 /** The paths of a weapon's attack: `attacks.<key>`, then `.prof`, `.hit`, `.damage`, `.mastery`. */
 export function attackPath(key: string): string {
   return `attacks.${key}`;
@@ -99,7 +107,7 @@ export function attackPath(key: string): string {
 type Weapon = NonNullable<ItemDef['weapon']>;
 
 /** The stat a weapon attacks with: its kind's, or with finesse the higher, Strength when equal. */
-function statOf(weapon: Weapon, read: ValueReader): string {
+export function statOf(weapon: Weapon, read: ValueReader): string {
   const own = ATTACK_STATS[weapon.kind];
   if (!(weapon.properties ?? []).includes(FINESSE)) return own;
   const { melee, ranged } = ATTACK_STATS;
@@ -170,7 +178,7 @@ function weaponSteps(
     [`${path}.mode`]: (read, readBy, readKey) =>
       modeOf(
         effects,
-        ROLL_TARGETS.weaponAttack(weapon.kind),
+        ROLL_TARGETS.weaponAttack(weapon.kind, statOf(weapon, read)),
         [
           ...heavySources(weapon, rulesOf(input.character).heavyWeapon, read, readKey),
           ...trainingSources(untrained, statOf(weapon, read)),
@@ -193,6 +201,7 @@ function weaponSteps(
           ? { path: mod }
           : { step: { kind: 'rule', rule: 'fixedDamage', value: read(mod), change: 0 } },
         { path: damageBonusPath(weapon.kind) },
+        { path: damageStatBonusPath(statOf(weapon, read)) },
         ...magic,
       ])(read, ...rest);
       return warnings.length === 0 ? total : { ...total, warnings };
@@ -260,6 +269,7 @@ export function attackSteps(
       ruleWarnings.length === 0 ? zeroStep : () => ({ value: 0, steps: [], ruleWarnings });
     steps[damageBonusPath(kind)] = zeroStep;
   }
+  for (const stat of Object.values(ATTACK_STATS)) steps[damageStatBonusPath(stat)] = zeroStep;
   return steps;
 }
 

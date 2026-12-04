@@ -78,7 +78,12 @@ export const ROLL_TARGETS = {
   save: saveTargets,
   skill: (key: string, stat: string): string[] => [`roll.skill.${key}`, ...checkTargets(stat)],
   init: (): string[] => ['roll.init', ...checkTargets(RULE_STATS.initiative)],
-  weaponAttack: (kind: WeaponKind): string[] => [`roll.attack.weapon.${kind}`, 'roll.attack.all'],
+  weaponAttack: (kind: WeaponKind, stat: string): string[] => [
+    `roll.attack.weapon.${kind}`,
+    `roll.attack.weapon.stat.${stat}`,
+    'roll.attack.all',
+  ],
+  attacked: (): string[] => ['roll.attacked'],
   spellAttack: (): string[] => ['roll.attack.spell', 'roll.attack.all'],
   deathSave: (): string[] => ['roll.deathSave', 'roll.save.all'],
 } as const;
@@ -90,6 +95,7 @@ export const ROLL_MODE_PATHS = {
   skill: (key: string) => `skills.${key}.mode`,
   init: 'init.mode',
   spellAttack: 'spell.attackMode',
+  attacked: 'attacked.mode',
   deathSave: 'deathSave.mode',
 } as const;
 
@@ -182,6 +188,7 @@ export function rollModeSteps(
   const initiative = trainingSources(untrained, RULE_STATS.initiative);
   steps[ROLL_MODE_PATHS.init] = step(ROLL_TARGETS.init(), initiative);
   steps[ROLL_MODE_PATHS.spellAttack] = step(ROLL_TARGETS.spellAttack());
+  steps[ROLL_MODE_PATHS.attacked] = step(ROLL_TARGETS.attacked());
   steps[ROLL_MODE_PATHS.deathSave] = step(ROLL_TARGETS.deathSave());
   return steps;
 }

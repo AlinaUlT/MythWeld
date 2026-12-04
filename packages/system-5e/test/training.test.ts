@@ -182,7 +182,7 @@ const STR_DEX_MODES = {
 };
 
 /** 6 checks, 6 saves, 18 skills, initiative, spell attacks, the death save. */
-const MODES = 33;
+const MODES = 34;
 
 describe('ENG-46 armor without training', () => {
   it('gives the 2014 wizard in chain mail disadvantage on Strength and Dexterity, and no spells', () => {

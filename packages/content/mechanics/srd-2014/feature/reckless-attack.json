@@ -2,12 +2,24 @@
   "effects": [
     {
       "id": "attacks",
-      "target": "roll.attack.weapon.melee",
+      "target": "roll.attack.weapon.stat.str",
       "op": "advantage",
       "value": true,
       "toggle": {
         "label": {
           "en": "Reckless Attack this turn (Strength attacks)"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "attacked",
+      "target": "roll.attacked",
+      "op": "advantage",
+      "value": true,
+      "toggle": {
+        "label": {
+          "en": "Reckless Attack this turn (attacks against you)"
         },
         "default": false
       }

@@ -65,7 +65,7 @@
     },
     {
       "id": "rage-damage",
-      "target": "damage.weapon.melee.bonus",
+      "target": "damage.weapon.stat.str.bonus",
       "op": "add",
       "value": "@classes.barbarian.table.rageDamageBonus",
       "when": "!@armor.heavy",

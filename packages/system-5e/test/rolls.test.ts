@@ -188,6 +188,7 @@ function modesWith(overrides: Record<string, number>, weapon: string) {
     ...Object.fromEntries(SKILLS.map((key) => [`skills.${key}.mode`, 0])),
     'init.mode': 0,
     'spell.attackMode': 0,
+    'attacked.mode': 0,
     'deathSave.mode': 0,
     [`attacks.${weapon}.mode`]: 0,
     ...overrides,
@@ -616,8 +617,9 @@ describe('ENG-34 rolls and critical hits', () => {
       'roll.check.all',
     ]);
     expect(ROLL_TARGETS.init()).toEqual(['roll.init', 'roll.check.dex', 'roll.check.all']);
-    expect(ROLL_TARGETS.weaponAttack('ranged')).toEqual([
+    expect(ROLL_TARGETS.weaponAttack('ranged', 'dex')).toEqual([
       'roll.attack.weapon.ranged',
+      'roll.attack.weapon.stat.dex',
       'roll.attack.all',
     ]);
     expect(ROLL_TARGETS.deathSave()).toEqual(['roll.deathSave', 'roll.save.all']);

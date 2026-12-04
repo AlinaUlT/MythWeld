@@ -1,6 +1,6 @@
 import type { Computed } from '@grimoire/engine';
 import type { L10n } from '@grimoire/schema';
-import { CRIT_RANGE_PATH, type WeaponKind } from './attacks';
+import { CRIT_RANGE_PATH, statOf, type WeaponKind } from './attacks';
 import type { FifthEditionEntity } from './entity-types';
 import { ROLL_MODE_PATHS, ROLL_MODE_SIGNS, ROLL_TARGETS } from './rolls';
 
@@ -49,6 +49,11 @@ export interface RollTest {
 
 function has(computed: Computed<FifthEditionEntity>, path: string): boolean {
   return Object.hasOwn(computed.values, path);
+}
+
+function numberAt(computed: Computed<FifthEditionEntity>, path: string): number {
+  const value = computed.values[path];
+  return typeof value === 'number' ? value : 0;
 }
 
 /** The test the number at `path` is, or `undefined` when the number is not one that rolls. */
@@ -116,7 +121,10 @@ export function fifthEditionRollTest(
       kind: 'weaponAttack',
       bonus: path,
       mode: `attacks.${key}.mode`,
-      targets: ROLL_TARGETS.weaponAttack(kind),
+      targets: ROLL_TARGETS.weaponAttack(
+        kind,
+        statOf(weapon.weapon, (at) => numberAt(computed, at)),
+      ),
       critRange: CRIT_RANGE_PATH,
       name: weapon.name,
       ...(damage !== undefined &&

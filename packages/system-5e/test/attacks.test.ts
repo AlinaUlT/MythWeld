@@ -170,6 +170,20 @@ const marksman: EntityInput = {
   ],
 };
 
+/** CONT-99: a feat: +2 damage and advantage to attacks made with Strength, advantage against you. */
+const furious: EntityInput = {
+  id: 'character:feat/furious',
+  type: 'feat',
+  ruleset: 'any',
+  name: { en: 'Furious' },
+  source,
+  effects: [
+    { id: 'dmg', target: 'damage.weapon.stat.str.bonus', op: 'add', value: 2 },
+    { id: 'adv', target: 'roll.attack.weapon.stat.str', op: 'advantage', value: true },
+    { id: 'against', target: 'roll.attacked', op: 'advantage', value: true },
+  ],
+};
+
 /** An inventory row of an item, equipped unless said otherwise. */
 function row(n: number, itemId: NonNullable<Row['itemId']>, attuned = false, equipped = true): Row {
   return { uid: `c3000000-0000-4000-8000-00000000000${n}`, itemId, qty: 1, equipped, attuned };
@@ -184,7 +198,7 @@ function holding(
 ): CharacterInput {
   return {
     ...golden,
-    localEntities: [...own, marksman],
+    localEntities: [...own, marksman, furious],
     ...fields,
     systemData: { ...golden.systemData, ...data, inventory: rows },
   };
@@ -249,6 +263,7 @@ describe('ENG-16 weapon attacks', () => {
     expect(stepsOf(result, 'attacks.greatsword.damage')).toEqual([
       'path abilities.str.mod 3',
       'path damage.weapon.melee.bonus 0',
+      'path damage.weapon.stat.str.bonus 0',
     ]);
     expect(stepsOf(result, 'attacks.greatsword.mastery')).toEqual([
       'grant srd-2024:feature/fighter-weapon-mastery#kinds 1',
@@ -274,6 +289,21 @@ describe('ENG-16 weapon attacks', () => {
     const even = { ...goldenB.abilities.base, dex: 16 };
     const tied = computed(holding(goldenB, [row(1, stiletto.id)], { abilities: { base: even } }));
     expect(stepsOf(tied, 'attacks.stiletto.hit')[0]).toBe('path abilities.str.mod 3');
+  });
+
+  it('CONT-99: an effect on Strength attacks skips a finesse weapon used with Dexterity', () => {
+    const feats = [{ id: 'character:feat/furious' as const }];
+    const rows = [row(1, stiletto.id)];
+    // STR +3: damage 3 + 2 = 5, advantage.
+    const strong = computed(holding(goldenB, rows, {}, { feats }));
+    expect(strong.values['attacks.stiletto.damage']).toBe(5);
+    expect(strong.values['attacks.stiletto.mode']).toBe(1);
+    expect(strong.values['attacked.mode']).toBe(1);
+    // DEX 18 (+4) is used: damage 4, no advantage.
+    const base = { ...goldenB.abilities.base, dex: 18 };
+    const nimble = computed(holding(goldenB, rows, { abilities: { base } }, { feats }));
+    expect(nimble.values['attacks.stiletto.damage']).toBe(4);
+    expect(nimble.values['attacks.stiletto.mode']).toBe(0);
   });
 
   it('attacks with Dexterity by a ranged weapon, and adds no proficiency without one', () => {
@@ -340,6 +370,7 @@ describe('ENG-16 weapon attacks', () => {
     expect(stepsOf(modern, 'attacks.cudgel.damage')).toEqual([
       'rule fixedDamage 0',
       'path damage.weapon.melee.bonus 0',
+      'path damage.weapon.stat.str.bonus 0',
     ]);
     expect(modern.breakdown['attacks.cudgel.damage']?.[0]?.value).toBe(3);
     // 2014: STR +1 is added; hit 1 + 2 = 3.

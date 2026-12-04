@@ -81,7 +81,7 @@ describe('SHEET-39 the test a number is', () => {
       kind: 'weaponAttack',
       bonus: 'attacks.greatsword.hit',
       mode: 'attacks.greatsword.mode',
-      targets: ROLL_TARGETS.weaponAttack('melee'),
+      targets: ROLL_TARGETS.weaponAttack('melee', 'str'),
       critRange: 'crit.range',
       name: { en: 'Greatsword' },
       damage: {

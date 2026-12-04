@@ -431,7 +431,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-96 | A feature can make the character immune to a disease (SRD 5.1's Divine Health) | S | 🔲 |
 | CONT-97 | A feature's one-off boost has a path: Second Wind's healing, a bonus to a failed check, a move after a critical hit | M | 🔲 |
 | CONT-98 | A feature's skill choice and a rage's Strength check have a path (SRD 5.2.1's Primal Knowledge) | S | 🔲 |
-| CONT-99 | An effect can be limited to Strength attacks, and a feature can give advantage against the character | M | 🔲 |
+| CONT-99 | An effect can be limited to Strength attacks, and a feature can give advantage against the character | M | ✅ 2026-12-04 |
 | CONT-100 | A spell's window shows its range, casting time, components and duration | S | ✅ 2026-12-04 |
 | CONT-101 | A spell's school and class show their pack's names, not their keys | S | ✅ 2026-12-04 |
 | CONT-102 | The library's search field shows one clear button, not two | XS | ✅ 2026-12-04 |
@@ -595,12 +595,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     from the Barbarian's class list, and lets a check of five skills use Strength while Rage is
     active. A choice lists skills by id or by a filter, and none says "this class's list"; no
     effect replaces the stat a skill check uses. The row decides both and writes the file.
-  - **CONT-99** — found by CONT-22: Rage's damage bonus and Reckless Attack's advantage apply to
-    attacks "using Strength" (both SRDs), and CONT-22's switches read the weapon kind `melee`, so a
-    finesse weapon used with Dexterity gets them too when the person leaves the switch on.
-    Reckless Attack also gives attack rolls against the Barbarian advantage, which no target
-    says. The row decides how an effect names the stat of an attack, and the target for rolls
-    against the character, and narrows the files.
   - **CONT-104** — found by CONT-35: SRD 5.2.1's High Elf knows Prestidigitation and may swap it for
     another Wizard cantrip after each long rest; the grant is fixed. The row decides how a grant is
     changed after a rest.

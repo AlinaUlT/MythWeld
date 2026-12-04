@@ -135,7 +135,7 @@ describe('CONT-22 the Barbarian of SRD 5.1, levels 1 to 5', () => {
     for (const type of ['bludgeoning', 'piercing', 'slashing']) {
       expect(result.values[`defenses.resist.${type}`] ?? 0).toBe(0);
     }
-    expect(result.values['damage.weapon.melee.bonus']).toBe(0);
+    expect(result.values['damage.weapon.stat.str.bonus']).toBe(0);
     expect(result.values['checks.str.mode'] ?? 0).toBe(0);
     expect(result.values['abilities.str.saveMode'] ?? 0).toBe(0);
   });
@@ -145,7 +145,7 @@ describe('CONT-22 the Barbarian of SRD 5.1, levels 1 to 5', () => {
     for (const type of ['bludgeoning', 'piercing', 'slashing']) {
       expect(result.values[`defenses.resist.${type}`], type).toBe(1);
     }
-    expect(result.values['damage.weapon.melee.bonus']).toBe(2);
+    expect(result.values['damage.weapon.stat.str.bonus']).toBe(2);
     expect(result.values['checks.str.mode']).toBe(1);
     expect(result.values['abilities.str.saveMode']).toBe(1);
   });
@@ -154,7 +154,7 @@ describe('CONT-22 the Barbarian of SRD 5.1, levels 1 to 5', () => {
     const result = run(barbarianA(1, { toggles: raging(RAGE_A) }), old.index);
     expect(result.values['armor.heavy']).toBe(1);
     expect(result.values['defenses.resist.slashing'] ?? 0).toBe(0);
-    expect(result.values['damage.weapon.melee.bonus']).toBe(0);
+    expect(result.values['damage.weapon.stat.str.bonus']).toBe(0);
     const off = run(barbarianA(1), old.index);
     expect(result.values['abilities.str.saveMode']).toBe(off.values['abilities.str.saveMode']);
     expect(result.values['checks.str.mode']).toBe(off.values['checks.str.mode']);
@@ -197,6 +197,10 @@ describe('CONT-22 the Barbarian of SRD 5.1, levels 1 to 5', () => {
     expect(
       run(barbarianA(2, { gear: 'weapon', toggles }), old.index).values['attacks.warhammer.mode'],
     ).toBe(1);
+    // CONT-99: and attack rolls against the Barbarian have advantage, by the second switch.
+    const against = { 'srd-2014:feature/reckless-attack#attacked': true };
+    expect(run(barbarianA(2, { toggles }), old.index).values['attacked.mode'] ?? 0).toBe(0);
+    expect(run(barbarianA(2, { toggles: against }), old.index).values['attacked.mode']).toBe(1);
   });
 
   it('has Danger Sense from level 2 as a situational Dexterity-save advantage', () => {
@@ -249,12 +253,12 @@ describe('CONT-22 the Barbarian of SRD 5.2.1, levels 1 to 5', () => {
     for (const type of ['bludgeoning', 'piercing', 'slashing']) {
       expect(on.values[`defenses.resist.${type}`], type).toBe(1);
     }
-    expect(on.values['damage.weapon.melee.bonus']).toBe(2);
+    expect(on.values['damage.weapon.stat.str.bonus']).toBe(2);
     expect(on.values['checks.str.mode']).toBe(1);
     expect(on.values['abilities.str.saveMode']).toBe(1);
     const heavy = run(barbarianB(1, { toggles: raging(RAGE_B) }), recent.index);
     expect(heavy.values['armor.heavy']).toBe(1);
-    expect(heavy.values['damage.weapon.melee.bonus']).toBe(0);
+    expect(heavy.values['damage.weapon.stat.str.bonus']).toBe(0);
     expect(heavy.values['defenses.resist.piercing'] ?? 0).toBe(0);
   });
 
@@ -285,6 +289,9 @@ describe('CONT-22 the Barbarian of SRD 5.2.1, levels 1 to 5', () => {
         'attacks.greatsword.mode'
       ],
     ).toBe(1);
+    const against = { 'srd-2024:feature/barbarian-reckless-attack#attacked': true };
+    expect(run(barbarianB(2, { toggles }), recent.index).values['attacked.mode'] ?? 0).toBe(0);
+    expect(run(barbarianB(2, { toggles: against }), recent.index).values['attacked.mode']).toBe(1);
   });
 
   it('has Danger Sense: Dexterity-save advantage from level 2, gone while incapacitated', () => {
