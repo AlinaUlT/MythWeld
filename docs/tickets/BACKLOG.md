@@ -441,7 +441,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-106 | The epic boons have mechanics | S | 🔲 |
 | CONT-107 | A feat's choice keeps to one list and its uses count per take | S | 🔲 |
 | CONT-108 | A trait's tool proficiency that the source lists becomes a grant (the Rock Gnome's Tinker) | XS | 🔲 |
-| CONT-109 | A check about one thing can add double the proficiency bonus (Stonecunning, Artificer's Lore) | S | 🔲 |
+| CONT-109 | A check about one thing can add double the proficiency bonus (Stonecunning, Artificer's Lore) | S | ✅ 2026-12-04 |
 | CONT-110 | A feature's extra damage dice have a path: Sneak Attack and Cunning Strike | M | 🔲 |
 | CONT-111 | A proficiency choice can offer a skill or a tool, and SRD 5.1 has Thieves' Cant | S | 🔲 |
 | CONT-112 | Rolls made against a creature and automatic failures have a path (the conditions' attack, critical-hit and save rules) | M | 🔲 |
@@ -468,12 +468,14 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-139 | The About screen links to Patreon and one-time tips | XS | 🔲 |
 | CONT-140 | The Sources e2e test waits for the switch's saved value before it leaves the page | XS | 🔲 |
 | CONT-143 | The Prefer 2014 e2e test waits for the saved setting before it checks the library list | XS | 🔲 |
+| CONT-144 | The roll dialog shows a situational bonus and adds it when the person switches it on (Stonecunning, Artificer's Lore, Dueling) | S | 🔲 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | 🔲 |
 
 - **CONT-119** — found by CONT-39: Staff of Fire, Healing and Power regain "1d6 + 4" or "2d8 + 4"
   charges at dawn, a roll that a `recovery` amount (a formula) cannot write, and each spell costs
   1 to 6 charges. ENG-51's pick of the casting stat is already there (`abilityFrom`).
 - **CONT-142** — found by CONT-38: Shillelagh (both rulebooks) lets a club or quarterstaff attack with the casting stat instead of Strength and makes its damage die a d8 (2024: d10, d12 and 2d6 at levels 5, 11 and 17). The engine fixes a weapon's stat by its kind (`statOf`, `attacks.ts`) and takes the die from the item, and `attack.weapon.melee.bonus` would reach every melee weapon, so no effect says it. The row adds the targets for a stat swap and a die for named weapons, then writes the two Shillelagh files. Stays an ADR 021 spell: its switch is its cast.
+- **CONT-144** — found by CONT-109: `fifthEditionSituational` offers only advantage and disadvantage, so a situational `add` (Stonecunning and Artificer's Lore on `skills.history.bonus`, Dueling's +2, Bracers of Archery) is data a person never sees on a roll. The row lets `Situational` carry a number, adds it to the roll's total when its switch is on, and shows it in the dialog (a Screen row: the Roll dialog board).
 - **CONT-131** — found by CONT-120: the Boots of Striding and Springing also let the wearer jump three times as far (2014) or 30 feet for 10 feet of movement (2024), and their speed is not reduced by an encumbered load. No path computes a jump, and the app counts no carried weight against a speed. The row adds the paths the Boots, the Jump spell and Longstrider-like rules can write to.
 - **CONT-121** — found by CONT-39: the Weapon +N, Armor +N, Flame Tongue, Frost Brand and Vorpal
   Sword say "any sword" or "any armor", and SRD 5.2.1's Elven Chain, Dwarven Plate, Oathbow and
@@ -608,10 +610,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   - **CONT-108** — found by CONT-34: SRD 5.1's Tinker lists `tinkers-tools` among its
     `proficiencies` and the import makes no grant of it (its feature has none). The row decides
     whether the import or the mechanics file gives it, and writes it.
-  - **CONT-109** — found by CONT-34: Stonecunning and Artificer's Lore (SRD 5.1) add double the
-    proficiency bonus to an Intelligence (History) check about stonework or magic items. No effect
-    target limits a bonus to a check "about" something. The row decides how a check names its
-    subject, and writes both files.
   - **CONT-110** — found by CONT-30: Sneak Attack (both SRDs; 1d6 at levels 1 and 2, 2d6 at 3 and 4,
     3d6 at 5, from the class table's `sneakAttackDiceCount` and `sneakAttackDiceValue`) adds dice
     to one hit when a condition holds (advantage, or an ally next to the target), and SRD 5.2.1's

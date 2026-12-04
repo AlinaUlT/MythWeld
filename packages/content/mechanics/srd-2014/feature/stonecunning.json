@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "id": "history",
+      "target": "skills.history.bonus",
+      "op": "add",
+      "value": "(2 - @skills.history.prof) * @prof",
+      "situational": {
+        "en": "On a check about the origin of stonework"
+      }
+    }
+  ]
+}

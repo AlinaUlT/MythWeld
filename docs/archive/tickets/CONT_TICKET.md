@@ -7403,3 +7403,73 @@ The Features tab at 360×800, under a resource's circles and "n of m left": a li
 **Found, not fixed:** nothing.
 
 **Changelog:** one line.
+
+---
+
+### CONT-109 A check about one thing can add double the proficiency bonus (Stonecunning, Artificer's Lore)
+
+**Hat:** A feature names the subject of a History check that gets a doubled proficiency bonus
+**Depends on:** CONT-34
+**Size:** S
+**Screen:** No
+**SPEC:** §5.4
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/content/mechanics/srd-2014/feature/stonecunning.json` and `artificers-lore.json` — new. `packages/content/test/engine-cont-109.test.ts` — new. No code changes.
+
+#### 2. What is missing now
+
+Neither SRD 5.1 trait has a mechanics file (CONT-34 §11), so both stay manual and add nothing.
+
+#### 3. What it should look like when done
+
+1. Each trait has one effect on `skills.history.bonus`, `op: add`, with a `situational` text that names the subject: "On a check about the origin of stonework"; "On a check about magic items, alchemical objects or technological devices".
+2. Its value is `(2 - @skills.history.prof) * @prof`: with the sheet's own proficiency already counted, the trait brings the total to double the bonus. At proficiency bonus +2 that is 4 (not proficient), 2 (proficient), 0 (expertise); at +3, 6 and 3.
+3. History's total, bonus and warnings do not change (a situational effect is never applied to a number).
+
+#### 4. How to do it
+
+The existing `situational` field is the subject: the convention of Dueling and Bracers of Archery (a situational `add` on a numeric path). No new target and no schema field are needed, so none is added. The formula reads `prof` and `skills.history.prof`, both paths the engine computes.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. See §11: the roll dialog does not show a situational bonus yet.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-109.test.ts` — 4: the build has no problem and merges both files; each file's target, op and text, History's bonus 0 and no warning at levels 1 and 5, with and without History proficiency; the formula's value for levels 0, 1, 2 at bonus +2 and 0, 1 at +3.
+- Control numbers: the SRD 5.1 text of both traits (§8) and SPEC §6.7 golden A (proficiency bonus +2 at level 1, +3 at level 5).
+
+#### 8. Checked against the source
+
+- SRD 5.1, Dwarf, Stonecunning: an Intelligence (History) check related to the origin of stonework gives proficiency in History and double the proficiency bonus, instead of the normal one.
+- SRD 5.1, Rock Gnome, Artificer's Lore: an Intelligence (History) check related to magic items, alchemical objects or technological devices adds twice the proficiency bonus, instead of any proficiency bonus normally applied.
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Showing and adding a situational bonus on a roll: CONT-144.
+- SRD 5.2.1's Stonecunning is Tremorsense (CONT-35, unchanged).
+
+#### 10. Rake check
+
+- Formulas never run code: the value is a plain formula with a path read each side.
+- Everything is data: both files are JSON; no code and no schema changed.
+- Golden values: none changed.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` clean; `pnpm typecheck` clean; `pnpm test` 235 files, 2829 passed, 0 failed, 51.3 s. `pnpm e2e` not run: `apps/web` is untouched. The checkout is on a detached HEAD named for no development branch, so the push goes to `main` only.
+
+**Difference from the row:** the row says no target limits a bonus to a check "about" something. The `situational` field already does that, so no target was added.
+
+**Found, not fixed:** the roll dialog offers only advantage and disadvantage from a situational effect, so these bonuses (and Dueling's, Bracers of Archery's) are not shown on a roll. Filed as CONT-144.
+
+**Changelog:** nothing; a person sees no change.
