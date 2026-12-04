@@ -1,0 +1,20 @@
+{
+  "key": "elvenChain",
+  "category": "armor",
+  "armor": {
+    "group": "medium",
+    "baseAC": 13,
+    "dexCap": 2
+  },
+  "magic": {
+    "bonus": 1
+  },
+  "grants": [
+    {
+      "id": "training",
+      "kind": "proficiency",
+      "category": "armor",
+      "fixed": ["elvenChain"]
+    }
+  ]
+}

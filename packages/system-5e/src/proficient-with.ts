@@ -7,6 +7,9 @@ import type { FifthEditionEntity } from './entity-types';
 // character is proficient with when a `weapon` proficiency names its group (`simple`, `martial`) or
 // its own `key` or its `baseKey` (CONT-67), the ways ENG-16 reads (`attacks.<key>.prof`). Nothing else has a proficiency
 // a filter can ask about yet, so any other entry is one the character is not proficient with.
+// CONT-39: a magic item is never offered: a choice made of this filter picks a kind of weapon (a
+// mastery), and a magic weapon is a weapon of a kind, not a kind. Its own attacks still read their
+// proficiency by its `baseKey`, and a weapon of a homebrew pack with a `baseKey` is offered as before.
 // CONT-23: a skill is one the character is proficient with when a `skill` proficiency names its key
 // (SRD 5.1 and SRD 5.2.1 Expertise: "choose two of your skill proficiencies").
 
@@ -23,7 +26,9 @@ export function isProficientWith(
       ({ category, key, level }) =>
         category === SKILL_PROFICIENCY && key === entity.key && (level ?? 1) > 0,
     );
-  if (entity.type !== 'item' || entity.weapon === undefined) return false;
+  if (entity.type !== 'item' || entity.weapon === undefined || entity.magic !== undefined) {
+    return false;
+  }
   const { group } = entity.weapon;
   // A weapon with a `baseKey` and no key of its own is still the kind of weapon it says.
   const keys = [entity.key, entity.weapon.baseKey].filter((each) => each !== undefined);

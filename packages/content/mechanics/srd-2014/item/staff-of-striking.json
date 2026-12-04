@@ -1,0 +1,21 @@
+{
+  "key": "staffOfStriking",
+  "category": "weapon",
+  "weapon": {
+    "group": "simple",
+    "kind": "melee",
+    "damage": {
+      "formula": "1d6",
+      "type": "bludgeoning"
+    },
+    "versatile": "1d8",
+    "properties": ["versatile", "monk"],
+    "range": {
+      "normal": 5
+    },
+    "baseKey": "quarterstaff"
+  },
+  "magic": {
+    "bonus": 3
+  }
+}

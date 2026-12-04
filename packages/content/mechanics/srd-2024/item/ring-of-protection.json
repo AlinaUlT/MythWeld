@@ -1,0 +1,16 @@
+{
+  "effects": [
+    {
+      "id": "ac",
+      "target": "ac.bonus",
+      "op": "add",
+      "value": 1
+    },
+    {
+      "id": "saves",
+      "target": "saves.all.bonus",
+      "op": "add",
+      "value": 1
+    }
+  ]
+}

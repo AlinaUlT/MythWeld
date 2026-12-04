@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "int",
+      "target": "abilities.int.score",
+      "op": "add",
+      "value": 2
+    }
+  ]
+}

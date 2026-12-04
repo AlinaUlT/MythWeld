@@ -1,0 +1,21 @@
+{
+  "grants": [
+    {
+      "id": "bows",
+      "kind": "proficiency",
+      "category": "weapon",
+      "fixed": ["longbow", "shortbow"]
+    }
+  ],
+  "effects": [
+    {
+      "id": "damage",
+      "target": "damage.weapon.ranged.bonus",
+      "op": "add",
+      "value": 2,
+      "situational": {
+        "en": "With a longbow or shortbow"
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "key": "daggerOfVenom",
+  "category": "weapon",
+  "weapon": {
+    "group": "simple",
+    "kind": "melee",
+    "damage": {
+      "formula": "1d4",
+      "type": "piercing"
+    },
+    "properties": ["finesse", "light", "thrown"],
+    "range": {
+      "normal": 5
+    },
+    "throwRange": {
+      "normal": 20,
+      "long": 60
+    },
+    "mastery": "nick",
+    "baseKey": "dagger"
+  },
+  "magic": {
+    "bonus": 1
+  }
+}

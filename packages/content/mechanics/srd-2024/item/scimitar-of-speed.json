@@ -1,0 +1,21 @@
+{
+  "key": "scimitarOfSpeed",
+  "category": "weapon",
+  "weapon": {
+    "group": "martial",
+    "kind": "melee",
+    "damage": {
+      "formula": "1d6",
+      "type": "slashing"
+    },
+    "properties": ["finesse", "light"],
+    "range": {
+      "normal": 5
+    },
+    "mastery": "nick",
+    "baseKey": "scimitar"
+  },
+  "magic": {
+    "bonus": 2
+  }
+}

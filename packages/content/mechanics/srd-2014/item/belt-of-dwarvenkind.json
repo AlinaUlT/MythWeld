@@ -1,0 +1,42 @@
+{
+  "grants": [
+    {
+      "id": "dwarvish",
+      "kind": "proficiency",
+      "category": "language",
+      "fixed": ["dwarvish"]
+    }
+  ],
+  "effects": [
+    {
+      "id": "toughness",
+      "target": "abilities.con.score",
+      "op": "add",
+      "value": 2
+    },
+    {
+      "id": "persuasion",
+      "target": "roll.skill.persuasion",
+      "op": "advantage",
+      "value": true,
+      "situational": {
+        "en": "To interact with dwarves"
+      }
+    },
+    {
+      "id": "poison-resistance",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "poison"
+    },
+    {
+      "id": "poison-saves",
+      "target": "roll.save.all",
+      "op": "advantage",
+      "value": true,
+      "situational": {
+        "en": "Against poison"
+      }
+    }
+  ]
+}

@@ -5502,3 +5502,107 @@ Nothing to check: no rules fact is used. ADR 013 item 18 gives the layout; `V3-Q
 - The share button shares the name and the introduction through the browser's share sheet; ADR 013 names the button but not its content. CONT-53 or the owner may want a link instead.
 
 **Changelog:** nothing for the changelog; a person sees nothing yet.
+
+### CONT-39 The magic items with effects have mechanics
+
+**Hat:** The magic items whose words the engine can carry have their effects, grants and base weapon or armor
+**Depends on:** CONT-16 (the merge), CONT-13 (the import), CONT-05 (`baseKey`), CONT-67 (`baseKey` read), ENG-12, ENG-44, ENG-46
+**Size:** M
+**Screen:** No
+**SPEC:** §6.8 (mechanics), §5.4 (effect targets), §5.5 (grants); ADR 002, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/srd-2014/item/<slug>.json` (36 files) and `srd-2024/item/<slug>.json` (19 files).
+- `packages/content/src/build/merge.ts` — changes: a file may place an imported `gear` item (its `category`).
+- `packages/system-5e/src/proficient-with.ts` — changes: a magic item is never offered by a `proficient` filter.
+- `packages/content/test/engine-cont-39.test.ts` — new: the real built items, computed.
+- `packages/content/test/engine-cont-67.test.ts` — changes: one test follows the filter change.
+
+#### 2. What is missing now
+
+Measured on `ad0de45` after `pnpm fetch-source`: `buildEntities` has no `item` file in either ruleset, so all 362 magic items of SRD 5.1 and all 262 of SRD 5.2.1 carry `meta.manual: true`. A character wearing a Cloak of Protection has AC 17 and `saves.all.bonus` 0; one wearing a Belt of Hill Giant Strength has STR 13. A Dagger of Venom is `gear`, so it has no attack, and the build warns "an equipped weapon with no key, so it has no attack paths" for any item given a block without a key. SRD 5.1's Hammer of Thunderbolts has `magic.attunement` unset.
+
+#### 3. What it should look like when done
+
+1. **Ability scores.** The six belts of giant strength (SRD 5.1: hill 21, stone 23, frost 23, fire 25, cloud 27, storm 29) put STR at that score and raise `abilities.str.max` to it. Gauntlets of Ogre Power (STR 19), Headband of Intellect (INT 19) and Amulet of Health (CON 19) take the larger of the score and 19. Six ioun stones add 2 to a score, at most 20. The Belt of Dwarvenkind adds 2 to CON, gives poison resistance and Dwarvish, and a hint for the poison saves and for Persuasion with dwarves. An item that needs attunement gives none of it unattuned.
+2. **AC, saves, defenses.** Cloak and Ring of Protection: +1 AC and +1 to every save. Bracers of Defense: +2 AC with no armor and no shield. Ioun Stone of Protection: +1 AC. Brooch of Shielding: force resistance. Boots of the Winterlands: cold resistance. Periapt of Proof against Poison: poison immunity and Poisoned immunity.
+3. **Weapons and armor that name one base item** have their category, the base item's block, a `baseKey`, a key of their own and their `magic.bonus`: Dagger of Venom +1, Mace of Smiting +1, Scimitar of Speed +2, Sun Blade +2 (radiant, finesse), Dwarven Thrower +3 (thrown 20/60), Staff of Striking +3, Staff of Power +2 (and +2 AC, saves and spell attacks), in both SRDs; in SRD 5.1 also Oathbow, Hammer of Thunderbolts (+1 maul), Dwarven Plate +2, Elven Chain +1 (trained with itself) and Glamoured Studded Leather +1 (SRD 5.2.1 too). Bracers of Archery: proficiency with the longbow and shortbow, and +2 damage as a hint.
+4. **Hammer of Thunderbolts** of SRD 5.1 requires attunement (its own text says "Giant's Bane (Requires Attunement)").
+5. A choice of weapon kinds (a mastery) offers no magic weapon: the 2024 Fighter still has 38 weapons, the Paladin 38, the Rogue 19.
+6. Every other magic item stays manual; `buildEntities` gives 0 problems for both rulesets.
+7. The quality gate is green.
+
+#### 4. How to do it
+
+1. Write the files from one script kept outside the repository, so every value is typed once; each weapon and armor block is the imported base item's, measured with a dump of the real entities.
+2. `merge.ts`: when the imported item is `gear` and the file names a `category`, the file's category is used before the join (§1).
+3. `proficient-with.ts`: a magic item is not offered (§3 item 5); CONT-67's filter test uses a plain homebrew variant.
+4. The test builds both rulesets and computes golden A (2014) and golden B (2024) carrying exactly the items in each case.
+
+Technical choices (ADR 002):
+- **The belts raise the maximum; the 19s do not.** A 19 never goes above the default maximum of 20.
+- **The choose filter's `proficient` is the fix for the mastery lists**, not a new filter field: the filter picks kinds, and a magic weapon is not one. CONT-67's decision that the filter counts a magic weapon by its base is reversed; the attacks still read the base.
+- **A named weapon or armor gets `key` = its slug in camel case**, the way the import makes keys; without a key it has no attack paths and no training by its own key.
+- **The elven chain's training is a grant** of its own key (`armor` proficiency), the way ENG-46 reads training.
+- **The non-dwarf half of the Belt of Dwarvenkind applies to everyone**: a dwarf already has each of those.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. The built-in packs are still the mini-packs until CONT-61.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-39.test.ts` — 24: the build (no problem; files merged, other items manual; the placement rule and its limit); the mastery list (38); belts (21 to 29, maximum raised, nothing unattuned, a score never lowered); the 19s in both editions; six ioun stones and the cap of 20; the Belt of Dwarvenkind in both; protection (AC 18/19, save 6); the bracers of defense (13, 17, 12, 12); the staff of power (AC 19, +2, +2); defenses in both; weapon numbers for seven weapons; unattuned magic off; base proficiency kept; sun blade and thrower blocks; the hammer's attunement; armor classes; elven chain's training; bracers of archery.
+- Mutation: with all `item` files moved away, all 23 tests of the first version failed; with the `proficient-with.ts` change reverted, the Fighter, Paladin and Rogue mastery tests fail (45, 45, 24 options).
+- Control numbers worked out by hand: golden B STR 15 + 2 = 17 (+3), CON 14 + 1 = 15, DEX 13 (+1), chain mail 16 + Defense 1 = 17; golden A STR 13 (+1), CON 14 + 2 = 16, WIS 15 + 1 = 16, DEX 10, chain mail 16 + shield 2 = 18; proficiency +2.
+
+#### 8. Checked against the source
+
+Read from 5e-database `e6edf9a` (`5e-SRD-Magic-Items.json`, both rulesets) and the entities' own text:
+- Belts: "your Strength score changes to a 21 … no effect if already equal or greater" (hill 21, stone 23, frost 23, fire 25, cloud 27, storm 29). SRD 5.2.1's belt is one entity with a table, so it stays manual.
+- Gauntlets, Headband, Amulet: "score is 19 … no effect if already 19 or higher". Ioun stones: "increases by 2, to a maximum of 20", protection "+1 bonus to AC".
+- Cloak and Ring of Protection "+1 bonus to AC and saving throws"; Bracers of Defense "+2 bonus to AC if you are wearing no armor and using no shield"; Brooch of Shielding "resistance to force damage"; Winterlands "resistance to cold damage"; Periapt "immune to the poisoned condition and … poison damage".
+- Weapons: Dagger of Venom +1, Mace of Smiting +1 (+3 against constructs: left manual), Scimitar of Speed +2, Sun Blade +2 "radiant damage instead of slashing", "finesse property", Dwarven Thrower +3 "thrown property with a normal range of 20 feet and a long range of 60 feet", Staff of Striking +3, Staff of Power +2 "while holding it, +2 to AC, saving throws, and spell attack rolls". Armor: Dwarven Plate +2, Elven Chain +1 "proficient with this armor even if you lack proficiency with medium armor", Glamoured Studded Leather +1.
+- Hammer of Thunderbolts (SRD 5.1): "Giant's Bane (Requires Attunement)". Its first line has none, which the import reads; the file sets `attunement: true`.
+- ENG-46's note: of all magic items only the Bracers of Archery and the Elven Chain (and Sun Blade's "proficient with the sun blade" by shortsword or longsword) give a proficiency; none gives armor, weapon or tool proficiency by effect, so no `prof.*` path is needed.
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Staffs and wands that cast spells with charges (Staff of Fire, Healing, Power's spells, ENG-51's choice of the casting stat): a recovery of "1d6 + 4" is a roll and a spell costs several charges (new row CONT-119).
+- Boots of Striding and Springing (a speed that is at least 30), Goggles of Night and the Belt of Dwarvenkind's darkvision in SRD 5.2.1: no path for a speed floor or a sense (new row CONT-120; CONT-103 owns the sense).
+- Items of "any" base (Weapon +N, Armor +N, Flame Tongue, Frost Brand, Vorpal Sword) and items that name two (SRD 5.2.1's Elven Chain, Dwarven Plate, Oathbow, Hammer of Thunderbolts): new row CONT-121.
+- The 2024 families that are one entity with a table (Belt of Giant Strength, Ioun Stone, Dragon Scale Mail) and the 2014 Dragon Scale Mail colors: new row CONT-122.
+- Extra damage and conditional bonuses (Sun Blade against undead, Mace of Smiting against constructs, the Dwarven Thrower's extra die), potions, scrolls, charges.
+
+#### 10. Rake check
+
+- **Golden tests are the truth:** no golden file or value changed; the goldens read the mini-packs, and the tests carry them by hand.
+- **Everything is data:** JSON files; the one engine change is a module rule for a choice filter.
+- **Overrides and breakdown:** each number shown comes from an effect with its source in the breakdown; the hints (`situational`) add nothing by themselves.
+- **Missing is not broken:** an unattuned item is dormant, never an error.
+- **Only open content:** the files hold effects, grants and base blocks, never the SRD's words.
+- **No ruleset checks scattered:** the two editions' files are separate; no `if (ruleset)`.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 889 files, no fixes; `pnpm typecheck` clean; `pnpm test` 211 files, 2620 passed, 0 failed, 48.6 s, after the rebase on `7860690` (24 new, one of CONT-67's changed). No `pnpm e2e`: `apps/web` is not touched.
+
+**Differences from §3:** none. One thing the first run showed: giving a magic weapon the category `weapon` put it in the weapon-mastery lists (3 tests failed: 45 and 45 options for 38, 24 for 19). It is fixed by §3 item 5, which reverses the filter half of CONT-67 (§3 item 3 there).
+
+**Found, not fixed:**
+- Charges that come back by a roll, and spells that cost several charges (new row CONT-119).
+- A speed that is at least a value, and a sense (new row CONT-120).
+- Items whose base is "any" or one of two (new row CONT-121).
+- The families that are one entity in SRD 5.2.1, and the 2014 Dragon Scale Mail colors (new row CONT-122).
+
+**Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
+
+---

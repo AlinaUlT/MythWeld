@@ -1,0 +1,20 @@
+{
+  "key": "maceOfSmiting",
+  "category": "weapon",
+  "weapon": {
+    "group": "simple",
+    "kind": "melee",
+    "damage": {
+      "formula": "1d6",
+      "type": "bludgeoning"
+    },
+    "range": {
+      "normal": 5
+    },
+    "mastery": "sap",
+    "baseKey": "mace"
+  },
+  "magic": {
+    "bonus": 1
+  }
+}

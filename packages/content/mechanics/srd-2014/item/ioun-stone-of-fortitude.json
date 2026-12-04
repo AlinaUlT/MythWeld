@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "con",
+      "target": "abilities.con.score",
+      "op": "add",
+      "value": 2
+    }
+  ]
+}

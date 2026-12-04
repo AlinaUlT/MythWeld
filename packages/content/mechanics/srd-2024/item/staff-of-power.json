@@ -1,0 +1,42 @@
+{
+  "key": "staffOfPower",
+  "category": "weapon",
+  "weapon": {
+    "group": "simple",
+    "kind": "melee",
+    "damage": {
+      "formula": "1d6",
+      "type": "bludgeoning"
+    },
+    "versatile": "1d8",
+    "properties": ["versatile"],
+    "range": {
+      "normal": 5
+    },
+    "mastery": "topple",
+    "baseKey": "quarterstaff"
+  },
+  "magic": {
+    "bonus": 2
+  },
+  "effects": [
+    {
+      "id": "ac",
+      "target": "ac.bonus",
+      "op": "add",
+      "value": 2
+    },
+    {
+      "id": "saves",
+      "target": "saves.all.bonus",
+      "op": "add",
+      "value": 2
+    },
+    {
+      "id": "spell-attack",
+      "target": "spell.attack.bonus",
+      "op": "add",
+      "value": 2
+    }
+  ]
+}

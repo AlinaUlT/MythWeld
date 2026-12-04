@@ -1,0 +1,21 @@
+{
+  "key": "sunBlade",
+  "category": "weapon",
+  "weapon": {
+    "group": "martial",
+    "kind": "melee",
+    "damage": {
+      "formula": "1d8",
+      "type": "radiant"
+    },
+    "versatile": "1d10",
+    "properties": ["versatile", "finesse"],
+    "range": {
+      "normal": 5
+    },
+    "baseKey": "longsword"
+  },
+  "magic": {
+    "bonus": 2
+  }
+}

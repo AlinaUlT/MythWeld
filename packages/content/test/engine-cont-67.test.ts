@@ -90,7 +90,12 @@ describe('CONT-67 a magic weapon counts as the weapon it is a kind of', () => {
 
   it('is proficient to a filter by its base, and not without one', () => {
     const given = [{ category: 'weapon', key: 'longsword', from: 'character:feat/trained#blade' }];
-    expect(isProficientWith(plusOne(true), given as never)).toBe(true);
-    expect(isProficientWith(plusOne(false), given as never)).toBe(false);
+    // CONT-39: a magic weapon is never offered by a filter (it is not a kind of weapon), so the
+    // base is read for a weapon with no magic block: a homebrew variant of the longsword.
+    const plain = (baseKey: boolean) =>
+      fifthEditionEntitySchema.parse({ ...plusOne(baseKey), magic: undefined });
+    expect(isProficientWith(plain(true), given as never)).toBe(true);
+    expect(isProficientWith(plain(false), given as never)).toBe(false);
+    expect(isProficientWith(plusOne(true), given as never)).toBe(false);
   });
 });

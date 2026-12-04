@@ -1,0 +1,25 @@
+{
+  "key": "dwarvenThrower",
+  "category": "weapon",
+  "weapon": {
+    "group": "martial",
+    "kind": "melee",
+    "damage": {
+      "formula": "1d8",
+      "type": "bludgeoning"
+    },
+    "versatile": "1d10",
+    "properties": ["versatile", "thrown"],
+    "range": {
+      "normal": 5
+    },
+    "throwRange": {
+      "normal": 20,
+      "long": 60
+    },
+    "baseKey": "warhammer"
+  },
+  "magic": {
+    "bonus": 3
+  }
+}

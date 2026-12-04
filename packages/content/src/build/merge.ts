@@ -14,6 +14,9 @@ import { type FifthEditionEntity, fifthEditionEntitySchema } from '@grimoire/sys
 //    items that have an `id` (grants, effects) keep the import's items and append the file's, in
 //    the file's order; one with an id the import has is a conflict. Any other value must say the
 //    same thing as the import's, or it is a conflict. A conflict is a problem, never a silent win.
+//  - CONT-39: the one field a file may replace. An item the import could not place (category
+//    `gear`: the source does not say which weapon or armor a magic one is) takes the `category` its
+//    file names, with the block that category needs.
 //  - An entity with no file carries `meta.manual: true` (SPEC §6.8 item 4).
 //  - The result is checked by the fifth-edition entity schema again.
 
@@ -177,7 +180,12 @@ function mergeOne(
 
   const { id: _id, ...fields } = patch;
   const conflicts: string[] = [];
-  const merged = join(entity as unknown as Json, fields, '', conflicts);
+  // CONT-39: an imported `gear` item is placed by its file, so the two categories do not conflict.
+  const placed =
+    entity.type === 'item' && entity.category === 'gear' && typeof fields.category === 'string'
+      ? { ...entity, category: fields.category }
+      : entity;
+  const merged = join(placed as unknown as Json, fields, '', conflicts);
   if (conflicts.length > 0) return refuse(`Conflicts: ${conflicts.join('; ')}.`);
   const parsed = fifthEditionEntitySchema.safeParse(merged);
   if (!parsed.success) return refuse(`The merged entity is refused: ${issuesOf(parsed.error)}.`);

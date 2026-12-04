@@ -1,0 +1,21 @@
+{
+  "key": "hammerOfThunderbolts",
+  "category": "weapon",
+  "weapon": {
+    "group": "martial",
+    "kind": "melee",
+    "damage": {
+      "formula": "2d6",
+      "type": "bludgeoning"
+    },
+    "properties": ["heavy", "twoHanded"],
+    "range": {
+      "normal": 5
+    },
+    "baseKey": "maul"
+  },
+  "magic": {
+    "attunement": true,
+    "bonus": 1
+  }
+}

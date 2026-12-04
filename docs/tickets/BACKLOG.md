@@ -371,7 +371,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-36 | The backgrounds have mechanics | S | ✅ 2026-12-04 |
 | CONT-37 | The feats have mechanics | S | ✅ 2026-12-03 |
 | CONT-38 | The spells that give features have mechanics | M | 🔲 |
-| CONT-39 | The magic items with effects have mechanics | M | 🔲 |
+| CONT-39 | The magic items with effects have mechanics | M | ✅ 2026-12-04 |
 | CONT-40 | The conditions have mechanics | S | ✅ 2026-12-03 |
 | CONT-41 | The device keeps the search index | S | ✅ 2026-12-03 |
 | CONT-42 | Entry text links a word to its entry or rule | M | 🔲 |
@@ -451,6 +451,10 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-116 | A monster keeps its gear and the spells its spellcasting names | S | 🔲 |
 | CONT-117 | The golden characters' Versatile pick uses the real import's part name | XS | 🔲 |
 | CONT-118 | Quick rules' rules get icons by key | S | 🔲 |
+| CONT-119 | A resource's recovery can be a roll, and a spell can cost several charges (the staffs and wands) | M | 🔲 |
+| CONT-120 | An item can make a speed at least a value, and the Goggles of Night give a sense | S | 🔲 |
+| CONT-121 | A magic weapon or armor of "any" base, or of one of two, takes the base the person picks | M | 🔲 |
+| CONT-122 | The 2024 magic items that are one entity with a table, and the 2014 Dragon Scale Mail colors, have mechanics | M | 🔲 |
 
 - **CONT-21** — a test counts each type in each edition against the pinned source (SPEC §12 stage 3
   gate) and runs every entity through the pack schema.
@@ -458,17 +462,19 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   ENG-55: a spell bonus limited to a type, a school or one spell needs a narrower target. ENG-16:
   Shillelagh uses the casting stat for a club or quarterstaff and a d8 (2024: a die that grows at
   levels 5, 11 and 17).
-- **CONT-39** — ENG-12: an item that puts a score above its maximum raises `abilities.<key>.max` too
-  (the belt, `max 21`). ENG-46: `prof.armor`, `prof.weapon`, `prof.tool` and `prof.language` are
-  computed by no path; a proficiency by effect becomes a computed list or grants. ENG-51: items that
-  cast a spell "using your spell save DC" (2014 Staff of Fire, Staff of Healing, Staff of Power)
-  pick one DC, or let the person pick. ENG-16: a "Longsword, +1" with a key of its own loses
-  proficiency and mastery. Found by CONT-13: a magic weapon or armor is imported as `gear` (tagged
-  "Weapon" or "Armor"), with no `weapon` or `armor` block, because the source does not say which
-  weapon it is; the row gives a block, and so the category, to each item that needs one. SRD 5.2.1's
-  magic `shield` has the id `srd-2024:item/shield-magic`, since `shield` is the equipment's. SRD 5.1's
-  `hammer-of-thunderbolts` first line has no "(requires attunement)" while its text speaks of being
-  attuned: check SRD 5.1's own text and fix its attunement.
+- **CONT-119** — found by CONT-39: Staff of Fire, Healing and Power regain "1d6 + 4" or "2d8 + 4"
+  charges at dawn, a roll that a `recovery` amount (a formula) cannot write, and each spell costs
+  1 to 6 charges. ENG-51's pick of the casting stat is already there (`abilityFrom`).
+- **CONT-120** — found by CONT-39: Boots of Striding and Springing make the walking speed 30 "unless
+  higher", and the speed is a base plus bonuses with no floor. The Goggles of Night and the 2024
+  Belt of Dwarvenkind give Darkvision; CONT-103 owns the path for a sense.
+- **CONT-121** — found by CONT-39: the Weapon +N, Armor +N, Flame Tongue, Frost Brand and Vorpal
+  Sword say "any sword" or "any armor", and SRD 5.2.1's Elven Chain, Dwarven Plate, Oathbow and
+  Hammer of Thunderbolts name two base items. A magic item cannot have a block until the base is
+  chosen.
+- **CONT-122** — found by CONT-39: SRD 5.2.1 has the Belt of Giant Strength, the Ioun Stone and the
+  Dragon Scale Mail as one entity each, with the kinds in a table; SRD 5.1 has ten Dragon Scale Mail
+  entities (+1 AC, a resistance by color) and the Potions and Horns that need the same split.
 - **CONT-42** — ADR 013 item 18: a word whose entry or rule exists is a link ("concentration" in a
   spell opens the Concentration rule); a word with no target stays plain; the link plugin of SPEC
   §4.2 reads `{@…}`.

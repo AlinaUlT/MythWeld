@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "dex",
+      "target": "abilities.dex.score",
+      "op": "add",
+      "value": 2
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "key": "dwarvenPlate",
+  "category": "armor",
+  "armor": {
+    "group": "heavy",
+    "baseAC": 18,
+    "dexCap": 0,
+    "strRequirement": 15,
+    "stealthDisadvantage": true
+  },
+  "magic": {
+    "bonus": 2
+  }
+}

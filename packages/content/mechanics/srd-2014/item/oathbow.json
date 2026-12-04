@@ -1,0 +1,18 @@
+{
+  "key": "oathbow",
+  "category": "weapon",
+  "weapon": {
+    "group": "martial",
+    "kind": "ranged",
+    "damage": {
+      "formula": "1d8",
+      "type": "piercing"
+    },
+    "properties": ["ammunition", "heavy", "twoHanded"],
+    "range": {
+      "normal": 150,
+      "long": 600
+    },
+    "baseKey": "longbow"
+  }
+}

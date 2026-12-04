@@ -1,0 +1,14 @@
+{
+  "key": "glamouredStuddedLeather",
+  "category": "armor",
+  "armor": {
+    "group": "light",
+    "baseAC": 12,
+    "dexCap": null,
+    "donMinutes": 1,
+    "doffMinutes": 1
+  },
+  "magic": {
+    "bonus": 1
+  }
+}
