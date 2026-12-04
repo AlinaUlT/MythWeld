@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-04 · CONT-144 · The roll dialog shows a bonus that applies only in a situation (Stonecunning, Artificer's Lore, Dueling, Bracers of Archery) as a switch with its number, "On a check about the origin of stonework: +4"; switched on, the number joins the d20 formula and the total, or, for a damage bonus, the damage roll. Switched off, the roll is the sheet's own number.
 - 2026-12-04 · CONT-85 · A Wizard's Scholar (SRD 5.2.1) now offers only Arcana, History, Investigation, Medicine, Nature and Religion that the Wizard is proficient with, no longer Stealth or any other skill.
 - 2026-12-04 · CONT-80 · A feature that lets a spell slot give a use back shows, under its uses, a button for each slot level that has one left ("Level 1 slot, 2 left", or the pact slots) while a use is spent; a tap spends the slot and regains one use as one change with one Undo. SRD 5.2.1's Font of Inspiration has it for Bardic Inspiration; the built-in packs carry no Bard until CONT-61.
 - 2026-12-04 · CONT-130 · A feat's prerequisite that asks for a level of a class reads "Warlock level 5" (the class named by its pack) instead of "Level 5 or higher"; a class the packs do not hold shows "Missing: <key>".

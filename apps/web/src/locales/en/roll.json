@@ -17,6 +17,8 @@
     "disadvantage": "{{label}}: disadvantage"
   },
   "situational": "Situational",
+  "bonusHint": "{{situation}}: {{amount}}",
+  "bonusDamageHint": "{{situation}}: {{amount}} damage",
   "roll": "Roll",
   "again": "Roll again",
   "done": "Done",

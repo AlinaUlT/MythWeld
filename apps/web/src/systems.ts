@@ -253,8 +253,16 @@ export interface SheetSystem {
   hitPoints(character: AppCharacter): HeaderHitPoints;
   /** The d20 test the number at `path` is, or none when it does not roll (SHEET-39). */
   rollTest(computed: AppComputed, path: string): RollTest | undefined;
-  /** The situational effects that name one of a test's `roll.*` targets (SHEET-39). */
-  situational(computed: AppComputed, targets: readonly string[]): readonly Situational[];
+  /**
+   * The situational effects that name one of a test's `roll.*` targets (SHEET-39), or add to one of
+   * the bonus paths of its d20 (`bonusTargets`) or of its damage (`damageTargets`, CONT-144).
+   */
+  situational(
+    computed: AppComputed,
+    targets: readonly string[],
+    bonusTargets?: readonly string[],
+    damageTargets?: readonly string[],
+  ): readonly Situational[];
   /** The mode sources of these signs give: 1 advantage, −1 disadvantage, 0 neither. */
   rollMode: typeof rollModeOf;
   /** The d20 formula of a roll in a mode. */

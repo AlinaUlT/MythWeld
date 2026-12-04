@@ -18,6 +18,7 @@ import {
   NO_SWITCHES,
   rollTestWith,
   signsOf,
+  situationalBonus,
 } from '../src/sheet/roll';
 import { SheetContext, type SheetValue } from '../src/sheet/SheetContext';
 import { type AppCharacter, sheetSystemOf } from '../src/systems';
@@ -90,7 +91,7 @@ describe('SHEET-39 the mode of a roll', () => {
   const b4 = sheetOf(goldenB4);
   const mode = (sheet: SheetValue, path: string, on = NO_SWITCHES) => {
     const test = testOf(sheet, path);
-    const offered = sheet.system.situational(sheet.computed, test.targets);
+    const offered = sheet.system.situational(sheet.computed, test.targets, test.bonusTargets);
     return sheet.system.rollMode(signsOf(sheet.computed, test, offered, on));
   };
 
@@ -296,3 +297,86 @@ function parsed(text: string) {
   if (!made.ok) throw new Error(text);
   return made.formula;
 }
+
+describe('CONT-144 a situational bonus on the roll', () => {
+  // The built-in pack of the app holds only the goldens' entities, with no mechanics files, so the
+  // bonuses come from a homebrew feat of the character (its own entity, the same engine). Golden
+  // B's Athletics is proficient at +2, so Athletics is +5: a doubled bonus on a check about stone
+  // is 4 in all, the effect's value (2 - 1) * 2 = 2. The feat's second effect is Dueling's +2 to
+  // damage.
+  const feat = {
+    id: 'character:feat/stone',
+    type: 'feat',
+    ruleset: 'any',
+    name: { en: 'Stone sense' },
+    source: { pack: 'character' },
+    effects: [
+      {
+        id: 'stone',
+        target: 'skills.athletics.bonus',
+        op: 'add',
+        value: '(2 - @skills.athletics.prof) * @prof',
+        situational: { en: 'On a check about stonework' },
+      },
+      {
+        id: 'duel',
+        target: 'damage.weapon.melee.bonus',
+        op: 'add',
+        value: 2,
+        situational: { en: 'One melee weapon, no other' },
+        label: { en: 'Dueling' },
+      },
+    ],
+  };
+  const a = sheetOf({
+    ...goldenB,
+    localEntities: [feat],
+    systemData: { ...goldenB.systemData, feats: [...goldenB.systemData.feats, { id: feat.id }] },
+  });
+  const test = testOf(a, 'skills.athletics.total');
+  const offered = a.system.situational(a.computed, test.targets, test.bonusTargets);
+  const part = offered[0]?.part ?? '';
+  const on = { ...NO_SWITCHES, situational: [part] };
+
+  it('offers the bonus with its number, and leaves the sheet’s Athletics at +5', () => {
+    expect(a.computed.values['skills.athletics.total']).toBe(5);
+    expect(offered.map((each) => ('amount' in each ? each.amount : undefined))).toEqual([2]);
+    expect(dialog(a, 'skills.athletics.total')).toContain('On a check about stonework: +2');
+  });
+
+  it('adds the number to the formula and the total only while the switch is on', () => {
+    expect(situationalBonus(offered, NO_SWITCHES, 'd20')).toBe(0);
+    expect(situationalBonus(offered, on, 'd20')).toBe(2);
+    expect(situationalBonus(offered, on, 'damage')).toBe(0);
+    const made = rollTestWith({
+      system: a.system,
+      computed: a.computed,
+      test,
+      name: 'Athletics',
+      mode: 0,
+      extra: 2,
+      die: typedDie([10]),
+      roller,
+      ...stamp,
+    });
+    expect(made?.record.total).toBe(17);
+  });
+
+  it('offers a damage bonus on the weapon attack and adds it to the damage dice only', () => {
+    const attack = testOf(a, 'attacks.greatsword.hit');
+    const damage = a.system.situational(
+      a.computed,
+      attack.targets,
+      attack.bonusTargets,
+      attack.damage?.bonusTargets,
+    );
+    expect(damage.map((each) => ('amount' in each ? [each.amount, each.to] : []))).toEqual([
+      [2, 'damage'],
+    ]);
+    const html = dialog(a, 'attacks.greatsword.hit');
+    expect(html).toContain('One melee weapon, no other: +2 damage');
+    expect(
+      situationalBonus(damage, { ...NO_SWITCHES, situational: [damage[0]?.part ?? ''] }, 'd20'),
+    ).toBe(0);
+  });
+});

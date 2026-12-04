@@ -7708,3 +7708,71 @@ SRD 5.1 and 5.2.1 conditions, read from the pinned 5e-database files: Blinded an
 **Found, not fixed:** CONT-145 (no screen reads the numbers; a save or a check that fails on its own still rolls), CONT-146 (Prone's distance rule).
 
 **Changelog:** no line, a person sees nothing yet.
+
+
+### CONT-144 The roll dialog shows a situational bonus and adds it when the person switches it on (Stonecunning, Artificer's Lore, Dueling)
+
+**Hat:** The roll dialog adds a situational bonus that is switched on
+**Depends on:** CONT-109 (found it), SHEET-39 (the dialog)
+**Size:** S
+**Screen:** Yes — the Roll dialog board in `docs/design/mockups/`; BRIEF Part 5, P5, sheet 1 ("situational hints as small chips")
+**SPEC:** §5.4 (`situational`), §9
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/system-5e/src/sheet-roll.ts` (changes: `Situational` carries a number; `bonusTargets` on a test and on its damage), `apps/web/src/sheet/roll.ts` and `apps/web/src/shared/RollDialog.tsx` (change), `apps/web/src/systems.ts` (the `situational` signature), `apps/web/src/locales/en/roll.json` (two keys). `apps/web/e2e/roll-situational.spec.ts` — new.
+
+#### 2. What is missing now
+
+`fifthEditionSituational` lists only an `advantage` or `disadvantage` effect on a `roll.*` target. A situational `add` (Stonecunning, Artificer's Lore, Dueling, Bracers of Archery) is data and the dialog never offers it.
+
+#### 3. What it should look like when done
+
+1. A situational `add` on a bonus path the test's number reads is a switch in the dialog's "Situational" section, with its text and its number: "On a check about stonework: +2".
+2. A situational `add` on a bonus path the weapon's damage reads is a switch that reads "…: +2 damage".
+3. Switched on, a d20 bonus joins the formula (`1d20 + 5` becomes `1d20 + 7`) and the total; a damage bonus joins the damage roll only. Switched off, the roll is the sheet's number.
+4. The number is the effect's value read from the sheet as it stands (Stonecunning's formula gives 4, 2 or 0 by the History proficiency).
+5. The sheet's numbers and breakdowns do not change.
+
+#### 4. How to do it
+
+`RollTest.bonusTargets` and `RollDamage.bonusTargets` name the paths each total adds (the same ones `checks.ts`, `attacks.ts` and `spellcasting.ts` sum). `Situational` becomes a mode switch (`sign`) or a bonus switch (`amount`, `to: 'd20' | 'damage'`). `evaluateNumber` reads the effect's value over `computed.values`. The dialog adds `situationalBonus(offered, on, to)` to the d20 number and to the damage number.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The Roll dialog at 360×800: the Situational chips, off and on (screenshots in the chat). New keys, `roll` namespace: `bonusHint` "{{situation}}: {{amount}}", `bonusDamageHint` "{{situation}}: {{amount}} damage".
+
+#### 7. Tests
+
+- `packages/system-5e/test/sheet-roll.test.ts` — 3 new: the d20 bonus listing with its value, the damage listing and its absence from the d20, the sheet's numbers unchanged. The old `toEqual` checks gain `bonusTargets`.
+- `apps/web/test/roll.test.tsx` — 3 new: the chip text, the total 17 for a face 10 with +5 and +2, the damage chip.
+- `apps/web/e2e/roll-situational.spec.ts` — 2: the formula 5 → 7 and the total; the damage switch leaves the attack formula alone.
+- Control numbers: SPEC §6.7 golden B (Athletics +5, proficiency +2); (2 - 1) * 2 = 2 by hand.
+
+#### 8. Checked against the source
+
+SRD 5.1 Stonecunning and Artificer's Lore, as CONT-109 §8. `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- The app's built-in packs do not hold the mechanics files yet, so no built-in character shows Stonecunning in the app today; the tests use the character's own feat.
+
+#### 10. Rake check
+
+- No look in a component: the chip is the existing `Switch`. No string literal: two i18n keys.
+- Formulas never run code: `evaluateNumber`; a missing path gives 0 and a warning.
+- Golden values: none changed. Manual overrides: untouched.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-04:** `pnpm lint` 967 files, no fixes; `pnpm typecheck` clean; `pnpm test` 239 files, 2870 passed, 0 failed, 50.4 s; `pnpm e2e` 157 passed, 0 failed, 2.0 min, after the last rebase (on `6a1fa5a`). The checkout is a detached HEAD naming no development branch, so the push goes to `main` only.
+
+**Found, not fixed:** the web app's built-in packs are the hand-written golden packs (`packages/content/src/packs`), with no `mechanics/` merge, so Stonecunning is not an effect in the running app. CONT-61 (the built-in packs are the full SRDs) already owns it, so no new row.
+
+**Changelog:** one line.

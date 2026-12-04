@@ -87,6 +87,7 @@ describe('SHEET-43 the roll of a death save', () => {
       kind: 'deathSave',
       mode: 'deathSave.mode',
       targets: ROLL_TARGETS.deathSave(),
+      bonusTargets: [],
     });
     expect(ROLL_TARGETS.deathSave()).toEqual(['roll.deathSave', 'roll.save.all']);
   });

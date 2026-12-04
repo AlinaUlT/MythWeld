@@ -24,6 +24,7 @@ import {
   type RollSwitches,
   rollTestWith,
   signsOf,
+  situationalBonus,
 } from '../sheet/roll';
 import { useSheet } from '../sheet/SheetContext';
 import { numberAt } from '../sheet/SheetNumber';
@@ -67,6 +68,11 @@ export interface RollDialogProps {
    * myself" on, the faces the person types (SHEET-69, SPEC §6.5).
    */
   die?: DieSource;
+}
+
+/** A number with its sign: `+4`, `-1`, `+0`. */
+function signed(amount: number): string {
+  return amount < 0 ? `-${Math.abs(amount)}` : `+${amount}`;
 }
 
 function Switch({
@@ -124,8 +130,15 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
       : test.name !== undefined
         ? nameIn(test.name)
         : breakdownOf(computed, system, path, tb).name;
-  const bonus = test.bonus === undefined ? 0 : (numberAt(computed, test.bonus) ?? 0);
-  const offered = system.situational(computed, test.targets);
+  const offered = system.situational(
+    computed,
+    test.targets,
+    test.bonusTargets,
+    test.damage?.bonusTargets,
+  );
+  const extraD20 = situationalBonus(offered, on, 'd20');
+  const extraDamage = situationalBonus(offered, on, 'damage');
+  const bonus = (test.bonus === undefined ? 0 : (numberAt(computed, test.bonus) ?? 0)) + extraD20;
   const mode = system.rollMode(signsOf(computed, test, offered, on));
   const { held, rules } = system.inspiration(character);
   const inspirationOffered = rules.use === 'advantage' && (held > 0 || on.inspiration);
@@ -143,7 +156,7 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
       ? undefined
       : damageFormula(
           system,
-          damageText(test.damage.dice, numberAt(computed, test.damage.bonus) ?? 0),
+          damageText(test.damage.dice, (numberAt(computed, test.damage.bonus) ?? 0) + extraDamage),
           rolled?.outcome === 'criticalHit',
         );
   const damageFields = typing && damageRoll !== undefined ? diceFields(damageRoll) : [];
@@ -157,6 +170,7 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
       test,
       name,
       mode,
+      extra: extraD20,
       die: die ?? (typing ? typedDie(typedNumbers(d20Fields, d20Typed)) : panelDie()),
       roller,
       id: crypto.randomUUID(),
@@ -298,7 +312,14 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
                 <Switch
                   key={each.part}
                   label={nameIn(each.label)}
-                  hint={nameIn(each.situation)}
+                  hint={
+                    'amount' in each
+                      ? t(each.to === 'damage' ? 'bonusDamageHint' : 'bonusHint', {
+                          situation: nameIn(each.situation),
+                          amount: signed(each.amount),
+                        })
+                      : nameIn(each.situation)
+                  }
                   on={on.situational.includes(each.part)}
                   onChange={(next) =>
                     set({

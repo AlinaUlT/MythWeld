@@ -45,24 +45,33 @@ describe('SHEET-39 the test a number is', () => {
       bonus: 'checks.str.total',
       mode: 'checks.str.mode',
       targets: ROLL_TARGETS.check('str'),
+      bonusTargets: ['checks.str.bonus', 'd20.all.bonus'],
     });
     expect(fifthEditionRollTest(b, 'abilities.con.save')).toEqual({
       kind: 'save',
       bonus: 'abilities.con.save',
       mode: 'abilities.con.saveMode',
       targets: ROLL_TARGETS.save('con'),
+      bonusTargets: ['abilities.con.saveBonus', 'saves.all.bonus', 'd20.all.bonus'],
     });
     expect(fifthEditionRollTest(b, 'skills.athletics.total')).toEqual({
       kind: 'skill',
       bonus: 'skills.athletics.total',
       mode: 'skills.athletics.mode',
       targets: ROLL_TARGETS.skill('athletics', 'str'),
+      bonusTargets: [
+        'skills.athletics.bonus',
+        'skills.all.bonus',
+        'checks.str.bonus',
+        'd20.all.bonus',
+      ],
     });
     expect(fifthEditionRollTest(b, 'init.total')).toEqual({
       kind: 'init',
       bonus: 'init.total',
       mode: 'init.mode',
       targets: ROLL_TARGETS.init(),
+      bonusTargets: ['init.bonus', 'checks.dex.bonus', 'd20.all.bonus'],
     });
   });
 
@@ -82,12 +91,14 @@ describe('SHEET-39 the test a number is', () => {
       bonus: 'attacks.greatsword.hit',
       mode: 'attacks.greatsword.mode',
       targets: ROLL_TARGETS.weaponAttack('melee', 'str'),
+      bonusTargets: ['attack.weapon.melee.bonus', 'd20.all.bonus'],
       critRange: 'crit.range',
       name: { en: 'Greatsword' },
       damage: {
         dice: '2d6',
         bonus: 'attacks.greatsword.damage',
         path: 'attacks.greatsword.damage',
+        bonusTargets: ['damage.weapon.melee.bonus', 'damage.weapon.stat.str.bonus'],
       },
     });
   });
@@ -166,5 +177,89 @@ describe('SHEET-39 the situational effects of a test', () => {
     expect(withFeat.values['abilities.con.saveMode']).toBe(1);
     expect(withFeat.breakdown['abilities.con.saveMode']).toHaveLength(1);
     expect(fifthEditionSituational(computedFor(goldenB), ROLL_TARGETS.save('con'))).toEqual([]);
+  });
+});
+
+describe('CONT-144 the situational bonuses of a test', () => {
+  // Athletics is proficient for golden B, at proficiency +2 (SPEC §6.7): a doubled bonus is 4, so
+  // the effect's value, (2 - 1) * 2, is 2. Dueling's +2 reaches the greatsword's damage.
+  const feat = {
+    id: 'character:feat/doubled',
+    type: 'feat',
+    ruleset: 'any',
+    name: { en: 'Doubled' },
+    source,
+    effects: [
+      {
+        id: 'athletics',
+        target: 'skills.athletics.bonus',
+        op: 'add',
+        value: '(2 - @skills.athletics.prof) * @prof',
+        situational: { en: 'On a check about stone' },
+      },
+      {
+        id: 'duel',
+        target: 'damage.weapon.melee.bonus',
+        op: 'add',
+        value: 2,
+        situational: { en: 'one hand' },
+        label: { en: 'Dueling' },
+      },
+      {
+        id: 'other',
+        target: 'skills.stealth.bonus',
+        op: 'add',
+        value: 5,
+        situational: { en: 'x' },
+      },
+      {
+        id: 'set',
+        target: 'skills.athletics.bonus',
+        op: 'set',
+        value: 1,
+        situational: { en: 'y' },
+      },
+    ],
+  };
+  const withFeat = computedFor(goldenB, [feat]);
+  const skill = fifthEditionRollTest(withFeat, 'skills.athletics.total');
+  const attack = fifthEditionRollTest(withFeat, 'attacks.greatsword.hit');
+
+  it('lists an add to a bonus path of the d20, with its value read from the sheet', () => {
+    expect(
+      fifthEditionSituational(withFeat, skill?.targets ?? [], skill?.bonusTargets ?? []),
+    ).toEqual([
+      {
+        part: 'character:feat/doubled#athletics',
+        label: { en: 'Doubled' },
+        situation: { en: 'On a check about stone' },
+        amount: 2,
+        to: 'd20',
+      },
+    ]);
+  });
+
+  it('lists an add to a bonus path of the damage as damage, and not for the d20', () => {
+    const damage = attack?.damage?.bonusTargets ?? [];
+    expect(
+      fifthEditionSituational(withFeat, attack?.targets ?? [], attack?.bonusTargets ?? []),
+    ).toEqual([]);
+    expect(fifthEditionSituational(withFeat, attack?.targets ?? [], [], damage)).toEqual([
+      {
+        part: 'character:feat/doubled#duel',
+        label: { en: 'Dueling' },
+        situation: { en: 'one hand' },
+        amount: 2,
+        to: 'damage',
+      },
+    ]);
+  });
+
+  it('leaves the sheet’s numbers as they were', () => {
+    const bare = computedFor(goldenB);
+    expect(withFeat.values['skills.athletics.total']).toBe(bare.values['skills.athletics.total']);
+    expect(withFeat.values['attacks.greatsword.damage']).toBe(
+      bare.values['attacks.greatsword.damage'],
+    );
   });
 });

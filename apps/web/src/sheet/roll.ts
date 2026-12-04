@@ -44,9 +44,22 @@ export function signsOf(
     ...(on.advantage ? [1] : []),
     ...(on.disadvantage ? [-1] : []),
     ...(on.inspiration ? [1] : []),
-    ...offered.filter(({ part }) => on.situational.includes(part)).map(({ sign }) => sign),
+    ...offered
+      .filter(({ part }) => on.situational.includes(part))
+      .flatMap((each) => ('sign' in each ? [each.sign] : [])),
   ];
   return [...modeSources(computed, test).map((step) => step.value), ...own];
+}
+
+/** CONT-144: what the situational bonuses switched on add to the d20 or to the damage. */
+export function situationalBonus(
+  offered: readonly Situational[],
+  on: RollSwitches,
+  to: 'd20' | 'damage',
+): number {
+  return offered
+    .filter((each) => on.situational.includes(each.part) && 'amount' in each && each.to === to)
+    .reduce((sum, each) => sum + ('amount' in each ? each.amount : 0), 0);
 }
 
 /** The text of a roll: the d20 of its mode and the number added, `2d20kh1 + 5`, `1d20 - 1`. */
@@ -80,6 +93,8 @@ export interface RollTestRequest {
   /** What the log calls the roll: the test's name. */
   name: string;
   mode: number;
+  /** CONT-144: what the situational bonuses switched on add to the sheet's number. */
+  extra?: number;
   die: DieSource;
   roller: Roller;
   id: string;
@@ -88,11 +103,11 @@ export interface RollTestRequest {
 
 /** Rolls the test's d20 and its number; the record is for the roll log. */
 export function rollTestWith(request: RollTestRequest): RolledTest | undefined {
-  const { system, computed, test, name, mode, die, roller, id, now } = request;
+  const { system, computed, test, name, mode, extra = 0, die, roller, id, now } = request;
   // A death save adds no number (SHEET-43): its roll is named by its mode's path.
-  const bonus = test.bonus === undefined ? 0 : numberAt(computed, test.bonus);
-  if (bonus === undefined) return undefined;
-  const formula = parseRoll(d20Text(system, mode, bonus));
+  const sheet = test.bonus === undefined ? 0 : numberAt(computed, test.bonus);
+  if (sheet === undefined) return undefined;
+  const formula = parseRoll(d20Text(system, mode, sheet + extra));
   if (!formula.ok) return undefined;
   const made = rollWith({
     formula: formula.formula,

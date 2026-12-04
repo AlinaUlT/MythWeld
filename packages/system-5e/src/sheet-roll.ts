@@ -1,8 +1,18 @@
-import type { Computed } from '@grimoire/engine';
+import { type Computed, evaluateNumber } from '@grimoire/engine';
 import type { L10n } from '@grimoire/schema';
-import { CRIT_RANGE_PATH, statOf, type WeaponKind } from './attacks';
+import {
+  attackBonusPath,
+  CRIT_RANGE_PATH,
+  damageBonusPath,
+  damageStatBonusPath,
+  statOf,
+  type WeaponKind,
+} from './attacks';
+import { D20_BONUS_PATH } from './checks';
+import { RULE_STATS } from './combat';
 import type { FifthEditionEntity } from './entity-types';
 import { ROLL_MODE_PATHS, ROLL_MODE_SIGNS, ROLL_TARGETS } from './rolls';
+import { ATTACK_SPELL_BONUS_PATH, SPELL_ATTACK_BONUS_PATH } from './spellcasting';
 
 // SHEET-39: what the roll dialog asks of the module for a number that rolls (BRIEF P5 sheet 1): the
 // kind of d20 test it is, the path of its roll mode (ENG-34), the `roll.*` targets a situational
@@ -26,6 +36,8 @@ export interface RollDamage {
   bonus: string;
   /** What names the damage on the sheet's paths: `attacks.<key>.damage`. */
   path: string;
+  /** CONT-144: the bonus paths the damage total adds, where a situational `add` can reach it. */
+  bonusTargets: readonly string[];
 }
 
 /** A d20 test: the number it adds and how its mode is made. */
@@ -40,6 +52,8 @@ export interface RollTest {
   mode: string;
   /** The `roll.*` targets a situational effect names to apply to this test. */
   targets: readonly string[];
+  /** CONT-144: the bonus paths the test's number adds, where a situational `add` can reach it. */
+  bonusTargets: readonly string[];
   /** A weapon attack's critical range path (`crit.range`). */
   critRange?: string;
   damage?: RollDamage;
@@ -63,10 +77,21 @@ export function fifthEditionRollTest(
 ): RollTest | undefined {
   if (!has(computed, path)) return undefined;
   if (path === ROLL_MODE_PATHS.deathSave) {
-    return { kind: 'deathSave', mode: path, targets: ROLL_TARGETS.deathSave() };
+    return {
+      kind: 'deathSave',
+      mode: path,
+      targets: ROLL_TARGETS.deathSave(),
+      bonusTargets: [],
+    };
   }
   if (path === 'init.total') {
-    return { kind: 'init', bonus: path, mode: ROLL_MODE_PATHS.init, targets: ROLL_TARGETS.init() };
+    return {
+      kind: 'init',
+      bonus: path,
+      mode: ROLL_MODE_PATHS.init,
+      targets: ROLL_TARGETS.init(),
+      bonusTargets: ['init.bonus', `checks.${RULE_STATS.initiative}.bonus`, D20_BONUS_PATH],
+    };
   }
   const [root, key, last, extra] = path.split('.');
   if (key === undefined || key === '') return undefined;
@@ -76,6 +101,7 @@ export function fifthEditionRollTest(
       bonus: path,
       mode: ROLL_MODE_PATHS.check(key),
       targets: ROLL_TARGETS.check(key),
+      bonusTargets: [`checks.${key}.bonus`, D20_BONUS_PATH],
     };
   }
   if (root === 'abilities' && last === 'save' && extra === undefined) {
@@ -84,6 +110,7 @@ export function fifthEditionRollTest(
       bonus: path,
       mode: ROLL_MODE_PATHS.save(key),
       targets: ROLL_TARGETS.save(key),
+      bonusTargets: [`abilities.${key}.saveBonus`, 'saves.all.bonus', D20_BONUS_PATH],
     };
   }
   if (root === 'skills' && last === 'total' && extra === undefined) {
@@ -97,6 +124,12 @@ export function fifthEditionRollTest(
       bonus: path,
       mode: ROLL_MODE_PATHS.skill(key),
       targets: ROLL_TARGETS.skill(key, stat),
+      bonusTargets: [
+        `skills.${key}.bonus`,
+        'skills.all.bonus',
+        `checks.${stat}.bonus`,
+        D20_BONUS_PATH,
+      ],
     };
   }
   if ((root === 'classes' || root === 'abilities') && last === 'spell' && extra === 'attack') {
@@ -106,6 +139,7 @@ export function fifthEditionRollTest(
       mode:
         root === 'classes' ? ROLL_MODE_PATHS.classSpellAttack(key) : ROLL_MODE_PATHS.spellAttack,
       targets: ROLL_TARGETS.spellAttack(root === 'classes' ? key : undefined),
+      bonusTargets: [SPELL_ATTACK_BONUS_PATH, ATTACK_SPELL_BONUS_PATH, D20_BONUS_PATH],
     };
   }
   if (root === 'attacks' && last === 'hit' && extra === undefined) {
@@ -118,60 +152,91 @@ export function fifthEditionRollTest(
     const kind: WeaponKind = weapon.weapon.kind;
     const damage = weapon.weapon.damage;
     const damagePath = `attacks.${key}.damage`;
+    const stat = statOf(weapon.weapon, (at) => numberAt(computed, at));
     return {
       kind: 'weaponAttack',
       bonus: path,
       mode: `attacks.${key}.mode`,
-      targets: ROLL_TARGETS.weaponAttack(
-        kind,
-        statOf(weapon.weapon, (at) => numberAt(computed, at)),
-      ),
+      targets: ROLL_TARGETS.weaponAttack(kind, stat),
+      bonusTargets: [attackBonusPath(kind), D20_BONUS_PATH],
       critRange: CRIT_RANGE_PATH,
       name: weapon.name,
       ...(damage !== undefined &&
         has(computed, damagePath) && {
-          damage: { dice: damage.formula, bonus: damagePath, path: damagePath },
+          damage: {
+            dice: damage.formula,
+            bonus: damagePath,
+            path: damagePath,
+            bonusTargets: [damageBonusPath(kind), damageStatBonusPath(stat)],
+          },
         }),
     };
   }
   return undefined;
 }
 
-/** A situational effect that applies to a test when the person switches it on (SPEC §5.4). */
-export interface Situational {
+interface SituationalBase {
   /** The effect's part id, which the dialog keeps its switch under. */
   part: string;
   /** What the breakdown calls it: the effect's label, else its entity's name. */
   label: L10n;
   /** The situation it names ("against being frightened"). */
   situation: L10n;
+}
+
+/** A situational effect that applies to a test when the person switches it on (SPEC §5.4). */
+export interface SituationalMode extends SituationalBase {
   /** 1 for advantage, −1 for disadvantage. */
   sign: 1 | -1;
 }
 
+/** CONT-144: a situational `add`: the number it adds to the d20 test or to its damage when on. */
+export interface SituationalBonus extends SituationalBase {
+  /** The effect's value, read from the sheet as it stands. */
+  amount: number;
+  /** Which roll of the test it adds to. */
+  to: 'd20' | 'damage';
+}
+
+export type Situational = SituationalMode | SituationalBonus;
+
 /**
  * The situational effects of the character that name one of `targets` with advantage or
- * disadvantage, in the entities' order. A dormant entity's effect is left out, as every effect of
- * it is (ENG-44); a suppressed one is too (ENG-46).
+ * disadvantage, then those that `add` to one of the test's `bonusTargets` (or, for its damage, the
+ * `damageTargets`), in the entities' order. A dormant entity's effect is left out, as every effect
+ * of it is (ENG-44); a suppressed one is too (ENG-46).
  */
 export function fifthEditionSituational(
   computed: Computed<FifthEditionEntity>,
   targets: readonly string[],
+  bonusTargets: readonly string[] = [],
+  damageTargets: readonly string[] = [],
 ): Situational[] {
   const found: Situational[] = [];
   for (const { entity, dormant, suppressed } of computed.entities) {
     for (const effect of entity.effects ?? []) {
       if (effect.situational === undefined) continue;
-      if (effect.op !== 'advantage' && effect.op !== 'disadvantage') continue;
-      if (!targets.includes(effect.target)) continue;
       if (dormant === true && effect.when === undefined) continue;
       if (suppressed?.includes(effect.id) === true) continue;
-      found.push({
+      const base = {
         part: `${entity.id}#${effect.id}`,
         label: effect.label ?? entity.name,
         situation: effect.situational,
-        sign: ROLL_MODE_SIGNS[effect.op],
-      });
+      };
+      if (effect.op === 'advantage' || effect.op === 'disadvantage') {
+        if (!targets.includes(effect.target)) continue;
+        found.push({ ...base, sign: ROLL_MODE_SIGNS[effect.op] });
+        continue;
+      }
+      if (effect.op !== 'add') continue;
+      const to = bonusTargets.includes(effect.target)
+        ? 'd20'
+        : damageTargets.includes(effect.target)
+          ? 'damage'
+          : undefined;
+      if (to === undefined) continue;
+      const { value } = evaluateNumber(String(effect.value), (at) => computed.values[at]);
+      found.push({ ...base, amount: value, to });
     }
   }
   return found;
