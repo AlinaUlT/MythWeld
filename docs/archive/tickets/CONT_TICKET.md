@@ -8435,3 +8435,84 @@ No rule in a component: the die, the refusals and the line text's numbers come f
 **Found, not fixed:** nothing.
 
 **Changelog:** one line.
+
+### CONT-146 Prone's attack rule has a switch for the attacker's distance
+
+**Hat:** Give an effect a switch it follows inverted, and use it for Prone
+**Depends on:** CONT-112 (found it), CONT-145 (the Conditions card)
+**Size:** S
+**Screen:** Yes — no board existed; BRIEF Part 5 has a row (see §6)
+**SPEC:** §5.4 (`toggle`), §5.8, §6.2
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/schema/src/effect.ts` (`unless`), `packages/engine/src/effects.ts` (`activeEffects`, `switchedOn`), `packages/system-5e/src/sheet-conditions.ts` (`ConditionShown.toggles`), `packages/system-5e/src/{system,character,pack}.ts` (version 17 to 18), `packages/content/mechanics/srd-2014/condition/prone.json` and `srd-2024/condition/prone.json`, `apps/web/src/sheet/ToggleSwitch.tsx` (new; moved out of `FeatureList.tsx`), `apps/web/src/sheet/sections/Conditions.tsx`, `apps/web/public/schema/5e/pack.schema.json` (regenerated).
+
+#### 2. What is missing now
+
+Prone's words are "advantage if the attacker is within 5 feet, otherwise disadvantage". `attacked.mode` holds one sign for every attacker. An effect applies only while its own switch is on, and a `when` formula cannot read `state.toggles`, so one switch cannot turn one effect on and another off.
+
+#### 3. What it should look like when done
+
+1. An effect may say `unless: "<effect id>"`, the id of another effect of the same entity that has a `toggle`. It applies while that switch is off (stored value, else its default). An effect with both `toggle` and `unless` is refused.
+2. Prone, in both rulebooks, has `attacker-near` (switch "The attacker is within 5 feet", default off, advantage on `roll.attacked`) and `attacker-far` (`unless: attacker-near`, disadvantage on `roll.attacked`). `attacked.mode` is -1 with the switch off and 1 with it on.
+3. The Conditions card shows a condition's switches under the chips; a tap flips it as one change with an Undo toast.
+4. Prone's own disadvantage on its attacks, `attacked.crit` and the saves do not change.
+
+#### 4. How to do it
+
+Add `unless` to the effect fields with a refine; `activeEffects` skips an effect whose lead switch is on; `ConditionShown` carries the condition's toggles; the card draws them with the Features tab's switch (moved to its own file). Module version 17 to 18, a copy step for characters and for packs.
+
+#### 5. Stored data
+
+Nothing stored changes in shape: `unless` is optional. Module version 17 to 18; step `17 to 18` in both lists is a copy. Tests: `character.test.ts`, "CONT-146", for each list, with a frozen input.
+
+#### 6. What a person will see
+
+The Conditions card at 360x800 (screenshots in the chat): under the chips, a switch row "The attacker is within 5 feet" and the line "Attacks against you have disadvantage", which turns into "...have advantage" when it is switched on. No board existed; BRIEF Part 5 has a row. No new i18n key: the label is the pack's.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-146.test.ts` — 12 on the real built packs, both rulebooks: 0 with no condition; -1 off; 1 on; the breakdown names Prone; Prone with Restrained cancels off and stays advantage on; crit, saves and `toggleGone` untouched.
+- `packages/schema/test/mechanics.test.ts` — `unless` accepted, a bad id refused, `unless` with `toggle` refused.
+- `packages/system-5e/test/character.test.ts` — the two version 17 steps; fixtures to version 18.
+- `apps/web/test/prone-switch.test.tsx` — 3: switch off with the disadvantage line, on with the advantage line, no switch without one.
+- `apps/web/e2e/prone-switch.spec.ts` — 1 at 360x800: the flip, the stored value after a reload, back.
+- Control values: SRD 5.1 and 5.2.1 Prone (§8).
+
+#### 8. Checked against the source
+
+SRD 5.1 and 5.2.1 Prone, as the packs' source text: an attacker within 5 feet has advantage on attack rolls against the creature, otherwise disadvantage. `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- `allSwitched` in `defenses.ts` (a preview that treats every switch as on) turns an `unless` effect off; no defense effect uses `unless`.
+- A switch for an attacker that "can see you" (Invisible) or other situational words.
+- The built-in packs hold only Exhaustion as a condition (CONT-61), so the running app shows the switch only for a character's own Prone.
+
+#### 10. Rake check
+
+- **Everything is data:** the rule is two effects in a pack file; the engine names no condition.
+- **A stored-shape change needs a migration:** the version bump, steps and tests are in §5.
+- **Formulas never run code:** no formula is written.
+- **No look in a component, no user-facing literal:** the existing switch row; the label is pack data.
+- **Manual overrides win:** `attacked.mode` is an ordinary derived number.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05, after the last rebase (on `5688a0b`):** `pnpm lint` 1004 files, no fixes; `pnpm typecheck` clean; `pnpm test` 248 files, 2986 passed, 0 failed, 55.4 s (plus 2 passed in the second suite); `pnpm e2e` 162 passed, 0 failed, 1.9 min. The checkout is a detached HEAD naming no development branch, so the push goes to `main` only.
+
+**New tests:** 13 in `engine-cont-146.test.ts` (6 for each rulebook and 1 for 2024 Unconscious), 1 in `mechanics.test.ts`, 2 in `character.test.ts` (the two version 17 steps), 3 in `prone-switch.test.tsx`, 1 e2e. Mutation, caught: an effect that ignores `unless` (6 fail).
+
+**Published schema:** `pack.schema.json` regenerated, 119,698 bytes, under the 150,000 limit.
+
+**Existing tests edited:** `engine-cont-112.test.ts`: Prone's `attacked.mode` is -1 (it was 0 when Prone gave nothing against the creature), and 2024 Unconscious is 0 by default, because it also makes the creature Prone and the far attacker's disadvantage cancels its advantage (1 with the switch on, tested in `engine-cont-146.test.ts`). `sheet-conditions.test.ts` lists the new `toggles` field. The fixtures' version number went 17 to 18 and the "newer than current" cases to 19. No golden expected value changed.
+
+**Differences from the row:** the row said "show a condition's switch where the person sets it"; it is on the Conditions card, under the chips, the Features tab's switch moved into `ToggleSwitch.tsx` so both use one. A condition another entry gives (2024 Unconscious gives Prone) shows its switch too.
+
+**Found, not fixed:** the BACKLOG table row of CONT-145 still shows 🔲 though its ticket is archived with a closed gate. `allSwitched` in `defenses.ts` (§9).
+
+**Changelog:** one line.
+

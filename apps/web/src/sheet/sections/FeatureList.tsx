@@ -4,12 +4,7 @@
 // uses, with the label of what comes back and when, and its switches. A use is one change with its
 // Undo toast; so is a switch. The groups are the module's (`system.features`); what a pack no
 // longer has is not gathered, so it is not here (SPEC §8.2).
-import {
-  recoveryOf,
-  resourceUses,
-  setToggle,
-  useResource as spendResource,
-} from '@grimoire/engine';
+import { recoveryOf, resourceUses, useResource as spendResource } from '@grimoire/engine';
 import { Pencil, X } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,7 +16,7 @@ import { nameIn } from '../names';
 import { EditCustomPanel } from '../panels/EditCustomPanel';
 import { useSheet } from '../SheetContext';
 import { SheetNumber } from '../SheetNumber';
-import { SwitchRow } from '../SwitchRow';
+import { ToggleSwitch as Switch } from '../ToggleSwitch';
 import { wordsOf } from './AboutList';
 
 /** More uses than this are shown as the number alone. */
@@ -239,15 +234,6 @@ function Uses({ resource, name }: { resource: string; name?: string }) {
       <Convert resource={resource} />
     </div>
   );
-}
-
-function Switch({ part, label, on }: { part: string; label: string; on: boolean }) {
-  const { character, computed } = useSheet();
-  const flip = (next: boolean) =>
-    perform(character, (stamp) => setToggle(character, computed, { part, on: next }, stamp)).catch(
-      (error: unknown) => console.error(error),
-    );
-  return <SwitchRow label={label} on={on} onChange={flip} />;
 }
 
 /** The entity `id` the character has: a pack's, or its own (a character's own entries are not in the packs). */

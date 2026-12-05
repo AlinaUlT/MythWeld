@@ -470,7 +470,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-143 | The Prefer 2014 e2e test waits for the saved setting before it checks the library list | XS | ✅ 2026-12-05 |
 | CONT-144 | The roll dialog shows a situational bonus and adds it when the person switches it on (Stonecunning, Artificer's Lore, Dueling) | S | ✅ 2026-12-04 |
 | CONT-145 | The sheet shows what a condition does to attacks against the character, and a save or check that fails on its own | S | ✅ 2026-12-05 |
-| CONT-146 | Prone's attack rule has a switch for the attacker's distance | S | 🔲 |
+| CONT-146 | Prone's attack rule has a switch for the attacker's distance | S | ✅ 2026-12-05 |
 | CONT-148 | The Rest panel asks for the Song of Rest roll and shows it | S | ✅ 2026-12-05 |
 | CONT-149 | A short rest takes the Song of Rest roll of a friendly Bard who is not on the sheet | S | 🔲 |
 | CONT-150 | A feature rerolls low damage dice and spends a reaction to cut a hit (SRD 5.1's Great Weapon Fighting and Protection) | M | 🔲 |
@@ -484,7 +484,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   1 to 6 charges. ENG-51's pick of the casting stat is already there (`abilityFrom`).
 - **CONT-142** — found by CONT-38: Shillelagh (both rulebooks) lets a club or quarterstaff attack with the casting stat instead of Strength and makes its damage die a d8 (2024: d10, d12 and 2d6 at levels 5, 11 and 17). The engine fixes a weapon's stat by its kind (`statOf`, `attacks.ts`) and takes the die from the item, and `attack.weapon.melee.bonus` would reach every melee weapon, so no effect says it. The row adds the targets for a stat swap and a die for named weapons, then writes the two Shillelagh files. Stays an ADR 021 spell: its switch is its cast.
 - **CONT-149** — found by CONT-79: Song of Rest helps every friendly creature that hears the Bard, but the extra roll is offered only to a character whose own sheet holds the feature. A character with no Bard of their own gets `noBonusDie`. The row decides how a sheet records the party Bard's die (a per-rest field, or a feature on the sheet) and lets the rest take it. How the table link carries it is for the owner to say if it needs one.
-- **CONT-146** — found by CONT-112: Prone's words ("advantage if the attacker is within 5 feet, otherwise disadvantage") have no path. `attacked.mode` holds one sign for every attacker, and a condition's effect has no switch on the sheet. The row shows a condition's switch where the person sets it and writes Prone's two effects behind it. `attacked.crit` needs no switch: its meaning is already "a hit from within 5 feet".
 - **CONT-131** — found by CONT-120: the Boots of Striding and Springing also let the wearer jump three times as far (2014) or 30 feet for 10 feet of movement (2024), and their speed is not reduced by an encumbered load. No path computes a jump, and the app counts no carried weight against a speed. The row adds the paths the Boots, the Jump spell and Longstrider-like rules can write to.
 - **CONT-121** — found by CONT-39: the Weapon +N, Armor +N, Flame Tongue, Frost Brand and Vorpal
   Sword say "any sword" or "any armor", and SRD 5.2.1's Elven Chain, Dwarven Plate, Oathbow and

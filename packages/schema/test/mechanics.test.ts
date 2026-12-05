@@ -248,6 +248,19 @@ describe('ENG-04 effects, grants, prerequisites', () => {
     }
   });
 
+  it("CONT-146 an effect follows another effect's switch inverted, or has its own, not both", () => {
+    const base = { ...anEffect, op: 'disadvantage', value: true };
+    expect(issuePaths(effectSchema, { ...base, unless: 'near' })).toEqual([]);
+    expect(issuePaths(effectSchema, { ...base, unless: 'Near' })[0]).toMatch(/^unless/);
+    expect(
+      issuePaths(effectSchema, {
+        ...base,
+        unless: 'near',
+        toggle: { label: { en: 'On' }, default: false },
+      }),
+    ).toEqual(['unless']);
+  });
+
   it('takes exactly the nine ops of SPEC §5.4', () => {
     expect(effectOpSchema.options).toEqual([
       'add',

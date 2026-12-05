@@ -84,7 +84,12 @@ describe.each(RULESETS)('CONT-112 SRD %s', (ruleset) => {
   });
 
   it.each(Object.entries(rows))('%s gives its numbers', (condition, expected) => {
-    expect(read(having(ruleset, condition))).toEqual(expected);
+    // CONT-146: SRD 5.2.1 Unconscious also makes the creature Prone, whose disadvantage from an
+    // attacker farther than 5 feet cancels Unconscious's advantage (the switch is off by default).
+    const cancelled = ruleset === '2024' && condition === 'unconscious';
+    expect(read(having(ruleset, condition))).toEqual(
+      cancelled ? { ...expected, mode: 0 } : expected,
+    );
   });
 
   it('leaves the other saves and Prone alone', () => {
@@ -92,7 +97,8 @@ describe.each(RULESETS)('CONT-112 SRD %s', (ruleset) => {
     for (const stat of ['con', 'int', 'wis', 'cha']) {
       expect(paralyzed.values[`autoFail.throw.${stat}`]).toBe(0);
     }
-    expect(read(having(ruleset, 'prone'))).toEqual(NONE);
+    // CONT-146: Prone gives disadvantage against the creature while the attacker is not within 5 feet.
+    expect(read(having(ruleset, 'prone'))).toEqual({ ...NONE, mode: -1 });
   });
 
   it('names the condition as the source of the advantage against the character', () => {

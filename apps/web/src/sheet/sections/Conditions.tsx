@@ -5,6 +5,8 @@
 // CONT-145: under the chips, what the conditions do to attacks made against the character (the
 // advantage or disadvantage they give and the critical hit within 5 feet), one tappable line each
 // with its breakdown, and nothing while no condition does either.
+// CONT-146: a condition's own switch (Prone's "the attacker is within 5 feet") sits under the chips,
+// where the person sets it, with the condition's name above it.
 // Exhaustion at its highest level is death in both editions and gives no number: the chip says so.
 import { finderOf } from '@grimoire/engine';
 import { useState } from 'react';
@@ -14,6 +16,7 @@ import { nameIn } from '../names';
 import { AddConditionPanel, ConditionPanel } from '../panels/ConditionPanels';
 import { useSheet } from '../SheetContext';
 import { numberAt } from '../SheetNumber';
+import { ToggleSwitch } from '../ToggleSwitch';
 
 export function Conditions() {
   const { t } = useTranslation('conditions');
@@ -39,6 +42,15 @@ export function Conditions() {
               ]),
           ...(crit > 0 ? [{ path: against.crit, text: t('againstCrit') }] : []),
         ];
+  const switches = had.flatMap((one) =>
+    one.toggles.map((toggle) => ({
+      ...toggle,
+      condition: one.id,
+      on:
+        Object.entries(character.state.toggles).find(([part]) => part === toggle.part)?.[1] ??
+        toggle.default,
+    })),
+  );
   const chip = 'flex min-h-control items-center px-3 text-14 font-semibold';
   return (
     <Part
@@ -97,6 +109,15 @@ export function Conditions() {
               >
                 {t('missing', { id })}
               </Part>
+            </li>
+          ))}
+        </ul>
+      )}
+      {switches.length > 0 && (
+        <ul className="flex flex-col" data-testid="condition-switches">
+          {switches.map((each) => (
+            <li key={each.part} data-condition={each.condition}>
+              <ToggleSwitch part={each.part} label={nameIn(each.label)} on={each.on} />
             </li>
           ))}
         </ul>

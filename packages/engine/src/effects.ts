@@ -85,6 +85,17 @@ export function phaseOf(effect: Effect): EffectPhase {
   return effect.phase ?? (statTargetOf(effect.target) === undefined ? 'derived' : 'base');
 }
 
+/** Whether the switch of the toggled effect `id` of `entity` is on: stored, else its default (CONT-146). */
+function switchedOn(
+  entity: GatherableEntity,
+  id: string,
+  toggles: Readonly<Partial<Record<string, boolean>>>,
+): boolean {
+  const lead = entity.effects?.find((each) => each.id === id);
+  if (lead?.toggle === undefined) return false;
+  return toggles[`${entity.id}#${lead.id}`] ?? lead.toggle.default;
+}
+
 /**
  * Every effect of the entities a character has that is switched on, in the entities' order. A
  * dormant entity's effect applies only when it has a `when` of its own (ENG-44); a suppressed one
@@ -102,6 +113,7 @@ export function activeEffects<E extends GatherableEntity>(
       if (dormant === true && effect.when === undefined) continue;
       if (suppressed?.includes(effect.id) === true) continue;
       if (effect.toggle !== undefined && !(toggles[part] ?? effect.toggle.default)) continue;
+      if (effect.unless !== undefined && switchedOn(entity, effect.unless, toggles)) continue;
       const label = effect.label ?? entity.name;
       active.push({ effect, part, source: entity.id, label, ...(paths && { paths }) });
     }

@@ -97,6 +97,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 16 → 17 (CONT-116): a monster may say `gear` and an ability `spellcasting`; both are optional, so
   // a version 16 file is kept as it is.
   (file) => ({ ...file }),
+  // 17 → 18 (CONT-146): an effect may say `unless`; it is optional, so a version 17 file is kept as
+  // it is.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */

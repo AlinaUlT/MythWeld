@@ -9,6 +9,7 @@ import type { EntityId } from '@grimoire/schema';
 import type { FifthEditionCharacter } from './character';
 import type { FifthEditionEntity } from './entity-types';
 import { EXHAUSTION_CONDITION } from './exhaustion';
+import type { FeatureToggle } from './sheet-features';
 
 // SHEET-42: what the sheet names of a fifth-edition character's conditions (SPEC §7.2): the ones it
 // stores (the person sets or ends them) and the ones it has without storing them (a rule or another
@@ -32,6 +33,8 @@ export interface ConditionShown {
   withheld: boolean;
   /** The level it has is death (ENG-67). */
   fatal: boolean;
+  /** Its switches (CONT-146: Prone's "the attacker is within 5 feet"); none while it has no effect. */
+  toggles: readonly FeatureToggle[];
 }
 
 export interface ConditionsShown {
@@ -82,6 +85,19 @@ export function fifthEditionConditions(
       givenBy,
       withheld: out,
       fatal: !out && fatalLevelOf(entity) === at,
+      toggles: out
+        ? []
+        : (entity.effects ?? []).flatMap((effect) =>
+            effect.toggle === undefined
+              ? []
+              : [
+                  {
+                    part: `${entity.id}#${effect.id}`,
+                    label: effect.toggle.label,
+                    default: effect.toggle.default,
+                  },
+                ],
+          ),
     };
   };
   for (const { id, level } of stored) {

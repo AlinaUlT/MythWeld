@@ -5,6 +5,25 @@
       "target": "roll.attack.all",
       "op": "disadvantage",
       "value": true
+    },
+    {
+      "id": "attacker-near",
+      "target": "roll.attacked",
+      "op": "advantage",
+      "value": true,
+      "toggle": {
+        "label": {
+          "en": "The attacker is within 5 feet"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "attacker-far",
+      "target": "roll.attacked",
+      "op": "disadvantage",
+      "value": true,
+      "unless": "attacker-near"
     }
   ]
 }

@@ -91,7 +91,16 @@ describe('SHEET-42 the conditions the sheet shows', () => {
 
   it('shows a stored condition with no levels at level 1, stored', () => {
     expect(shownOf(withOwn(goldenC2014, [dazed], [{ id: DAZED }])).had).toEqual([
-      { id: DAZED, level: 1, max: 1, stored: true, givenBy: [], withheld: false, fatal: false },
+      {
+        id: DAZED,
+        level: 1,
+        max: 1,
+        stored: true,
+        givenBy: [],
+        withheld: false,
+        fatal: false,
+        toggles: [],
+      },
     ]);
   });
 
@@ -106,10 +115,11 @@ describe('SHEET-42 the conditions the sheet shows', () => {
         givenBy: [],
         withheld: false,
         fatal: false,
+        toggles: [],
       },
     ]);
     expect(at(5).had[0]?.fatal).toBe(false);
-    expect(at(6).had[0]).toMatchObject({ level: 6, fatal: true });
+    expect(at(6).had[0]).toMatchObject({ level: 6, fatal: true, toggles: [] });
   });
 
   it('knows exhaustion is the condition whose highest level is death', () => {
@@ -136,7 +146,16 @@ describe('SHEET-42 the conditions the sheet shows', () => {
   it('marks a condition the character is immune to as without effect, still stored', () => {
     const shown = shownOf(withOwn(goldenC2014, [calm, dazed], [{ id: DAZED }]));
     expect(shown.had).toEqual([
-      { id: DAZED, level: 1, max: 1, stored: true, givenBy: [], withheld: true, fatal: false },
+      {
+        id: DAZED,
+        level: 1,
+        max: 1,
+        stored: true,
+        givenBy: [],
+        withheld: true,
+        fatal: false,
+        toggles: [],
+      },
     ]);
   });
 

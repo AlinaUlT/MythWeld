@@ -55,6 +55,8 @@ export const FIFTH_EDITION_PACK_MIGRATIONS: readonly Migration[] = [
   // 16 → 17: CONT-116: a monster's `gear` and an ability's `spellcasting` are optional, so each
   // entity is kept as it is.
   (file) => ({ ...file }),
+  // 17 → 18: CONT-146: an effect's `unless` is optional, so each entity is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** A fifth-edition content pack: its entities are fifth edition's union (ENG-32). */
