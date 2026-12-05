@@ -11,6 +11,7 @@ import {
   type AbilityBonusShown,
   type AboutListName,
   type AboutShown,
+  type Against,
   type AttackShown,
   activeSpells,
   addCustomFeature,
@@ -49,6 +50,7 @@ import {
   type FifthEditionPack,
   fatalLevelOf,
   fifthEditionAbout,
+  fifthEditionAgainst,
   fifthEditionAttacks,
   fifthEditionCasting,
   fifthEditionChecks,
@@ -221,6 +223,7 @@ export const MANUAL_FORM_SYSTEMS: readonly ManualFormSystem[] = [
 export type {
   AbilityBonusShown,
   AboutListName,
+  Against,
   AttackShown,
   BonusGiverShown,
   CastWarning,
@@ -255,6 +258,8 @@ export interface SheetSystem {
   /** Each casting class's ability, spell save DC and spell attack (ADR 009 item 4). */
   casting(character: AppCharacter, computed: AppComputed): readonly HeaderCasting[];
   hitPoints(character: AppCharacter): HeaderHitPoints;
+  /** CONT-145: the paths of the attacks made against the character, none without them. */
+  against(computed: AppComputed): Against | undefined;
   /** The d20 test the number at `path` is, or none when it does not roll (SHEET-39). */
   rollTest(computed: AppComputed, path: string): RollTest | undefined;
   /**
@@ -473,6 +478,7 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     pathParts: fifthEditionPathParts,
     pendingKey: fifthEditionPendingKey,
     followMaximum,
+    against: fifthEditionAgainst,
     rollTest: fifthEditionRollTest,
     situational: fifthEditionSituational,
     rollMode: rollModeOf,

@@ -41,7 +41,11 @@ describe('SHEET-32 the Main tab names', () => {
       abbr: { en: 'STR' },
       check: 'checks.str.total',
       score: 'abilities.str.score',
-      save: { total: 'abilities.str.save', prof: 'abilities.str.saveProf' },
+      save: {
+        total: 'abilities.str.save',
+        prof: 'abilities.str.saveProf',
+        fail: 'autoFail.throw.str',
+      },
     });
     // Golden B: the saves are Strength +5 and Constitution +4 (SPEC §6.7).
     expect(computed.values['abilities.str.save']).toBe(5);
@@ -86,7 +90,7 @@ describe('SHEET-32 the Main tab names', () => {
 
   it('names no stat or skill when the packs hold none', () => {
     const empty = fifthEditionChecks({ ...computed, byKey: {}, values: {}, keys: {} });
-    expect(empty).toEqual({ stats: [], groups: [], passives: [] });
+    expect(empty).toEqual({ stats: [], senseFails: [], groups: [], passives: [] });
   });
 });
 

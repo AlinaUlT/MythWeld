@@ -18,5 +18,8 @@
   "givenByRule": "Given by a rule of the game. It ends when its cause does.",
   "and": " and ",
   "otherRuleset": "From the {{ruleset}} rules, not this character's rules base. It may not fit.",
-  "otherRulesetNotMixing": "From the {{ruleset}} rules, and mixing editions is off. It may not fit."
+  "otherRulesetNotMixing": "From the {{ruleset}} rules, and mixing editions is off. It may not fit.",
+  "againstAdvantage": "Attacks against you have advantage",
+  "againstDisadvantage": "Attacks against you have disadvantage",
+  "againstCrit": "A hit from within 5 feet is a critical hit"
 }

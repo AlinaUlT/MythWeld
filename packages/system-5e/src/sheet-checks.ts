@@ -1,6 +1,7 @@
 import type { Computed } from '@grimoire/engine';
 import type { L10n } from '@grimoire/schema';
 import type { FifthEditionEntity } from './entity-types';
+import { AUTO_FAIL, AUTO_FAIL_SENSES } from './rolls';
 
 // SHEET-32: what the Main tab names for a fifth-edition character (board `V3-Sheet`): each stat
 // with its check bonus, score and save, and each skill under the stat it is rolled with, with its
@@ -17,8 +18,11 @@ export interface CheckStat {
   /** The plain check's bonus (ENG-13), which adds the stat's modifier and every d20 bonus. */
   check: string;
   score: string;
-  /** The save's total and its proficiency level; none for a stat with no save. */
-  save?: { total: string; prof: string };
+  /**
+   * The save's total and its proficiency level; none for a stat with no save. `fail` is the path
+   * of the 0-or-1 number that is 1 while the save fails on its own (CONT-112, CONT-145).
+   */
+  save?: { total: string; prof: string; fail?: string };
 }
 
 /** A skill of the Main tab. */
@@ -40,8 +44,16 @@ export interface CheckSkillGroup {
   skills: CheckSkill[];
 }
 
+/** CONT-145: a sense an ability check can need, and the path that is 1 while such a check fails. */
+export interface SenseFail {
+  sense: string;
+  path: string;
+}
+
 export interface ChecksShown {
   stats: CheckStat[];
+  /** The checks that fail on their own for want of a sense, for each sense the sheet knows. */
+  senseFails: SenseFail[];
   groups: CheckSkillGroup[];
   /** Every skill with a passive value, in the groups' order. */
   passives: CheckSkill[];
@@ -63,7 +75,13 @@ export function fifthEditionChecks(computed: Computed<FifthEditionEntity>): Chec
       abbr: entity.abbr,
       check: `checks.${key}.total`,
       score: `abilities.${key}.score`,
-      ...(has(computed, save) && { save: { total: save, prof: `${save}Prof` } }),
+      ...(has(computed, save) && {
+        save: {
+          total: save,
+          prof: `${save}Prof`,
+          ...(has(computed, AUTO_FAIL.save(key)) && { fail: AUTO_FAIL.save(key) }),
+        },
+      }),
     });
   }
   const order = (key: string) => {
@@ -102,6 +120,9 @@ export function fifthEditionChecks(computed: Computed<FifthEditionEntity>): Chec
   }
   return {
     stats,
+    senseFails: AUTO_FAIL_SENSES.flatMap((sense) =>
+      has(computed, AUTO_FAIL.check(sense)) ? [{ sense, path: AUTO_FAIL.check(sense) }] : [],
+    ),
     groups: sorted,
     passives: sorted.flatMap(({ skills }) => skills.filter(({ passive }) => passive !== undefined)),
   };

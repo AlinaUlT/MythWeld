@@ -17,5 +17,11 @@
     "half": "Half proficiency",
     "proficient": "Proficient",
     "expertise": "Expertise"
-  }
+  },
+  "saveFails": "Fails",
+  "senseFails": {
+    "sight": "Checks that need sight fail on their own",
+    "hearing": "Checks that need hearing fail on their own"
+  },
+  "senseFailsOther": "Checks that need {{sense}} fail on their own"
 }

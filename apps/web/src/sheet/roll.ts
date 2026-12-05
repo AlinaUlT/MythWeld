@@ -18,6 +18,8 @@ export interface RollSwitches {
   inspiration: boolean;
   /** The part ids of the situational effects switched on. */
   situational: readonly string[];
+  /** CONT-145: the senses the person says this check needs (a check fails without one). */
+  needs: readonly string[];
 }
 
 /** No switch on. */
@@ -26,6 +28,7 @@ export const NO_SWITCHES: RollSwitches = {
   disadvantage: false,
   inspiration: false,
   situational: [],
+  needs: [],
 };
 
 /** The sign each step of a test's mode gives: its source's, never its change. */
@@ -60,6 +63,21 @@ export function situationalBonus(
   return offered
     .filter((each) => on.situational.includes(each.part) && 'amount' in each && each.to === to)
     .reduce((sum, each) => sum + ('amount' in each ? each.amount : 0), 0);
+}
+
+/**
+ * CONT-145: the path of the number that makes this test fail on its own, or `undefined` when it is
+ * rolled: a save whose `autoFail` is 1, a check whose switched-on sense has its path at 1.
+ */
+export function failsOf(
+  computed: AppComputed,
+  test: RollTest,
+  on: Pick<RollSwitches, 'needs'>,
+): string | undefined {
+  const failing = (path: string) => (numberAt(computed, path) ?? 0) > 0;
+  if (test.autoFail !== undefined && failing(test.autoFail)) return test.autoFail;
+  return test.senseChecks?.find(({ sense, path }) => on.needs.includes(sense) && failing(path))
+    ?.path;
 }
 
 /** The text of a roll: the d20 of its mode and the number added, `2d20kh1 + 5`, `1d20 - 1`. */

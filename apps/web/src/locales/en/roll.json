@@ -47,5 +47,14 @@
     "dead": "The character is dead.",
     "notDying": "The character has hit points: it makes no death saves.",
     "stable": "The character is stable: it makes no death saves."
-  }
+  },
+  "needs": "This check needs",
+  "needsSense": {
+    "sight": "Sight",
+    "hearing": "Hearing"
+  },
+  "needsSenseOther": "{{sense}}",
+  "needsHint": "Fails on its own while the character cannot",
+  "autoFail": "Fails on its own",
+  "autoFailBecause": "{{label}}"
 }

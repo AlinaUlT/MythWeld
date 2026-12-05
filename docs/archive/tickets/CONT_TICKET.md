@@ -7799,6 +7799,15 @@ SRD 5.1 Stonecunning and Artificer's Lore, as CONT-109 §8. `[ПРОВЕРИТЬ
 **Screen:** Yes, a small part of the Features tab (board V3-Features, `docs/design/BRIEF.md` Part 5, row P4); no board draws it
 **SPEC:** §5.5 (grants), §5.8 (migrations), §6.4 (slots); ADR 004, ADR 014 item 10
 
+
+### CONT-145 The sheet shows what a condition does to attacks against the character, and a save or a check that fails on its own
+
+**Hat:** Show the conditions' attack and automatic-failure numbers on the sheet
+**Depends on:** CONT-112 (found it), SHEET-39 (the dialog), SHEET-42 (the Conditions card)
+**Size:** S
+**Screen:** Yes — no board existed for it; BRIEF Part 5 has a row (see §6)
+**SPEC:** §6.2, §7.2, §9
+
 ---
 
 #### 1. Where the code lives
@@ -7915,3 +7924,60 @@ The Features tab at 360×800, under the circles of a resource that has such a gr
 **Found, not fixed:** the `library.spec.ts` flake above (CONT-140 owns it).
 
 **Changelog:** none; a person sees no change.
+
+**Main files:** `packages/system-5e/src/sheet-roll.ts` (`Against`, `fifthEditionAgainst`; `RollTest` gains `autoFail` and `senseChecks`), `sheet-checks.ts` (a save's `fail` path, `senseFails`), `apps/web/src/systems.ts` (`against`), `apps/web/src/sheet/roll.ts` (`failsOf`, `RollSwitches.needs`), `apps/web/src/shared/RollDialog.tsx`, `apps/web/src/sheet/sections/Conditions.tsx`, `SavingThrows.tsx`, `Skills.tsx`, locales `conditions`, `checks`, `roll`. Tests: `apps/web/test/against-and-autofail.test.tsx`, `apps/web/e2e/against-autofail.spec.ts`.
+
+#### 2. What is missing now
+
+`attacked.mode`, `attacked.crit`, `autoFail.throw.<stat>` and `autoFail.check.<sense>` hold numbers (CONT-112) and no screen reads them.
+
+#### 3. What it should look like when done
+
+1. The Conditions card, under the chips, has a tappable line for `attacked.mode` (advantage or disadvantage, nothing when 0) and one for `attacked.crit` (when 1). A tap opens the breakdown, which names the condition.
+2. A save whose `autoFail.throw.<stat>` is 1 says "Fails" under its number; a tap opens why.
+3. The Skills section says "Checks that need sight fail on their own" (or hearing) while that path is 1.
+4. The Roll dialog for such a save shows "Fails on its own" with the condition as a chip, and no Roll button, no Advantage or Disadvantage switches.
+5. For a check or skill, while a sense path is 1 the dialog offers a switch for that sense ("Sight"); on, it fails like the save. Off, it rolls as before.
+6. Death saves, initiative and attacks never fail on their own.
+
+#### 4. How to do it
+
+The module names the paths (`against`, a save's `fail`, `senseFails`, `RollTest.autoFail`, `RollTest.senseChecks`); the screens read `computed` at them and open the ordinary breakdown. Whether a check needs a sense depends on the situation, so the person says so with a switch, as with a situational effect. No schema change, no stored change.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Screenshots at 360×800 are in the chat. No board existed; BRIEF Part 5 has a new row describing what was reused (chips, tappable lines, the situational switches, the result card). New keys: `conditions` (`againstAdvantage`, `againstDisadvantage`, `againstCrit`), `checks` (`saveFails`, `senseFails.*`), `roll` (`needs`, `needsSense.*`, `needsHint`, `autoFail`, `autoFailBecause`).
+
+#### 7. Tests
+
+- `against-and-autofail.test.tsx` — 12: the card says nothing with no condition, advantage plus crit for Paralyzed, disadvantage for Invisible, nothing when Blinded and Invisible cancel; the two saves marked and no other; the sight and hearing lines; the dialog's failed save without a Roll button, a Constitution save that rolls, the Sight switch, `failsOf` by switch, and no failure for death save, initiative, attack.
+- `against-autofail.spec.ts` — 3 e2e at 360×800: the Main tab, a failed save in the dialog, a check with Sight on and off.
+- Updated: `sheet-roll.test.ts` and `sheet-checks.test.ts` list the new fields; no expected number changed.
+
+#### 8. Checked against the source
+
+SRD 2024 conditions as CONT-112 §8: Paralyzed (advantage against, a hit within 5 feet is a critical hit, Strength and Dexterity saves fail), Blinded (checks that need sight fail), Deafened (hearing). `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+Prone's distance switch (CONT-146). A skill is not tied to a sense by the module: the person switches it.
+
+#### 10. Rake check
+
+- **Everything is data:** senses and stats come from the paths the module builds from the packs.
+- **Missing is not broken:** a pack with no such paths shows nothing.
+- **No user-facing literal in a component, no look in a component:** every string is a key; chips and cards use the existing parts.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` 977 files, no fixes; `pnpm typecheck` clean; `pnpm test` 240 files, 2882 passed, 0 failed, 44.8 s; `pnpm e2e` 160 passed, 0 failed, 1.7 min (the run before it: 159 passed, 1 failed, `library.spec.ts` "CONT-115 a book switched off…"; that test alone, 3 runs: 2 passed, 1 failed; with the changes stashed, 1 run passed).
+
+**Differences from the row:** the built-in packs hold only Exhaustion as a condition, so the tests use the character's own conditions with the effects of the 2024 SRD files. No board existed; the row reuses the sheet's parts (BRIEF Part 5).
+
+**Found, not fixed:** CONT-147 (the e2e race above).
+
+**Changelog:** one line.

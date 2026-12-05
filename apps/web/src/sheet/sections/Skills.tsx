@@ -11,13 +11,25 @@ import { numberAt, SheetNumber } from '../SheetNumber';
 
 export function Skills() {
   const { t } = useTranslation('checks');
-  const { computed, system } = useSheet();
-  const { groups, passives } = system.checks(computed);
+  const { computed, system, breakdown } = useSheet();
+  const { groups, passives, senseFails } = system.checks(computed);
+  const failing = senseFails.filter(({ path }) => (numberAt(computed, path) ?? 0) > 0);
   if (groups.length === 0) return null;
   return (
     <>
       <section aria-label={t('skills')} className="flex flex-col gap-3">
         <h2 className="font-heading text-18 font-bold">{t('skills')}</h2>
+        {failing.map(({ sense, path }) => (
+          <button
+            key={sense}
+            type="button"
+            data-path={path}
+            onClick={() => breakdown(path, 'plain')}
+            className="flex min-h-control items-center text-left text-14 font-semibold text-warn-text"
+          >
+            {t(`senseFails.${sense}`, { defaultValue: t('senseFailsOther', { sense }) })}
+          </button>
+        ))}
         {groups.map((group) => (
           <div key={group.stat} className="flex flex-col gap-1">
             <h3 className="text-13 font-bold tracking-wide text-muted uppercase">

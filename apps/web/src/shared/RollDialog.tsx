@@ -11,13 +11,14 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { logRoll } from '../db/rollLog';
 import { useSettings } from '../settings/useSettings';
-import { breakdownOf, stepLabel } from '../sheet/breakdown';
+import { breakdownOf, stepLabel, stepsAt } from '../sheet/breakdown';
 import { perform } from '../sheet/changes';
 import { nameIn } from '../sheet/names';
 import {
   d20Text,
   damageFormula,
   damageText,
+  failsOf,
   modeSources,
   NO_SWITCHES,
   type RolledTest,
@@ -143,6 +144,12 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
   const { held, rules } = system.inspiration(character);
   const inspirationOffered = rules.use === 'advantage' && (held > 0 || on.inspiration);
   const sources = modeSources(computed, test);
+  // CONT-145: a save or a check that fails on its own is told, not rolled.
+  const failPath = failsOf(computed, test, on);
+  const failSources = failPath === undefined ? [] : stepsAt(computed, failPath);
+  const senses = (test.senseChecks ?? []).filter(
+    ({ sense, path }) => (numberAt(computed, path) ?? 0) > 0 || on.needs.includes(sense),
+  );
   const set = (next: Partial<RollSwitches>) => setOn((now) => ({ ...now, ...next }));
   const roller = { actorId: character.id, name: character.name };
 
@@ -259,29 +266,33 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
           {t('formula', { formula: d20Text(system, mode, bonus), name })}
         </p>
 
-        <div className="flex flex-wrap gap-2">
-          <Switch
-            label={t('advantage')}
-            on={on.advantage}
-            onChange={(advantage) => set({ advantage })}
-          />
-          <Switch
-            label={t('disadvantage')}
-            on={on.disadvantage}
-            onChange={(disadvantage) => set({ disadvantage })}
-          />
-          {inspirationOffered && (
-            <Switch
-              label={t('inspiration')}
-              hint={t('inspirationHint')}
-              on={on.inspiration}
-              onChange={(inspiration) => set({ inspiration })}
-            />
-          )}
-        </div>
-        <p className="text-13 text-muted" data-testid="roll-mode">
-          {t(`mode.${mode === 1 ? 'advantage' : mode === -1 ? 'disadvantage' : 'normal'}`)}
-        </p>
+        {failPath === undefined && (
+          <>
+            <div className="flex flex-wrap gap-2">
+              <Switch
+                label={t('advantage')}
+                on={on.advantage}
+                onChange={(advantage) => set({ advantage })}
+              />
+              <Switch
+                label={t('disadvantage')}
+                on={on.disadvantage}
+                onChange={(disadvantage) => set({ disadvantage })}
+              />
+              {inspirationOffered && (
+                <Switch
+                  label={t('inspiration')}
+                  hint={t('inspirationHint')}
+                  on={on.inspiration}
+                  onChange={(inspiration) => set({ inspiration })}
+                />
+              )}
+            </div>
+            <p className="text-13 text-muted" data-testid="roll-mode">
+              {t(`mode.${mode === 1 ? 'advantage' : mode === -1 ? 'disadvantage' : 'normal'}`)}
+            </p>
+          </>
+        )}
 
         {sources.length > 0 && (
           <section className="flex flex-col gap-1.5" aria-label={t('sources')}>
@@ -334,9 +345,57 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
           </section>
         )}
 
+        {senses.length > 0 && (
+          <section className="flex flex-col gap-1.5" aria-label={t('needs')}>
+            <h3 className="text-12 font-semibold tracking-wide text-muted uppercase">
+              {t('needs')}
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {senses.map(({ sense }) => (
+                <Switch
+                  key={sense}
+                  label={t(`needsSense.${sense}`, {
+                    defaultValue: t('needsSenseOther', { sense }),
+                  })}
+                  hint={t('needsHint')}
+                  on={on.needs.includes(sense)}
+                  onChange={(next) =>
+                    set({
+                      needs: next
+                        ? [...on.needs, sense]
+                        : on.needs.filter((each) => each !== sense),
+                    })
+                  }
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {failPath !== undefined && (
+          <Part
+            name="card"
+            fill="card"
+            className="flex flex-col gap-2 p-4"
+            aria-live="polite"
+            data-testid="roll-autofail"
+          >
+            <span className="text-20 font-bold">{t('autoFail')}</span>
+            <ul className="flex flex-wrap gap-1.5">
+              {failSources.map((step, at) => (
+                // The sources of a number are a fixed list, so a source's place is its key.
+                // biome-ignore lint/suspicious/noArrayIndexKey: the list never changes order.
+                <Part as="li" key={at} name="chip" className="bg-soft px-2.5 py-1 text-12">
+                  {t('autoFailBecause', { label: stepLabel(computed, system, step, tb) })}
+                </Part>
+              ))}
+            </ul>
+          </Part>
+        )}
+
         <TypedFaces fields={d20Fields} typed={d20Typed} onChange={setD20Typed} />
 
-        {rolled !== undefined && (
+        {failPath === undefined && rolled !== undefined && (
           <Part
             name="card"
             fill="card"
@@ -396,17 +455,19 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
         {failed && <p className="text-13 text-warn-text">{t('failed')}</p>}
 
         <div className="flex gap-2">
-          <Part
-            as="button"
-            type="button"
-            name="button"
-            fill="button"
-            disabled={!d20Ready}
-            onClick={roll}
-            className="flex h-control grow items-center justify-center text-16 font-semibold text-on-strong"
-          >
-            {t(rolled === undefined ? 'roll' : 'again')}
-          </Part>
+          {failPath === undefined && (
+            <Part
+              as="button"
+              type="button"
+              name="button"
+              fill="button"
+              disabled={!d20Ready}
+              onClick={roll}
+              className="flex h-control grow items-center justify-center text-16 font-semibold text-on-strong"
+            >
+              {t(rolled === undefined ? 'roll' : 'again')}
+            </Part>
+          )}
           <Part
             as="button"
             type="button"

@@ -11,7 +11,14 @@ import {
 import { D20_BONUS_PATH } from './checks';
 import { RULE_STATS } from './combat';
 import type { FifthEditionEntity } from './entity-types';
-import { ROLL_MODE_PATHS, ROLL_MODE_SIGNS, ROLL_TARGETS } from './rolls';
+import {
+  ATTACKED_CRIT,
+  AUTO_FAIL,
+  AUTO_FAIL_SENSES,
+  ROLL_MODE_PATHS,
+  ROLL_MODE_SIGNS,
+  ROLL_TARGETS,
+} from './rolls';
 import { ATTACK_SPELL_BONUS_PATH, SPELL_ATTACK_BONUS_PATH } from './spellcasting';
 
 // SHEET-39: what the roll dialog asks of the module for a number that rolls (BRIEF P5 sheet 1): the
@@ -40,6 +47,12 @@ export interface RollDamage {
   bonusTargets: readonly string[];
 }
 
+/** CONT-145: a sense an ability check can need, with the path that is 1 while it fails without it. */
+export interface SenseCheck {
+  sense: string;
+  path: string;
+}
+
 /** A d20 test: the number it adds and how its mode is made. */
 export interface RollTest {
   kind: RollKind;
@@ -54,6 +67,10 @@ export interface RollTest {
   targets: readonly string[];
   /** CONT-144: the bonus paths the test's number adds, where a situational `add` can reach it. */
   bonusTargets: readonly string[];
+  /** CONT-145: a save's path that is 1 while it fails on its own (`autoFail.throw.<stat>`). */
+  autoFail?: string;
+  /** CONT-145: a check's senses; a check that needs one fails while that path is 1. */
+  senseChecks?: readonly SenseCheck[];
   /** A weapon attack's critical range path (`crit.range`). */
   critRange?: string;
   damage?: RollDamage;
@@ -68,6 +85,28 @@ function has(computed: Computed<FifthEditionEntity>, path: string): boolean {
 function numberAt(computed: Computed<FifthEditionEntity>, path: string): number {
   const value = computed.values[path];
   return typeof value === 'number' ? value : 0;
+}
+
+function senseChecksOf(computed: Computed<FifthEditionEntity>): { senseChecks?: SenseCheck[] } {
+  const senseChecks = AUTO_FAIL_SENSES.flatMap((sense) =>
+    has(computed, AUTO_FAIL.check(sense)) ? [{ sense, path: AUTO_FAIL.check(sense) }] : [],
+  );
+  return senseChecks.length === 0 ? {} : { senseChecks };
+}
+
+/** CONT-145: what the conditions do to attacks against the character, as the paths that say it. */
+export interface Against {
+  /** `attacked.mode`: 1 advantage, −1 disadvantage, 0 neither, for every attack against it. */
+  mode: string;
+  /** `attacked.crit`: 1 while a hit from within 5 feet is a critical hit. */
+  crit: string;
+}
+
+/** The two paths of attacks against the character, or `undefined` when the pack gives none. */
+export function fifthEditionAgainst(computed: Computed<FifthEditionEntity>): Against | undefined {
+  return has(computed, ROLL_MODE_PATHS.attacked) && has(computed, ATTACKED_CRIT)
+    ? { mode: ROLL_MODE_PATHS.attacked, crit: ATTACKED_CRIT }
+    : undefined;
 }
 
 /** The test the number at `path` is, or `undefined` when the number is not one that rolls. */
@@ -102,6 +141,7 @@ export function fifthEditionRollTest(
       mode: ROLL_MODE_PATHS.check(key),
       targets: ROLL_TARGETS.check(key),
       bonusTargets: [`checks.${key}.bonus`, D20_BONUS_PATH],
+      ...senseChecksOf(computed),
     };
   }
   if (root === 'abilities' && last === 'save' && extra === undefined) {
@@ -111,6 +151,7 @@ export function fifthEditionRollTest(
       mode: ROLL_MODE_PATHS.save(key),
       targets: ROLL_TARGETS.save(key),
       bonusTargets: [`abilities.${key}.saveBonus`, 'saves.all.bonus', D20_BONUS_PATH],
+      ...(has(computed, AUTO_FAIL.save(key)) && { autoFail: AUTO_FAIL.save(key) }),
     };
   }
   if (root === 'skills' && last === 'total' && extra === undefined) {
@@ -130,6 +171,7 @@ export function fifthEditionRollTest(
         `checks.${stat}.bonus`,
         D20_BONUS_PATH,
       ],
+      ...senseChecksOf(computed),
     };
   }
   if ((root === 'classes' || root === 'abilities') && last === 'spell' && extra === 'attack') {

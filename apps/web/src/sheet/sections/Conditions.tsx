@@ -2,6 +2,9 @@
 // and "Add"): a chip for each condition it has, with its level when it has levels. A chip opens its
 // panel (description, level, "Remove"); "Add" opens the list to add one from. A condition another
 // entry gives has a chip too, and says what gives it; a stored one no pack holds says "Missing".
+// CONT-145: under the chips, what the conditions do to attacks made against the character (the
+// advantage or disadvantage they give and the critical hit within 5 feet), one tappable line each
+// with its breakdown, and nothing while no condition does either.
 // Exhaustion at its highest level is death in both editions and gives no number: the chip says so.
 import { finderOf } from '@grimoire/engine';
 import { useState } from 'react';
@@ -10,14 +13,32 @@ import { Part } from '../../theme/Part';
 import { nameIn } from '../names';
 import { AddConditionPanel, ConditionPanel } from '../panels/ConditionPanels';
 import { useSheet } from '../SheetContext';
+import { numberAt } from '../SheetNumber';
 
 export function Conditions() {
   const { t } = useTranslation('conditions');
-  const { character, content, computed, system } = useSheet();
+  const { character, content, computed, system, breakdown } = useSheet();
   const [open, setOpen] = useState<{ kind: 'add' } | { kind: 'one'; id: string } | undefined>();
   const find = finderOf(character, content.index);
   const { had, missing } = system.conditions(character, computed, find);
   const close = () => setOpen(undefined);
+  const against = system.against(computed);
+  const mode = against === undefined ? 0 : (numberAt(computed, against.mode) ?? 0);
+  const crit = against === undefined ? 0 : (numberAt(computed, against.crit) ?? 0);
+  const lines =
+    against === undefined
+      ? []
+      : [
+          ...(mode === 0
+            ? []
+            : [
+                {
+                  path: against.mode,
+                  text: t(mode > 0 ? 'againstAdvantage' : 'againstDisadvantage'),
+                },
+              ]),
+          ...(crit > 0 ? [{ path: against.crit, text: t('againstCrit') }] : []),
+        ];
   const chip = 'flex min-h-control items-center px-3 text-14 font-semibold';
   return (
     <Part
@@ -76,6 +97,22 @@ export function Conditions() {
               >
                 {t('missing', { id })}
               </Part>
+            </li>
+          ))}
+        </ul>
+      )}
+      {lines.length > 0 && (
+        <ul className="flex flex-col gap-1" data-testid="against">
+          {lines.map((line) => (
+            <li key={line.path}>
+              <button
+                type="button"
+                data-path={line.path}
+                onClick={() => breakdown(line.path, 'plain')}
+                className="flex min-h-control w-full items-center text-left text-14 font-semibold"
+              >
+                {line.text}
+              </button>
             </li>
           ))}
         </ul>

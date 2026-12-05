@@ -46,6 +46,10 @@ describe('SHEET-39 the test a number is', () => {
       mode: 'checks.str.mode',
       targets: ROLL_TARGETS.check('str'),
       bonusTargets: ['checks.str.bonus', 'd20.all.bonus'],
+      senseChecks: [
+        { sense: 'sight', path: 'autoFail.check.sight' },
+        { sense: 'hearing', path: 'autoFail.check.hearing' },
+      ],
     });
     expect(fifthEditionRollTest(b, 'abilities.con.save')).toEqual({
       kind: 'save',
@@ -53,6 +57,7 @@ describe('SHEET-39 the test a number is', () => {
       mode: 'abilities.con.saveMode',
       targets: ROLL_TARGETS.save('con'),
       bonusTargets: ['abilities.con.saveBonus', 'saves.all.bonus', 'd20.all.bonus'],
+      autoFail: 'autoFail.throw.con',
     });
     expect(fifthEditionRollTest(b, 'skills.athletics.total')).toEqual({
       kind: 'skill',
@@ -64,6 +69,10 @@ describe('SHEET-39 the test a number is', () => {
         'skills.all.bonus',
         'checks.str.bonus',
         'd20.all.bonus',
+      ],
+      senseChecks: [
+        { sense: 'sight', path: 'autoFail.check.sight' },
+        { sense: 'hearing', path: 'autoFail.check.hearing' },
       ],
     });
     expect(fifthEditionRollTest(b, 'init.total')).toEqual({
