@@ -476,6 +476,7 @@ opens: P1 to P17 from this brief. Mark which screens belong to the Game master s
 | P8 My packs and the homebrew editor | Not drawn yet; designed with phase 5 | — | — |
 | P9 Dice | Current: the dice page and the half-screen dice panel on the sheet, any count, custom dice. The throw that looks real is designed with the dice phase. ADR 009, ADR 010, ADR 013 | [Design canvas](https://claude.ai/artifact/RatMY6p7o1XaSFsSew2qSg), page "Our design v3", boards "Dice", "SheetDice" | 2026-10-01 |
 | P10 Settings and the theme editor | Not drawn yet | — | — |
+| P10 About screen, Support section | The Support heading always shows. While no support link exists it holds one line, "Coming soon"; the owner has no Patreon yet and will add the links after the app is launched. A link shows once its URL is set (CONT-139, CONT-184) | — | 2026-12-05 |
 | P11 Campaigns and a campaign's page | Current for the DM's side: the DM's home with Approvals and their count, Actors, Campaigns, and every player section; the approvals list; the grouped review with edits before approving; a new actor with a type. The campaign's own page is not drawn yet. ADR 013 | [Design canvas](https://claude.ai/artifact/RatMY6p7o1XaSFsSew2qSg), page "Our design v3", boards "DMHome", "Approvals", "DMReview", "Actor" | 2026-10-01 |
 | P12 Initiative tracker | Not drawn yet | — | — |
 | P13 Bestiary and a monster's card | Not drawn yet | — | — |

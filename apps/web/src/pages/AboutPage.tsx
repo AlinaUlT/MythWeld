@@ -2,7 +2,8 @@
 // CONT-59: the attribution of both SRDs. Each built-in pack carries the statement of its SRD's legal
 // page word for word (SPEC §3.5, SHEET-09), so the page reads it from the pack and never writes it
 // again. CONT-114: the thanks to ITS Theme (ADR 005 item 4) and the support links, which show only
-// once the owner's URL is set (config/support.ts). The only phrase for the edition is "5E compatible"; no other mention of the publisher.
+// once the owner's URL is set (config/support.ts).
+// CONT-139: while no URL is set the Support section says "Coming soon" instead of hiding. The only phrase for the edition is "5E compatible"; no other mention of the publisher.
 import { useTranslation } from 'react-i18next';
 import { SUPPORT_LINK_IDS, SUPPORT_URLS } from '../config/support';
 import { installedPacks } from '../content/packs';
@@ -78,24 +79,27 @@ export function AboutPage() {
             <p className="text-13 text-muted">{t('thanks.itsTheme.note')}</p>
           </Part>
         </section>
-        {support.length > 0 && (
-          <section className="flex flex-col gap-2">
-            <h2 className="px-1 text-13 font-semibold text-muted">{t('support.title')}</h2>
-            <Part name="card" fill="card" className="flex flex-col divide-y divide-line">
-              {support.map(({ id, url }) => (
-                <a
-                  key={id}
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`flex min-h-control items-center px-4 py-2.5 text-15 ${link}`}
-                >
-                  {t(`support.${id}`)}
-                </a>
-              ))}
-            </Part>
-          </section>
-        )}
+        <section className="flex flex-col gap-2">
+          <h2 className="px-1 text-13 font-semibold text-muted">{t('support.title')}</h2>
+          <Part name="card" fill="card" className="flex flex-col divide-y divide-line">
+            {support.length === 0 && (
+              <p className="px-4 py-3 text-14 text-muted" data-support="coming-soon">
+                {t('support.comingSoon')}
+              </p>
+            )}
+            {support.map(({ id, url }) => (
+              <a
+                key={id}
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`flex min-h-control items-center px-4 py-2.5 text-15 ${link}`}
+              >
+                {t(`support.${id}`)}
+              </a>
+            ))}
+          </Part>
+        </section>
       </div>
     </Page>
   );

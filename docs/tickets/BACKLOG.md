@@ -465,7 +465,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-130 | The library names the class a prerequisite's level belongs to | S | ✅ 2026-12-04 |
 | CONT-131 | A speed path holds a jump distance and an encumbered speed (Boots of Striding and Springing) | S | 🔲 |
 | CONT-142 | A weapon attack can use another stat and another damage die (Shillelagh) | M | ✅ 2026-12-05 |
-| CONT-139 | The About screen links to Patreon and one-time tips | XS | 🔲 |
+| CONT-139 | The About screen's Support section says "Coming soon" while no support link is set (the links moved to CONT-184, after launch) | XS | ✅ 2026-12-05 |
 | CONT-140 | The Sources e2e test waits for the switch's saved value before it leaves the page | XS | ✅ 2026-12-04 |
 | CONT-143 | The Prefer 2014 e2e test waits for the saved setting before it checks the library list | XS | ✅ 2026-12-05 |
 | CONT-144 | The roll dialog shows a situational bonus and adds it when the person switches it on (Stonecunning, Artificer's Lore, Dueling) | S | ✅ 2026-12-04 |
@@ -533,7 +533,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-181** — found by CONT-151: a damage roll with added radiant dice is one formula and one total, so the result and the roll log do not say how much of it is radiant. The row decides whether the dice are rolled and listed by type, and edits CONT-151's files.
 - **CONT-183** — found by CONT-88: SRD 5.2.1's Warlock table has the column `eldritchInvocations` (1 at level 1, 3 at level 2, measured), but its import has no invocation entities (the feature is one text, with the list inside). The row writes each invocation as a `feature` with the tag `eldritch-invocation` and gives `srd-2024:feature/warlock-eldritch-invocations` the same choice by that tag and column.
 - **CONT-182** — found by CONT-121: `magic.base` and the row's `base` are built and used by Weapon +N, Armor +N, Flame Tongue, Frost Brand, Vorpal Sword and the 2024 Elven Chain, Dwarven Plate, Oathbow and Hammer of Thunderbolts. The magic items that name a base in the same way stay manual: Dancing Sword, Defender, Dragon Slayer, Giant Slayer, Holy Avenger, Luck Blade, Nine Lives Stealer, the Swords of Life Stealing, Sharpness and Wounding, Berserker Axe, Vicious Weapon, Weapon of Warning, Adamantine and Mithral Armor, Armor of Resistance, Armor of Vulnerability, Demon Armor, Plate Armor of Etherealness, Armor of Invulnerability, the "varies" rows of Weapon and Armor, and Shield +N and Ammunition +N. Each needs a file; no schema change. The rows whose number needs an effect (Holy Avenger, Dragon Slayer) say which part is left.
-- **CONT-139** — found by CONT-114: the About screen's Support section draws a link for each URL in `apps/web/src/config/support.ts` (`patreon`, `tips`), both empty because the owner has no Patreon yet. The row sets the URLs the owner gives (a stop for them) and adds a test that each set URL opens in a new tab. Until then nothing shows.
 - **CONT-128** — found by CONT-115: `main.tsx` calls `syncEntityIndex` with every installed pack, so the `entityIndex` rows of a book switched off on Sources are kept, and a switch changing later does not resync them. Pass the packs in use and resync when a switch changes. Nothing reads the rows yet.
 - **CONT-60** — a check over the build (SPEC §6.8, gate): each feature has effects or `meta.manual:
   true`; each mechanized entity has a unit test.
@@ -618,6 +617,18 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     feat's text from the pack, writes the file and its test.
 
 ---
+## After launch — frozen rows, not cancelled
+
+Rows the owner has frozen until the app is launched. No phase gate waits for them.
+
+| ID | Hat | Size | Status |
+|---|---|---|---|
+| CONT-184 | The About screen's support links are set to the owner's URLs | XS | 🔲 after launch |
+
+- **CONT-184** — split off CONT-139, found by CONT-114: `apps/web/src/config/support.ts` holds `patreon` and `tips`, both unset because the owner has no Patreon yet (her answer, 2026-12-05: the links can be added after launch). The row sets the URLs she gives (a stop for her) and changes nothing else: CONT-139 built the "Coming soon" line and CONT-114 the link, and `cont-139-support-coming-soon.test.tsx` already proves a set URL opens in a new tab.
+
+---
+
 ## Phases 4–7 — cut when the phase before closes
 
 | Phase | SPEC stage | Area | What it delivers |

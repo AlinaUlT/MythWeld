@@ -53,8 +53,10 @@ describe('CONT-59 the About screen', () => {
     expect(html).toContain('>2024<');
   });
 
-  it('thanks ITS Theme and shows no support link while the owner has set no URL', () => {
+  it('thanks ITS Theme, and the Support section says "Coming soon" while no URL is set', () => {
     expect(paragraphs.join(' ')).toContain('by SlRvb.');
+    expect(html).toContain('>Support<');
+    expect(html).toContain('>Coming soon<');
     expect(html).not.toContain('Patreon');
     expect(html).not.toContain('One-time tip');
   });

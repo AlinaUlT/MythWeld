@@ -10489,3 +10489,73 @@ Not a screen. The Languages list of a Druid shows Druidic.
 **Changelog:** one line.
 
 ---
+
+### CONT-139 The About screen's Support section says "Coming soon" while no support link is set
+
+**Hat:** The Support section says "Coming soon" while no URL is set
+**Depends on:** CONT-114
+**Size:** XS
+**Screen:** Yes — one line in an existing section; no board
+**SPEC:** §11; ADR 005 (the Patreon item)
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/pages/AboutPage.tsx`
+- `apps/web/src/locales/en/aboutApp.json` — the key `support.comingSoon`.
+- `apps/web/test/cont-139-support-coming-soon.test.tsx` (new), `apps/web/test/about-app.test.tsx`, `apps/web/e2e/about.spec.ts`.
+
+#### 2. What is missing now
+
+With no support URL set, CONT-114 hides the Support section. The owner wants it shown, frozen, "like coming soon".
+
+#### 3. What it should look like when done
+
+1. The Support heading always shows. With no URL set it holds the line "Coming soon".
+2. A set URL shows as a link that opens in a new tab, as CONT-114 built it; then the line is gone.
+
+#### 4. How to do it
+
+The section is always drawn; the line is drawn when the list of set URLs is empty. Same classes the neighbouring cards use.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Key: `aboutApp.support.comingSoon`. States: no URL set (the line); a URL set (its link).
+
+#### 7. Tests
+
+- `cont-139-support-coming-soon.test.tsx` — 2: the line shows with no URL; with both URLs set (module mocked), each link has `target="_blank"` and `rel="noopener noreferrer"` and the line is gone.
+- `about-app.test.tsx` — the Support heading and the line show, no Patreon text.
+- `about.spec.ts` — the Support heading and the line are visible at 360 px.
+
+#### 8. Checked against the source
+
+Nothing in the SPEC or an SRD is involved.
+
+#### 9. Not in this ticket
+
+- Setting the owner's URLs: CONT-184, after launch.
+
+#### 10. Rake check
+
+- No look in a component, no string literal: key and existing classes.
+- No external request, no invented URL.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` 1146 files, no fixes; `pnpm typecheck` clean; `pnpm test` 280 files, 3246 passed, 0 failed, plus the speed project 2 passed; `pnpm e2e` 165 passed, 0 failed, 2.1 min.
+
+**Replaces a decision of CONT-114:** CONT-114 §3 item 3 said the Support section is not drawn while no URL is set. It is now drawn, with "Coming soon". The owner's answer (2026-12-05): no Patreon yet, links after launch, frozen for now.
+
+**Split:** the row's real work moved to CONT-184 in the new "After launch" section of `BACKLOG.md`, not cancelled.
+
+**Written where it belongs:** `docs/design/BRIEF.md` Part 5 (row "P10 About screen, Support section"), `docs/CHANGELOG.md`.
+
+**Found, not fixed:** nothing.
+
+---

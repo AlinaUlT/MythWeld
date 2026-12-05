@@ -29,7 +29,7 @@ test('CONT-59 About shows both SRDs attribution, with the license link, at 360 p
   await page.screenshot({ path: testInfo.outputPath('about-light.png'), fullPage: true });
 });
 
-test('CONT-114 Settings opens About, with the thanks to ITS Theme and no support link', async ({
+test('CONT-114 Settings opens About, with the thanks to ITS Theme and a Coming soon support line', async ({
   page,
 }, testInfo) => {
   await page.goto('settings');
@@ -44,8 +44,9 @@ test('CONT-114 Settings opens About, with the thanks to ITS Theme and no support
     'href',
     'https://github.com/SlRvb/Obsidian--ITS-Theme',
   );
-  // The owner has set no support URL, so the section is not drawn.
-  await expect(page.getByRole('heading', { name: a.support.title })).toHaveCount(0);
+  // CONT-139: the owner has set no support URL, so the section says "Coming soon".
+  await expect(page.getByRole('heading', { name: a.support.title })).toBeVisible();
+  await expect(page.getByText(a.support.comingSoon)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   await page.screenshot({ path: testInfo.outputPath('about-thanks.png'), fullPage: true });
 });
