@@ -23,7 +23,7 @@ export const FIFTH_EDITION_SYSTEM = '5e';
  * The stored shape of the module's part of a file: a pack's entities, a character's own entities
  * and its `systemData` (ENG-39). A change to it needs a step in each list of migrations.
  */
-export const FIFTH_EDITION_SCHEMA_VERSION = 23;
+export const FIFTH_EDITION_SCHEMA_VERSION = 24;
 
 /** The highest level a class or a character reaches, in both editions. */
 export const MAX_LEVEL = 20;
@@ -98,6 +98,10 @@ export const spellGrantSchema = withFixedOrChoose(
     cast: z.enum(['atWill', 'pactSlot']).optional(),
     // CONT-119: how many of the grant's uses one cast spends (a staff's charges); 1 when left out.
     cost: z.int().positive().optional(),
+    // CONT-104: the pick of `choose` may be replaced after each rest of this kind (SRD 5.2.1's High
+    // Elf: "whenever you finish a Long Rest, you can replace this cantrip"). The rest marks the pick
+    // as swappable (`state.swapReady`); `swapChoice` then reopens the choice.
+    swap: z.enum(['long']).optional(),
   }),
 )
   .refine((grant) => grant.cost === undefined || grant.uses !== undefined, {
@@ -112,6 +116,10 @@ export const spellGrantSchema = withFixedOrChoose(
     message: 'Needs `uses` with `key`.',
     path: ['uses'],
   })
+  .refine((grant) => grant.swap === undefined || grant.choose !== undefined, {
+    message: 'A pick that may be swapped needs `choose`.',
+    path: ['swap'],
+  })
   .refine((grant) => grant.cast !== 'atWill' || grant.uses === undefined, {
     message: 'A spell cast at will has no `uses`.',
     path: ['uses'],
@@ -125,7 +133,7 @@ export const spellGrantSchema = withFixedOrChoose(
     path: ['abilityFrom'],
   })
   .meta({
-    dependentRequired: { uses: ['key'], key: ['uses'], cost: ['uses'] },
+    dependentRequired: { uses: ['key'], key: ['uses'], cost: ['uses'], swap: ['choose'] },
     not: { required: ['ability', 'abilityFrom'] },
     allOf: [
       {

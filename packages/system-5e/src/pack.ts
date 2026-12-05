@@ -69,6 +69,8 @@ export const FIFTH_EDITION_PACK_MIGRATIONS: readonly Migration[] = [
   (file) => ({ ...file }),
   // 22 → 23: CONT-119: a spell grant's `cost` is optional, so each entity is kept as it is.
   (file) => ({ ...file }),
+  // 23 → 24: CONT-104: a spell grant's `swap` is optional, so each entity is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** A fifth-edition content pack: its entities are fifth edition's union (ENG-32). */

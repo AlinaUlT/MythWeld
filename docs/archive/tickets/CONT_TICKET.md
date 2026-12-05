@@ -9747,3 +9747,99 @@ Not a screen. The built packs (CONT-61) carry it.
 **Found, not fixed:** the Druid's Primal Order is the same shape (new row CONT-172). CONT-83 (the four lands) can use the same way: an entity per land.
 
 **Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
+
+---
+
+### CONT-104 A cantrip a trait gives can be replaced after a long rest
+
+**Hat:** A spell grant's pick can be replaced after each long rest
+**Depends on:** CONT-35 (found it), CONT-107 (the schema slot, closed), CONT-119 (the schema slot before it, closed)
+**Size:** S
+**Screen:** No; the pick shows in the existing Choices panel. The button that starts a swap is CONT-173.
+**SPEC:** §5.5 (grants), §5.8 (migrations), §6.4 (rests); ADR 004, ADR 014
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/swap-choice.ts` — new. `swapMarkedAtRest` and `swapChoice`.
+- `packages/system-5e/src/system.ts` — `swap` on `spellGrantSchema`; module version 23 to 24.
+- `packages/system-5e/src/character.ts` — `state.swapReady`; the step `23 → 24`. `pack.ts` — the same step.
+- `packages/system-5e/src/{actions,rests,index}.ts` — `SWAP_READY_PATH`, the long rest's call, the export.
+- `packages/content/mechanics/srd-2024/lineage/elven-lineage-high-elf.json` — the grant.
+- `apps/web/public/schema/5e/pack.schema.json` — regenerated.
+
+#### 2. What is missing now
+
+Measured on `414123b`: the High Elf lineage's first grant is `fixed: ["srd-2024:spell/prestidigitation"]`. No field says "this pick may be replaced after a rest", and nothing marks a pick as replaceable. A made pick (`choices[part]`) is changed by no action.
+
+#### 3. What it should look like when done
+
+1. A `spell` grant has an optional `swap`: `long`. It needs `choose` (a fixed spell has no pick to replace).
+2. A long rest marks every grant with `swap: 'long'` that has a pick: its part goes into `state.swapReady`, one entry with the rest's other changes. A rest of a character with no pick marks nothing.
+3. `swapChoice(character, part, stamp)` takes the pick and the mark away in one entry, so the normal pending choice offers the list again. It is refused as `notSwappable` when the part is not marked.
+4. The new pick is made as any pick is. A second swap is refused until the next long rest marks the part again.
+5. The High Elf grant is a choice of one Wizard cantrip (`classList: wizard`, `level: 0`) with `swap: long`; the grant id is `cantrip`.
+6. The module version is 24, with a no-op step for characters and for packs, each tested; the published JSON Schema is regenerated.
+
+#### 4. How to do it
+
+Add `swap` and its rule to `spellGrantSchema` and its JSON Schema meta; add `swapReady` to the trackers; write `swap-choice.ts` in the style of CONT-92's actions; call `swapMarkedAtRest` from `longRest`; change the file.
+
+**Technical choices (ADR 002):**
+- **The swap reopens the choice, it does not set the new pick.** The list, the filter and the "not already known" rule are the pending choice's own; no second copy of them.
+- **A mark in `state`, not a log search.** The rest is the person's say, as in CONT-92; the mark says "a long rest came since this pick", and it is stored with the character.
+- **`swap` names the rest (`long`), as an enum of one.** A short-rest swap (a Warlock's Pact of the Tome) is one more word, with no change of shape.
+- **The grant id went from `prestidigitation` to `cantrip`.** The grant gave a fixed spell before; no saved character holds a pick under the old part id.
+
+#### 5. Stored data
+
+`state.swapReady` is a new optional list of grant parts. Module version 23 to 24; the step `23 → 24` in both lists is a copy, since the field is optional and no old file holds a pick that is marked. Tests: `character.test.ts`, "CONT-104", for each list, with a frozen input; `entity-types.test.ts` for the rule.
+
+#### 6. What a person will see
+
+The High Elf of SRD 5.2.1 gets a choice on the Features tab: one Wizard cantrip (it was Prestidigitation, fixed). After a long rest, the pick is marked as swappable; the button that starts the swap is CONT-173. Not a new screen; no new string.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-104.test.ts` — 7, on the real built pack: it builds with no problem and the grant is the choice with `swap`; the Wizard cantrips are offered (Prestidigitation, Light, Mage Hand, Fire Bolt) and Fireball and Guidance are not; a pick leaves nothing pending; a short rest marks nothing; a swap before a long rest is refused; a long rest marks the part, the swap reopens the choice in one entry that undoes whole; a second swap is refused until the next long rest; a rest with no pick changes nothing.
+- `packages/system-5e/test/entity-types.test.ts` — `swap`'s rules; `character.test.ts` — the two steps.
+- Control numbers from: SRD 5.2.1's High Elf text; the cantrips' lists in the SRD's spell file.
+
+#### 8. Checked against the source
+
+- SRD 5.2.1, Elf, High Elf lineage: "You know the Prestidigitation cantrip. Whenever you finish a Long Rest, you can replace this cantrip with a different cantrip from the Wizard spell list." (the text CONT-35 §8 read).
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- The button that starts a swap, and a line on the Features tab that says "can be swapped" (CONT-173).
+- Prestidigitation as the first pick: a choice has no default, so the person picks the first cantrip too (CONT-173 says whether a default is needed).
+- The 2014 High Elf (SRD 5.1): its cantrip is a plain choice with no swap.
+
+#### 10. Rake check
+
+- The core names no game: `swap` is in `system-5e`'s grant; `schema` and `engine` are untouched.
+- A stored-shape change has a migration and its test: §5.
+- Golden values: no expected value changed; only the fixtures' version number went 23 to 24 and the "newer than current" tests went to 25.
+- No look in a component, no string: nothing in `apps/web/src` changed.
+- Everything is data: the list, the level and the rest are in the pack file.
+- Missing is not broken: a swap of an unmarked part is a refusal, not an error.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` 1072 files, no fixes; `pnpm typecheck` clean; `pnpm test` 269 files, 3147 passed, 0 failed, 73.6 s (plus 2 passed in the second suite); `pnpm e2e` 164 passed, 0 failed, 2.2 min.
+
+**New tests:** 7 in `engine-cont-104.test.ts`, 1 in `entity-types.test.ts`, 2 in `character.test.ts` (the two migration steps).
+
+**Published schema:** 127,126 bytes, under the 150,000 limit; regenerated.
+
+**Differences from the row:** the swap itself is an action and its mark is stored; the screen that starts it moved to CONT-173 (a button is a screen, and no board draws it).
+
+**Decision for the owner's notice (not a stop):** SRD 5.2.1 says the High Elf knows Prestidigitation. A choice has no default, so a new High Elf now picks its first cantrip from the Wizard list, Prestidigitation included. CONT-173 says whether a default is needed.
+
+**Existing tests edited:** the version numbers in the golden fixtures, `character.test.ts` and `import-character.test.tsx` (23 to 24, newer 24 to 25, lists 22 to 23). No golden expected value changed.
+
+**Found, not fixed:** the button and the Features tab line for a swappable pick; filed as CONT-173.
+
+**Changelog:** one line.

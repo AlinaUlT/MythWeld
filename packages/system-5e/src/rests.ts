@@ -37,6 +37,7 @@ import { fifthEditionModule } from './module';
 import { rulesOf } from './rulesets';
 import { SHORT_REST_BONUS_DIE_PATH, shortRestBonusDie } from './short-rest-bonus';
 import { spellSwitchesOffAtRest } from './spell-switches';
+import { swapMarkedAtRest } from './swap-choice';
 import { HIT_DIE_SIZES, MAX_SPELL_LEVEL } from './system';
 import { isDead } from './unconscious';
 
@@ -342,6 +343,7 @@ export function longRest(
         ? concentrationEnded(character)
         : []),
       ...spellSwitchesOffAtRest(character, finderOf(character, index)),
+      ...swapMarkedAtRest(character, computed.grants),
       ...knockOutRested(character, current),
     ],
     {

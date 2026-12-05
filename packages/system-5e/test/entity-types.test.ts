@@ -222,6 +222,20 @@ describe('ENG-32 fifth-edition entity types', () => {
     expect(issuePaths(spellGrantSchema, { ...grant, cost: 1.5 })).toEqual(['cost']);
   });
 
+  // CONT-104: a spell grant may say its pick can be swapped after a long rest.
+  it('takes `swap`: `long`, only with `choose`', () => {
+    const chosen = {
+      id: 'cantrip',
+      kind: 'spell',
+      choose: { count: 1, from: { type: 'spell', classList: 'wizard', level: 0 } },
+      swap: 'long',
+    };
+    expect(spellGrantSchema.parse(chosen)).toEqual(chosen);
+    const fixed = { id: 'cantrip', kind: 'spell', fixed: ['hb-test:spell/spark'], swap: 'long' };
+    expect(issuePaths(spellGrantSchema, fixed)).toEqual(['swap']);
+    expect(issuePaths(spellGrantSchema, { ...chosen, swap: 'short' })).toEqual(['swap']);
+  });
+
   it('gives items by list, with how many, or by choice', () => {
     const grant = background.grants[2];
     expect(itemGrantSchema.parse(grant)).toEqual(grant);

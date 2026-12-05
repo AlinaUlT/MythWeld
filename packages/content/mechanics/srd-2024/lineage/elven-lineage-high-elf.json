@@ -1,10 +1,11 @@
 {
   "grants": [
     {
-      "id": "prestidigitation",
+      "id": "cantrip",
       "kind": "spell",
-      "fixed": ["srd-2024:spell/prestidigitation"],
-      "abilityFrom": ["int", "wis", "cha"]
+      "choose": { "count": 1, "from": { "type": "spell", "classList": "wizard", "level": 0 } },
+      "abilityFrom": ["int", "wis", "cha"],
+      "swap": "long"
     },
     {
       "id": "detect-magic",

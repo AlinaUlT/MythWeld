@@ -69,6 +69,7 @@ export * from './spell-switches';
 export * from './spell-uses';
 export * from './spellcasting';
 export * from './starting-equipment';
+export * from './swap-choice';
 export * from './system';
 export * from './training';
 export * from './unconscious';

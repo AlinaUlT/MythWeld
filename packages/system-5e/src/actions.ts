@@ -75,6 +75,9 @@ export function slotSpentPath(level: number): string[] {
 /** CONT-92: the slots made from sorcery points, all spell levels in one record. */
 export const SLOTS_CREATED_PATH = [...STATE, 'slotsCreated'];
 
+/** CONT-104: the parts of grants whose pick may be swapped, one list. */
+export const SWAP_READY_PATH = [...STATE, 'swapReady'];
+
 /** An action's refusal that every action shares: it would change nothing. */
 export interface Unchanged {
   code: 'unchanged';

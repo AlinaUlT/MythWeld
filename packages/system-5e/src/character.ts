@@ -115,6 +115,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 22 → 23 (CONT-119): a spell grant may say `cost`; a character's own data holds no grant that
   // changes, so a version 22 file is kept as it is.
   (file) => ({ ...file }),
+  // 23 → 24 (CONT-104): a spell grant may say `swap`, and `state.swapReady` is new and optional; a
+  // file of version 23 has no pick marked, so it is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */
@@ -300,6 +303,11 @@ const trackersSchema = z.strictObject({
   slotsCreated: z
     .partialRecord(z.enum(slotLevels as [string, ...string[]]), z.int().positive())
     .optional(),
+  /**
+   * CONT-104: the parts of grants whose pick a rest has made swappable (a grant's `swap`), until
+   * `swapChoice` reopens it. Absent when none is.
+   */
+  swapReady: uniqueList(entityPartIdSchema).optional(),
   /** Pact magic slots spent: all of them are of one level. */
   pactSlotsSpent: z.int().nonnegative(),
   /**
