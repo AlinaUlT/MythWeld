@@ -3,7 +3,7 @@
 // shown as one ranked list, best match first (CONT-17), with no headings, because the grouping would
 // break the ranking; with no search, the entries are grouped, then ordered inside each group.
 import { buildSearchIndex, search } from '@grimoire/engine';
-import type { AppEntity, InstalledPack } from '../content/packs';
+import { type AppEntity, type InstalledPack, installedPacks } from '../content/packs';
 import { filterValues, type TopicDef, type TopicText } from './topic';
 
 /** An entry and the pack it comes from. */
@@ -41,6 +41,28 @@ export const SORT_SOURCE = 'source';
 
 /** An entity's name in the first filled locale; English is the only one for now (ADR 000). */
 export const nameOf = (entity: AppEntity): string => entity.name.en ?? entity.name.ru ?? '';
+
+const lookups = new WeakMap<
+  InstalledPack,
+  { readonly packs: readonly InstalledPack[]; readonly all: readonly AppEntity[] }
+>();
+
+/**
+ * CONT-185: the entries a topic reads a key in, for an entry of `pack`: the pack's own first, so
+ * its own name wins, then the entries of every other installed pack. A key found nowhere is left
+ * to the topic, which says `Missing: <key>` (SPEC §8.2).
+ */
+export function lookupFor(pack: InstalledPack): readonly AppEntity[] {
+  const { packs } = installedPacks();
+  const known = lookups.get(pack);
+  if (known?.packs === packs) return known.all;
+  const all = [
+    ...pack.pack.entities,
+    ...packs.filter((each) => each !== pack).flatMap((each) => each.pack.entities),
+  ];
+  lookups.set(pack, { packs, all });
+  return all;
+}
 
 /** The entries of every pack that the topic lists. */
 export function listedFor(def: TopicDef, packs: readonly InstalledPack[]): Listed[] {
@@ -89,7 +111,7 @@ export function narrowed(def: TopicDef, listed: readonly Listed[], choices: Choi
     return (def.filters ?? []).every((filter) => {
       const wanted = choices.filters[filter.id];
       if (wanted === undefined || wanted === '') return true;
-      const has = filterValues(filter, entity, pack.pack.entities);
+      const has = filterValues(filter, entity, lookupFor(pack));
       return has.length === 0 || has.some((each) => each.value === wanted);
     });
   });
@@ -122,7 +144,7 @@ export function sectionsOf(
   if (grouping !== undefined) {
     const groups = new Map<string, { order: number; section: Section & { items: Listed[] } }>();
     for (const each of ordered) {
-      const { key, heading, order } = grouping.of(each.entity, each.pack.pack.entities);
+      const { key, heading, order } = grouping.of(each.entity, lookupFor(each.pack));
       const found = groups.get(key) ?? { order, section: { key, heading, items: [] } };
       found.section.items.push(each);
       groups.set(key, found);

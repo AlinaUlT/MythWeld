@@ -18,7 +18,7 @@ import { sourceLine } from '../../shared/Description';
 import { useEscapeClose } from '../../shared/escape';
 import { Part } from '../../theme/Part';
 import { LinkedText } from '../LinkedText';
-import { type Listed, nameOf } from '../list';
+import { type Listed, lookupFor, nameOf } from '../list';
 import { SourceBadge } from '../SourceBadge';
 import type { TopicDef, TopicText } from '../topic';
 import { FormulaRoll } from './FormulaRoll';
@@ -133,9 +133,9 @@ export function EntryWindow({ entry, def, say, onClose }: EntryWindowProps) {
   const name = entry === undefined ? t('notFoundTitle') : nameOf(entry.entity);
   const other = entry === undefined ? undefined : otherName(entry.entity.name, i18n.language);
   const typeLine =
-    entry === undefined ? undefined : def.typeLine?.(entry.entity, entry.pack.pack.entities);
+    entry === undefined ? undefined : def.typeLine?.(entry.entity, lookupFor(entry.pack));
   const properties =
-    entry === undefined ? [] : (def.properties?.(entry.entity, entry.pack.pack.entities) ?? []);
+    entry === undefined ? [] : (def.properties?.(entry.entity, lookupFor(entry.pack)) ?? []);
 
   async function share() {
     const data = { title: name, url: window.location.href };

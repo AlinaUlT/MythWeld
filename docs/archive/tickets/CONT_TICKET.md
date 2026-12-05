@@ -6838,7 +6838,7 @@ Nothing to check. The schools and classes of both built-in packs are entities (`
 
 #### 9. Not in this ticket
 
-- Looking the key up in other installed packs when the entry's own pack lacks it: a new decision for the owner if it is wanted.
+- Looking the key up in other installed packs when the entry's own pack lacks it: a new decision for the owner if it is wanted. Answered: the owner said yes (2026-12-05); CONT-185 owns the fact.
 - The sheet's cast panel names a school by `computed.byKey`, already by entity (`CastPanel.tsx`).
 
 #### 10. Rake check
@@ -10635,6 +10635,80 @@ A Rogue of SRD 5.1 at level 1 sees "Expertise" with its skills and Thieves' Tool
 **Differences from the row:** the row asked for a `schemaVersion` bump with a migration; none was made (§4: no stored shape changes, as CONT-90). The existing CONT-30 test now expects Thieves' Tools among the Rogue's options in SRD 5.1.
 
 **Published schema:** `pack.schema.json` regenerated.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.
+
+---
+
+---
+
+### CONT-185 A spell's school or class the entry's own pack lacks is named by another installed pack
+
+**Hat:** Look a spell's school and class up in the other installed packs
+**Depends on:** CONT-101
+**Size:** M
+**Screen:** Yes — the Library's Spells topic (CONT-43's boards; no new board, the text on the card, the window and the filter sheet is the same)
+**SPEC:** §7.3, §8.2
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `apps/web/src/library/list.ts` (new `lookupFor`), `pages/LibraryPage.tsx`, `library/windows/EntryWindow.tsx`. `topics/spells.ts` does not change: it already looks a key up in the entries it is given.
+
+#### 2. What is missing now
+
+CONT-101 named a school or class from the entry's own pack only; a key it lacked read `Missing: <key>`. A homebrew spell that says `evocation` in a pack with no schools showed "Missing: evocation" although SRD 5.1 is installed. The owner's answer (2026-12-05), to the question CONT-101 §9 left open: yes, look the key up in the other installed packs when the entry's own pack lacks it.
+
+#### 3. What it should look like when done
+
+1. A spell's school and class show the name from its own pack when that pack has the key.
+2. When it does not, they show the name from another installed pack.
+3. A key found in no pack still shows `Missing: <key>` and never throws (CLAUDE.md "Missing is not broken").
+4. The same on the card, the window's type line, the school heading and both filters.
+
+#### 4. How to do it
+
+1. `lookupFor(pack)` in `list.ts`: the pack's own entries first, then the entries of every other pack in `installedPacks()`. Cached per pack and per installed list.
+2. The page (card, filter sheet), `sectionsOf` / `narrowed` (headings, filtering) and the window pass `lookupFor(pack)` where they passed `pack.pack.entities`.
+3. Technical choice (ADR 002): the topic's hooks keep their argument; the first match wins, so the own pack's name wins. Packs are tried in installed order; the entry's edition is not considered.
+
+#### 5. Stored data
+
+Nothing stored changes. No schema edit.
+
+#### 6. What a person will see
+
+The same texts as before for the built-in packs. A homebrew spell with a key only another pack holds shows that pack's name instead of `Missing: <key>`. No new English keys.
+
+#### 7. Tests
+
+- `apps/web/test/cont-185-spell-names-other-packs.test.ts` — two made-up installed packs: own name first, other pack's name, a class from another pack, and `Missing:` for a key in none.
+- `cont-101-spell-names.test.ts` and `cont-43-spells.test.ts` — unchanged, still green.
+
+#### 8. Checked against the source
+
+Nothing to check.
+
+#### 9. Not in this ticket
+
+- Picking the copy of the same key by edition (a 2014 spell reading the 2014 school first). Both SRDs name their schools alike today.
+
+#### 10. Rake check
+
+- **Missing is not broken:** a key in no pack shows `Missing: <key>`.
+- **No user-facing string literal in a component:** no text added.
+- **No ruleset checks:** nothing reads the edition.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` 1148 files, no fixes; `pnpm typecheck` clean; `pnpm test` 281 files, 3249 passed, 0 failed, 73.1 s, then speed 2 passed; `pnpm e2e` 165 passed, 0 failed, 2.0 min.
+
+**What it did:** `lookupFor` gives the topic the own pack's entries first, then every other installed pack's, so the first match is the own name. The hooks and `spells.ts` did not change.
+
+**Differences from the row:** none.
 
 **Found, not fixed:** nothing.
 
