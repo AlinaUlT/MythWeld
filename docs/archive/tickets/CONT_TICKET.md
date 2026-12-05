@@ -9910,3 +9910,74 @@ Nothing new: no screen reads a `note` effect yet.
 **Found, not fixed:** SRD 5.1's Nature's Ward (Druid 10) and Purity of Body (Monk 10) have no mechanics file and say the same about disease and poison; filed as CONT-174. No screen reads a `note` effect (the engine carries it as data).
 
 **Changelog:** no line, a person sees nothing yet.
+
+---
+
+### CONT-83 A spell list picked at each long rest is a choice a pack can say (SRD 5.2.1's Circle of the Land Spells)
+
+**Hat:** The four lands of the Circle of the Land Spells become a one-of choice between land entities
+**Depends on:** CONT-16 (the merge), CONT-77 (the bundle entities), CONT-104 (found the swap)
+**Size:** M
+**Screen:** No
+**SPEC:** §5.5 (grants), §6.8 (mechanics); ADR 002, ADR 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/src/import/classes.ts` — `BUNDLES` now says, for each feature, the grant id, how the bundle's text sits in the feature's, and the names.
+- `packages/content/mechanics/srd-2024/feature/land-circle-of-the-land-spells-{arid,polar,temperate,tropical}.json` — new.
+- `packages/content/test/engine-cont-83.test.ts` — new. `import-counts.test.ts` — features of SRD 5.2.1 count the four lands.
+
+#### 2. What is missing now
+
+Measured on `68520ad`: `srd-2024:feature/land-circle-of-the-land-spells` is text only, `meta.manual`. A Circle of the Land Druid at level 3 has no pending choice and no circle spell.
+
+#### 3. What it should look like when done
+
+1. The import makes four `feature` entities, `land-circle-of-the-land-spells-<land>`, named "Circle of the Land Spells: Arid" (and Polar, Temperate, Tropical), each with its own table of the SRD text.
+2. The feature has an `entity` grant `land`, choose 1 of the four. A level 3 Circle of the Land Druid has the pending choice `srd-2024:feature/land-circle-of-the-land-spells#land`.
+3. Each land gives its spells as `alwaysPrepared`: level 3 at Druid level 3, level 5 at Druid level 5. Before a pick nothing applies.
+
+#### 4. How to do it
+
+CONT-77's answer, one more feature: an entity per land, chosen by an ordinary `entity` grant. The text of a land is its block under "<Name> Land" (a different shape from Divine Order's "<Name>. " line), so a bundle set says which of the two it uses. No schema change.
+
+#### 5. Stored data
+
+Nothing stored changes. A pick is stored as any choice is.
+
+#### 6. What a person will see
+
+Not a screen. The built packs (CONT-61) carry it.
+
+#### 7. Tests
+
+- `engine-cont-83.test.ts` — 7: the build (no problem, four entities with the SRD table, the name, mechanized); the pending choice with four options and no land spell before it; for each land, its level 3 list at level 3 and both lists at level 5 (no level 5 spell at level 3); another land shares no spell with the first.
+- Control numbers from: the SRD's tables, in §8.
+
+#### 8. Checked against the source
+
+5e-bits/5e-srd-api at `e6edf9a`, `2024/5e-SRD-Features.json`, `land-circle-of-the-land-spells`, read 2026-12-05. Level 3 / level 5: Arid Blur, Burning Hands, Fire Bolt / Fireball. Polar Fog Cloud, Hold Person / Sleet Storm. Temperate Misty Step / Lightning Bolt. Tropical Acid Splash, Ray of Sickness, Web / Stinking Cloud. `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- "Whenever you finish a Long Rest, choose": `swap` is on `spell` grants only; the land is an `entity` grant. CONT-175.
+- Levels 7 and 9 of each table, and Natural Recovery reading the circle spells: CONT-176.
+- Nature's Ward's resistance by the land (level 10): out of the levels the mechanics cover.
+
+#### 10. Rake check
+
+- No golden value changed. Nothing hardcoded: lands and spells are in files. Missing is not broken: an unmade pick is a pending choice. Ids are stable (`<feature id>-<land>`). Only open content: the SRD's CC-BY-4.0 tables, imported.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` 1077 files, no fixes; `pnpm typecheck` clean; `pnpm test` 270 files, 3154 passed, 0 failed, 65.3 s. No `pnpm e2e`: `apps/web` is not touched. No golden value moved.
+
+**Decisions (ADR 002, technical):** an entity per land, as CONT-77 did; no schema edit, so no wait for CONT-76's slot.
+
+**Differences from the row:** the "each Long Rest" part is not enforced; the pick is not marked swappable, and the schema edit that would do it moved to CONT-175. Levels 7 and 9 moved to CONT-176.
+
+**Found, not fixed:** CONT-175 and CONT-176.
+
+**Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.

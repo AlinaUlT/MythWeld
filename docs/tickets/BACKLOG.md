@@ -415,7 +415,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-80 | A feature can spend a spell slot to regain one use of a resource | S | ✅ 2026-12-04 |
 | CONT-81 | An effect can name every skill or every stat at once | M | ✅ 2026-12-04 |
 | CONT-82 | A weapon names its ammunition and a bundle its container | S | ✅ 2026-12-04 |
-| CONT-83 | A spell list picked at each long rest is a choice a pack can say (SRD 5.2.1's Circle of the Land Spells) | M | 🔲 |
+| CONT-83 | A spell list picked at each long rest is a choice a pack can say (SRD 5.2.1's Circle of the Land Spells) | M | ✅ 2026-12-05 |
 | CONT-84 | A language the source lists no entry for has a place in the pack (SRD 5.1's Druidic) | S | 🔲 |
 | CONT-85 | A choice can name its list and still keep only what the character is proficient with (SRD 5.2.1's Scholar) | S | ✅ 2026-12-04 |
 | CONT-86 | A bonus to damage can be limited to one spell, a school or a damage type | M | ✅ 2026-12-05 |
@@ -496,6 +496,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-172 | The Druid's Primal Order (SRD 5.2.1) is a choice between two bundles | S | 🔲 |
 | CONT-173 | A pick that a long rest made swappable has a button to swap it, and a High Elf can start with Prestidigitation | S | 🔲 |
 | CONT-174 | The Druid's Nature's Ward and the Monk's Purity of Body (SRD 5.1) give their immunities: disease as a note, poison as a damage and a condition immunity | S | 🔲 |
+| CONT-175 | A pick of an `entity` grant can be swapped after a long rest (SRD 5.2.1's Circle of the Land Spells picks a land again at each long rest) | S | 🔲 |
+| CONT-176 | The Circle of the Land's lands give their spells of Druid levels 7 and 9, and Natural Recovery reads the prepared circle spells | S | 🔲 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
@@ -539,11 +541,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     and a way for it to end, which is a stored-shape change (SPEC §5.8, a migration) and a rest or
     a duration that takes it away. The dice are CONT-65's; this row is the action and the stored
     amount.
-  - **CONT-83** — found by CONT-25: SRD 5.2.1's Circle of the Land Spells (Druid level 3) says that on
-    each Long Rest the person picks one of four lands (arid, polar, temperate, tropical) and has
-    that land's spells prepared. The import has no entity per land, a mechanics file cannot add one
-    (CONT-16), and a spell grant is not conditional on a choice. The row decides how a pack says it
-    (CONT-77's answer may serve) and writes the four lists of levels 3 and 5.
   - **CONT-84** — found by CONT-25: SRD 5.1's Druidic is a language the druid knows, but the source's
     `Languages` file has no Druidic, so the `language` grant has nothing to name (SRD 5.2.1 has
     `srd-2024:language/druidic`). The row decides where the entry comes from and gives it to the
@@ -558,6 +555,14 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     skills only. SRD 5.1 has no Thieves' Cant language (SRD 5.2.1 does, as `thievesCant`), so SRD
     5.1's Thieves' Cant stays manual. The row decides how a choice offers two types, and whether
     SRD 5.1's pack gets the language, after the owner's word on adding it.
+  - **CONT-175** — found by CONT-83: `swap` (CONT-104) exists on a `spell` grant only, and the Circle of
+    the Land Spells' land is an `entity` grant. Its pick can be changed at any time now, though the
+    SRD lets the person pick again only on finishing a Long Rest. The row adds `swap` to the `entity`
+    grant (a schema edit, so a module version and a migration step) and gives the land its `swap: long`.
+  - **CONT-176** — found by CONT-83: each land file has the spells of Druid levels 3 and 5 only (phase
+    3 mechanics reach level 5). The SRD's tables go on to levels 7 (Blight, Freedom of Movement, Ice
+    Storm, Polymorph) and 9 (Cone of Cold, Insect Plague, Tree Stride, Wall of Stone); and Natural
+    Recovery (level 6) casts one of the prepared circle spells without a slot. The row adds both.
   - **CONT-117** — found by CONT-36: golden B stores the human's feat pick under
     `srd-2024:feature/versatile#feat`, the mini-pack's part name; the real import names it
     `#origin-feat`, so golden B on the built entities has that one choice pending. CONT-61 swaps

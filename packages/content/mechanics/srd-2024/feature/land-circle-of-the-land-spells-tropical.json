@@ -1,0 +1,22 @@
+{
+  "grants": [
+    {
+      "id": "spells-3",
+      "kind": "spell",
+      "atLevel": 3,
+      "fixed": [
+        "srd-2024:spell/acid-splash",
+        "srd-2024:spell/ray-of-sickness",
+        "srd-2024:spell/web"
+      ],
+      "alwaysPrepared": true
+    },
+    {
+      "id": "spells-5",
+      "kind": "spell",
+      "atLevel": 5,
+      "fixed": ["srd-2024:spell/stinking-cloud"],
+      "alwaysPrepared": true
+    }
+  ]
+}

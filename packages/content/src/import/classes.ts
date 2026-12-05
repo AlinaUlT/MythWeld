@@ -689,17 +689,40 @@ function featurePrerequisites(input: ImportInput, entry: SourceEntry): Record<st
  * gets a one-of choice among them (the grant `order`). What a bundle does is the mechanics rows'.
  * SRD 5.2.1's Druid Primal Order is the same shape and has its own row.
  */
-const BUNDLES: Readonly<Record<string, readonly string[]>> = {
-  'cleric-divine-order': ['Protector', 'Thaumaturge'],
+type BundleSet = {
+  /** The id of the `entity` grant that offers the bundles. */
+  readonly grant: string;
+  /** How the bundle's text sits in the feature's: a line "<Name>. ", or a block under "<Name> Land". */
+  readonly text: 'line' | 'land';
+  readonly names: readonly string[];
+};
+
+const BUNDLES: Readonly<Record<string, BundleSet>> = {
+  'cleric-divine-order': { grant: 'order', text: 'line', names: ['Protector', 'Thaumaturge'] },
+  // CONT-83: the four lands of SRD 5.2.1's Circle of the Land Spells.
+  'land-circle-of-the-land-spells': {
+    grant: 'land',
+    text: 'land',
+    names: ['Arid', 'Polar', 'Temperate', 'Tropical'],
+  },
 };
 
 /** The slug of a bundle's name: `Protector` is `protector`. */
 const slugOf = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 /** The sentences of one bundle in its feature's text: the line that starts "<Name>. ". */
-function bundleText(feature: SourceEntry, name: string): string {
+function bundleText(feature: SourceEntry, name: string, style: BundleSet['text']): string {
   const raw = feature.description ?? feature.desc;
   const lines = (typeof raw === 'string' ? [raw] : (raw ?? [])).flatMap((text) => text.split('\n'));
+  if (style === 'land') {
+    const start = lines.findIndex((each) => each.trim() === `${name} Land`);
+    if (start === -1) throw new Error(`"${feature.index}" has no land "${name}".`);
+    const end = lines.findIndex((each, at) => at > start && each.trim() === '');
+    return lines
+      .slice(start, end === -1 ? undefined : end)
+      .map((each) => each.trim())
+      .join('\n');
+  }
   const line = lines.map((each) => each.trim()).find((each) => each.startsWith(`${name}. `));
   if (line === undefined) throw new Error(`"${feature.index}" has no bundle "${name}".`);
   return line.slice(name.length + 2);
@@ -709,15 +732,16 @@ function bundleText(feature: SourceEntry, name: string): string {
 function bundlesOf(input: ImportInput): Map<string, ReturnType<typeof baseOf>[]> {
   const found = new Map<string, ReturnType<typeof baseOf>[]>();
   for (const feature of input.files.Features ?? []) {
-    const names = BUNDLES[feature.index];
-    if (names === undefined) continue;
+    const set = BUNDLES[feature.index];
+    if (set === undefined) continue;
+    const { names, text } = set;
     found.set(
       feature.index,
       names.map((name) =>
         baseOf(input, 'feature', {
           index: `${feature.index}-${slugOf(name)}`,
           name: `${feature.name}: ${name}`,
-          description: bundleText(feature, name),
+          description: bundleText(feature, name, text),
         }),
       ),
     );
@@ -753,7 +777,7 @@ function featuresOf(
       ...(bundles.has(entry.index)
         ? [
             {
-              id: 'order',
+              id: BUNDLES[entry.index]?.grant ?? 'order',
               kind: 'entity',
               choose: {
                 count: 1,

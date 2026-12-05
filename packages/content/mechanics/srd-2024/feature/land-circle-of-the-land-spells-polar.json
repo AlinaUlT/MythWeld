@@ -1,0 +1,18 @@
+{
+  "grants": [
+    {
+      "id": "spells-3",
+      "kind": "spell",
+      "atLevel": 3,
+      "fixed": ["srd-2024:spell/fog-cloud", "srd-2024:spell/hold-person"],
+      "alwaysPrepared": true
+    },
+    {
+      "id": "spells-5",
+      "kind": "spell",
+      "atLevel": 5,
+      "fixed": ["srd-2024:spell/sleet-storm"],
+      "alwaysPrepared": true
+    }
+  ]
+}
