@@ -120,6 +120,8 @@ function expectedCounts(ruleset: Ruleset): Record<string, number> {
       .map((entry) => (entry.reference as { index: string }).index),
   ).size;
   Object.assign(expected, FIXED[ruleset]);
+  // CONT-84: the one language SRD 5.1's text names and its `Languages` file lacks, Druidic.
+  if (ruleset === '2014') expected.language = (expected.language ?? 0) + 1;
   return expected;
 }
 

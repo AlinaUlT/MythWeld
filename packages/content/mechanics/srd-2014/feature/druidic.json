@@ -1,0 +1,10 @@
+{
+  "grants": [
+    {
+      "id": "language",
+      "kind": "proficiency",
+      "category": "language",
+      "fixed": ["druidic"]
+    }
+  ]
+}

@@ -132,6 +132,13 @@ function toolKinds(input: ImportInput) {
     });
 }
 
+/**
+ * CONT-84: a language SRD 5.1's text names but its source's `Languages` file lacks, added by hand
+ * from the SRD 5.1 text (CC-BY-4.0), by the owner's decision. The Druid class feature says "You
+ * know Druidic, the secret language of druids." SRD 5.2.1 has it in its source (`druidic`).
+ */
+const HAND_LANGUAGES_2014: readonly (readonly [string, string])[] = [['druidic', 'Druidic']];
+
 /** The one skill whose passive score the sheet shows (SPEC §8; the hand-written packs say it too). */
 const PASSIVE_SKILL = 'perception';
 
@@ -191,6 +198,7 @@ export const smallTypes: Importer = {
     ...fromFile(input, 'condition', 'Conditions'),
     ...fromFile(input, 'damageType', 'Damage-Types'),
     ...fromFile(input, 'language', 'Languages'),
+    ...(input.ruleset === '2014' ? fromTable(input, 'language', HAND_LANGUAGES_2014) : []),
     ...fromFile(input, 'weaponProperty', 'Weapon-Properties'),
     ...fromFile(input, 'weaponMastery', 'Weapon-Mastery-Properties'),
     ...fromFile(input, 'spellSchool', 'Magic-Schools'),

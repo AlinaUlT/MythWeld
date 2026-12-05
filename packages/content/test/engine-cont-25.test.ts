@@ -20,7 +20,10 @@ const built = { '2014': buildEntities('2014'), '2024': buildEntities('2024') };
 
 function indexOf(ruleset: Ruleset) {
   const { entities: _mini, ...header } = ruleset === '2014' ? srd2014 : srd2024;
-  const opened = openFifthEditionPack({ ...header, entities: built[ruleset].entities });
+  const opened = openFifthEditionPack({
+    ...header,
+    entities: built[ruleset].entities,
+  });
   if (!opened.ok) throw new Error(opened.message);
   return loadContentIndex(FIFTH_EDITION_SYSTEM, [opened.value]).index;
 }
@@ -70,6 +73,7 @@ const DRUID_FILES = {
     'circle-of-the-land-grassland',
     'circle-of-the-land-mountain',
     'circle-of-the-land-swamp',
+    'druidic',
     'natural-recovery',
     'wild-shape-cr-1-4-or-below-no-flying-or-swim-speed',
   ].map((slug) => `srd-2014:feature/${slug}`),
@@ -114,6 +118,18 @@ describe('CONT-25 SRD 5.1 Druid', () => {
       'srd-2014:feature/wild-shape-cr-1-4-or-below-no-flying-or-swim-speed',
     );
     expect(JSON.stringify(wild)).toContain('"short","amount":"all"');
+  });
+
+  it('CONT-84 knows Druidic, a language the pack adds by hand', () => {
+    const one = druid({ ruleset: '2014', level: 1 });
+    expect(one.proficiencies.some((p) => p.category === 'language' && p.key === 'druidic')).toBe(
+      true,
+    );
+    expect(built['2014'].entities.find((e) => e.id === 'srd-2014:language/druidic')).toMatchObject({
+      type: 'language',
+      key: 'druidic',
+      name: { en: 'Druidic' },
+    });
   });
 
   it('has the Land circle: Natural Recovery once per long rest, and the terrain a person picks', () => {

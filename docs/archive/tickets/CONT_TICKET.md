@@ -10418,3 +10418,74 @@ A Warlock 2 sees a pending choice "Eldritch Invocations: choose 2 more" and the 
 **Changelog:** one line.
 
 ---
+
+### CONT-84 A language the source lists no entry for has a place in the pack (SRD 5.1's Druidic)
+
+**Hat:** Add SRD 5.1's Druidic to the pack and give it to the Druid
+**Depends on:** CONT-25
+**Size:** S
+**Screen:** No
+**SPEC:** §3.2, §6.8
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/src/import/smallTypes.ts` — changes: a hand-written list of one language for SRD 5.1. `packages/content/mechanics/srd-2014/feature/druidic.json` — new. Tests: `engine-cont-25.test.ts`, `import-small-types.test.ts`, `import-counts.test.ts`.
+
+#### 2. What is missing now
+
+SRD 5.1's `Languages` file has 16 entries and no Druidic (measured: `common` to `undercommon`). The source's Druid feature `druidic` (level 1) says "You know Druidic, the secret language of druids." and has no mechanics file, so the `language` grant had nothing to name. SRD 5.2.1 has `srd-2024:language/druidic`.
+
+#### 3. What it should look like when done
+
+1. The built SRD 5.1 pack has `srd-2014:language/druidic`, name "Druidic", key `druidic`.
+2. The Druid feature `srd-2014:feature/druidic` grants the language proficiency `druidic`, as `srd-2024:feature/druid-druidic` does.
+3. A Druid 1 of SRD 5.1 has a language proficiency with key `druidic`.
+4. SRD 5.2.1 does not change.
+
+#### 4. How to do it
+
+The owner decided in the chat: a language that SRD 5.1's text names but its source file lacks is added to the SRD 5.1 pack by hand, from the SRD 5.1 text (CC-BY-4.0). The ADR for this decision is written by CONT-111. The small-types importer makes the entity from a one-row table (as it does for sizes), and a mechanics file gives the feature its grant.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. The Languages list of a Druid shows Druidic.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-25.test.ts` — the Druid 1 of SRD 5.1 knows Druidic; the entity exists with its name and key; the build mechanizes `druidic`.
+- `packages/content/test/import-small-types.test.ts`, `import-counts.test.ts` — SRD 5.1 has 17 languages: the file's 16 and Druidic.
+- Control numbers: the file's 16 entries, measured.
+
+#### 8. Checked against the source
+
+- Source feature `druidic` (SRD 5.1 Druid, level 1): "You know Druidic, the secret language of druids. You can speak the language and use it to leave hidden messages. You and others who know this language automatically spot such a message. Others spot the message's presence with a successful DC 15 Wisdom (Perception) check but can't decipher it without magic." The name is taken from this text only.
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- The ADR for adding a language by hand: CONT-111.
+- SRD 5.1's Thieves' Cant stays manual (no language in SRD 5.1's text).
+
+#### 10. Rake check
+
+- Only SRD 5.1 text (CC-BY-4.0) is used; the wording of the entity is its name alone.
+- Per-ruleset difference is in data (the importer's table and one mechanics file), no `if (system)` in the core.
+- Golden values: none changed. The two count tests changed from 16 to 17 languages, measured.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` clean; `pnpm typecheck` clean; `pnpm test` 279 files, 3244 passed, 0 failed, 60.3 s. `pnpm e2e` not run: `apps/web` is untouched.
+
+**Differences from the row:** none. The row's open question is settled by the owner's decision in the chat, ADR written by CONT-111.
+
+**Found, not fixed:** The local `main` of the cloud container had a different history from `origin/main`; the work was done on a fresh `main` from `origin/main`.
+
+**Changelog:** one line.
+
+---

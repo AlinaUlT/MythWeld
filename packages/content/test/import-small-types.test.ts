@@ -27,7 +27,7 @@ const COUNTS: Record<Ruleset, Record<string, number>> = {
     skill: 18,
     condition: 15,
     damageType: 13,
-    language: 16,
+    language: 17, // the file's 16 and Druidic, added by hand (CONT-84)
     weaponProperty: 11,
     weaponMastery: 0,
     spellSchool: 8,
@@ -102,7 +102,9 @@ describe.each(RULESETS)('CONT-14 the small types of %s', (ruleset) => {
     for (const [type, file] of filed) {
       const source = readSourceFile(ruleset, file).map((e) => slugOf(e.index));
       const made = of(type).map((e) => e.id.slice(e.id.indexOf('/') + 1));
-      expect(made, type).toEqual(source);
+      // CONT-84: SRD 5.1's Druidic is added by hand, after the file's languages.
+      const added = ruleset === '2014' && type === 'language' ? ['druidic'] : [];
+      expect(made, type).toEqual([...source, ...added]);
       expect(of(type).length).toBe(COUNTS[ruleset][type]);
     }
   });

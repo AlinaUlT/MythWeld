@@ -416,7 +416,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-81 | An effect can name every skill or every stat at once | M | ✅ 2026-12-04 |
 | CONT-82 | A weapon names its ammunition and a bundle its container | S | ✅ 2026-12-04 |
 | CONT-83 | A spell list picked at each long rest is a choice a pack can say (SRD 5.2.1's Circle of the Land Spells) | M | ✅ 2026-12-05 |
-| CONT-84 | A language the source lists no entry for has a place in the pack (SRD 5.1's Druidic) | S | 🔲 |
+| CONT-84 | A language the source lists no entry for has a place in the pack (SRD 5.1's Druidic) | S | ✅ 2026-12-05 |
 | CONT-85 | A choice can name its list and still keep only what the character is proficient with (SRD 5.2.1's Scholar) | S | ✅ 2026-12-04 |
 | CONT-86 | A bonus to damage can be limited to one spell, a school or a damage type | M | ✅ 2026-12-05 |
 | CONT-87 | A spell a feature gives can be cast at will, or once with a Pact slot | M | ✅ 2026-12-05 |
@@ -545,10 +545,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-63..67** — found by CONT-05 (§11 there). It made the fields; no engine code reads them yet,
   and a field the engine ignores gives a quiet wrong number, so each row is wave 2 and comes before
   the mechanics row that writes data in its field (CONT-22 to 33, 37, 38).
-  - **CONT-84** — found by CONT-25: SRD 5.1's Druidic is a language the druid knows, but the source's
-    `Languages` file has no Druidic, so the `language` grant has nothing to name (SRD 5.2.1 has
-    `srd-2024:language/druidic`). The row decides where the entry comes from and gives it to the
-    SRD 5.1 Druid.
   - **CONT-174** — found by CONT-96: SRD 5.1's Nature's Ward (Druid 10: immune to poison and disease, and not charmed or frightened by elementals or fey) and Purity of Body (Monk 10: immune to disease and poison) have no mechanics file. Disease is a note on `defenses.conditionImmune` as in Divine Health; poison is `defenses.immune.poison` and `defenses.conditionImmune.poisoned`, as the Periapt of Proof against Poison has them (CONT-39).
   - **CONT-111** — found by CONT-30: SRD 5.1's Expertise offers "two skill proficiencies, or one
     skill and Thieves' Tools", and a choice's filter has one `type`, so CONT-30's file offers
