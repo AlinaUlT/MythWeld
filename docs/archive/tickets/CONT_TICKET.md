@@ -7896,3 +7896,22 @@ The Features tab at 360×800, under the circles of a resource that has such a gr
 **Found, not fixed:** nothing outside the row's hat. Two limits are written in §4 and §9: the restore action does not read the rest log, and the rest summary does not list a made slot that vanishes.
 
 **Changelog:** one line.
+
+
+### CONT-143 The Prefer 2014 e2e test waits for the saved setting before it checks the library list · XS
+
+**Hat:** Close the row as already done by CONT-132, after measuring that the fix holds
+**Where:** `apps/web/e2e/library-prefer.spec.ts` (not changed)
+**Depends on:** CONT-132
+**Screen:** No
+
+**What it should look like when done:**
+1. The Prefer 2014 test passes on every run, because it waits for the stored `preferEdition` row (CONT-132).
+2. No file of the app or the tests changes.
+
+**Tests:** none added. Measured on 7053e51 (CONT-132's commit): `library-prefer.spec.ts` alone, 10 runs, 10 passed, 0 failed, 5.0–5.9 s each. Full `pnpm e2e`, 3 runs: 153 passed; 152 passed + 1 failed; 152 passed + 1 failed.
+**What came out of it:** The row is a duplicate of CONT-132, so nothing was built. The two full-run failures were both the same test, `library.spec.ts` "CONT-115 a book switch …" (`toHaveCount` failed); it is the flake CONT-140 is fixing, not this one. `library-prefer.spec.ts` did not fail in any of the 13 runs.
+
+**Found, not fixed:** the `library.spec.ts` flake above (CONT-140 owns it).
+
+**Changelog:** none; a person sees no change.

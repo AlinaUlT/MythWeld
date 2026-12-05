@@ -467,7 +467,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-142 | A weapon attack can use another stat and another damage die (Shillelagh) | M | 🔲 |
 | CONT-139 | The About screen links to Patreon and one-time tips | XS | 🔲 |
 | CONT-140 | The Sources e2e test waits for the switch's saved value before it leaves the page | XS | ✅ 2026-12-04 |
-| CONT-143 | The Prefer 2014 e2e test waits for the saved setting before it checks the library list | XS | 🔲 |
+| CONT-143 | The Prefer 2014 e2e test waits for the saved setting before it checks the library list | XS | ✅ 2026-12-05 |
 | CONT-144 | The roll dialog shows a situational bonus and adds it when the person switches it on (Stonecunning, Artificer's Lore, Dueling) | S | ✅ 2026-12-04 |
 | CONT-145 | The sheet shows what a condition does to attacks against the character, and a save or check that fails on its own | S | 🔲 |
 | CONT-146 | Prone's attack rule has a switch for the attacker's distance | S | 🔲 |
@@ -625,7 +625,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     field in a `startingEquipment` option's item, so the slot holds the plain item and only the
     class's or background's words keep the note. The row adds an optional `note` to an option's item
     (a version step and the published JSON Schema, as CONT-71 did) and fills it from the source.
-  - **CONT-143** — the same flake as CONT-132, filed twice. CONT-132's fix waits for the stored `preferEdition` row after both clicks in `library-prefer.spec.ts`, so it should close this row. The director starts this row and closes it as "already done" if the fix holds (CONT-132's §11 has the measurement).
 
 ---
 ## Phases 4–7 — cut when the phase before closes
