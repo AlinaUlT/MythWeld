@@ -27,6 +27,7 @@
   "pickHeading": "Damage that grows",
   "rollDamage": "Damage",
   "rollHealing": "Healing",
+  "raiseMax": "Raise maximum",
   "rolledDamage": "{{name}} damage",
   "rolledHealing": "{{name}} healing",
   "rolled": "Rolled: {{parts}}",

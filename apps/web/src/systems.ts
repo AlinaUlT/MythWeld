@@ -43,6 +43,7 @@ import {
   editCustomFeature,
   editCustomItem,
   endConcentration,
+  endMaxRaise,
   type FeatureGroup,
   FIFTH_EDITION_HEADER_NUMBERS,
   FIFTH_EDITION_SYSTEM,
@@ -102,6 +103,7 @@ import {
   type RestHitDie,
   type RestLine,
   type RollTest,
+  raiseMaxHp,
   regainSlot,
   removeConditionOf,
   removeCustomFeature,
@@ -308,6 +310,9 @@ export interface SheetSystem {
   applyDamage: typeof applyDamage;
   applyHealing: typeof applyHealing;
   setTempHp: typeof setTempHp;
+  /** CONT-76: a spell raises the hit point maximum; a long rest or this ends it. */
+  raiseMaxHp: typeof raiseMaxHp;
+  endMaxRaise: typeof endMaxRaise;
   /** Where the character stands for the death saves, and the counts (SHEET-43). */
   deathSaves(
     character: AppCharacter,
@@ -461,6 +466,8 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     applyDamage,
     applyHealing,
     setTempHp,
+    raiseMaxHp,
+    endMaxRaise,
     knockOutOffered,
     concentrationSave: concentrationSavePath,
     activeSpells,

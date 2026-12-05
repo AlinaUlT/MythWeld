@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-05 · CONT-76 · The cast panel of a spell that raises the hit point maximum (Aid, Heroes' Feast) has a button "Raise maximum": it rolls the healing and adds the total to the maximum and the hit points. The breakdown of the maximum shows "Raised by a spell", and a long rest takes it away.
 - 2026-12-05 · CONT-104 · A High Elf of SRD 5.2.1 chooses its cantrip from the Wizard list on the Features tab (it was Prestidigitation, fixed). After each long rest the pick is marked as one that may be replaced; the button to replace it comes with CONT-173.
 - 2026-12-05 · CONT-150 · A Fighter or Paladin of SRD 5.1 who took Great Weapon Fighting is offered, in the roll dialog of a melee weapon's damage, a switch "With a two-handed or versatile melee weapon held in two hands: reroll a 2 or lower on the weapon's dice"; switched on, a 1 or 2 on the weapon's dice is rolled once more and the new face stands, and the dialog lists "Rerolled: …" under the total. Protection (both classes) is listed as a reaction on the Turn tab.
 - 2026-12-05 · CONT-107 · Magic Initiate (SRD 5.2.1): the level 1 spell offered is on a list the two chosen cantrips are on (Cleric, Druid or Wizard), and a second take of the feat has a use of its own, so the Spells tab counts each take's cast once. Saved files of version 21 open unchanged.

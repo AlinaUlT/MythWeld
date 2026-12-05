@@ -408,7 +408,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-73 | SRD 5.2.1's rules chapters are imported as rules with topics | M | ✅ 2026-11-11 |
 | CONT-74 | The cast panel casts a granted spell with its grant's stat | S | ✅ 2026-12-02 |
 | CONT-75 | The rogue's martial weapons follow SRD 5.2.1's text | S | ✅ 2026-12-03 |
-| CONT-76 | A spell that raises the hit point maximum changes the character's maximum | S | 🔲 |
+| CONT-76 | A spell that raises the hit point maximum changes the character's maximum | S | ✅ 2026-12-05 |
 | CONT-77 | A choice between two bundles of features has a place in a pack (SRD 5.2.1's Divine Order) | M | ✅ 2026-12-05 |
 | CONT-78 | A spell's damage can be one of several, repeat on a later turn, or grow in two dice | M | ✅ 2026-12-05 |
 | CONT-79 | Song of Rest's extra healing joins a short rest's Hit Dice | S | ✅ 2026-12-05 |
@@ -498,6 +498,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-174 | The Druid's Nature's Ward and the Monk's Purity of Body (SRD 5.1) give their immunities: disease as a note, poison as a damage and a condition immunity | S | 🔲 |
 | CONT-175 | A pick of an `entity` grant can be swapped after a long rest (SRD 5.2.1's Circle of the Land Spells picks a land again at each long rest) | S | 🔲 |
 | CONT-176 | The Circle of the Land's lands give their spells of Druid levels 7 and 9, and Natural Recovery reads the prepared circle spells | S | 🔲 |
+| CONT-177 | A raised hit point maximum can be ended by hand, and the sheet says it is raised | S | 🔲 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
@@ -515,6 +516,10 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-171** — found by CONT-119: a staff's recovery is a roll ("1d6 + 4" at dawn). The engine has `regainByRoll` (the person enters the total) and shows the roll's average; no button on the sheet rolls it or takes a typed total, the Features tab and the spell list show the average instead of "1d6 + 4" (`recoveryOf` gives `roll`), and nothing asks for the d20 that destroys a staff when its last charge goes (1 on the d20, or a 1 on the Staff of Power's, 20 for 1d8 + 2 charges).
 - **CONT-172** — found by CONT-77: SRD 5.2.1's Primal Order (Druid level 1) lists two bundles the way Divine Order does: Magician (one more Druid cantrip, and Wisdom's modifier, minimum 1, to Arcana and Nature checks) and Warden (martial weapons, training with medium armor). CONT-77's importer makes an entity per bundle from a list of features (`BUNDLES` in `import/classes.ts`); this row adds the Druid's entry and the two mechanics files.
 - **CONT-173** — found by CONT-104: a long rest marks a pick that a grant's `swap` lets change (`state.swapReady`), and `swapChoice` reopens it, but no screen starts the swap or says a pick can be swapped. SRD 5.2.1's High Elf also knows Prestidigitation to begin with; the grant is now a choice with no default.
+- **CONT-177** — found by CONT-76: `endMaxRaise` takes a spell's raised maximum away before a long
+  rest does, and the cast panel's "Raise maximum" stores it, but no screen has a button for the
+  first, and the hit point header does not say the maximum is raised. The row adds the button with
+  the raised amount on it, and an e2e test that raises the maximum from the cast panel.
 - **CONT-131** — found by CONT-120: the Boots of Striding and Springing also let the wearer jump three times as far (2014) or 30 feet for 10 feet of movement (2024), and their speed is not reduced by an encumbered load. No path computes a jump, and the app counts no carried weight against a speed. The row adds the paths the Boots, the Jump spell and Longstrider-like rules can write to.
 - **CONT-121** — found by CONT-39: the Weapon +N, Armor +N, Flame Tongue, Frost Brand and Vorpal
   Sword say "any sword" or "any armor", and SRD 5.2.1's Elven Chain, Dwarven Plate, Oathbow and
@@ -535,12 +540,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-63..67** — found by CONT-05 (§11 there). It made the fields; no engine code reads them yet,
   and a field the engine ignores gives a quiet wrong number, so each row is wave 2 and comes before
   the mechanics row that writes data in its field (CONT-22 to 33, 37, 38).
-  - **CONT-76** — found by CONT-65: a spell with `healing.kind` `maxHp` (Aid, Heroes' Feast) raises
-    the hit point maximum and the current hit points together, until the spell ends. The cast panel
-    shows the amount (CONT-65), and no action applies it: a raised maximum needs a stored amount
-    and a way for it to end, which is a stored-shape change (SPEC §5.8, a migration) and a rest or
-    a duration that takes it away. The dice are CONT-65's; this row is the action and the stored
-    amount.
   - **CONT-84** — found by CONT-25: SRD 5.1's Druidic is a language the druid knows, but the source's
     `Languages` file has no Druidic, so the `language` grant has nothing to name (SRD 5.2.1 has
     `srd-2024:language/druidic`). The row decides where the entry comes from and gives it to the

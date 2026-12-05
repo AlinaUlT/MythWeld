@@ -189,10 +189,11 @@ function SpellCast({
     label: string,
     formulas: readonly { formula: string; name: string }[],
     typed: readonly string[],
-  ) => {
+  ): number => {
     const die = rollMyself ? typedDie(typedNumbers(fieldsOf(formulas), typed)) : panelDie();
     const read = (path: string) =>
       Object.hasOwn(computed.values, path) ? computed.values[path] : undefined;
+    let sum = 0;
     const parts = formulas.flatMap(({ formula, name }) => {
       const parsed = parseRoll(formula);
       if (!parsed.ok) return [];
@@ -211,11 +212,31 @@ function SpellCast({
         },
         (error: unknown) => console.error(error),
       );
+      sum += made.record.total;
       return [t('rolledPart', { total: made.record.total, label: name })];
     });
     setRolled(t('rolled', { parts: parts.join(t('separator')) }));
     setDamageTyped([]);
     setHealingTyped([]);
+    return sum;
+  };
+
+  /** CONT-76: rolls the spell's healing and stores it as the character's raised maximum. */
+  const raiseMax = () => {
+    const total = roll(
+      t('rolledHealing', { name: nameIn(spell.name) }),
+      [{ formula: dice.healing?.formula ?? '', name: t('rollHealing') }],
+      healingTyped,
+    );
+    setFailed(undefined);
+    if (!Number.isInteger(total) || total < 1) return;
+    perform(character, (stamp) =>
+      system.raiseMaxHp(character, content.index, { amount: total }, stamp),
+    )
+      .then((made) => {
+        if (!made.ok) setFailed(made.message);
+      })
+      .catch((error: unknown) => console.error(error));
   };
 
   const description = descriptionOf(spell, i18n.language);
@@ -479,6 +500,19 @@ function SpellCast({
                 className={secondary}
               >
                 {t('rollHealing')}
+              </Part>
+            )}
+            {dice.healing?.kind === 'maxHp' && (
+              <Part
+                as="button"
+                type="button"
+                name="button-secondary"
+                disabled={!allFaces(healingFields, healingTyped)}
+                onClick={raiseMax}
+                className={secondary}
+                data-testid="cast-raise-max"
+              >
+                {t('raiseMax')}
               </Part>
             )}
           </div>

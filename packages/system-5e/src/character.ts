@@ -118,6 +118,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 23 → 24 (CONT-104): a spell grant may say `swap`, and `state.swapReady` is new and optional; a
   // file of version 23 has no pick marked, so it is kept as it is.
   (file) => ({ ...file }),
+  // 24 → 25 (CONT-76): `state.hp.raised` is new and optional; a file of version 24 has no raised
+  // maximum, so it is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */
@@ -288,7 +291,15 @@ const slotLevels = Array.from({ length: MAX_SPELL_LEVEL }, (_, index) => `${inde
 
 /** Fifth edition's trackers; the core's (resources, conditions, toggles) are in the core's `state`. */
 const trackersSchema = z.strictObject({
-  hp: z.strictObject({ current: z.int().nonnegative(), temp: z.int().nonnegative() }),
+  hp: z.strictObject({
+    current: z.int().nonnegative(),
+    temp: z.int().nonnegative(),
+    /**
+     * CONT-76: hit points a spell added to the maximum (Aid, Heroes' Feast), until a long rest or
+     * `endMaxRaise` takes them away. Absent when none is.
+     */
+    raised: z.int().positive().optional(),
+  }),
   /** Hit dice spent, by die: `{ d10: 1 }`. */
   hitDiceSpent: z.partialRecord(
     z.templateLiteral(['d', z.literal(HIT_DIE_SIZES)]),

@@ -122,7 +122,7 @@ export const HIT_POINTS_MUL_PATH = 'hp.max.mul';
 
 /**
  * The hit point maximum: each class's levels, Constitution per level (at least 1), the bonus, ×
- * the multiplier rounded down.
+ * the multiplier rounded down. CONT-76: the hit points a spell raised it by count with the bonus.
  */
 function hitPoints({
   character,
@@ -169,6 +169,11 @@ function hitPoints({
     }
     const bonus = read('hp.max.bonus');
     steps.push({ kind: 'path', path: 'hp.max.bonus', value: bonus, change: bonus });
+    // CONT-76: what a spell added (Aid) is stored, not an effect; it ends at a long rest.
+    const added = character.systemData.state.hp.raised ?? 0;
+    if (added > 0) {
+      steps.push({ kind: 'rule', rule: 'hitPointsRaised', value: added, change: added });
+    }
     const sum = steps.reduce((total, step) => total + step.change, 0);
     const mul = read(HIT_POINTS_MUL_PATH);
     const value = Math.floor(sum * mul);

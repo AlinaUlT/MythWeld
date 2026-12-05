@@ -16,6 +16,7 @@ import {
   concentrationEnded,
   deathSavesReset,
   HP_CURRENT_PATH,
+  HP_RAISED_PATH,
   HP_TEMP_PATH,
   hitDiceSpentPath,
   isWhole,
@@ -279,7 +280,7 @@ export function shortRest(
  * dice back (rounded down, at least 1, the largest first), every slot and pact slot back, the uses
  * that come back on `long`, else on `short`, and no concentration where the edition's
  * `longRestEndsConcentration` says so. ENG-61: the stored conditions lose the levels their
- * entries take on `long`, else on `short` (each SRD's exhaustion: 1). ENG-65: it ends a knock-out
+ * entries take on `long`, else on `short` (each SRD's exhaustion: 1). CONT-76: it ends the hit points a spell added to the maximum. ENG-65: it ends a knock-out
  * as a short rest does (`knockOutRested`). ENG-64: it gives the inspiration `inspiration.longRest`
  * holds, up to the house rules' maximum, and counts what goes past it (`inspirationOver`). Refused
  * for a dead character, one at 0 hit points, and as `unchanged` when nothing changes.
@@ -301,7 +302,9 @@ export function longRest(
     concentration,
   } = character.systemData.state;
   const max = Math.floor(numberAt(computed, 'hp.max'));
-  const current = Math.max(hp.current, max);
+  // CONT-76: what a spell added to the maximum ends here; the rest then fills the maximum it had.
+  const base = max - (hp.raised ?? 0);
+  const current = hp.raised === undefined ? Math.max(hp.current, max) : base;
 
   const total = HIT_DIE_SIZES.reduce(
     (sum, die) => sum + whole(computed.values[hitDicePath(die)]),
@@ -327,6 +330,7 @@ export function longRest(
     'longRest',
     [
       changeTo(character, HP_CURRENT_PATH, current),
+      ...(hp.raised === undefined ? [] : [changeTo(character, HP_RAISED_PATH, undefined)]),
       changeTo(character, HP_TEMP_PATH, 0),
       ...dice,
       ...levels

@@ -23,7 +23,7 @@ export const FIFTH_EDITION_SYSTEM = '5e';
  * The stored shape of the module's part of a file: a pack's entities, a character's own entities
  * and its `systemData` (ENG-39). A change to it needs a step in each list of migrations.
  */
-export const FIFTH_EDITION_SCHEMA_VERSION = 24;
+export const FIFTH_EDITION_SCHEMA_VERSION = 25;
 
 /** The highest level a class or a character reaches, in both editions. */
 export const MAX_LEVEL = 20;
@@ -53,7 +53,7 @@ export const ARMOR_GROUPS = ['light', 'medium', 'heavy'] as const;
  * What a spell's healing gives (ENG-53): hit points regained, or temporary hit points. ENG-20
  * changes each with its own action (`applyHealing`, `setTempHp`). CONT-05: `maxHp` raises the hit
  * point maximum and the current hit points by the same amount (Aid, both SRDs; Heroes' Feast,
- * SRD 5.1 and 5.2.1); no action changes a maximum yet (CONT-76).
+ * SRD 5.1 and 5.2.1); CONT-76: `raiseMaxHp` stores it (`state.hp.raised`).
  */
 export const HEALING_KINDS = ['hp', 'tempHp', 'maxHp'] as const;
 

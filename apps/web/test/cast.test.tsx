@@ -189,6 +189,23 @@ describe('CONT-65 the cast panel reads growth and healing fields', () => {
   });
 });
 
+// CONT-76: a made-up spell whose healing raises the maximum shows the button that stores it.
+const lasting = {
+  ...flicker,
+  id: 'character:spell/lasting',
+  level: 1,
+  healing: { formula: '5', kind: 'maxHp' },
+} as const;
+
+describe('CONT-76 the cast panel raises the maximum', () => {
+  it('draws "Raise maximum" for a spell whose healing is a maximum, and not for plain healing', () => {
+    const html = drawn(lasting.id, { localEntities: [lasting] });
+    expect(html).toContain('data-testid="cast-raise-max"');
+    expect(text(html)).toContain('Raise maximum');
+    expect(drawn(CURE)).not.toContain('cast-raise-max');
+  });
+});
+
 describe('SHEET-74 the cast panel counts the faces a person types', () => {
   afterEach(() => {
     settings.rollMyself = false;

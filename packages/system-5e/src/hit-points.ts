@@ -19,6 +19,7 @@ import {
   deathChanges,
   deathSavesReset,
   HP_CURRENT_PATH,
+  HP_RAISED_PATH,
   HP_TEMP_PATH,
   isWhole,
   KNOCKED_OUT_PATH,
@@ -412,5 +413,67 @@ export function setTempHp(
       changeTo(character, HP_TEMP_PATH, replace ? amount : Math.max(temp, amount)),
     ]),
     `The character keeps its ${temp} temporary hit points.`,
+  );
+}
+
+/**
+ * CONT-76: the character with its hit point maximum and its hit points both raised by `ask.amount`,
+ * and the entry: what Aid and Heroes' Feast give (both SRDs). The amount is stored in
+ * `state.hp.raised`, adds to what is there (two spells add up), and lasts until a long rest or
+ * `endMaxRaise`. A raised character at 0 hit points is brought above it, as healing would: the death
+ * saves go back to none, and a knock-out ends. Refused for an amount that is not a whole number
+ * from 1 and for a dead character.
+ */
+export function raiseMaxHp(
+  character: FifthEditionCharacter,
+  index: ContentIndex<FifthEditionEntity>,
+  ask: { readonly amount: number },
+  stamp: LogStamp,
+): HitPointResult {
+  const { amount } = ask;
+  const refused = refusal(character, index, amount, 1);
+  if (refused !== undefined) return refused;
+  const { hp } = character.systemData.state;
+  return settled<HitPointRefusal>(
+    character,
+    stamp,
+    hitPoints('raiseMaxHp', [
+      changeTo(character, HP_RAISED_PATH, (hp.raised ?? 0) + amount),
+      changeTo(character, HP_CURRENT_PATH, hp.current + amount),
+      ...(hp.current === 0 ? deathSavesReset(character) : []),
+      ...knockOutEnded(character),
+    ]),
+    'The maximum stays as it is.',
+  );
+}
+
+/**
+ * CONT-76: the character with the hit points a spell added to its maximum taken away, and the
+ * entry: the hit points above the maximum it had before go with them. Refused as `unchanged` when
+ * no spell has raised the maximum.
+ */
+export function endMaxRaise(
+  character: FifthEditionCharacter,
+  index: ContentIndex<FifthEditionEntity>,
+  stamp: LogStamp,
+): HitPointResult {
+  const { hp } = character.systemData.state;
+  const { raised: _raised, ...kept } = hp;
+  const base = {
+    ...character,
+    systemData: {
+      ...character.systemData,
+      state: { ...character.systemData.state, hp: kept },
+    },
+  };
+  const current = Math.min(hp.current, maxOf(base, index));
+  return settled<HitPointRefusal>(
+    character,
+    stamp,
+    hitPoints('endMaxRaise', [
+      changeTo(character, HP_RAISED_PATH, undefined),
+      changeTo(character, HP_CURRENT_PATH, current),
+    ]),
+    'No spell has raised the hit point maximum.',
   );
 }

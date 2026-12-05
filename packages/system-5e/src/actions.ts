@@ -32,6 +32,9 @@ export const HP_CURRENT_PATH = [...STATE, 'hp', 'current'];
 /** The temporary hit points. */
 export const HP_TEMP_PATH = [...STATE, 'hp', 'temp'];
 
+/** CONT-76: the hit points a spell added to the maximum. */
+export const HP_RAISED_PATH = [...STATE, 'hp', 'raised'];
+
 /** The death save successes. */
 export const DEATH_SUCCESS_PATH = [...STATE, 'deathSaves', 'success'];
 
