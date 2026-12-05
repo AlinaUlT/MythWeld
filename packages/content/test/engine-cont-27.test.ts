@@ -207,6 +207,8 @@ describe('CONT-27 what is only in one edition', () => {
     }
   });
 
+  // CONT-60: Flurry of Blows and Patient Defense are an action the person takes, neither a number
+  // nor a switch, so their files carry `meta.manual: true` beside the label; the rest are not manual.
   it('turns the mechanized features off manual', () => {
     const manual = (built: typeof old.built, id: string) => {
       const entity = built.entities.find((each) => each.id === id);
@@ -216,8 +218,6 @@ describe('CONT-27 what is only in one edition', () => {
       'monk-unarmored-defense',
       'ki',
       'unarmored-movement-1',
-      'flurry-of-blows',
-      'patient-defense',
       'step-of-the-wind',
       'deflect-missiles',
       'slow-fall',

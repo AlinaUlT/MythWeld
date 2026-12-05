@@ -1,1 +1,4 @@
-{ "activation": "action" }
+{
+  "activation": "action",
+  "meta": { "manual": true }
+}

@@ -10715,3 +10715,78 @@ Nothing to check.
 **Changelog:** one line.
 
 ---
+
+### CONT-60 Every feature of levels 1 to 5 is mechanized or marked manual
+
+**Hat:** A check over the built packs shows each feature without effects or a manual mark
+**Depends on:** CONT-22 to 40 and every other mechanics row of phase 3 (all closed)
+**Size:** S
+**Screen:** No
+**SPEC:** §6.8
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/test/cont-60-check.test.ts` — new. Eleven files in `packages/content/mechanics/` change (a `meta.manual` mark). `engine-cont-27.test.ts` and `engine-cont-150.test.ts` change by a few lines each.
+
+#### 2. What is missing now
+
+`mergeMechanics` marks every entity with no mechanics file `manual`, so no feature is left with nothing. Nothing checks the rest: a feature whose file holds only `activation` (a use label) has no number and no switch, and is not marked manual. Measured on the build from `.source` (5e-database `e6edf9a`): SRD 5.1 has 446 features, 321 manual, 125 with a file; SRD 5.2.1 has 305, 194 manual, 111 with a file. Of those with a file, 61 and 61 have no `effects`. 22 of them have no `grants` either, only a label.
+
+#### 3. What it should look like when done
+
+1. For both rulesets, `buildEntities` returns no problem.
+2. No feature is without all of effects, grants, a use label and a manual mark.
+3. Each feature that is not manual and has neither effects nor grants is in `LABEL_ONLY`, with an open BACKLOG row. The list and the build agree both ways.
+4. Each mechanized entity (any type) is named by some test, or is in `UNTESTED` with an open row. The list and the build agree both ways.
+5. A row that closes makes the check fail until it takes its ids out of the list.
+
+#### 4. How to do it
+
+Read the build with `buildEntities`. Classify each feature. Read all `*.test.ts(x)` once (this file excluded) and look for the id, `type/slug`, the slug, the slug without its last word, or `name.en`. Read the open rows from the BACKLOG table. For the 11 label-only features whose rules give neither a number nor a switch, add `"meta": { "manual": true }` to their file.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen.
+
+#### 7. Tests
+
+- `packages/content/test/cont-60-check.test.ts` — 8 tests, 4 per ruleset, as §3 lists.
+- No golden value is touched.
+
+#### 8. Checked against the source
+
+Nothing to check. The rule is SPEC §6.8 item 4: what is not a number, a resource or a spell a feature gives stays text with `meta.manual: true`.
+
+#### 9. Not in this ticket
+
+- A number or a switch for the 10 label-only features: CONT-131, CONT-152, CONT-186, CONT-187, CONT-188.
+- A test for each of the 33 entities no test names: CONT-189.
+- The effect-less features that carry `grants` (40 of SRD 5.1, 55 of SRD 5.2.1) are accepted as mechanized by their grants (uses, proficiencies, spells, choices). They were not read one by one. Second Wind is one of them whose part is missing, and CONT-155 covers it.
+
+#### 10. Rake check
+
+- **Never change a golden value:** none changed.
+- **Never lower the check:** the check demands more than the SPEC (every feature, not only levels 1 to 5), and two earlier tests changed only for the four ids this row marks manual.
+- **No rules text without a license:** the test holds ids, no text.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` 1152 files, no fixes; `pnpm typecheck` clean; `pnpm test` 284 files, 3267 passed, 0 failed, 59.5 s, then speed 2 passed. `pnpm e2e` not run: `apps/web` is untouched.
+
+**Measured:** 751 features checked (446 + 305), every level, so the levels 1 to 5 are inside it. 43 gaps shown: 10 label-only (CONT-131 one, CONT-152 two, CONT-186 four, CONT-187 two, CONT-188 one) and 33 mechanized entities no test names (CONT-189). 0 gaps with no row. 11 features got `meta.manual: true`: Turn Undead, Turn the Unholy, Fighting Style: Protection (two files), Flurry of Blows, Patient Defense, Giant Killer, Horde Breaker, Primeval Awareness, and Cunning Action in both rulesets.
+
+**Differences from the row:** the row says levels 1 to 5; the check covers every feature of the build. The unit-test half of the row is a text search over the test files, and it counted 33 unnamed after counting the id, slug, family and name; it does not run the tests.
+
+**Changed tests of other rows:** `engine-cont-150.test.ts` no longer demands "no manual mark" on the two Protection files; `engine-cont-27.test.ts` no longer demands it on Flurry of Blows and Patient Defense. Their other checks stand.
+
+**Found, not fixed:** CONT-186 (damage a reaction takes off), CONT-187 (Preserve Life's pool), CONT-188 (Colossus Slayer), CONT-189 (33 untested entities).
+
+**Changelog:** nothing for the changelog (no person can see the change).
+
+---

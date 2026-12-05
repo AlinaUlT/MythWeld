@@ -81,13 +81,13 @@ describe('CONT-150 Protection (SRD 5.1)', () => {
     expect(rerolls(computed, 'melee')).toEqual([]);
   });
 
-  it('builds with no problem and no manual mark on the four files', () => {
+  // CONT-60: Protection's rule imposes disadvantage on another creature's attack, which is neither
+  // a number nor a switch on this sheet, so its two files carry `meta.manual: true` beside the label.
+  it('builds with no problem and no manual mark on the two Great Weapon Fighting files', () => {
     expect(built.problems).toEqual([]);
     for (const slug of [
       'fighter-fighting-style-great-weapon-fighting',
       'fighting-style-great-weapon-fighting',
-      'fighter-fighting-style-protection',
-      'fighting-style-protection',
     ])
       expect(
         built.entities.find(({ id }) => id === `srd-2014:feature/${slug}`)?.meta?.manual,

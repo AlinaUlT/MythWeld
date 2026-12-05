@@ -1,1 +1,4 @@
-{ "activation": "oncePerTurn" }
+{
+  "activation": "oncePerTurn",
+  "meta": { "manual": true }
+}

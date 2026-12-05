@@ -392,7 +392,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-57 | The Sources page lists every book with its license | S | ✅ 2026-12-04 |
 | CONT-58 | A ruleset switch hides the other edition's entries | S | ✅ 2026-12-04 |
 | CONT-59 | The About screen shows both SRDs' attribution | S | ✅ 2026-12-04 |
-| CONT-60 | Every feature of levels 1 to 5 is mechanized or marked manual | S | 🔲 |
+| CONT-60 | Every feature of levels 1 to 5 is mechanized or marked manual | S | ✅ 2026-12-05 |
 | CONT-61 | The built-in packs are the full SRDs | M | 🔲 |
 | CONT-62 | The phase 3 gate is shown on the built packs | M | 🔲 |
 | CONT-63 | A spell grant takes its casting stat from the person's pick | S | ✅ 2026-12-02 |
@@ -505,6 +505,10 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-181 | The damage result lists the dice of a hit by damage type | S | 🔲 |
 | CONT-182 | The other magic weapons and armors that name a base item take the base the person picks | S | 🔲 |
 | CONT-183 | SRD 5.2.1's Eldritch Invocations are entities, and the Warlock's pick lists them | M | 🔲 |
+| CONT-186 | A reaction takes a number off the damage the character takes (Deflect Missiles, Deflect Attacks, Slow Fall) | S | 🔲 |
+| CONT-187 | Preserve Life's pool of hit points is divided among the creatures it heals | S | 🔲 |
+| CONT-188 | Colossus Slayer adds 1d8 to a hit on a creature below its hit point maximum, once a turn | S | 🔲 |
+| CONT-189 | The 33 mechanized features no test names get a test of their own | M | 🔲 |
 | CONT-185 | A spell's school or class the entry's own pack lacks is named by another installed pack | M | ✅ 2026-12-05 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
@@ -532,12 +536,14 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-179** — found by CONT-122: SRD 5.2.1's Potion of Giant Strength (a table of six giants) and Potion of Resistance (a table of ten damage types) are one entity each, and no potion of either ruleset has mechanics, because its effect lasts one hour and no path says an item's effect ends. The row makes an item of each kind, as CONT-122 did for the belts, and decides how a drunk potion's effect ends (a duration, a rest).
 - **CONT-180** — found by CONT-151: a hit's chip that names a slot level lists only the ordinary slots (`spendsSlot` is a level 1 to 9), so a Paladin who is also a Warlock cannot pay Divine Smite with a Pact slot. The row decides how an effect names a Pact slot and edits CONT-151's files.
 - **CONT-181** — found by CONT-151: a damage roll with added radiant dice is one formula and one total, so the result and the roll log do not say how much of it is radiant. The row decides whether the dice are rolled and listed by type, and edits CONT-151's files.
+- **CONT-186** — found by CONT-60: Deflect Missiles (SRD 5.1) and Deflect Attacks (SRD 5.2.1) take 1d10 plus Dexterity plus the Monk level off the damage of a hit; Slow Fall takes five times the Monk level off fall damage, in both. The four features carry only a use label (`activation: reaction`), and no path says "damage taken is reduced by". The row decides how a reaction's reduction is shown and rolled, next to CONT-152's Uncanny Dodge. When it closes it takes the four ids out of `LABEL_ONLY` in `packages/content/test/cont-60-check.test.ts`.
+- **CONT-187** — found by CONT-60: Preserve Life (SRD 5.1's Channel Divinity option, SRD 5.2.1's Life Domain feature) restores up to five times the Cleric level in hit points, divided among creatures within 30 feet, none above half its maximum. The two features carry only a use label. CONT-155 heals the character who uses a feature, not a pool shared out. When it closes it takes the two ids out of `LABEL_ONLY` in the check.
+- **CONT-188** — found by CONT-60: Colossus Slayer (SRD 5.1's Hunter) adds 1d8 damage to a weapon hit on a creature below its hit point maximum, once per turn. It carries only a use label. CONT-151 built the hit's chips for Sneak Attack and Divine Smite; this row gives Colossus Slayer the same kind of chip and the condition. When it closes it takes the id out of `LABEL_ONLY` in the check.
+- **CONT-189** — found by CONT-60: no test names these 33 mechanized features by id, slug, family or name: SRD 5.1's four Song of Rest dice, the two Flexible Casting options and nine Eldritch Invocations; SRD 5.2.1's five Draconic Breath Weapons, five Draconic Resistances, five Giant Ancestry options and three Fiendish Legacy resistances. The row writes a test for each, with the values read from the SRD text. When it closes it empties `UNTESTED` in `packages/content/test/cont-60-check.test.ts`.
 - **CONT-185** — the owner's yes (2026-12-05) to the question CONT-101 §9 left open: when a spell's own pack lacks its school or class, the name comes from the other installed packs, the own pack first. A key found nowhere still reads `Missing: <key>`. No schema change.
 - **CONT-183** — found by CONT-88: SRD 5.2.1's Warlock table has the column `eldritchInvocations` (1 at level 1, 3 at level 2, measured), but its import has no invocation entities (the feature is one text, with the list inside). The row writes each invocation as a `feature` with the tag `eldritch-invocation` and gives `srd-2024:feature/warlock-eldritch-invocations` the same choice by that tag and column.
 - **CONT-182** — found by CONT-121: `magic.base` and the row's `base` are built and used by Weapon +N, Armor +N, Flame Tongue, Frost Brand, Vorpal Sword and the 2024 Elven Chain, Dwarven Plate, Oathbow and Hammer of Thunderbolts. The magic items that name a base in the same way stay manual: Dancing Sword, Defender, Dragon Slayer, Giant Slayer, Holy Avenger, Luck Blade, Nine Lives Stealer, the Swords of Life Stealing, Sharpness and Wounding, Berserker Axe, Vicious Weapon, Weapon of Warning, Adamantine and Mithral Armor, Armor of Resistance, Armor of Vulnerability, Demon Armor, Plate Armor of Etherealness, Armor of Invulnerability, the "varies" rows of Weapon and Armor, and Shield +N and Ammunition +N. Each needs a file; no schema change. The rows whose number needs an effect (Holy Avenger, Dragon Slayer) say which part is left.
 - **CONT-128** — found by CONT-115: `main.tsx` calls `syncEntityIndex` with every installed pack, so the `entityIndex` rows of a book switched off on Sources are kept, and a switch changing later does not resync them. Pass the packs in use and resync when a switch changes. Nothing reads the rows yet.
-- **CONT-60** — a check over the build (SPEC §6.8, gate): each feature has effects or `meta.manual:
-  true`; each mechanized entity has a unit test.
 - **CONT-61** — replaces the mini-pack of SHEET-08 in `BUILT_IN_PACKS`. The goldens and `pnpm e2e`
   stay green; the ids the sheet uses do not change; the build's size, the first frame and the
   offline start (SETUP-07) are measured.
