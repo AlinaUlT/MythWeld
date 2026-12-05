@@ -43,6 +43,8 @@ export interface ChooseFilter {
   readonly category?: string;
   /** CONT-64: only the entries the character is (`true`) or is not (`false`) proficient with. */
   readonly proficient?: boolean;
+  /** CONT-90: only the entries the character has (`true`) or lacks (`false`) Expertise in. */
+  readonly expertise?: boolean;
   /** CONT-85: only the entries with one of these keys. */
   readonly keys?: readonly string[];
   /** CONT-95: only the entries whose `classes` name this class (Cleric spells). */
@@ -54,10 +56,12 @@ export interface ChooseFilter {
 /**
  * CONT-64: whether the character is proficient with an entry, by what its grants gave. The module
  * says what that means for its entities (a fifth-edition weapon, by its group or its own key).
+ * CONT-90: with `expert` true, whether the proficiency is at the expert level (Expertise).
  */
 export type ProficientWith<E extends GatherableEntity> = (
   entity: E,
   given: readonly ProficiencyGiven[],
+  expert?: boolean,
 ) => boolean;
 
 /** A choice: `count` items from a list, or from what a filter finds. Every kind's has this shape. */
@@ -334,7 +338,7 @@ function isFilter(from: ChooseView['from']): from is ChooseFilter {
 function matches<E extends GatherableEntity>(
   entity: E,
   filter: ChooseFilter,
-  proficient?: (entity: E) => boolean,
+  proficient?: (entity: E, expert?: boolean) => boolean,
 ): boolean {
   const category = (entity as { readonly category?: unknown }).category;
   const { classes, level } = entity as {
@@ -350,7 +354,10 @@ function matches<E extends GatherableEntity>(
     (filter.level === undefined || level === filter.level) &&
     (filter.proficient === undefined ||
       proficient === undefined ||
-      proficient(entity) === filter.proficient)
+      proficient(entity) === filter.proficient) &&
+    (filter.expertise === undefined ||
+      proficient === undefined ||
+      proficient(entity, true) === filter.expertise)
   );
 }
 
@@ -453,7 +460,9 @@ export function gather<E extends GatherableEntity>(
   // CONT-64: a filter's `proficient` reads what the grants gave, so what is checked against it
   // waits until the walk has gathered every proficiency.
   const proficient =
-    proficientWith === undefined ? undefined : (entity: E) => proficientWith(entity, proficiencies);
+    proficientWith === undefined
+      ? undefined
+      : (entity: E, expert?: boolean) => proficientWith(entity, proficiencies, expert);
   const later: (() => void)[] = [];
   const roots: Step[] = [
     ...named.map(
@@ -588,7 +597,9 @@ export function gather<E extends GatherableEntity>(
     tooMany(part, choose.count, stored.length);
     const takesKeys = isCoreKind(grant, 'proficiency');
     const filter = isFilter(choose.from) ? choose.from : undefined;
-    const waits = filter?.proficient !== undefined && proficient !== undefined;
+    const waits =
+      (filter?.proficient !== undefined || filter?.expertise !== undefined) &&
+      proficient !== undefined;
     const keysFound = filter === undefined ? undefined : keysMatching(filter);
     const used: string[] = [];
     for (const item of stored.slice(0, choose.count)) {

@@ -10,6 +10,7 @@ import type { FifthEditionEntity } from './entity-types';
 // CONT-39: a magic item is never offered: a choice made of this filter picks a kind of weapon (a
 // mastery), and a magic weapon is a weapon of a kind, not a kind. Its own attacks still read their
 // proficiency by its `baseKey`, and a weapon of a homebrew pack with a `baseKey` is offered as before.
+// CONT-90: with `expert`, a skill counts only at level 2 or more, the level Expertise gives.
 // CONT-23: a skill is one the character is proficient with when a `skill` proficiency names its key
 // (SRD 5.1 and SRD 5.2.1 Expertise: "choose two of your skill proficiencies").
 
@@ -20,12 +21,14 @@ const SKILL_PROFICIENCY = 'skill';
 export function isProficientWith(
   entity: FifthEditionEntity,
   given: readonly ProficiencyGiven[],
+  expert = false,
 ): boolean {
   if (entity.type === 'skill')
     return given.some(
       ({ category, key, level }) =>
-        category === SKILL_PROFICIENCY && key === entity.key && (level ?? 1) > 0,
+        category === SKILL_PROFICIENCY && key === entity.key && (level ?? 1) >= (expert ? 2 : 1),
     );
+  if (expert) return false;
   if (entity.type !== 'item' || entity.weapon === undefined || entity.magic !== undefined) {
     return false;
   }

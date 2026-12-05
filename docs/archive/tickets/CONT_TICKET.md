@@ -9172,3 +9172,13 @@ Two new switches in the roll dialog. Not a screen.
 **Changelog:** one line.
 
 ---
+
+### CONT-90 A choice's filter can keep the skills that lack Expertise
+
+**Hat:** A choice filter's `expertise` flag
+**Depends on:** CONT-64
+**Size:** S
+**Screen:** No
+**SPEC:** §5.5 (`Choose`), §6.1
+
+---

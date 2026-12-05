@@ -422,7 +422,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-87 | A spell a feature gives can be cast at will, or once with a Pact slot | M | 🔲 |
 | CONT-88 | Eldritch Invocations are a choice with the class table's count | M | 🔲 |
 | CONT-89 | Extra Attack sets how many attacks the Attack action makes | M | ✅ 2026-12-05 |
-| CONT-90 | A choice's filter can keep the skills that lack Expertise | S | 🔲 |
+| CONT-90 | A choice's filter can keep the skills that lack Expertise | S | ✅ 2026-12-05 |
 | CONT-91 | A fighting style's off-hand damage and a terrain's doubled proficiency have a path | M | ✅ 2026-12-05 |
 | CONT-92 | Sorcery points can be gained from a slot, turned into a slot, and regained on a short rest up to a limit | M | ✅ 2026-12-05 |
 | CONT-93 | A spell save DC or attack effect can name one class's spells | S | ✅ 2026-12-04 |
@@ -544,10 +544,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     table's invocation count (2 at level 2, 3 at level 5) has no consumer; SRD 5.2.1's import has no
     invocation entities at all. The row decides how a pack lists a pick of features by a tag, and
     reads the count from the table.
-  - **CONT-90** — found by CONT-29: SRD 5.2.1's Deft Explorer says "one of your skill proficiencies
-    with which you lack Expertise". The `proficient` filter keeps every skill the character is
-    proficient with, so a skill that already has Expertise is offered too. The row adds the
-    filter's other half.
   - **CONT-96** — found by CONT-28: SRD 5.1's Divine Health makes the Paladin immune to disease.
     `defenses.conditionImmune` names a condition and the SRD 5.1 has no disease among its 15; a
     disease is no entity. The row decides where it is said (a condition, or a rule note) and
@@ -600,7 +596,10 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     Barbarian's list, so a skill the character already has should not be offered. The filter
     `proficient: false` does that, but the pick makes the character proficient, so the pick then
     drops out of the options and warns `notAnOption`. The row decides how a choice that grants
-    what it filters is read (the options before its own pick) and applies it to the file.
+    what it filters is read (the options before its own pick) and applies it to the file. CONT-90
+    added the filter `expertise: false`, which has the same trouble (a pick of Deft Explorer's
+    Expertise then has it), so the row also adds `"expertise": false` to
+    `srd-2024/feature/ranger-deft-explorer.json`.
   - **CONT-158** — found by CONT-78: a spell may now say `damageOptions` (one of several, picked by
     the caster, at random, or each in turn: Fire Shield, Arcane Hand, Prismatic Spray and Wall,
     SRD 5.2.1's Conjure Elemental) and `laterDamage` (Acid Arrow, Weird, Tsunami, Wall of Ice,

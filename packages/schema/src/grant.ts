@@ -54,7 +54,9 @@ export type UsesDef = z.infer<typeof usesDefSchema>;
  * (SRD 5.2.1's Scholar: six skills "in which you have proficiency"). CONT-95: `classList` keeps
  * only the entries whose `classes` name that class (SRD 5.2.1's Blessed Warrior: Cleric spells),
  * and `level` only those of that `level` (a cantrip is level 0). Both are fields of a module's
- * type, read as `category` is; an entry without the field does not match.
+ * type, read as `category` is; an entry without the field does not match. CONT-90: `expertise`
+ * keeps only those the character has (`true`) or lacks (`false`) Expertise in (SRD 5.2.1's Deft
+ * Explorer: a skill proficiency "with which you lack Expertise").
  */
 const chooseFilterSchema = z
   .strictObject({
@@ -62,6 +64,7 @@ const chooseFilterSchema = z
     tag: visibleTextSchema.optional(),
     category: entityKeySchema.optional(),
     proficient: z.boolean().optional(),
+    expertise: z.boolean().optional(),
     keys: uniqueList(entityKeySchema).optional(),
     classList: entityKeySchema.optional(),
     level: z.int().min(0).optional(),
