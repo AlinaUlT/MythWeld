@@ -464,7 +464,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-129 | A starting-equipment item keeps the note the SRD prints after it | S | 🔲 |
 | CONT-130 | The library names the class a prerequisite's level belongs to | S | ✅ 2026-12-04 |
 | CONT-131 | A speed path holds a jump distance and an encumbered speed (Boots of Striding and Springing) | S | 🔲 |
-| CONT-142 | A weapon attack can use another stat and another damage die (Shillelagh) | M | 🔲 |
+| CONT-142 | A weapon attack can use another stat and another damage die (Shillelagh) | M | ✅ 2026-12-05 |
 | CONT-139 | The About screen links to Patreon and one-time tips | XS | 🔲 |
 | CONT-140 | The Sources e2e test waits for the switch's saved value before it leaves the page | XS | ✅ 2026-12-04 |
 | CONT-143 | The Prefer 2014 e2e test waits for the saved setting before it checks the library list | XS | ✅ 2026-12-05 |
@@ -485,13 +485,14 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-159 | Elemental Affinity adds Charisma to damage of the character's chosen type (SRD 5.1's draconic ancestry, SRD 5.2.1's own choice) | M | 🔲 |
 | CONT-160 | A damage bonus follows a chosen cantrip or option: SRD 5.2.1's Agonizing Blast, Blessed Strikes and Elemental Fury | M | 🔲 |
 | CONT-161 | SRD 5.2.1's Two-Weapon Fighting feat adds the ability modifier to the off-hand attack's damage | XS | 🔲 |
+| CONT-162 | A spell can make a weapon magical and change a weapon roll's stat in its mode and its Rage bonus (Shillelagh's rest) | S | 🔲 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
 - **CONT-119** — found by CONT-39: Staff of Fire, Healing and Power regain "1d6 + 4" or "2d8 + 4"
   charges at dawn, a roll that a `recovery` amount (a formula) cannot write, and each spell costs
   1 to 6 charges. ENG-51's pick of the casting stat is already there (`abilityFrom`).
-- **CONT-142** — found by CONT-38: Shillelagh (both rulebooks) lets a club or quarterstaff attack with the casting stat instead of Strength and makes its damage die a d8 (2024: d10, d12 and 2d6 at levels 5, 11 and 17). The engine fixes a weapon's stat by its kind (`statOf`, `attacks.ts`) and takes the die from the item, and `attack.weapon.melee.bonus` would reach every melee weapon, so no effect says it. The row adds the targets for a stat swap and a die for named weapons, then writes the two Shillelagh files. Stays an ADR 021 spell: its switch is its cast.
+- **CONT-162** — found by CONT-142: Shillelagh (SRD 5.1) also makes the weapon magical, and (SRD 5.2.1) lets its damage be Force. While it is on, the weapon's roll mode and Rage's bonus still read Strength. The row adds the paths those need.
 - **CONT-149** — found by CONT-79: Song of Rest helps every friendly creature that hears the Bard, but the extra roll is offered only to a character whose own sheet holds the feature. A character with no Bard of their own gets `noBonusDie`. The row decides how a sheet records the party Bard's die (a per-rest field, or a feature on the sheet) and lets the rest take it. How the table link carries it is for the owner to say if it needs one.
 - **CONT-131** — found by CONT-120: the Boots of Striding and Springing also let the wearer jump three times as far (2014) or 30 feet for 10 feet of movement (2024), and their speed is not reduced by an encumbered load. No path computes a jump, and the app counts no carried weight against a speed. The row adds the paths the Boots, the Jump spell and Longstrider-like rules can write to.
 - **CONT-121** — found by CONT-39: the Weapon +N, Armor +N, Flame Tongue, Frost Brand and Vorpal

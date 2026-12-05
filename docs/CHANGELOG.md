@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-05 · CONT-142 · Shillelagh (both rulebooks) has a switch: while it is on, a club or quarterstaff attacks and damages with Wisdom instead of Strength and rolls a d8 (2024 rules: d10, d12 and 2d6 at levels 5, 11 and 17).
 - 2026-12-05 · CONT-91 · A Fighter or Ranger of SRD 5.1 who took Two-Weapon Fighting is offered, in the roll dialog of a weapon's damage, a switch "on the damage of the second attack of two-weapon fighting" that adds the ability modifier (nothing when it is negative). A Ranger's Natural Explorer adds the proficiency bonus again, as a switch "on a check related to your favored terrain", to a Wisdom or Intelligence skill check the Ranger is proficient in.
 - 2026-12-05 · CONT-125 · A spell's window of SRD 5.1 lists, after its classes, the subclasses the SRD's file gives it: Bless reads "Life subclass (2014)" (and "Missing: lore subclass (2014)" when the Lore subclass is not installed). 185 of the 319 spells have one; SRD 5.2.1's spells list none. Saved files of version 19 open unchanged.
 - 2026-12-05 · CONT-98 · A Barbarian of SRD 5.2.1 at level 3 has a new choice on the Features tab, Primal Knowledge: one more skill from the Barbarian's list (Animal Handling, Athletics, Intimidation, Nature, Perception, Survival), and five switches, one each for Acrobatics, Intimidation, Perception, Stealth and Survival, that make the check use Strength while Rage is active.

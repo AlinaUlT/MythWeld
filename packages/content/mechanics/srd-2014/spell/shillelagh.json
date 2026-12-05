@@ -1,0 +1,76 @@
+{
+  "effects": [
+    {
+      "id": "club-attack",
+      "target": "attack.weapon.key.club.bonus",
+      "op": "add",
+      "value": "@abilities.wis.mod - @abilities.str.mod",
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "club-damage",
+      "target": "damage.weapon.key.club.bonus",
+      "op": "add",
+      "value": "@abilities.wis.mod - @abilities.str.mod",
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "club-die",
+      "target": "damage.weapon.key.club.faces",
+      "op": "set",
+      "value": 8,
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "quarterstaff-attack",
+      "target": "attack.weapon.key.quarterstaff.bonus",
+      "op": "add",
+      "value": "@abilities.wis.mod - @abilities.str.mod",
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "quarterstaff-damage",
+      "target": "damage.weapon.key.quarterstaff.bonus",
+      "op": "add",
+      "value": "@abilities.wis.mod - @abilities.str.mod",
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "quarterstaff-die",
+      "target": "damage.weapon.key.quarterstaff.faces",
+      "op": "set",
+      "value": 8,
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    }
+  ]
+}

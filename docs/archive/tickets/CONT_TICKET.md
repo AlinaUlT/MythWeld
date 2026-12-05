@@ -9103,6 +9103,69 @@ The spell's window at 360×800, under the spell's text, the list "Who can cast i
 
 **Tests:** `engine-cont-27.test.ts`, the Unarmored Defense case — exact totals and the rule step. Control numbers from: SRD 5.1 Armor table (a shield adds +2), SRD 5.2.1 Armor Training ("You gain the Armor Class benefit of a Shield only if you have training with it"); the Monk of SRD 5.2.1 has no shield training.
 **What came out of it:** Not a bug. Measured on `main`: SRD 5.1 gives `ac.total` 14 (`ac.base` 12, `ac.bonus` +2 from `srd-2014:item/shield`); SRD 5.2.1 gives 12 (`ac.bonus` 0, one rule step `untrainedShield`, from ENG-46's `rulesets/2024.ts` `untrained.shield: ['noArmorClass']`). The SRD 5.2.1 text settles it, so no code changed. CONT-27's loose bounds (`>= 12`, `< 15`) became exact values per edition. Gate, 2026-12-05: lint 1032 files clean; typecheck clean; test 257 files, 3064 passed, 0 failed (unit) and 2 passed (speed), 70.9 s; e2e not run (`apps/web` untouched). Found, not fixed: none. Changelog: nothing.
+### CONT-142 A weapon attack can use another stat and another damage die (Shillelagh)
+
+**Hat:** A named weapon's attack, damage and damage die have targets an effect can change
+**Depends on:** CONT-38 (found it), CONT-89, CONT-91, CONT-94 (the attack code it edits)
+**Size:** M
+**Screen:** No
+**SPEC:** §5.4, §6.1
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/system-5e/src/attacks.ts` (the key targets, `weaponDamageDice`), `sheet-attacks.ts` and `sheet-roll.ts` (the dice they show and roll). Mechanics: `srd-2014/spell/shillelagh.json`, `srd-2024/spell/shillelagh.json` (new). `packages/content/test/engine-cont-142.test.ts` (new).
+
+#### 2. What is missing now
+
+A weapon's stat is fixed by its kind and its die is the item's own, and `attack.weapon.melee.bonus` would reach every melee weapon, so no effect can say "a club or a quarterstaff".
+
+#### 3. What it should look like when done
+
+1. Four targets by a weapon's `key` or `baseKey`: `attack.weapon.key.<key>.bonus`, `damage.weapon.key.<key>.bonus`, `damage.weapon.key.<key>.faces` (the die's faces, 0 for the weapon's own) and `damage.weapon.key.<key>.count` (0 for the weapon's own count).
+2. The hit and damage of an equipped weapon add the first two; the third and fourth change the first dice term of the damage formula, on the Combat tab and in the Roll dialog.
+3. Shillelagh, both rulebooks, one switch (ADR 021): a club or quarterstaff attacks and damages with Wisdom instead of Strength, and rolls a d8. SRD 5.2.1: d10 at level 5, d12 at 11, 2d6 at 17.
+4. Nothing changes with the switch off, and no other weapon changes.
+
+#### 4. How to do it
+
+Technical choices (ADR 002): the stat swap is an `add` of `@abilities.wis.mod - @abilities.str.mod`, a number the engine already sums, so the breakdown lists it and no schema changes. The casting stat is Wisdom because both SRDs give the spell to the Druid only. The die is a `set` on `faces` with a `when` on `@level` for each tier; 2d6 is `faces` 6 with `count` 2.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The Combat tab shows the club as `1d8` with the damage bonus +3 while Shillelagh is on (hill dwarf cleric 1: 1d4, +1 before). No new text, so no screenshot.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-142.test.ts`: 5, on the real built packs: the build, the 2014 hit, damage and die, another weapon unchanged, the four 2024 die tiers, the 2024 stat swap.
+- `packages/system-5e/test/attacks.test.ts`: 3 expected step lists gained the weapon's key line (not golden values).
+
+#### 8. Checked against the source
+
+5e-database `e6edf9a`. SRD 5.1: "you can use your spellcasting ability instead of Strength for the attack and damage rolls of melee attacks using that weapon, and the weapon's damage die becomes a d8"; Druid only. SRD 5.2.1: the same, "Cantrip Upgrade. The damage die changes when you reach levels 5 (d10), 11 (d12), and 17 (2d6)"; Druid only. Hand numbers: golden A STR 13 (+1), WIS 16 (+3), proficiency +2; club hit 3 then 5, damage +1 then +3.
+
+#### 9. Not in this ticket
+
+- The weapon becoming magical (SRD 5.1) and the damage type choice of Force (SRD 5.2.1): no path.
+- Rage and a roll mode keyed to Strength still read Strength while the spell is on.
+
+#### 10. Rake check
+
+Everything is data: the code names no spell. No string literal in a component: none touched. Golden values: untouched.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` and `pnpm typecheck` clean; `pnpm test` 261 files, 3080 passed, 0 failed, 66.0 s, then 2 passed, 2.5 s. `pnpm e2e` not run: `apps/web` is untouched.
+
+**Found, not fixed:** see the two lines of §9; they are the new row CONT-162.
+
+**Changelog:** one line.
+
 ### CONT-91 A fighting style's off-hand damage and a terrain's doubled proficiency have a path
 
 **Hat:** Two situational effects, an off-hand damage and a doubled proficiency, for three SRD 5.1 features

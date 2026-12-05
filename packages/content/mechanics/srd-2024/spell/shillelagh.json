@@ -1,0 +1,182 @@
+{
+  "effects": [
+    {
+      "id": "club-attack",
+      "target": "attack.weapon.key.club.bonus",
+      "op": "add",
+      "value": "@abilities.wis.mod - @abilities.str.mod",
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "club-damage",
+      "target": "damage.weapon.key.club.bonus",
+      "op": "add",
+      "value": "@abilities.wis.mod - @abilities.str.mod",
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "club-die-d8",
+      "target": "damage.weapon.key.club.faces",
+      "op": "set",
+      "value": 8,
+      "when": "@level < 5",
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "club-die-d10",
+      "target": "damage.weapon.key.club.faces",
+      "op": "set",
+      "value": 10,
+      "when": "@level >= 5 && @level < 11",
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "club-die-d12",
+      "target": "damage.weapon.key.club.faces",
+      "op": "set",
+      "value": 12,
+      "when": "@level >= 11 && @level < 17",
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "club-die-2d6",
+      "target": "damage.weapon.key.club.faces",
+      "op": "set",
+      "value": 6,
+      "when": "@level >= 17",
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "club-die-count",
+      "target": "damage.weapon.key.club.count",
+      "op": "set",
+      "value": 2,
+      "when": "@level >= 17",
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "quarterstaff-attack",
+      "target": "attack.weapon.key.quarterstaff.bonus",
+      "op": "add",
+      "value": "@abilities.wis.mod - @abilities.str.mod",
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "quarterstaff-damage",
+      "target": "damage.weapon.key.quarterstaff.bonus",
+      "op": "add",
+      "value": "@abilities.wis.mod - @abilities.str.mod",
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "quarterstaff-die-d8",
+      "target": "damage.weapon.key.quarterstaff.faces",
+      "op": "set",
+      "value": 8,
+      "when": "@level < 5",
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "quarterstaff-die-d10",
+      "target": "damage.weapon.key.quarterstaff.faces",
+      "op": "set",
+      "value": 10,
+      "when": "@level >= 5 && @level < 11",
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "quarterstaff-die-d12",
+      "target": "damage.weapon.key.quarterstaff.faces",
+      "op": "set",
+      "value": 12,
+      "when": "@level >= 11 && @level < 17",
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "quarterstaff-die-2d6",
+      "target": "damage.weapon.key.quarterstaff.faces",
+      "op": "set",
+      "value": 6,
+      "when": "@level >= 17",
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "quarterstaff-die-count",
+      "target": "damage.weapon.key.quarterstaff.count",
+      "op": "set",
+      "value": 2,
+      "when": "@level >= 17",
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    }
+  ]
+}

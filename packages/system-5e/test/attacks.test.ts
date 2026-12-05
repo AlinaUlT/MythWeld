@@ -261,12 +261,14 @@ describe('ENG-16 weapon attacks', () => {
       'path abilities.str.mod 3',
       'path prof 2',
       'path attack.weapon.melee.bonus 0',
+      'path attack.weapon.key.greatsword.bonus 0',
       'path d20.all.bonus 0',
     ]);
     expect(stepsOf(result, 'attacks.greatsword.damage')).toEqual([
       'path abilities.str.mod 3',
       'path damage.weapon.melee.bonus 0',
       'path damage.weapon.stat.str.bonus 0',
+      'path damage.weapon.key.greatsword.bonus 0',
     ]);
     expect(stepsOf(result, 'attacks.greatsword.mastery')).toEqual([
       'grant srd-2024:feature/fighter-weapon-mastery#kinds 1',
@@ -341,7 +343,7 @@ describe('ENG-16 weapon attacks', () => {
       'attacks.keenblade.hit': 6,
       'attacks.keenblade.damage': 4,
     });
-    expect(stepsOf(keen, 'attacks.keenblade.hit')[3]).toBe('entity character:item/keenblade 1');
+    expect(stepsOf(keen, 'attacks.keenblade.hit')[4]).toBe('entity character:item/keenblade 1');
     // +2 needing attunement: none unattuned (5, 3); attuned 7, 5.
     const paths = ['attacks.boundblade.hit', 'attacks.boundblade.damage'];
     expect(valuesOf(computed(b(row(1, boundblade.id))), paths)).toEqual({
@@ -374,6 +376,7 @@ describe('ENG-16 weapon attacks', () => {
       'rule fixedDamage 0',
       'path damage.weapon.melee.bonus 0',
       'path damage.weapon.stat.str.bonus 0',
+      'path damage.weapon.key.cudgel.bonus 0',
     ]);
     expect(modern.breakdown['attacks.cudgel.damage']?.[0]?.value).toBe(3);
     // 2014: STR +1 is added; hit 1 + 2 = 3.

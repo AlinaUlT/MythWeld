@@ -8,6 +8,7 @@ import {
   damageStatBonusPath,
   statOf,
   type WeaponKind,
+  weaponDamageDice,
 } from './attacks';
 import { CHECK_DICE_PATH, D20_BONUS_PATH } from './checks';
 import { RULE_STATS } from './combat';
@@ -213,7 +214,9 @@ export function fifthEditionRollTest(
       ...(damage !== undefined &&
         has(computed, damagePath) && {
           damage: {
-            dice: damage.formula,
+            dice: weaponDamageDice(damage.formula, key, weapon.weapon, (at) =>
+              numberAt(computed, at),
+            ),
             bonus: damagePath,
             path: damagePath,
             bonusTargets: [damageBonusPath(kind), damageStatBonusPath(stat), damageDicePath(kind)],

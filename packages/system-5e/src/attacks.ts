@@ -118,6 +118,54 @@ export function damageDicePath(kind: WeaponKind): string {
   return `damage.weapon.${kind}.dice`;
 }
 
+/**
+ * CONT-142: what the attack rolls of one kind of weapon add, by the weapon's `key` or `baseKey`
+ * (`club`, `quarterstaff`): `attack.weapon.key.<key>.bonus`. A spell that lets a named weapon
+ * attack with another stat writes the difference of the two stats' modifiers here.
+ */
+export function attackKeyBonusPath(key: string): string {
+  return `attack.weapon.key.${key}.bonus`;
+}
+
+/** CONT-142: the same for the damage rolls of one kind of weapon, `damage.weapon.key.<key>.bonus`. */
+export function damageKeyBonusPath(key: string): string {
+  return `damage.weapon.key.${key}.bonus`;
+}
+
+/**
+ * CONT-142: the damage die a named weapon rolls instead of its own: `damage.weapon.key.<key>.faces`
+ * is the die's number of faces (8 for a d8), 0 for none; `.count` is how many dice, 0 for the
+ * weapon's own count. Shillelagh's d8, d10, d12 and 2d6.
+ */
+export function damageKeyFacesPath(key: string): string {
+  return `damage.weapon.key.${key}.faces`;
+}
+
+/** CONT-142: see `damageKeyFacesPath`. */
+export function damageKeyCountPath(key: string): string {
+  return `damage.weapon.key.${key}.count`;
+}
+
+/**
+ * CONT-142: the dice a weapon rolls for damage: its own formula, with its first dice term changed
+ * to the die a named-weapon effect sets (`read` gives a number's value, 0 where there is none).
+ */
+export function weaponDamageDice(
+  formula: string,
+  key: string,
+  weapon: { readonly baseKey?: string | undefined },
+  read: (path: string) => number,
+): string {
+  const keys = weaponKeys(key, weapon);
+  const faces = Math.max(0, ...keys.map((each) => read(damageKeyFacesPath(each))));
+  if (faces <= 0) return formula;
+  const count = Math.max(0, ...keys.map((each) => read(damageKeyCountPath(each))));
+  return formula.replace(
+    /(\d*)d\d+/,
+    (_, own: string) => `${count > 0 ? count : own || 1}d${faces}`,
+  );
+}
+
 /** The paths of a weapon's attack: `attacks.<key>`, then `.prof`, `.hit`, `.damage`, `.mastery`. */
 export function attackPath(key: string): string {
   return `attacks.${key}`;
@@ -181,7 +229,18 @@ function weaponSteps(
 ): Record<string, DerivedStep> {
   const path = attackPath(key);
   const magic = magicPart(worn);
+  const keys = weaponKeys(key, weapon);
   const steps: Record<string, DerivedStep> = {
+    ...Object.fromEntries(
+      keys.flatMap((each) =>
+        [
+          attackKeyBonusPath(each),
+          damageKeyBonusPath(each),
+          damageKeyFacesPath(each),
+          damageKeyCountPath(each),
+        ].map((at) => [at, zeroStep]),
+      ),
+    ),
     [`${path}.prof`]: levelOf([
       ...sources(WEAPON_PROFICIENCY, weapon.group),
       ...weaponKeys(key, weapon).flatMap((each) => sources(WEAPON_PROFICIENCY, each)),
@@ -191,6 +250,7 @@ function weaponSteps(
         { path: `abilities.${statOf(weapon, read)}.mod` },
         { profLevel: `${path}.prof` },
         { path: attackBonusPath(weapon.kind) },
+        ...keys.map((each) => ({ path: attackKeyBonusPath(each) })),
         ...magic,
         { path: D20_BONUS_PATH },
       ])(read, ...rest),
@@ -221,6 +281,7 @@ function weaponSteps(
           : { step: { kind: 'rule', rule: 'fixedDamage', value: read(mod), change: 0 } },
         { path: damageBonusPath(weapon.kind) },
         { path: damageStatBonusPath(statOf(weapon, read)) },
+        ...keys.map((each) => ({ path: damageKeyBonusPath(each) })),
         ...magic,
       ])(read, ...rest);
       return warnings.length === 0 ? total : { ...total, warnings };

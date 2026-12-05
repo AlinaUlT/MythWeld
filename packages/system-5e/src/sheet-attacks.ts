@@ -1,6 +1,6 @@
 import type { Computed } from '@grimoire/engine';
 import type { EntityId } from '@grimoire/schema';
-import { attackPath, type WeaponKind } from './attacks';
+import { attackPath, type WeaponKind, weaponDamageDice } from './attacks';
 import type { FifthEditionEntity } from './entity-types';
 
 // SHEET-44: what the Combat tab's attacks name for a fifth-edition character (SPEC §7.2, board
@@ -43,7 +43,16 @@ export function fifthEditionAttacks(computed: Computed<FifthEditionEntity>): Att
       hit: `${path}.hit`,
       ...(weapon.damage !== undefined &&
         Object.hasOwn(computed.values, damagePath) && {
-          damage: { path: damagePath, dice: weapon.damage.formula, type: weapon.damage.type },
+          damage: {
+            path: damagePath,
+            dice: weaponDamageDice(
+              weapon.damage.formula,
+              key,
+              weapon,
+              (at) => computed.values[at] as number,
+            ),
+            type: weapon.damage.type,
+          },
         }),
       ...(weapon.mastery !== undefined && {
         mastery: { key: weapon.mastery, uses: computed.values[`${path}.mastery`] === 1 },
