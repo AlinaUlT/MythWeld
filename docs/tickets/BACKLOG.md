@@ -457,7 +457,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-122 | The 2024 magic items that are one entity with a table, and the 2014 Dragon Scale Mail colors, have mechanics | M | 🔲 |
 | CONT-123 | A spell's effects count while its switch is on | M | ✅ 2026-12-04 |
 | CONT-124 | Casting a spell turns its switch on, and a rest or the end of concentration turns it off | M | ✅ 2026-12-04 |
-| CONT-125 | A spell keeps the subclasses that have it | S | 🔲 |
+| CONT-125 | A spell keeps the subclasses that have it | S | ✅ 2026-12-05 |
 | CONT-126 | Search leaves out the copy of an entry that the preferred edition does not have | S | ✅ 2026-12-04 |
 | CONT-127 | The Quick rules page draws the topic and rule windows its cards and bookmarks open | S | ✅ 2026-12-04 |
 | CONT-141 | The sheet shows the senses and the carrying capacity, and warns past the limit | S | ✅ 2026-12-04 |
@@ -500,7 +500,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-122** — found by CONT-39: SRD 5.2.1 has the Belt of Giant Strength, the Ioun Stone and the
   Dragon Scale Mail as one entity each, with the kinds in a table; SRD 5.1 has ten Dragon Scale Mail
   entities (+1 AC, a resistance by color) and the Potions and Horns that need the same split.
-- **CONT-125** — found by CONT-44: SRD 5.1's source gives 185 of 319 spells a `subclasses` list (`lore`, `land`, `life`, `devotion`, `fiend`) that CONT-07 drops, and the `spell` schema has no field for it; SRD 5.2.1's source has none. Add the field (a stored-shape change: a migration step), fill it, and list the subclasses in `library/windows/SpellCasters.tsx` (ADR 013 item 4).
 - **CONT-139** — found by CONT-114: the About screen's Support section draws a link for each URL in `apps/web/src/config/support.ts` (`patreon`, `tips`), both empty because the owner has no Patreon yet. The row sets the URLs the owner gives (a stop for them) and adds a test that each set URL opens in a new tab. Until then nothing shows.
 - **CONT-128** — found by CONT-115: `main.tsx` calls `syncEntityIndex` with every installed pack, so the `entityIndex` rows of a book switched off on Sources are kept, and a switch changing later does not resync them. Pass the packs in use and resync when a switch changes. Nothing reads the rows yet.
 - **CONT-60** — a check over the build (SPEC §6.8, gate): each feature has effects or `meta.manual:

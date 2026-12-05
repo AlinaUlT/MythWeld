@@ -60,6 +60,8 @@ export const FIFTH_EDITION_PACK_MIGRATIONS: readonly Migration[] = [
   // 18 → 19: CONT-78: a spell's `damageOptions` and `laterDamage` are
   // optional, so each entity is kept as it is.
   (file) => ({ ...file }),
+  // 19 → 20: CONT-125: a spell's `subclasses` is optional, so each entity is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** A fifth-edition content pack: its entities are fifth edition's union (ENG-32). */

@@ -103,6 +103,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 18 → 19 (CONT-78): a spell may say `damageOptions` and `laterDamage`; a character's own data
   // holds no spell fields that change, so a version 18 file is kept as it is.
   (file) => ({ ...file }),
+  // 19 → 20 (CONT-125): a spell may say `subclasses`; a character's own data holds no spell fields
+  // that change, so a version 19 file is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */

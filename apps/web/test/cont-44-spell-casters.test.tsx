@@ -29,6 +29,7 @@ const bless2024 = {
   id: 'srd-2024:spell/bless',
   ruleset: '2024',
   classes: ['cleric', 'paladin'],
+  subclasses: undefined, // CONT-125: SRD 5.2.1's entries list none
 } as unknown as AppEntity;
 const withBless2024 = packs.map((each) =>
   each === pack2024
@@ -44,14 +45,9 @@ const lines = (entry: Listed, over: typeof packs) =>
 
 describe('CONT-44 a spell lists who can cast it', () => {
   it('names each class with its ruleset, in the pack order of the source', () => {
-    expect(lines(bless, packs)).toEqual(['Cleric (2014)', 'Paladin (2014)']);
-    expect(castersOf(cure.entity as never, packs).map((c) => c.key)).toEqual([
-      'bard',
-      'cleric',
-      'druid',
-      'paladin',
-      'ranger',
-    ]);
+    expect(lines(bless, packs).slice(0, 2)).toEqual(['Cleric (2014)', 'Paladin (2014)']);
+    const classes = castersOf(cure.entity as never, packs).filter((c) => c.kind === 'class');
+    expect(classes.map((c) => c.key)).toEqual(['bard', 'cleric', 'druid', 'paladin', 'ranger']);
   });
 
   it('shows a class the pack does not hold as Missing, never as an error', () => {
@@ -61,6 +57,8 @@ describe('CONT-44 a spell lists who can cast it', () => {
       'Missing: druid (2014)',
       'Paladin (2014)',
       'Missing: ranger (2014)',
+      'Missing: lore subclass (2014)',
+      'Life subclass (2014)',
     ]);
   });
 
@@ -68,6 +66,8 @@ describe('CONT-44 a spell lists who can cast it', () => {
     expect(lines(bless, withBless2024)).toEqual([
       'Cleric (2014)',
       'Paladin (2014)',
+      'Missing: lore subclass (2014)',
+      'Life subclass (2014)',
       'Missing: cleric (2024)',
       'Paladin (2024)',
     ]);
@@ -91,5 +91,34 @@ describe('CONT-44 a spell lists who can cast it', () => {
 
   it('is the Spells topic’s own part of the window', () => {
     expect(topicDef('spells').extra).toBe(SpellCasters);
+  });
+
+  // CONT-125: SRD 5.1's file lists Lore and Life for Bless; the 2014 mini-pack holds Life and no Lore.
+  it('lists the subclasses the spell names after the classes of its ruleset, Missing if absent', () => {
+    expect(lines(bless, packs)).toEqual([
+      'Cleric (2014)',
+      'Paladin (2014)',
+      'Missing: lore subclass (2014)',
+      'Life subclass (2014)',
+    ]);
+    expect(castersOf(bless.entity as never, packs).map((c) => [c.kind, c.key])).toEqual([
+      ['class', 'cleric'],
+      ['class', 'paladin'],
+      ['subclass', 'lore'],
+      ['subclass', 'life'],
+    ]);
+  });
+
+  it('draws no subclass line for a spell that lists none', () => {
+    const bare = { ...bless.entity, subclasses: undefined } as unknown as AppEntity;
+    const without = packs.map((each) => ({
+      ...each,
+      pack: {
+        ...each.pack,
+        entities: each.pack.entities.map((entity) => (entity.id === bare.id ? bare : entity)),
+      },
+    }));
+    const none = { ...bless, entity: bare } as Listed;
+    expect(lines(none, without)).toEqual(['Cleric (2014)', 'Paladin (2014)']);
   });
 });

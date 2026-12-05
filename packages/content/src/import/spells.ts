@@ -868,6 +868,7 @@ function spellOf(
       : grown;
   const save = saveOf(entry, stats);
   const attack = entry.attack_type;
+  const subclasses = ((entry.subclasses as Ref[] | undefined) ?? []).map((ref) => keyOf(ref.index));
   const upgrades = UPGRADES[input.ruleset][entry.index];
   const shape = SHAPES[input.ruleset][entry.index];
   // CONT-78: the source's one damage of a spell with a random or each-in-turn pick is its first color.
@@ -885,6 +886,8 @@ function spellOf(
     concentration: entry.concentration === true,
     ritual: entry.ritual === true,
     classes: ((entry.classes as Ref[]) ?? []).map((ref) => keyOf(ref.index)),
+    // CONT-125: SRD 5.1 lists the subclasses of 185 spells; SRD 5.2.1's entries have none.
+    ...(subclasses.length > 0 && { subclasses }),
     ...(typeof attack === 'string' && { attack }),
     ...(save !== undefined && { save }),
     ...(listed.length > 0 && { damage: listed }),

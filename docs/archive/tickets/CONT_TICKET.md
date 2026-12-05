@@ -9002,3 +9002,90 @@ Not a screen. The built-in packs are not yet the full SRDs (CONT-61), so no shee
 **Changelog:** none: the built-in packs have no Warlock or Wizard until CONT-61.
 
 ---
+
+### CONT-125 A spell keeps the subclasses that have it
+
+**Hat:** A spell can name the subclasses that have it, and the window lists them
+**Depends on:** CONT-44 (the casters list), CONT-07 (the spell import)
+**Size:** S
+**Screen:** Yes — a part of the spell's window, no new board: it adds lines to the list CONT-44 built (`library/windows/SpellCasters.tsx`); no row of `docs/design/BRIEF.md` Part 5 changes
+**SPEC:** §5.7, §5.8, §7.3; ADR 003, ADR 013 item 4
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/entity-types.ts` — one optional spell field, `subclasses`.
+- `packages/content/src/import/spells.ts` — reads the source's `subclasses`.
+- `packages/content/src/packs/srd-2014.ts` — the two mini-pack spells (Bless, Cure Wounds) carry the source's list.
+- `packages/system-5e/src/system.ts`, `pack.ts`, `character.ts` — version 19 to 20 and its two copy steps.
+- `apps/web/public/schema/5e/pack.schema.json` — regenerated.
+- `apps/web/src/library/windows/SpellCasters.tsx` and `apps/web/src/locales/en/libSpellCasters.json` — the lines.
+- Tests: `packages/content/test/import-spells-cont-125.test.ts` (new), `packages/system-5e/test/cont-05.test.ts`, `character.test.ts`, `apps/web/test/cont-44-spell-casters.test.tsx`, `apps/web/e2e/library-spells.spec.ts`.
+
+#### 2. What is missing now
+
+Measured on `07a1c97`, in the fetched source at `e6edf9a`: `2014/5e-SRD-Spells.json` gives 185 of 319 spells a `subclasses` list (232 pairs: lore 157, land 47, life 9, devotion 9, fiend 10). `2024/5e-SRD-Spells.json` has no such field (0 of 339). The importer reads `classes` and drops `subclasses`, and the `spell` schema has no field for it, so the window lists classes only.
+
+#### 3. What it should look like when done
+
+1. A `spell` may say `subclasses`: a list of subclass keys with no repeat, optional.
+2. SRD 5.1's 319 spells import with the source's list: 185 have one, 232 pairs, by subclass lore 157, land 47, life 9, devotion 9, fiend 10, each list in the source's order. SRD 5.2.1's 339 have none.
+3. A spell's window lists, after the classes of each ruleset, the subclasses its entry names: "Life subclass (2014)". A subclass the pack does not hold reads "Missing: lore subclass (2014)", never an error.
+4. A file of version 19 opens as it is at version 20, character and pack.
+
+#### 4. How to do it
+
+1. `subclasses: uniqueList(entityKeySchema).optional()` on the spell, beside `classes`.
+2. The importer maps the source's refs with `keyOf`, as `classes` does, and writes the field only when the list is not empty.
+3. `FIFTH_EDITION_SCHEMA_VERSION` 19 to 20; a copy step in both lists; the schema file regenerated.
+4. `castersOf` returns each line with a `kind` (`class` or `subclass`); a ruleset's subclass lines follow its class lines. One more i18n key, `subcaster`.
+
+Decision (ADR 002): the line says "subclass" and not the class it belongs to; the list keeps the source's order.
+
+#### 5. Stored data
+
+`ContentPack` changes: a spell's `subclasses` (optional). `FIFTH_EDITION_SCHEMA_VERSION` 19 to 20. Migration 19 to 20 is a copy step: no version 19 pack has the field, so each entity is kept as it is (`pack.ts`; `character.ts` for a character, whose own data holds no spell fields that change). Tested in `character.test.ts`. Nothing else stored changes.
+
+#### 6. What a person will see
+
+The spell's window at 360×800, under the spell's text, the list "Who can cast it" (CONT-44). Opens from a spell's card in the Library. States: with subclasses, without (as before), a subclass the pack lacks (Missing). New text, `libSpellCasters`: `subcaster` = "{{name}} subclass ({{ruleset}})".
+
+#### 7. Tests
+
+- `import-spells-cont-125.test.ts` — 185 of 319, 232 pairs, the five counts; each list equals the fetched source's; every key is a subclass of the same pack; SRD 5.2.1 has none.
+- `cont-05.test.ts` — the field is accepted, a repeat, an empty key and a name that is no key are refused, by Zod and by the JSON Schema.
+- `character.test.ts` — a version 19 character and pack open as they are; the copy step does not change its input.
+- `cont-44-spell-casters.test.tsx`, `library-spells.spec.ts` — the lines of Bless: "Cleric (2014)", "Paladin (2014)", "Missing: lore subclass (2014)", "Life subclass (2014)".
+- Control numbers come from the fetched source (§8), not from a run of the importer.
+
+#### 8. Checked against the source
+
+- `2014/5e-SRD-Spells.json` at `e6edf9a`: 319 spells, each has `subclasses` (134 empty), 185 not empty, 232 pairs, no repeat inside a list. Bless is `["lore","life"]`, Cure Wounds `["lore","life"]`, Acid Arrow `["lore","land"]`, Blight `["land"]`.
+- `2024/5e-SRD-Spells.json`: no `subclasses` field.
+- `[ПРОВЕРИТЬ]`: none involved. The list is the source's, copied; no rules text is written.
+
+#### 9. Not in this ticket
+
+- A filter of the Spells topic by subclass.
+- The sheet's subclass spell lists (they come from `expandedSpells` grants, CONT-71).
+
+#### 10. Rake check
+
+- **Everything is data:** a list of keys; no subclass is named in code.
+- **Missing is not broken:** a subclass the pack lacks shows `Missing: …`.
+- **No string in a component:** the new text is an i18n key.
+- **Golden tests:** none touched. The golden fixtures changed their version number from 19 to 20 and no expected value.
+- **Stored data:** migration 19 to 20 with its test.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` 1012 files, no fixes; `pnpm typecheck` clean; `pnpm test` 257 files, 3064 passed, 0 failed (unit) and 2 passed (speed), 56.4 s (after the rebase onto CONT-86); `pnpm e2e` 162 passed, 0 failed, 2.1 min.
+
+**Differences from §3:** none.
+
+**Found, not fixed:** none.
+
+**Changelog:** one line.
+
+---

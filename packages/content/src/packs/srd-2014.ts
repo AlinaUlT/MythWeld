@@ -478,6 +478,8 @@ const spells: Of<'spell'>[] = [
     concentration: true,
     ritual: false,
     classes: ['cleric', 'paladin'],
+    // CONT-125: the subclasses SRD 5.1's file lists for the spell.
+    subclasses: ['lore', 'life'],
   },
   {
     id: 'srd-2014:spell/cure-wounds',
@@ -494,6 +496,7 @@ const spells: Of<'spell'>[] = [
     concentration: false,
     ritual: false,
     classes: ['bard', 'cleric', 'druid', 'paladin', 'ranger'],
+    subclasses: ['lore', 'life'],
     healing: { formula: '1d8 + @mod', kind: 'hp' },
     scaling: { kind: 'slot', formula: '1d8' },
   },
@@ -638,7 +641,7 @@ export const srd2014 = {
   version: '0.1.0',
   schemaVersion: 2,
   system: '5e',
-  systemSchemaVersion: 19,
+  systemSchemaVersion: 20,
   title: { en: 'SRD 5.1' },
   ruleset,
   // The attribution text is checked against the SRD's legal page by the import (ENG-09 §4).

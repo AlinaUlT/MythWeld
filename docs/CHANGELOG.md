@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-05 · CONT-125 · A spell's window of SRD 5.1 lists, after its classes, the subclasses the SRD's file gives it: Bless reads "Life subclass (2014)" (and "Missing: lore subclass (2014)" when the Lore subclass is not installed). 185 of the 319 spells have one; SRD 5.2.1's spells list none. Saved files of version 19 open unchanged.
 - 2026-12-05 · CONT-98 · A Barbarian of SRD 5.2.1 at level 3 has a new choice on the Features tab, Primal Knowledge: one more skill from the Barbarian's list (Animal Handling, Athletics, Intimidation, Nature, Perception, Survival), and five switches, one each for Acrobatics, Intimidation, Perception, Stealth and Survival, that make the check use Strength while Rage is active.
 - 2026-12-05 · CONT-89 · The Attacks card on the Combat tab has a line, "Attacks per Attack action", when a character's Attack action makes more than one attack: 2 with Extra Attack from level 5 (Barbarian, Fighter, Monk, Paladin, Ranger, both SRDs), 3 for a Fighter of level 11, 4 at level 20. A long press opens where the number comes from. Extra Attacks from two sources do not add up.
 - 2026-12-05 · CONT-95 · A Paladin of SRD 5.2.1 at level 2 has a second choice on the Features tab, Blessed Warrior: two Cleric cantrips (Guidance, Light, Mending, Resistance, Sacred Flame, Spare the Dying, Thaumaturgy), cast with Charisma. It is offered beside the Fighting Style feat, not in place of it.

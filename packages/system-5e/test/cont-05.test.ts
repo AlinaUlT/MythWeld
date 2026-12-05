@@ -382,3 +382,17 @@ describe('CONT-78 damage that is one of several or comes later', () => {
     expect(accepted({ ...spell, laterDamage: [{ ...storm, rounds: { from: 1 } }] })).toBe(false);
   });
 });
+
+// CONT-125: the subclasses that have a spell, as SRD 5.1 lists them; the spell is made up.
+describe('CONT-125 a spell may list its subclasses', () => {
+  it('accepts a list of subclass keys, in both schemas', () => {
+    expect(accepted({ ...spell, subclasses: ['lore', 'land'] })).toBe(true);
+    expect(accepted({ ...spell })).toBe(true);
+  });
+
+  it('refuses a repeated key, an empty key and a name that is no key, in both schemas', () => {
+    expect(accepted({ ...spell, subclasses: ['lore', 'lore'] })).toBe(false);
+    expect(accepted({ ...spell, subclasses: [''] })).toBe(false);
+    expect(accepted({ ...spell, subclasses: ['Open Hand'] })).toBe(false);
+  });
+});

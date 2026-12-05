@@ -50,14 +50,17 @@ test('CONT-43 a filter in the address narrows the spells', async ({ page }) => {
 test('CONT-44 a spell’s window lists the classes that have it, each with its ruleset', async ({
   page,
 }, testInfo) => {
-  // Bless in the SRD 5.1 mini-pack: Cleric and Paladin (read from the pack file). The 2024
-  // mini-pack holds no spells, so no 2024 line shows.
+  // Bless in the SRD 5.1 mini-pack: Cleric and Paladin, then the subclasses SRD 5.1's file lists
+  // (Lore, which the mini-pack does not hold, and Life), CONT-125. The 2024 mini-pack holds no
+  // spells, so no 2024 line shows.
   await page.goto('library/spells?entry=srd-2014%3Aspell%2Fbless');
   const win = page.getByTestId('entry-window');
   await expect(win.getByRole('heading', { name: en.libSpellCasters.title })).toBeVisible();
   await expect(win.getByTestId('spell-casters').locator('li')).toHaveText([
     'Cleric (2014)',
     'Paladin (2014)',
+    'Missing: lore subclass (2014)',
+    'Life subclass (2014)',
   ]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   await page.screenshot({ path: testInfo.outputPath('spell-casters-dark.png') });

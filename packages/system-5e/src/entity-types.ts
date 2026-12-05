@@ -479,6 +479,8 @@ export const spellDefSchema = base
     concentration: z.boolean(),
     ritual: z.boolean(),
     classes: uniqueList(entityKeySchema),
+    // CONT-125: the subclasses that have the spell, as SRD 5.1 lists them (a subclass's `key`).
+    subclasses: uniqueList(entityKeySchema).optional(),
     attack: z.enum(['melee', 'ranged']).optional(),
     save: entityKeySchema.optional(),
     damage: z.array(damageSchema).min(1).optional(),
