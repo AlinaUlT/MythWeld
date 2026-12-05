@@ -67,6 +67,7 @@ import {
   fifthEditionModule,
   fifthEditionPathParts,
   fifthEditionPendingKey,
+  fifthEditionRestBonusDie,
   fifthEditionRestDice,
   fifthEditionRestLines,
   fifthEditionRollTest,
@@ -329,6 +330,8 @@ export interface SheetSystem {
   endConcentration: typeof endConcentration;
   /** The hit dice a short rest can spend, the largest first (SHEET-45). */
   restDice: typeof fifthEditionRestDice;
+  /** CONT-148: the faces of the extra die a short rest gives after a hit die is spent; 0 for none. */
+  restBonusDie: typeof fifthEditionRestBonusDie;
   /** What a rest that worked changed, line by line (SHEET-45). */
   restLines: typeof fifthEditionRestLines;
   /** Whether the edition's long rest lowers exhaustion only with food and drink (SHEET-45). */
@@ -426,6 +429,7 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     setConditionLevel,
     removeCondition: removeConditionOf,
     restDice: fifthEditionRestDice,
+    restBonusDie: fifthEditionRestBonusDie,
     restLines: fifthEditionRestLines,
     restNeedsFood,
     shortRest,

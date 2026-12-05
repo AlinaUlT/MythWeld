@@ -2032,6 +2032,61 @@ test('SHEET-45 the Rest panel: a short rest spends a hit die, a long rest lists 
   await expect(hitPoints(page)).toHaveAttribute('aria-label', /Hit points 4 of 12/);
 });
 
+test('CONT-148 the Rest panel asks for the Song of Rest roll after a hit die is spent', async ({
+  page,
+}, testInfo) => {
+  // Every die roll gives face 1 (a zero from the secure source).
+  await page.addInitScript(() => {
+    crypto.getRandomValues = ((array: ArrayBufferView) => {
+      new Uint8Array(array.buffer, array.byteOffset, array.byteLength).fill(0);
+      return array;
+    }) as typeof crypto.getRandomValues;
+  });
+  // The built-in packs carry no Bard yet, so golden B (d10) has a feat of its own that sets the
+  // extra die to 6, as the Song of Rest files of SRD 5.1 do (CONT-79).
+  const bard = {
+    ...goldenB,
+    localEntities: [
+      {
+        id: 'character:feat/song',
+        type: 'feat',
+        ruleset: 'any',
+        name: { en: 'Song' },
+        source: { pack: 'character' },
+        effects: [{ id: 'extra', target: 'rest.shortBonusDie', op: 'max', value: '6' }],
+      },
+    ],
+    systemData: {
+      ...goldenB.systemData,
+      feats: [...goldenB.systemData.feats, { id: 'character:feat/song' }],
+      state: { ...goldenB.systemData.state, hitDiceSpent: {}, hp: { current: 5, temp: 0 } },
+    },
+  };
+  await saveRows(page, [bard]);
+  await page.goto(`characters/${bard.id}`);
+  await page.getByRole('button', { name: en.sheet.rest, exact: true }).click();
+  const panel = page.getByRole('dialog');
+  await panel.locator('[data-rest="short"]').getByRole('button', { name: 'Short rest' }).click();
+
+  // No hit die spent yet: no extra roll is offered.
+  await expect(panel.getByTestId('rest-bonus')).toHaveCount(0);
+  await panel.getByRole('button', { name: 'Spend a d10 hit die' }).click();
+  await expect(panel.getByTestId('rest-bonus')).toContainText('Extra roll');
+  await expect(panel.getByTestId('rest-lines')).not.toContainText('Extra d6');
+  await panel.getByRole('button', { name: 'Roll the extra d6' }).click();
+  await expect(panel.getByTestId('rest-bonus')).toContainText('Extra d6 rolled 1');
+  await expect(panel.getByTestId('rest-lines')).toContainText('Extra d6 rolled 1');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await page.screenshot({ path: testInfo.outputPath('rest-bonus-dark.png') });
+
+  // Taking the extra roll back removes its line; taking the hit die back removes the row.
+  await panel.getByRole('button', { name: 'Take back the extra d6 that rolled 1' }).click();
+  await expect(panel.getByTestId('rest-lines')).not.toContainText('Extra d6');
+  await panel.getByRole('button', { name: 'Roll the extra d6' }).click();
+  await panel.getByRole('button', { name: /^Take back the d10 that rolled/ }).click();
+  await expect(panel.getByTestId('rest-bonus')).toHaveCount(0);
+});
+
 test('SHEET-45 the 2014 long rest says food and drink for exhaustion', async ({ page }) => {
   const hurt = {
     ...goldenA,

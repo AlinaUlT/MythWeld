@@ -15,6 +15,10 @@
   "spend": "Spend a {{die}} hit die",
   "spent": "{{die}} rolled {{roll}}: {{hp}} hit points",
   "takeBack": "Take back the {{die}} that rolled {{roll}}",
+  "bonusHeading": "Extra roll",
+  "bonusSpend": "Roll the extra {{die}}",
+  "bonusRolled": "Extra {{die}} rolled {{roll}}",
+  "bonusTakeBack": "Take back the extra {{die}} that rolled {{roll}}",
   "noDice": "The character has no hit dice.",
   "willBack": "What comes back",
   "line": {
@@ -22,6 +26,7 @@
     "hitPointsFull": "Hit points back to {{to}}",
     "tempHitPoints": "{{lost}} temporary hit points end",
     "hitDie": "{{die}} rolled {{roll}}: {{hp}} hit points",
+    "bonusDie": "Extra {{die}} rolled {{roll}}: {{roll}} hit points more",
     "hitDiceBack": "Hit dice back: {{back}} × {{die}}",
     "slots": "Level {{level}} spell slots back: {{back}}",
     "pactSlots": "Pact slots back: {{back}}",

@@ -6,6 +6,7 @@ import type { FifthEditionEntity } from './entity-types';
 import { hitDicePath } from './hit-dice';
 import type { RestResult } from './rests';
 import { rulesOf } from './rulesets';
+import { SHORT_REST_BONUS_DIE_PATH, shortRestBonusDie } from './short-rest-bonus';
 import { HIT_DIE_SIZES, MAX_SPELL_LEVEL } from './system';
 
 // SHEET-45: what the Rest panel asks of a fifth-edition character (board V3-Rest, BRIEF P6). The
@@ -27,6 +28,8 @@ export type RestLine =
   | { kind: 'tempHitPoints'; lost: number }
   /** A short rest's hit die: what it rolled and the hit points it gave. */
   | { kind: 'hitDie'; die: number; roll: number; hp: number }
+  /** CONT-148: the extra roll a short rest added (SRD 5.1 Song of Rest), once. */
+  | { kind: 'bonusDie'; die: number; roll: number }
   | { kind: 'hitDiceBack'; die: number; back: number }
   | { kind: 'slots'; level: number; back: number }
   | { kind: 'pactSlots'; back: number }
@@ -56,6 +59,13 @@ export function fifthEditionRestDice(
     });
 }
 
+/** CONT-148: the faces of the extra die a short rest gives a creature that spent a hit die; 0 for none. */
+export function fifthEditionRestBonusDie(
+  computed: Pick<Computed<FifthEditionEntity>, 'values'>,
+): number {
+  return shortRestBonusDie(computed.values[SHORT_REST_BONUS_DIE_PATH]);
+}
+
 /** Whether the edition's long rest lowers exhaustion only with food and drink (SRD 5.1). */
 export function restNeedsFood(character: Pick<FifthEditionCharacter, 'ruleset'>): boolean {
   return rulesOf(character).longRestNeedsFood;
@@ -82,6 +92,9 @@ export function fifthEditionRestLines(
     lines.push({ kind: 'tempHitPoints', lost: was.hp.temp });
   for (const { die, roll, hp } of result.outcome.hitDice) {
     lines.push({ kind: 'hitDie', die, roll, hp });
+  }
+  if (result.outcome.bonus !== undefined) {
+    lines.push({ kind: 'bonusDie', ...result.outcome.bonus });
   }
   for (const die of [...HIT_DIE_SIZES].sort((a, b) => b - a)) {
     const back = (was.hitDiceSpent[`d${die}`] ?? 0) - (now.hitDiceSpent[`d${die}`] ?? 0);

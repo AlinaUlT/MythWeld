@@ -35,20 +35,33 @@ export function RestPanel({ onClose }: PanelProps) {
   const [typed, setTyped] = useState<string[]>([]);
   const [frame, setFrame] = useState<Frame | undefined>(undefined);
   const [dice, setDice] = useState<HitDieAsk[]>([]);
+  // CONT-148: the extra roll (Song of Rest), rolled after a hit die is spent; none until then.
+  const [extra, setExtra] = useState<number | undefined>(undefined);
   const [failed, setFailed] = useState<string | undefined>(undefined);
   const find = finderOf(character, content.index);
 
   /** The rest's action, for the dice spent so far. */
-  const act = (kind: Frame, ask: readonly HitDieAsk[], stamp: ReturnType<typeof playerStamp>) =>
+  const act = (
+    kind: Frame,
+    ask: readonly HitDieAsk[],
+    stamp: ReturnType<typeof playerStamp>,
+    bonusRoll?: number,
+  ) =>
     kind === 'short'
-      ? system.shortRest(character, content.index, { hitDice: ask }, stamp)
+      ? system.shortRest(
+          character,
+          content.index,
+          { hitDice: ask, ...(bonusRoll !== undefined && { bonusRoll }) },
+          stamp,
+        )
       : system.longRest(character, content.index, stamp);
 
   const preview = (
     kind: Frame,
     ask: readonly HitDieAsk[],
+    bonusRoll?: number,
   ): { lines: RestLine[]; refusal: string | undefined; unchanged: boolean } => {
-    const result = act(kind, ask, playerStamp(character));
+    const result = act(kind, ask, playerStamp(character), bonusRoll);
     return result.ok
       ? {
           lines: system.restLines(character, computed, result),
@@ -82,6 +95,8 @@ export function RestPanel({ onClose }: PanelProps) {
         return t('line.tempHitPoints', { lost: line.lost });
       case 'hitDie':
         return t('line.hitDie', { die: `d${line.die}`, roll: line.roll, hp: line.hp });
+      case 'bonusDie':
+        return t('line.bonusDie', { die: `d${line.die}`, roll: line.roll });
       case 'hitDiceBack':
         return t('line.hitDiceBack', { back: line.back, die: `d${line.die}` });
       case 'slots':
@@ -120,9 +135,12 @@ export function RestPanel({ onClose }: PanelProps) {
     </ul>
   );
 
+  // The extra roll counts only while a hit die is spent (the rest refuses it otherwise).
+  const bonus = dice.length > 0 ? extra : undefined;
+
   const confirm = (kind: Frame) => {
     setFailed(undefined);
-    perform(character, (stamp) => act(kind, dice, stamp))
+    perform(character, (stamp) => act(kind, dice, stamp, bonus))
       .then((made) => {
         if (made.ok) onClose();
         else setFailed(refusalText(made));
@@ -155,10 +173,41 @@ export function RestPanel({ onClose }: PanelProps) {
     setTyped((now) => now.map((face, place) => (place === at ? '' : face)));
   };
 
+  /** Rolls the extra die, fair or typed, and logs the roll (CONT-148). */
+  const rollExtra = (die: number) => {
+    const formula = parseRoll(`1d${die}`);
+    if (!formula.ok) return;
+    const one = fields.slice(hitDice.length, hitDice.length + 1);
+    if (rollMyself && !allFaces(one, [typed[hitDice.length] ?? ''])) return;
+    const made = rollWith({
+      formula: formula.formula,
+      read: readNothing,
+      die: rollMyself ? typedDie(typedNumbers(one, [typed[hitDice.length] ?? ''])) : panelDie(),
+      roller: { actorId: character.id, name: character.name },
+      id: crypto.randomUUID(),
+      now: new Date(),
+      label: t('bonusSpend', { die: `d${die}` }),
+    });
+    logRoll(made.record).then(
+      (logged) => {
+        if (!logged.ok) console.error(logged.message);
+      },
+      (error: unknown) => console.error(error),
+    );
+    setExtra(made.record.total);
+    setTyped((now) => now.map((face, place) => (place === hitDice.length ? '' : face)));
+  };
+
   const hitDice = system.restDice(character, computed);
+  const bonusDie = system.restBonusDie(computed);
   // "I roll myself": one field for each kind of hit die the character has (SHEET-74).
   const fields: DiceField[] = rollMyself
-    ? hitDice.map(({ die }) => ({ key: `hit:${die}`, term: `1d${die}`, faces: die, n: 1 }))
+    ? [
+        ...hitDice.map(({ die }) => ({ key: `hit:${die}`, term: `1d${die}`, faces: die, n: 1 })),
+        ...(bonusDie > 0
+          ? [{ key: `bonus:${bonusDie}`, term: `1d${bonusDie}`, faces: bonusDie, n: 1 }]
+          : []),
+      ]
     : [];
 
   if (frame === undefined) {
@@ -199,6 +248,7 @@ export function RestPanel({ onClose }: PanelProps) {
                 fill="button"
                 onClick={() => {
                   setDice([]);
+                  setExtra(undefined);
                   setFailed(undefined);
                   setFrame(kind);
                 }}
@@ -213,7 +263,7 @@ export function RestPanel({ onClose }: PanelProps) {
     );
   }
 
-  const shown = preview(frame, dice);
+  const shown = preview(frame, dice, bonus);
   const left = (die: number) =>
     (hitDice.find((each) => each.die === die)?.left ?? 0) -
     dice.filter((each) => each.die === die).length;
@@ -275,6 +325,44 @@ export function RestPanel({ onClose }: PanelProps) {
                 </Part>
               </div>
             ))}
+            {bonusDie > 0 && dice.length > 0 && (
+              <div className="flex items-center gap-3" data-testid="rest-bonus">
+                {bonus === undefined ? (
+                  <>
+                    <span className="grow text-15">{t('bonusHeading')}</span>
+                    <Part
+                      as="button"
+                      type="button"
+                      name="button-secondary"
+                      disabled={
+                        rollMyself &&
+                        !allFaces(fields.slice(hitDice.length), [typed[hitDice.length] ?? ''])
+                      }
+                      onClick={() => rollExtra(bonusDie)}
+                      className={`${secondary} disabled:opacity-disabled`}
+                    >
+                      {t('bonusSpend', { die: `d${bonusDie}` })}
+                    </Part>
+                  </>
+                ) : (
+                  <>
+                    <span className="grow text-14">
+                      {t('bonusRolled', { die: `d${bonusDie}`, roll: bonus })}
+                    </span>
+                    <Part
+                      as="button"
+                      type="button"
+                      name="button-secondary"
+                      aria-label={t('bonusTakeBack', { die: `d${bonusDie}`, roll: bonus })}
+                      onClick={() => setExtra(undefined)}
+                      className={`${secondary} text-14`}
+                    >
+                      {t('takeBackShort')}
+                    </Part>
+                  </>
+                )}
+              </div>
+            )}
           </section>
         )}
         <h3 className="m-0 text-12 font-semibold tracking-wide text-muted uppercase">

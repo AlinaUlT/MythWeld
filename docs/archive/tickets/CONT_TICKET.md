@@ -8361,3 +8361,77 @@ Read from the import of 5e-database `e6edf9a`: SRD 5.1 Sneak Attack "Once per tu
 **Found, not fixed:** CONT-152 (the effects of Cunning Strike, Uncanny Dodge's halving, Steady Aim's Speed 0, no Finesse check on the weapon). Cunning Strike's chips do not check that Sneak Attack is switched on.
 
 **Changelog:** one line.
+
+---
+
+### CONT-148 The Rest panel asks for the Song of Rest roll and shows it
+
+**Hat:** The short-rest frame asks for the extra roll that a feature gives after a hit die is spent
+**Depends on:** CONT-79 (the `bonusRoll` ask and `rest.shortBonusDie`), SHEET-45 (the Rest panel), SHEET-74 (typed faces)
+**Size:** S
+**Screen:** Yes — the Rest panel, short frame (board V3-Rest in `docs/design/mockups/G-Rest.dc.html`; `docs/design/BRIEF.md` Part 5, row P6)
+**SPEC:** §6.4 (rests), §6.5 (typed dice), §9 (strings)
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/sheet/panels/RestPanel.tsx` — changes: one more roll row, the ask carries `bonusRoll`.
+`packages/system-5e/src/sheet-rest.ts` — changes: `fifthEditionRestBonusDie` and the `bonusDie` list line.
+`apps/web/src/systems.ts` — changes: `restBonusDie` on the sheet system.
+`apps/web/src/locales/en/rest.json` — changes: five keys.
+`packages/content/test/engine-cont-148.test.ts` — new. `apps/web/e2e/sheet.spec.ts` — one new test.
+
+#### 2. What is missing now
+
+`shortRest` takes `bonusRoll` and `rest.shortBonusDie` holds the die's faces (CONT-79), but the panel's ask is `{ hitDice }` only, so a Bard's short rest never adds the Song of Rest roll and the panel cannot show it.
+
+#### 3. What it should look like when done
+
+1. While `rest.shortBonusDie` is above 0 and at least one hit die is spent, the short frame shows an "Extra roll" row with the button "Roll the extra d6" (the die's own faces).
+2. The roll is fair, or, with "I roll myself" on, the face typed in one more field; it is logged like a hit die's roll.
+3. Once rolled the row reads "Extra d6 rolled N" with a "Take back" button; the list under "What comes back" has the line "Extra d6 rolled N: N hit points more", and the hit points line includes it.
+4. Taking back the last hit die removes the row and the roll. No row at all for a character whose die is 0 (golden B, a level 1 Bard).
+5. Confirm runs the same action for real with the roll: one change, one "Undo".
+
+#### 4. How to do it
+
+The module owns the die and the line (`fifthEditionRestBonusDie`, a `bonusDie` `RestLine` made from `outcome.bonus`); the panel holds the roll in state and passes it as `bonusRoll`. The panel only offers the row; the rest itself still refuses a bad or unasked roll, so no rule is written in the component.
+
+**Technical choices (ADR 002):** the roll's state is dropped whenever no hit die is spent, so the preview never meets `noHitDieSpent`. The typed field for the extra die is the last of the same `TypedFaces` list.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The short frame at 360×800, after a hit die is spent: "Extra roll", then "Roll the extra d6"; after the roll: "Extra d6 rolled 1" with "Take back". Keys in `rest`: `bonusHeading` "Extra roll", `bonusSpend` "Roll the extra {{die}}", `bonusRolled` "Extra {{die}} rolled {{roll}}", `bonusTakeBack` "Take back the extra {{die}} that rolled {{roll}}", `line.bonusDie` "Extra {{die}} rolled {{roll}}: {{roll}} hit points more".
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-148.test.ts` — the die (6 at Bard level 5, 0 at level 1) and the `bonusDie` line on the real built Bard.
+- `apps/web/e2e/sheet.spec.ts` ("CONT-148 …") — golden B with a feat of its own that sets `rest.shortBonusDie` to 6 (the built-in packs hold no Bard class yet): no row before a die is spent, the row after, the roll, the line, take back, row gone with the die; 360 px wide.
+- Control numbers from: the CONT-79 test's hand-worked Bard (d6 at levels 2 to 8, SRD 5.1 class table).
+
+#### 8. Checked against the source
+
+SRD 5.1 Song of Rest: "regain hit points at the end of the short rest by spending one or more Hit Dice, each of those creatures regains an extra 1d6 hit points" (the die rises with Bard level). Read in CONT-79 §8. `[ПРОВЕРИТЬ]`: none.
+
+#### 9. Not in this ticket
+
+A friendly Bard's die for a sheet with no Bard of its own (CONT-149).
+
+#### 10. Rake check
+
+No rule in a component: the die, the refusals and the line text's numbers come from the module. No look in a component: the row reuses the hit-dice row's parts and classes. Every string is an i18n key. The roll is logged. No golden value touched.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` 998 files, no fixes; `pnpm typecheck` clean; `pnpm test` 246 files, 2967 passed, 0 failed (after the last rebase); `pnpm e2e` 161 passed, 0 failed, 2.4 min. New: 3 unit tests, 1 e2e test. Screenshot at 360×800 sent in the chat; scrollWidth is 360.
+
+**Differences from the row:** the e2e cannot use a real Bard, because the built-in packs (the mini-packs of SHEET-08) hold no Bard class. It uses golden B with a local feat that sets the die. The real Bard's die and line are the unit test's (real built content).
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.
