@@ -1,4 +1,4 @@
-import { compute, parseRoll } from '@grimoire/engine';
+import { compute, type DieSource, parseRoll } from '@grimoire/engine';
 import { fifthEditionCharacterSchema } from '@grimoire/system-5e';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
@@ -14,14 +14,18 @@ import {
   d20Text,
   damageFormula,
   damageText,
+  firstDice,
   joinDice,
   keptFace,
   NO_SWITCHES,
+  type Rerolls,
+  rerollingDie,
   rollTestWith,
   signedDice,
   signsOf,
   situationalBonus,
   situationalDice,
+  situationalReroll,
 } from '../src/sheet/roll';
 import { SheetContext, type SheetValue } from '../src/sheet/SheetContext';
 import { type AppCharacter, sheetSystemOf } from '../src/systems';
@@ -443,5 +447,50 @@ describe('CONT-94 the dice a hit adds', () => {
     expect(damageText(joinDice(['2d6', '-1d6']), 4)).toBe('2d6 - 1d6 + 4');
     expect(signedDice('3d6')).toBe('+3d6');
     expect(signedDice('-1d6')).toBe('-1d6');
+  });
+});
+
+describe('CONT-150 the dice a switched-on effect rolls again', () => {
+  const offered = [
+    {
+      part: 'a#gwf',
+      label: { en: 'Great Weapon Fighting' },
+      situation: { en: 'x' },
+      reroll: 2,
+      to: 'damage' as const,
+    },
+  ];
+
+  it('is the highest switched-on face, and 0 while nothing is on', () => {
+    expect(situationalReroll(offered, NO_SWITCHES)).toBe(0);
+    expect(situationalReroll(offered, { ...NO_SWITCHES, situational: ['a#gwf'] })).toBe(2);
+  });
+
+  it('rolls a 1 or 2 of the weapon dice again, once, and keeps the new face', () => {
+    // 2d6 of the weapon, then 2d8 added by a hit. Drawn: 1 (then 6 again), 5, then 2 and 1.
+    const faces = [1, 6, 5, 2, 1];
+    const drawn = () => faces.shift() as number;
+    const rerolls: Rerolls = { faces: [] };
+    const die = rerollingDie(drawn, 2, 2, rerolls);
+    const rolled = [die(6), die(6), die(8), die(8)];
+    // The first die gave 1 and takes the 6; the added dice keep their 2 and 1.
+    expect(rolled).toEqual([6, 5, 2, 1]);
+    expect(rerolls.faces).toEqual([1]);
+  });
+
+  it('keeps a new 1 or 2, and does nothing when no switch is on', () => {
+    const rerolls: Rerolls = { faces: [] };
+    const faces = [1, 2];
+    expect(rerollingDie(() => faces.shift() as number, 2, 1, rerolls)(6)).toBe(2);
+    expect(rerolls.faces).toEqual([1]);
+    const plain: DieSource = () => 1;
+    expect(rerollingDie(plain, 0, 1, rerolls)).toBe(plain);
+  });
+
+  it('counts the dice of the weapon terms of a formula', () => {
+    const parsed = parseRoll('2d6 + 2d8 + 4');
+    if (!parsed.ok) throw new Error('parse');
+    expect(firstDice(parsed.formula, 1)).toBe(2);
+    expect(firstDice(parsed.formula, 2)).toBe(4);
   });
 });

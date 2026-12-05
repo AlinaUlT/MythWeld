@@ -9346,3 +9346,83 @@ The Spells tab at 360×800, in "From your features": the second line of a grante
 **Found, not fixed:** the cast panel's switch hint for a granted spell still reads "to spend one use of the feature that gives this spell". It is wrong for an at-will spell (spends nothing) and incomplete for a Pact one (also spends a Pact slot). The text is in `apps/web/src/locales/en/cast.json`; filed as CONT-163.
 
 **Changelog:** one line.
+
+### CONT-150 A feature rerolls low damage dice and spends a reaction to cut a hit (SRD 5.1's Great Weapon Fighting and Protection)
+
+**Hat:** A situational effect rerolls the weapon's low damage dice, and a feature is a reaction
+**Depends on:** CONT-94 (the dice hook), CONT-144 (the dialog's situational switches)
+**Size:** M
+**Screen:** Yes — the Roll dialog's Situational chips (CONT-144's board; one new line of text and one line of result); BRIEF Part 5, P5, sheet 1
+**SPEC:** §5.4 (`situational`), §6.5
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/system-5e/src/attacks.ts` (`damageRerollPath`, `isRerollPath`), `packages/system-5e/src/sheet-roll.ts` (`SituationalReroll`, the reroll path in a weapon's damage `bonusTargets`), `apps/web/src/sheet/roll.ts` (`situationalReroll`, `rerollingDie`, `firstDice`), `apps/web/src/shared/RollDialog.tsx`, `apps/web/src/locales/en/roll.json` (two keys). Mechanics, SRD 5.1: `fighter-fighting-style-great-weapon-fighting.json`, `fighting-style-great-weapon-fighting.json` (the Paladin's), `fighter-fighting-style-protection.json`, `fighting-style-protection.json` — all new. `packages/content/test/engine-cont-150.test.ts` and `apps/web/e2e/roll-reroll.spec.ts` — new.
+
+#### 2. What is missing now
+
+The four files had no mechanics file, so each carried `meta.manual: true`. A roll had no reroll, and no feature was marked a reaction.
+
+#### 3. What it should look like when done
+
+1. A Fighter (level 1) or a Paladin (level 2) who chose Great Weapon Fighting is offered, in the dialog of a melee weapon's damage, the switch "With a two-handed or versatile melee weapon held in two hands: reroll a 2 or lower on the weapon's dice".
+2. Switched on, each die of the weapon's own damage dice that shows a 1 or a 2 is rolled once more and the new face stands, even if it is a 1 or a 2. Dice a hit adds (Divine Smite's 2d8) are not rerolled. A critical hit's doubled weapon dice are.
+3. After the damage roll, the dialog lists the faces that were rolled again: "Rerolled: 1, 2".
+4. The switch is not offered for a ranged weapon, and not to a character without the style. No number of the sheet changes.
+5. Protection (Fighter and Paladin) is a reaction: the Turn tab lists it under Reaction. It adds no switch and no number.
+6. When the person rolls the dice themselves ("I roll myself"), nothing is rerolled for them: they type each die.
+
+#### 4. How to do it
+
+An effect on `damage.weapon.melee.reroll` with op `max` and the value `2`, and a `situational` text. No sheet number reads that path (the same way as `damage.weapon.*.dice`); `fifthEditionSituational` returns `{ reroll, to: 'damage' }` for a `max` on a reroll path in the damage targets. The dialog wraps its die source: the first N dice it is asked for (N is the dice of the weapon's own terms in the formula as rolled) are drawn again once when a face is at most the value; the faces that were drawn again are kept in a list for the line of result.
+
+Technical choices (ADR 002):
+- **The reroll is made at the die source, not in the dice grammar.** A new `r2` term in the formula and in `rolledTermSchema` is a stored-shape change in the roll record (`results.length` equals `count`), and the schema slot is held by CONT-107. The roll record keeps the face that stands; the faces that were rolled again are shown in the dialog only, and are not in the roll log.
+- **"Two-handed or versatile, held in two hands" is the chip's words, not a test.** An effect's target is a weapon kind, never a weapon property (the same limit as CONT-152 records for Sneak Attack's Finesse), and what the hands hold is no number.
+- **The highest value wins** (`max`): two sources of a reroll do not add.
+- **Protection is `activation: reaction` and nothing else.** Its disadvantage lands on another creature's attack roll; the sheet never rolls one, so no path can carry it. The sheet has no per-round tally of reactions (`sheet-turn.ts` only groups features by activation), so there is nothing to spend.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The Roll dialog of a melee attack lists the chip "Great Weapon Fighting" with the hint "With a two-handed or versatile melee weapon held in two hands: reroll a 2 or lower on the weapon's dice". After the damage roll, under the total: "Rerolled: 1". New keys, `roll` namespace: `rerollHint`, `rerolled`.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-150.test.ts` — 5, on the real built SRD 5.1 pack: a Fighter and a Paladin are offered `2` on melee; not on ranged; not with Dueling; no sheet number moves; Protection is a reaction in both; the four files have no manual mark and the build has no problem.
+- `apps/web/test/roll.test.tsx` — 4: the highest switched-on value (0 with none on); scripted dice (1, 6, 5, then 2 and 1) give 6, 5, 2, 1 with the first 1 listed as rerolled; a new 1 or 2 stands; the weapon terms of `2d6 + 2d8 + 4` hold 2 and 4 dice.
+- `apps/web/e2e/roll-reroll.spec.ts` — 1: the switch on a made-up feat shows its hint, turns on, the damage rolls (at least 5 on golden B's greatsword), the page is 360 wide.
+- Control numbers: the SRD text (§8); the scripted faces by hand.
+
+#### 8. Checked against the source
+
+Read from the import of 5e-database `e6edf9a`, SRD 5.1 features: Fighter `fighter-fighting-style-great-weapon-fighting` "When you roll a 1 or 2 on a damage die for an attack you make with a melee weapon that you are wielding with two hands, you can reroll the die and must use the new roll, even if the new roll is a 1 or a 2. The weapon must have the two-handed or versatile property"; the Paladin's copy has the same rule. `fighter-fighting-style-protection` and the Paladin's: "you can use your reaction to impose disadvantage on the attack roll. You must be wielding a shield." SRD 5.2.1's Great Weapon Fighting (a feat) treats a 1 as a 3, which is no reroll; it is not part of this row.
+
+#### 9. Not in this ticket
+
+- SRD 5.2.1's Great Weapon Fighting (a 1 counts as a 3) and the Heavy Weapon Master-style effects: no row yet.
+- The faces rolled again in the roll log, and a chip shown only for a two-handed or versatile weapon: a log needs a version step of the roll record; the chip needs weapon properties as a target.
+- Protection's shield test and its disadvantage on another creature's roll: no path.
+
+#### 10. Rake check
+
+- Everything is data: four files; the code names no feature. Formulas never run code: the value is `2`.
+- No string literal in a component: two keys. No look in a component: the existing `Switch` and text styles.
+- Golden values and manual overrides: untouched. Content: numbers and labels, no SRD text. Stored units, ids: untouched.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` and `pnpm typecheck` clean; `pnpm test` 263 files, 3101 passed, 0 failed, 82.4 s; `pnpm e2e` 164 passed, 0 failed, 2.5 min. A first `pnpm test` run had one failure: `sheet-roll.test.ts` lists the greatsword's damage `bonusTargets`, which now ends with `damage.weapon.melee.reroll` (the same kind of path list change CONT-94 made). I added the path to the list; no golden value changed.
+
+**Screenshot:** the roll dialog with the reroll switch on, from `roll-reroll.spec.ts`, sent in the chat (pixel-7 viewport, page width 360 checked by the test).
+
+**What differs from §3:** nothing in the behaviour. The built-in packs are not yet the full SRDs, so the e2e uses a made-up feat with the same effect as the file.
+
+**Found, not fixed:** CONT-164 (SRD 5.2.1's Great Weapon Fighting feat has no mechanics file; its rule is a 1 counted as a 3, not a reroll), CONT-165 (the faces a reroll replaced are not in the roll log; a chip cannot name a weapon property). Both are rows in `BACKLOG.md`.
+
+**Changelog:** one line.

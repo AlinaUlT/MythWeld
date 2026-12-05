@@ -3,7 +3,13 @@
 // sign of every source of the sheet (the steps of `checks.<stat>.mode` and the like, ENG-34) with
 // the dialog's own sources added: the person's Advantage and Disadvantage switches, a situational
 // effect switched on, and 2014's spent inspiration. Any advantage and any disadvantage cancel.
-import { type DieSource, type ParsedRoll, parseRoll, type RollPartWarning } from '@grimoire/engine';
+import {
+  type DieSource,
+  diceOf,
+  type ParsedRoll,
+  parseRoll,
+  type RollPartWarning,
+} from '@grimoire/engine';
 import type { RollRecord } from '@grimoire/schema';
 import { type Roller, readNothing, rollWith } from '../shared/dice';
 import type { AppComputed, RollTest, SheetSystem, Situational } from '../systems';
@@ -92,6 +98,53 @@ export function situationalDice(
   return offered.flatMap((each) =>
     'dice' in each && each.to === to && on.situational.includes(each.part) ? [each.dice] : [],
   );
+}
+
+/**
+ * CONT-150: the highest face the switched-on situational effects reroll on the weapon's damage dice
+ * (Great Weapon Fighting's 2), or 0 when none is on. The highest one wins; they do not add.
+ */
+export function situationalReroll(offered: readonly Situational[], on: RollSwitches): number {
+  return offered.reduce(
+    (most, each) =>
+      'reroll' in each && on.situational.includes(each.part) ? Math.max(most, each.reroll) : most,
+    0,
+  );
+}
+
+/** The faces a die source rerolled, in the order it rolled them: what each one showed first. */
+export interface Rerolls {
+  faces: number[];
+}
+
+/**
+ * CONT-150: a die source that rolls the first `dice` dice it is asked for a second time when a face
+ * is `upTo` or lower, once, and gives the new face even if it is low too (the SRD's wording). The
+ * dice after the first `dice` are the hit's own added dice and are not rerolled. The faces it
+ * rolled again are put in `rerolls`. A die that gave no face (0) is left to the roll's warning.
+ */
+export function rerollingDie(
+  die: DieSource,
+  upTo: number,
+  dice: number,
+  rerolls: Rerolls,
+): DieSource {
+  if (upTo < 1) return die;
+  let seen = 0;
+  return (faces) => {
+    const face = die(faces);
+    seen += 1;
+    if (seen > dice || face < 1 || face > upTo) return face;
+    rerolls.faces.push(face);
+    return die(faces);
+  };
+}
+
+/** CONT-150: how many dice the first `terms` dice terms of a formula roll. */
+export function firstDice(formula: ParsedRoll, terms: number): number {
+  return diceOf(formula)
+    .slice(0, terms)
+    .reduce((sum, term) => sum + term.count, 0);
 }
 
 /**

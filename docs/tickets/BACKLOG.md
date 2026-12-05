@@ -473,7 +473,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-146 | Prone's attack rule has a switch for the attacker's distance | S | ✅ 2026-12-05 |
 | CONT-148 | The Rest panel asks for the Song of Rest roll and shows it | S | ✅ 2026-12-05 |
 | CONT-149 | A short rest takes the Song of Rest roll of a friendly Bard who is not on the sheet | S | 🔲 |
-| CONT-150 | A feature rerolls low damage dice and spends a reaction to cut a hit (SRD 5.1's Great Weapon Fighting and Protection) | M | 🔲 |
+| CONT-150 | A feature rerolls low damage dice and spends a reaction to cut a hit (SRD 5.1's Great Weapon Fighting and Protection) | M | ✅ 2026-12-05 |
 | CONT-151 | A roll dialog's switch for a hit's added dice is shown only when the character can use it, names the damage type, and spends the slot | M | 🔲 |
 | CONT-152 | A hit's effect has a path: Cunning Strike's save and condition, Uncanny Dodge's halving, Steady Aim's Speed 0 | M | 🔲 |
 | CONT-153 | SRD 5.2.1's Druidic Warrior is two Druid cantrips the Ranger learns instead of a fighting style feat | S | 🔲 |
@@ -487,6 +487,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-161 | SRD 5.2.1's Two-Weapon Fighting feat adds the ability modifier to the off-hand attack's damage | XS | 🔲 |
 | CONT-162 | A spell can make a weapon magical and change a weapon roll's stat in its mode and its Rage bonus (Shillelagh's rest) | S | 🔲 |
 | CONT-163 | The cast panel's hint for a spell a feature gives tells what that feature spends: nothing, a use, or a use and a Pact slot | XS | 🔲 |
+| CONT-164 | SRD 5.2.1's Great Weapon Fighting feat treats a 1 on a two-handed or versatile melee weapon's damage die as a 3 | S | 🔲 |
+| CONT-165 | A roll record keeps the faces a reroll replaced, and a switch is offered only for a weapon with the property it names | M | 🔲 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
@@ -574,7 +576,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     field in a `startingEquipment` option's item, so the slot holds the plain item and only the
     class's or background's words keep the note. The row adds an optional `note` to an option's item
     (a version step and the published JSON Schema, as CONT-71 did) and fills it from the source.
-  - **CONT-150** — found by CONT-94: SRD 5.1's Great Weapon Fighting rerolls a 1 or 2 on a damage die of a two-handed or versatile melee weapon, and Protection spends a reaction to give a creature attacked disadvantage. Neither is an add: the roll has no reroll and no reaction use. Both files stay manual. The row decides how a roll rerolls dice and how a reaction is used, and writes them.
   - **CONT-151** — found by CONT-94: the dialog lists a situational effect without reading its `when`, so Divine Smite shows five slot levels to a character with one; added dice carry no damage type (radiant); the slot is not spent by the roll. The row decides each and edits CONT-94's files.
   - **CONT-152** — found by CONT-110: Sneak Attack's dice and Cunning Strike's die cost are dice on a hit (CONT-110). What the rest of those features do has no path: Cunning Strike's saving throw (DC 8 + Dexterity modifier + proficiency bonus) and its condition (Poisoned, Prone) or move, Uncanny Dodge's halving of a hit taken, Steady Aim's Speed 0 and its "you did not move" condition. Sneak Attack's chip is also shown for a melee weapon without Finesse, because the dialog's dice target is the weapon kind, not its properties. The row decides each and edits CONT-110's files.
   - **CONT-153** — found by CONT-95: SRD 5.2.1's Druidic Warrior (the Ranger's Fighting Style alternative, level 2)

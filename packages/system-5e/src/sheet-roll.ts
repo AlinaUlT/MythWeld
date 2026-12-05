@@ -5,7 +5,9 @@ import {
   CRIT_RANGE_PATH,
   damageBonusPath,
   damageDicePath,
+  damageRerollPath,
   damageStatBonusPath,
+  isRerollPath,
   statOf,
   type WeaponKind,
   weaponDamageDice,
@@ -219,7 +221,12 @@ export function fifthEditionRollTest(
             ),
             bonus: damagePath,
             path: damagePath,
-            bonusTargets: [damageBonusPath(kind), damageStatBonusPath(stat), damageDicePath(kind)],
+            bonusTargets: [
+              damageBonusPath(kind),
+              damageStatBonusPath(stat),
+              damageDicePath(kind),
+              damageRerollPath(kind),
+            ],
           },
         }),
     };
@@ -260,7 +267,16 @@ export interface SituationalDice extends SituationalBase {
   to: 'd20' | 'damage';
 }
 
-export type Situational = SituationalMode | SituationalBonus | SituationalDice;
+/**
+ * CONT-150: a situational `max` on a weapon's reroll path: the highest face of the weapon's own
+ * damage dice that is rolled again, once, when switched on (Great Weapon Fighting's 2).
+ */
+export interface SituationalReroll extends SituationalBase {
+  reroll: number;
+  to: 'damage';
+}
+
+export type Situational = SituationalMode | SituationalBonus | SituationalDice | SituationalReroll;
 
 /** Whether a formula's text has a dice term (`2d8`, `1d6 + 2`). */
 function hasDice(text: string): boolean {
@@ -305,6 +321,12 @@ export function fifthEditionSituational(
       if (effect.op === 'advantage' || effect.op === 'disadvantage') {
         if (!targets.includes(effect.target)) continue;
         found.push({ ...base, sign: ROLL_MODE_SIGNS[effect.op] });
+        continue;
+      }
+      if (effect.op === 'max' && damageTargets.includes(effect.target)) {
+        if (!isRerollPath(effect.target)) continue;
+        const { value } = evaluateNumber(String(effect.value), (at) => computed.values[at]);
+        found.push({ ...base, reroll: Math.trunc(value), to: 'damage' });
         continue;
       }
       if (effect.op !== 'add') continue;

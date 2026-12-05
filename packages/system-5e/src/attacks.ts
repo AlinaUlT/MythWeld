@@ -119,6 +119,21 @@ export function damageDicePath(kind: WeaponKind): string {
 }
 
 /**
+ * CONT-150: the path a situational effect names to reroll low damage dice of one kind of weapon
+ * (Great Weapon Fighting). Its value is the highest face that is rolled again: `2` rerolls a 1 or a
+ * 2, once, and the new face stands. No sheet number reads it; only a situational `max` can sit on
+ * it, and the roll dialog rerolls the weapon's own dice when the person switches it on.
+ */
+export function damageRerollPath(kind: WeaponKind): string {
+  return `damage.weapon.${kind}.reroll`;
+}
+
+/** CONT-150: whether `path` is one kind of weapon's reroll path. */
+export function isRerollPath(path: string): boolean {
+  return WEAPON_KINDS.some((kind) => damageRerollPath(kind) === path);
+}
+
+/**
  * CONT-142: what the attack rolls of one kind of weapon add, by the weapon's `key` or `baseKey`
  * (`club`, `quarterstaff`): `attack.weapon.key.<key>.bonus`. A spell that lets a named weapon
  * attack with another stat writes the difference of the two stats' modifiers here.

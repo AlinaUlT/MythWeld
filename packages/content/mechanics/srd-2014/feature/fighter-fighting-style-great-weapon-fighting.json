@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "id": "reroll",
+      "target": "damage.weapon.melee.reroll",
+      "op": "max",
+      "value": 2,
+      "situational": {
+        "en": "With a two-handed or versatile melee weapon held in two hands"
+      }
+    }
+  ]
+}

@@ -5,7 +5,7 @@
 // character as its roller (SHEET-37). Initiative interrupts a knock-out's short rest (SHEET-19);
 // a spent inspiration is one change with its Undo toast. A weapon attack that rolled a critical hit
 // offers its damage with the dice doubled. "Send to DM" waits for the table link (ADR 005 item 6).
-import { type DieSource, parseRoll } from '@grimoire/engine';
+import { type DieSource, diceOf, parseRoll } from '@grimoire/engine';
 import type { TFunction } from 'i18next';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -19,16 +19,20 @@ import {
   damageFormula,
   damageText,
   failsOf,
+  firstDice,
   joinDice,
   modeSources,
   NO_SWITCHES,
+  type Rerolls,
   type RolledTest,
   type RollSwitches,
+  rerollingDie,
   rollTestWith,
   signedDice,
   signsOf,
   situationalBonus,
   situationalDice,
+  situationalReroll,
 } from '../sheet/roll';
 import { useSheet } from '../sheet/SheetContext';
 import { numberAt } from '../sheet/SheetNumber';
@@ -112,7 +116,11 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
   const { rollMyself } = useSettings();
   const [on, setOn] = useState<RollSwitches>(NO_SWITCHES);
   const [rolled, setRolled] = useState<RolledTest>();
-  const [damage, setDamage] = useState<{ total: number; record: RolledTest['record'] }>();
+  const [damage, setDamage] = useState<{
+    total: number;
+    record: RolledTest['record'];
+    rerolled: number[];
+  }>();
   const [failed, setFailed] = useState(false);
   const [saved, setSaved] = useState<Saved>();
   const [d20Typed, setD20Typed] = useState<string[]>([]);
@@ -247,17 +255,31 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
       setFailed(true);
       return;
     }
+    // CONT-150: the weapon's own dice are rolled again when a switched-on effect says so; a person
+    // who rolls the dice themselves rolls again themselves.
+    const rerolls: Rerolls = { faces: [] };
+    const base = die ?? (typing ? typedDie(typedNumbers(damageFields, damageTyped)) : panelDie());
+    const weapon = parseRoll(test.damage.dice);
+    const rerolling =
+      typing || !weapon.ok
+        ? base
+        : rerollingDie(
+            base,
+            situationalReroll(offered, on),
+            firstDice(formula, diceOf(weapon.formula).length),
+            rerolls,
+          );
     const made = rollWith({
       formula,
       read: readNothing,
-      die: die ?? (typing ? typedDie(typedNumbers(damageFields, damageTyped)) : panelDie()),
+      die: rerolling,
       roller,
       id: crypto.randomUUID(),
       now: new Date(),
       label: t('damage'),
       path: test.damage.path,
     });
-    setDamage({ total: made.record.total, record: made.record });
+    setDamage({ total: made.record.total, record: made.record, rerolled: rerolls.faces });
     setDamageTyped([]);
     logRoll(made.record).then(
       (logged) => {
@@ -342,7 +364,12 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
                             situation: nameIn(each.situation),
                             dice: signedDice(each.dice),
                           })
-                        : nameIn(each.situation)
+                        : 'reroll' in each
+                          ? t('rerollHint', {
+                              situation: nameIn(each.situation),
+                              faces: each.reroll,
+                            })
+                          : nameIn(each.situation)
                   }
                   on={on.situational.includes(each.part)}
                   onChange={(next) =>
@@ -457,9 +484,16 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
                   {t(rolled.outcome === 'criticalHit' ? 'rollCritical' : 'rollDamage')}
                 </Part>
                 {damage !== undefined && (
-                  <output data-testid="damage-total" className="text-24 font-bold">
-                    {t('damageTotal', { total: damage.total })}
-                  </output>
+                  <span className="flex flex-col items-end">
+                    <output data-testid="damage-total" className="text-24 font-bold">
+                      {t('damageTotal', { total: damage.total })}
+                    </output>
+                    {damage.rerolled.length > 0 && (
+                      <span className="text-13 text-muted" data-testid="damage-rerolled">
+                        {t('rerolled', { faces: damage.rerolled.join(', ') })}
+                      </span>
+                    )}
+                  </span>
                 )}
               </div>
             </div>
