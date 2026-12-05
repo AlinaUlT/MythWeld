@@ -8214,3 +8214,18 @@ Read from the import of 5e-database `e6edf9a`: SRD 5.1 Sacred Weapon "add your C
 **Found, not fixed:** CONT-150 (Great Weapon Fighting, Protection), CONT-151 (a chip's `when` is not read, so every slot level shows; no damage type on added dice; the slot is not spent). SRD 5.1's Great Weapon Fighting and Protection files stay manual.
 
 **Changelog:** one line.
+
+### CONT-147 The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list · XS
+
+**Hat:** The "book switched off" e2e test waits for the switch to show its stored state before it clicks it again
+**Where:** `apps/web/e2e/library.spec.ts`
+**Depends on:** CONT-140
+**Screen:** No
+
+**What it should look like when done:**
+1. After the second visit to the Sources page, the test waits until the first switch shows `aria-checked="false"` (the stored value) before it clicks it.
+2. After that click, the test waits for `aria-checked="true"`, then for the stored `inUse` to be `true`, and only then opens the library.
+3. The app is unchanged.
+
+**Tests:** `apps/web/e2e/library.spec.ts` ("CONT-115 a book switched off on the Sources page…"); control values are the switch's own `aria-checked` and the stored `inUse` of the first pack row.
+**What came out of it:** The test already waited for the stored value after each click (CONT-140's polls). What it did not wait for is the second visit: `SourcesPage` shows every switch as on until its first read of the `packs` table lands (`inUse[pack.id] ?? true`, `SourcesPage.tsx`), so a click right after `goto('sources')` can toggle from the shown state, not the stored one. The app is right by design (the switches show at once; a tap before the read is the newer word); only the test changed. I could not make the failure happen: on the unchanged test, 30 runs alone, 40 runs with 4 busy CPU loops beside it, and 20 runs with the page's CPU throttled 12 times all passed. So the fix is from reading the code, not from a failing run before and a passing run after. Proof on the final tree: the test alone 30 of 30 passed, 29.8 s; full `pnpm e2e` three times in a row: 160 passed, 0 failed, 1.9 min; 160 passed, 0 failed, 1.9 min; 160 passed, 0 failed, 1.9 min. Gate, 2026-12-05: `pnpm lint` 981 files, no fixes; `pnpm typecheck` clean; `pnpm test` 241 files, 2908 passed, 0 failed, 54.1 s, then 2 passed, 1.9 s. **Found, not fixed:** the first failure the row names (`toHaveCount`) is not explained by this race; if `library.spec.ts` fails again, a failing run's trace is the next step. **Changelog:** nothing a person can see.

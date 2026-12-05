@@ -175,7 +175,11 @@ test('CONT-115 a book switched off on the Sources page leaves the library list a
   await page.goto('library/classes?q=fighter');
   await expect(entries(page)).toHaveCount(1);
   await page.goto('sources');
+  // CONT-147: the page shows every switch on until the stored read lands, so wait for the stored
+  // "off" to show before the click; a click before that would toggle from the wrong state.
+  await expect(page.getByRole('switch').first()).toHaveAttribute('aria-checked', 'false');
   await page.getByRole('switch').first().click();
+  await expect(page.getByRole('switch').first()).toHaveAttribute('aria-checked', 'true');
   await expect.poll(() => storedInUse(page, firstId as string)).toBe(true);
   await page.goto('library/classes');
   await expect(entries(page)).toHaveCount(6);
