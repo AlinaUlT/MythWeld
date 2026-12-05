@@ -205,10 +205,9 @@ describe('CONT-29 the Ranger in SRD 5.1', () => {
     });
   });
 
-  it('leaves Two-Weapon Fighting, Extra Attack and Natural Explorer manual', () => {
+  it('leaves Two-Weapon Fighting and Natural Explorer manual (Extra Attack is CONT-89)', () => {
     for (const slug of [
       'ranger-fighting-style-two-weapon-fighting',
-      'ranger-extra-attack',
       'natural-explorer-1-terrain-type',
     ])
       expect(entityOf('2014', slug)?.meta?.manual).toBe(true);

@@ -235,6 +235,9 @@ describe('ENG-16 weapon attacks', () => {
     });
     expect(attacksOf(c)).toEqual({});
     expect(stepsOf(c, 'crit.range')).toEqual(['rule criticalHit 20']);
+    // CONT-89: the Attack action makes one attack until a feature says more.
+    expect(c.values['attack.count']).toBe(1);
+    expect(stepsOf(c, 'attack.count')).toEqual(['rule attacksPerAction 1']);
     // Improved Critical's `min 19` takes 1 from it.
     expect(stepsOf(computed(goldenB4), 'crit.range')).toEqual([
       'rule criticalHit 20',

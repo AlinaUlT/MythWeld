@@ -3,14 +3,15 @@
 // in place (SHEET-31), with its dice, its damage bonus and type, and its mastery property
 // ("Mastery: Graze", or that the character has not mastered it). The attack bonus is a number: a
 // tap rolls it (SHEET-39), a long press opens its breakdown, as does the damage bonus. A character
-// with no weapon equipped is told where to equip one. Equipping is the Gear tab's (SHEET-50).
+// with no weapon equipped is told where to equip one. CONT-89: when the Attack action makes more
+// than one attack, a line under the title gives the number, with its breakdown. Equipping is the Gear tab's (SHEET-50).
 import { finderOf } from '@grimoire/engine';
 import { useTranslation } from 'react-i18next';
 import { Description } from '../../shared/Description';
 import { Part } from '../../theme/Part';
 import { nameIn } from '../names';
 import { useSheet } from '../SheetContext';
-import { SheetNumber } from '../SheetNumber';
+import { numberAt, SheetNumber } from '../SheetNumber';
 import { wordsOf } from './AboutList';
 
 export function Attacks() {
@@ -18,6 +19,7 @@ export function Attacks() {
   const { character, content, computed, system } = useSheet();
   const attacks = system.attacks(computed);
   const find = finderOf(character, content.index);
+  const count = numberAt(computed, system.attackCountPath);
   return (
     <Part
       as="section"
@@ -27,6 +29,15 @@ export function Attacks() {
       aria-label={t('title')}
     >
       <h2 className="px-4 font-heading text-18 font-bold">{t('title')}</h2>
+      {count !== undefined && count > 1 && (
+        <SheetNumber
+          path={system.attackCountPath}
+          label={t('perAction')}
+          className="flex items-baseline gap-2 px-4 text-14"
+          labelClassName="text-muted"
+          valueClassName="font-semibold"
+        />
+      )}
       {attacks.length === 0 ? (
         <p className="px-4 py-2 text-15 text-muted">{t('none')}</p>
       ) : (

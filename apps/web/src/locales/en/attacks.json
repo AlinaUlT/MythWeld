@@ -10,5 +10,6 @@
   },
   "mastery": "Mastery: {{name}}",
   "notMastered": "{{name}}, not mastered",
-  "separator": " · "
+  "separator": " · ",
+  "perAction": "Attacks per Attack action"
 }

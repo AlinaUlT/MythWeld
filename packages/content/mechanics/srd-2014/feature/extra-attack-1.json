@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "attacks-per-action",
+      "target": "attack.count",
+      "op": "max",
+      "value": 2
+    }
+  ]
+}

@@ -1865,6 +1865,47 @@ test('SHEET-44 the Combat tab lists the attacks; a tap rolls the attack', async 
   await page.getByRole('button', { name: en.roll.done, exact: true }).click();
 });
 
+test('CONT-89 the Combat tab says how many attacks the Attack action makes', async ({
+  page,
+}, testInfo) => {
+  // Golden B attacks once: the line is not there.
+  await saveRows(page, [goldenB]);
+  await page.goto(`characters/${goldenB.id}?tab=combat`);
+  await expect(page.locator('[data-attack="greatsword"]')).toBeVisible();
+  await expect(page.locator('[data-path="attack.count"]')).toHaveCount(0);
+
+  // The built-in packs of the app stop at level 4, so Extra Attack is a made-up feat here: the
+  // same effect the SRD's has (`max 2`). A second feat that says 3 does not add to it.
+  const feat = (slug: string, value: number) => ({
+    id: `character:feat/${slug}`,
+    type: 'feat',
+    ruleset: 'any',
+    name: { en: slug },
+    source: { pack: 'character' },
+    effects: [{ id: 'count', target: 'attack.count', op: 'max', value }],
+  });
+  const two = feat('extra-two', 2);
+  const three = feat('extra-three', 3);
+  const having = (...feats: (typeof two)[]) => ({
+    ...goldenB,
+    localEntities: feats,
+    systemData: { ...goldenB.systemData, feats: feats.map(({ id }) => ({ id })) },
+  });
+  await saveRows(page, [having(two)]);
+  await page.goto(`characters/${goldenB.id}?tab=combat`);
+  const line = page.locator('[data-path="attack.count"]');
+  await expect(line).toHaveText('Attacks per Attack action2');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await page.screenshot({ path: testInfo.outputPath('attack-count.png') });
+  await saveRows(page, [having(two, three)]);
+  await page.goto(`characters/${goldenB.id}?tab=combat`);
+  await expect(line).toHaveText('Attacks per Attack action3');
+
+  // A long press opens the breakdown: one attack, and the feat that made it more.
+  await line.click({ button: 'right' });
+  await expect(page.getByRole('dialog')).toContainText('extra-three');
+});
+
 test('SHEET-44 the Combat tab says where to equip a weapon when none is equipped', async ({
   page,
 }) => {

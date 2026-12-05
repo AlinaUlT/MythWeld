@@ -8844,3 +8844,79 @@ Not a screen. The cast panel and the Library cards do not read the new fields ye
 **Changelog:** none: no screen shows the change.
 
 ---
+
+### CONT-89 Extra Attack sets how many attacks the Attack action makes
+
+**Hat:** A number for the attacks of the Attack action, set by Extra Attack, and the sheet reads it
+**Depends on:** CONT-29 (found there), CONT-26, CONT-28, CONT-32 (the class files)
+**Size:** M
+**Screen:** Yes, one line on the Attacks card
+**SPEC:** §5.4 (effects), §6.1, §6.8 (mechanics); ADR 002, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/system-5e/src/attacks.ts` (`ATTACKS_PER_ACTION_PATH`, `BASE_ATTACKS_PER_ACTION`), `apps/web/src/systems.ts` (`attackCountPath`), `apps/web/src/sheet/sections/Attacks.tsx`, `apps/web/src/locales/en/attacks.json`, `apps/web/src/locales/en/breakdown.json`; 14 new files `packages/content/mechanics/srd-2014/feature/{barbarian,monk,paladin,ranger}-extra-attack.json`, `extra-attack-1/2/3.json` and `srd-2024/feature/{barbarian,fighter,monk,paladin,ranger}-extra-attack.json`, `fighter-two-extra-attacks.json`, `fighter-three-extra-attacks.json`.
+- `packages/content/test/engine-cont-89.test.ts` (new), `packages/system-5e/test/attacks.test.ts`, `packages/content/test/engine-cont-29.test.ts`, `apps/web/e2e/sheet.spec.ts` (updated).
+
+#### 2. What is missing now
+
+Measured on `fa00497`: `compute()` gave each weapon's attack but no number for how many attacks the Attack action makes. All 14 Extra Attack features of both SRDs were `meta.manual: true`.
+
+#### 3. What it should look like when done
+
+1. Every character has `attack.count`, 1 before any feature.
+2. Extra Attack of the five classes sets it to 2; the Fighter's later features set 3 and 4.
+3. Features do not add up: the highest counts.
+4. The Attacks card shows the number, with its breakdown, when it is more than 1.
+
+#### 4. How to do it
+
+Technical choices (ADR 002):
+- **A path with a base step, and each feature an effect `max`.** No schema change: an effect's target is any path, as `crit.range` is. `max` (not `add`) because the SRD text says each Fighter feature gives the whole number, and a second class's Extra Attack must not make three.
+- **The Fighter's features are one effect each, by the level that grants them** (2014: Extra Attack, (2), (3); 2024: Extra Attack, Two, Three).
+- **The line is not drawn while the number is 1**, so a character with no Extra Attack sees no new line.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+On the Combat tab, under "Attacks": "Attacks per Attack action 2". Screenshot at 360×800 sent in the chat.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-89.test.ts` — 20 on the real built entities of both SRDs: no problem and none of the 7 features manual; each of the five classes gives 1 at level 4 and 2 at level 5; the Fighter 3 at level 11 and 4 at level 20; Fighter 5 with Barbarian 5 is 2, Fighter 11 with Paladin 5 is 3, Fighter 4 with Ranger 4 is 1; the breakdown is the rule step 1 and the feature's +1.
+- `packages/system-5e/test/attacks.test.ts` — the default 1 and its one step.
+- `apps/web/e2e/sheet.spec.ts` — the line is absent at 1, shows 2, shows 3 with a second source (not 5), and a long press opens the breakdown.
+- Expected values come from the SRD words (§8), not from a run.
+
+#### 8. Checked against the source
+
+- SRD 5.1 (5e-database, `5e-SRD-Features.json`): Barbarian, Monk, Paladin, Ranger level 5: "you can attack twice, instead of once, whenever you take the Attack action on your turn". Fighter: same, "three when you reach 11th level in this class and … four when you reach 20th".
+- SRD 5.2.1: "You can attack twice instead of once…"; Two Extra Attacks "three times"; Three Extra Attacks "four times".
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- The Bard College of Valor's Extra Attack: not in SRD 5.1 or SRD 5.2.1, so no entity.
+
+#### 10. Risks
+
+None found.
+
+#### 11. What was learned
+
+**Done:** 14 new mechanics files, 1 new test file, 7 edited files. The Ranger's Extra Attack is no longer manual; CONT-29's test list of manual features lost it.
+
+**The app's built-in packs are the hand-written ones that stop at level 4** (`apps/web/src/content/packs.ts`), so a person sees the new line only once the built SRD packs are in the app. The e2e therefore gives the character a made-up feat with the same effect (`max 2`, `max 3`). The real files are proved on the built SRD entities by `engine-cont-89.test.ts`.
+
+**Gate, 2026-12-05:** `pnpm lint` clean; `pnpm typecheck` clean; `pnpm test` 254 files, 3040 passed, 0 failed; `pnpm e2e` 163 passed, 0 failed.
+
+**Found, not fixed:** nothing outside the hat.
+
+**Changelog:** one line.
+
+---

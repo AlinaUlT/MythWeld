@@ -12,6 +12,7 @@ import {
   type AboutListName,
   type AboutShown,
   type Against,
+  ATTACKS_PER_ACTION_PATH,
   type AttackShown,
   activeSpells,
   addCustomFeature,
@@ -373,6 +374,8 @@ export interface SheetSystem {
   turn: typeof fifthEditionTurn;
   /** The attacks of the equipped weapons: bonus paths, dice, type and mastery (SHEET-44). */
   attacks(computed: AppComputed): AttackShown[];
+  /** CONT-89: the path of how many attacks the Attack action makes. */
+  attackCountPath: string;
   /** The conditions the character has, stored or given, and the ones it cannot find (SHEET-42). */
   conditions(
     character: AppCharacter,
@@ -423,6 +426,7 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     features: fifthEditionFeatures,
     conditions: fifthEditionConditions,
     attacks: fifthEditionAttacks,
+    attackCountPath: ATTACKS_PER_ACTION_PATH,
     turn: fifthEditionTurn,
     conditionsToAdd,
     fatalLevel: fatalLevelOf,

@@ -34,7 +34,7 @@ import { trainingSources, type Untrained, untrainedOf } from './training';
 // `attacks.<its key>`: whether the character is proficient, the attack bonus, the damage bonus
 // added to the item's own dice, and in 2024 whether it uses the weapon's mastery property. What a
 // feature or an item adds is its effect on the targets given here (SPEC §5.4): `attack.weapon.*`,
-// `damage.weapon.*`, `crit.range`. The rules are ENG-16 §8's; the fixed-damage one is its
+// `damage.weapon.*`, `crit.range`, `attack.count`. The rules are ENG-16 §8's; the fixed-damage one is its
 // edition's (`rulesets/`).
 // ENG-34: each attack's roll mode, `attacks.<key>.mode`, with the Heavy property's disadvantage by
 // the edition's `heavyWeapon`; what a natural d20 face does, and a critical hit's damage dice.
@@ -45,6 +45,16 @@ export const CRITICAL_FACE = 20;
 
 /** The critical range's path (SPEC §5.4): Improved Critical's `min 19`. */
 export const CRIT_RANGE_PATH = 'crit.range';
+
+/**
+ * How many attacks the Attack action makes (CONT-89): 1, and Extra Attack's `max` raises it. The
+ * editions' features do not add up (a Fighter's second Extra Attack makes three attacks, not four),
+ * so each feature says the whole number.
+ */
+export const ATTACKS_PER_ACTION_PATH = 'attack.count';
+
+/** The attacks the Attack action makes before any feature. */
+export const BASE_ATTACKS_PER_ACTION = 1;
 
 /** The stat a weapon attack uses, by the weapon's kind: melee Strength, ranged Dexterity (§8). */
 export const ATTACK_STATS = { melee: 'str', ranged: 'dex' } as const;
@@ -226,7 +236,7 @@ function weaponSteps(
 }
 
 /**
- * The attack steps of a character: `crit.range`; each weapon kind's `attack.weapon.<kind>.bonus`
+ * The attack steps of a character: `crit.range`, `attack.count`; each weapon kind's `attack.weapon.<kind>.bonus`
  * and `damage.weapon.<kind>.bonus`; then each equipped weapon's `attacks.<key>.*`, in inventory
  * order. A weapon with no key, or a key an earlier one took, has no attack: its kind's attack
  * bonus warns of it.
@@ -242,6 +252,17 @@ export function attackSteps(
   };
   const steps: Record<string, DerivedStep> = {
     [CRIT_RANGE_PATH]: () => ({ value: CRITICAL_FACE, steps: [critical] }),
+    [ATTACKS_PER_ACTION_PATH]: () => ({
+      value: BASE_ATTACKS_PER_ACTION,
+      steps: [
+        {
+          kind: 'rule',
+          rule: 'attacksPerAction',
+          value: BASE_ATTACKS_PER_ACTION,
+          change: BASE_ATTACKS_PER_ACTION,
+        },
+      ],
+    }),
   };
 
   const sources = proficiencySources(input.gathered);

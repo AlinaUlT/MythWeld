@@ -421,7 +421,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-86 | A bonus to damage can be limited to one spell, a school or a damage type | M | 🔲 |
 | CONT-87 | A spell a feature gives can be cast at will, or once with a Pact slot | M | 🔲 |
 | CONT-88 | Eldritch Invocations are a choice with the class table's count | M | 🔲 |
-| CONT-89 | Extra Attack sets how many attacks the Attack action makes | M | 🔲 |
+| CONT-89 | Extra Attack sets how many attacks the Attack action makes | M | ✅ 2026-12-05 |
 | CONT-90 | A choice's filter can keep the skills that lack Expertise | S | 🔲 |
 | CONT-91 | A fighting style's off-hand damage and a terrain's doubled proficiency have a path | M | 🔲 |
 | CONT-92 | Sorcery points can be gained from a slot, turned into a slot, and regained on a short rest up to a limit | M | ✅ 2026-12-05 |
@@ -547,10 +547,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     table's invocation count (2 at level 2, 3 at level 5) has no consumer; SRD 5.2.1's import has no
     invocation entities at all. The row decides how a pack lists a pick of features by a tag, and
     reads the count from the table.
-  - **CONT-89** — found by CONT-29: Extra Attack (Ranger level 5 in both SRDs, and the Barbarian,
-    Fighter, Monk and Paladin as well) has no path: the engine computes each weapon's attack but not
-    how many attacks the Attack action makes. The row adds the path and the sheet's reading of it,
-    then writes the Extra Attack files of every class (the Ranger's stays manual until then).
   - **CONT-90** — found by CONT-29: SRD 5.2.1's Deft Explorer says "one of your skill proficiencies
     with which you lack Expertise". The `proficient` filter keeps every skill the character is
     proficient with, so a skill that already has Expertise is offered too. The row adds the
