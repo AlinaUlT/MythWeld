@@ -99,6 +99,15 @@ export function damageStatBonusPath(stat: string): string {
   return `damage.weapon.stat.${stat}.bonus`;
 }
 
+/**
+ * CONT-94: what a hit with a weapon of `kind` adds in dice, `damage.weapon.<kind>.dice`. No sheet
+ * number reads it: only a situational effect names it, and the roll dialog adds its dice to the
+ * damage roll when the person switches it on (Divine Smite's 2d8, Sneak Attack's dice).
+ */
+export function damageDicePath(kind: WeaponKind): string {
+  return `damage.weapon.${kind}.dice`;
+}
+
 /** The paths of a weapon's attack: `attacks.<key>`, then `.prof`, `.hit`, `.damage`, `.mastery`. */
 export function attackPath(key: string): string {
   return `attacks.${key}`;

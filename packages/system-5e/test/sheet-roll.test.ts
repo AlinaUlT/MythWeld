@@ -107,7 +107,11 @@ describe('SHEET-39 the test a number is', () => {
         dice: '2d6',
         bonus: 'attacks.greatsword.damage',
         path: 'attacks.greatsword.damage',
-        bonusTargets: ['damage.weapon.melee.bonus', 'damage.weapon.stat.str.bonus'],
+        bonusTargets: [
+          'damage.weapon.melee.bonus',
+          'damage.weapon.stat.str.bonus',
+          'damage.weapon.melee.dice',
+        ],
       },
     });
   });
@@ -268,6 +272,70 @@ describe('CONT-144 the situational bonuses of a test', () => {
     const bare = computedFor(goldenB);
     expect(withFeat.values['skills.athletics.total']).toBe(bare.values['skills.athletics.total']);
     expect(withFeat.values['attacks.greatsword.damage']).toBe(
+      bare.values['attacks.greatsword.damage'],
+    );
+  });
+});
+
+describe('CONT-94 the dice a hit adds', () => {
+  // A melee hit that adds 2d8 is a situational add on `damage.weapon.melee.dice`: the dice are
+  // offered as they are written, a flat add on the same kind of path keeps its number, and the
+  // sheet's own damage number does not change.
+  const smite = {
+    id: 'character:feat/smiting',
+    type: 'feat',
+    ruleset: 'any',
+    name: { en: 'Smiting' },
+    source,
+    effects: [
+      {
+        id: 'smite',
+        target: 'damage.weapon.melee.dice',
+        op: 'add',
+        value: '2d8',
+        situational: { en: 'On a melee hit' },
+        label: { en: 'Smite' },
+      },
+      {
+        id: 'flat',
+        target: 'damage.weapon.melee.dice',
+        op: 'add',
+        value: 3,
+        situational: { en: 'flat' },
+      },
+      {
+        id: 'ranged',
+        target: 'damage.weapon.ranged.dice',
+        op: 'add',
+        value: '1d6',
+        situational: { en: 'ranged' },
+      },
+    ],
+  };
+  const withSmite = computedFor(goldenB, [smite]);
+  const attack = fifthEditionRollTest(withSmite, 'attacks.greatsword.hit');
+
+  it('lists the dice of a situational add on the dice target of the weapon kind', () => {
+    expect(fifthEditionSituational(withSmite, [], [], attack?.damage?.bonusTargets ?? [])).toEqual([
+      {
+        part: 'character:feat/smiting#smite',
+        label: { en: 'Smite' },
+        situation: { en: 'On a melee hit' },
+        dice: '2d8',
+      },
+      {
+        part: 'character:feat/smiting#flat',
+        label: { en: 'Smiting' },
+        situation: { en: 'flat' },
+        amount: 3,
+        to: 'damage',
+      },
+    ]);
+  });
+
+  it('leaves the damage number of the sheet as it was', () => {
+    const bare = computedFor(goldenB);
+    expect(withSmite.values['attacks.greatsword.damage']).toBe(
       bare.values['attacks.greatsword.damage'],
     );
   });

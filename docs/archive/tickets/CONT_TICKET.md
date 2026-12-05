@@ -8143,3 +8143,74 @@ Core names no game: the path and step are in `system-5e`. No migration needed: n
 **Found, not fixed:** CONT-148 (the Rest panel has no extra roll) and CONT-149 (a character with no Song of Rest cannot take a friendly Bard's roll).
 
 **Changelog:** none; nothing a person can see changes yet.
+
+### CONT-94 A feature adds to the attack or damage of one chosen weapon, or of a hit that spends a slot
+
+**Hat:** A situational effect adds to one weapon's attack or dice to a hit's damage
+**Depends on:** CONT-28 (found it), CONT-144 (the dialog's situational switches), CONT-99 (the attack targets)
+**Size:** M
+**Screen:** Yes — the Roll dialog's Situational chips (CONT-144's board, one new line of text); BRIEF Part 5, P5, sheet 1
+**SPEC:** §5.4 (`situational`), §6.5
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/system-5e/src/attacks.ts` (`damageDicePath`), `packages/system-5e/src/sheet-roll.ts` (`SituationalDice`, the dice target in a weapon's damage `bonusTargets`), `apps/web/src/sheet/roll.ts` (`situationalDice`), `apps/web/src/shared/RollDialog.tsx`, `apps/web/src/locales/en/roll.json` (one key). Mechanics: `srd-2014/feature/channel-divinity-sacred-weapon.json`, `srd-2024/feature/devotion-sacred-weapon.json` (changed), `srd-2014/feature/divine-smite.json` (new). `packages/content/test/engine-cont-94.test.ts` — new.
+
+#### 2. What is missing now
+
+An effect's target is a weapon kind, never one weapon, so Sacred Weapon (both SRDs) has no effect. A hit's extra dice (Divine Smite) have no target: `damage.weapon.*.bonus` holds a flat number.
+
+#### 3. What it should look like when done
+
+1. **One chosen weapon** is the weapon the person is rolling: a situational `add` on `attack.weapon.<kind>.bonus` shows as a switch on that weapon's attack roll. The person switches it on for the imbued weapon only.
+2. **What a hit adds** is a situational `add` on `damage.weapon.<kind>.dice` with a dice value (`2d8`). Switched on, the dice join the damage roll once (a critical hit rolls them twice with the weapon's own).
+3. Sacred Weapon adds `max(1, @abilities.cha.mod)`: at Charisma 16 it is +3, at 10 and 8 it is +1. SRD 5.1: melee and ranged weapons; SRD 5.2.1: melee only.
+4. SRD 5.1's Divine Smite (level 2) offers 2d8, 3d8, 4d8, 5d8, 5d8 for a 1st to 5th-level slot, and 1d8 for an undead or a fiend; melee only.
+5. The sheet's numbers do not change.
+
+#### 4. How to do it
+
+No new effect field, no stored change. `damageDicePath(kind)` names the target; no sheet number reads it, so only a situational effect can sit on it. `fifthEditionSituational` returns `{ dice }` for an `add` on a damage target whose value has a dice term, and `{ amount }` as before otherwise. The dialog joins the switched-on dice to the weapon's dice (`2d6 + 2d8 + 4`).
+
+Technical choices (ADR 002): the weapon is chosen on the roll, because no formula reads a pick and no inventory entry has a flag for it (a flag is a schema change). Divine Smite is one effect per slot level because the dice depend on the slot and the dialog has no slot control.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The Roll dialog of a melee attack lists the chips "Sacred Weapon: With the weapon imbued by Sacred Weapon: +3" and "Divine Smite: On a melee hit, expending a 1st-level slot: +2d8 damage". New key, `roll` namespace: `diceDamageHint` "{{situation}}: +{{dice}} damage". The built-in packs are not yet the full SRDs (CONT-61), so the chips are not on a built-in character; no screenshot is made.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-94.test.ts` — 6, on the real built packs.
+- `packages/system-5e/test/sheet-roll.test.ts` — 2: the dice listing and a flat add on the same target; the sheet's damage unchanged.
+- `apps/web/test/roll.test.tsx` — 1: only the switched-on dice join the text, `2d6 + 2d8 + 4`.
+- Control numbers: the SRD text (§8); Charisma modifiers +3, 0 and -1 by hand.
+
+#### 8. Checked against the source
+
+Read from the import of 5e-database `e6edf9a`: SRD 5.1 Sacred Weapon "add your Charisma modifier to attack rolls made with that weapon (with a minimum bonus of +1)", any weapon held. SRD 5.2.1 "attack rolls you make with that weapon (minimum bonus of +1)", a melee weapon. SRD 5.1 Divine Smite: "2d8 for a 1st-level spell slot, plus 1d8 for each spell level higher than 1st, to a maximum of 5d8... increases by 1d8 if the target is an undead or a fiend", on a melee weapon hit. SRD 5.2.1's Divine Smite is a spell (CONT-28), so it is no hit rider.
+
+#### 9. Not in this ticket
+
+- Great Weapon Fighting's reroll and Protection's reaction: CONT-150.
+- A chip shown only to a character that has the slot, the damage type of added dice, and spending the slot: CONT-151.
+- Sneak Attack's dice (CONT-110) and Shillelagh (CONT-142) build on this hook.
+
+#### 10. Rake check
+
+- Everything is data: files only; the code names no feature. Formulas never run code: `max(...)` and a dice text.
+- No string literal in a component: one key. No look in a component: the existing `Switch`.
+- Golden values and manual overrides: untouched. Content: numbers and labels, no SRD text.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` and `pnpm typecheck` clean; `pnpm test` 242 files, 2917 passed, 0 failed, 59.4 s; `pnpm e2e` 160 passed, 0 failed, 2.3 min, after the last rebase (on `440db7d`). The checkout is a detached HEAD naming no development branch, so the push goes to `main` only. One existing test changed: the greatsword's damage `bonusTargets` list gained `damage.weapon.melee.dice`; no golden value changed.
+
+**Found, not fixed:** CONT-150 (Great Weapon Fighting, Protection), CONT-151 (a chip's `when` is not read, so every slot level shows; no damage type on added dice; the slot is not spent). SRD 5.1's Great Weapon Fighting and Protection files stay manual.
+
+**Changelog:** one line.

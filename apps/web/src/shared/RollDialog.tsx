@@ -26,6 +26,7 @@ import {
   rollTestWith,
   signsOf,
   situationalBonus,
+  situationalDice,
 } from '../sheet/roll';
 import { useSheet } from '../sheet/SheetContext';
 import { numberAt } from '../sheet/SheetNumber';
@@ -163,7 +164,10 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
       ? undefined
       : damageFormula(
           system,
-          damageText(test.damage.dice, (numberAt(computed, test.damage.bonus) ?? 0) + extraDamage),
+          damageText(
+            [test.damage.dice, ...situationalDice(offered, on)].join(' + '),
+            (numberAt(computed, test.damage.bonus) ?? 0) + extraDamage,
+          ),
           rolled?.outcome === 'criticalHit',
         );
   const damageFields = typing && damageRoll !== undefined ? diceFields(damageRoll) : [];
@@ -329,7 +333,12 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
                           situation: nameIn(each.situation),
                           amount: signed(each.amount),
                         })
-                      : nameIn(each.situation)
+                      : 'dice' in each
+                        ? t('diceDamageHint', {
+                            situation: nameIn(each.situation),
+                            dice: each.dice,
+                          })
+                        : nameIn(each.situation)
                   }
                   on={on.situational.includes(each.part)}
                   onChange={(next) =>

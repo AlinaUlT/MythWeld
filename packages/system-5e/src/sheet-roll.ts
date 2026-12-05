@@ -1,9 +1,10 @@
-import { type Computed, evaluateNumber } from '@grimoire/engine';
+import { type Computed, diceOf, evaluateNumber, parseRoll } from '@grimoire/engine';
 import type { L10n } from '@grimoire/schema';
 import {
   attackBonusPath,
   CRIT_RANGE_PATH,
   damageBonusPath,
+  damageDicePath,
   damageStatBonusPath,
   statOf,
   type WeaponKind,
@@ -209,7 +210,7 @@ export function fifthEditionRollTest(
             dice: damage.formula,
             bonus: damagePath,
             path: damagePath,
-            bonusTargets: [damageBonusPath(kind), damageStatBonusPath(stat)],
+            bonusTargets: [damageBonusPath(kind), damageStatBonusPath(stat), damageDicePath(kind)],
           },
         }),
     };
@@ -240,7 +241,21 @@ export interface SituationalBonus extends SituationalBase {
   to: 'd20' | 'damage';
 }
 
-export type Situational = SituationalMode | SituationalBonus;
+/**
+ * CONT-94: a situational `add` whose value has dice: the dice the hit adds to the damage roll when
+ * switched on, as the effect writes them (`2d8`). A critical hit rolls them twice with the rest.
+ */
+export interface SituationalDice extends SituationalBase {
+  dice: string;
+}
+
+export type Situational = SituationalMode | SituationalBonus | SituationalDice;
+
+/** Whether a formula's text has a dice term (`2d8`, `1d6 + 2`). */
+function hasDice(text: string): boolean {
+  const parsed = parseRoll(text);
+  return parsed.ok && diceOf(parsed.formula).length > 0;
+}
 
 /**
  * The situational effects of the character that name one of `targets` with advantage or
@@ -277,7 +292,12 @@ export function fifthEditionSituational(
           ? 'damage'
           : undefined;
       if (to === undefined) continue;
-      const { value } = evaluateNumber(String(effect.value), (at) => computed.values[at]);
+      const text = String(effect.value);
+      if (to === 'damage' && hasDice(text)) {
+        found.push({ ...base, dice: text });
+        continue;
+      }
+      const { value } = evaluateNumber(text, (at) => computed.values[at]);
       found.push({ ...base, amount: value, to });
     }
   }

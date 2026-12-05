@@ -80,6 +80,13 @@ export function failsOf(
     ?.path;
 }
 
+/** CONT-94: the dice the situational effects switched on add to the damage, as their text. */
+export function situationalDice(offered: readonly Situational[], on: RollSwitches): string[] {
+  return offered.flatMap((each) =>
+    'dice' in each && on.situational.includes(each.part) ? [each.dice] : [],
+  );
+}
+
 /** The text of a roll: the d20 of its mode and the number added, `2d20kh1 + 5`, `1d20 - 1`. */
 export function d20Text(system: Pick<SheetSystem, 'd20'>, mode: number, bonus: number): string {
   const d20 = system.d20(mode);

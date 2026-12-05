@@ -1,0 +1,76 @@
+{
+  "effects": [
+    {
+      "id": "slot-1",
+      "target": "damage.weapon.melee.dice",
+      "op": "add",
+      "value": "2d8",
+      "label": {
+        "en": "Divine Smite"
+      },
+      "situational": {
+        "en": "On a melee hit, expending a 1st-level slot"
+      }
+    },
+    {
+      "id": "slot-2",
+      "target": "damage.weapon.melee.dice",
+      "op": "add",
+      "value": "3d8",
+      "label": {
+        "en": "Divine Smite"
+      },
+      "situational": {
+        "en": "On a melee hit, expending a 2nd-level slot"
+      }
+    },
+    {
+      "id": "slot-3",
+      "target": "damage.weapon.melee.dice",
+      "op": "add",
+      "value": "4d8",
+      "label": {
+        "en": "Divine Smite"
+      },
+      "situational": {
+        "en": "On a melee hit, expending a 3rd-level slot"
+      }
+    },
+    {
+      "id": "slot-4",
+      "target": "damage.weapon.melee.dice",
+      "op": "add",
+      "value": "5d8",
+      "label": {
+        "en": "Divine Smite"
+      },
+      "situational": {
+        "en": "On a melee hit, expending a 4th-level slot"
+      }
+    },
+    {
+      "id": "slot-5",
+      "target": "damage.weapon.melee.dice",
+      "op": "add",
+      "value": "5d8",
+      "label": {
+        "en": "Divine Smite"
+      },
+      "situational": {
+        "en": "On a melee hit, expending a 5th-level slot"
+      }
+    },
+    {
+      "id": "undead-or-fiend",
+      "target": "damage.weapon.melee.dice",
+      "op": "add",
+      "value": "1d8",
+      "label": {
+        "en": "Divine Smite"
+      },
+      "situational": {
+        "en": "If the target is an undead or a fiend"
+      }
+    }
+  ]
+}

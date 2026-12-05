@@ -1,1 +1,29 @@
-{ "activation": "action" }
+{
+  "activation": "action",
+  "effects": [
+    {
+      "id": "attack-melee",
+      "target": "attack.weapon.melee.bonus",
+      "op": "add",
+      "value": "max(1, @abilities.cha.mod)",
+      "label": {
+        "en": "Sacred Weapon"
+      },
+      "situational": {
+        "en": "With the weapon imbued by Sacred Weapon"
+      }
+    },
+    {
+      "id": "attack-ranged",
+      "target": "attack.weapon.ranged.bonus",
+      "op": "add",
+      "value": "max(1, @abilities.cha.mod)",
+      "label": {
+        "en": "Sacred Weapon"
+      },
+      "situational": {
+        "en": "With the weapon imbued by Sacred Weapon"
+      }
+    }
+  ]
+}

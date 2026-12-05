@@ -426,7 +426,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-91 | A fighting style's off-hand damage and a terrain's doubled proficiency have a path | M | 🔲 |
 | CONT-92 | Sorcery points can be gained from a slot, turned into a slot, and regained on a short rest up to a limit | M | ✅ 2026-12-05 |
 | CONT-93 | A spell save DC or attack effect can name one class's spells | S | ✅ 2026-12-04 |
-| CONT-94 | A feature adds to the attack or damage of one chosen weapon, or of a hit that spends a slot | M | 🔲 |
+| CONT-94 | A feature adds to the attack or damage of one chosen weapon, or of a hit that spends a slot | M | ✅ 2026-12-05 |
 | CONT-95 | A choice of spells can name another class's list (SRD 5.2.1's Blessed Warrior) | S | 🔲 |
 | CONT-96 | A feature can make the character immune to a disease (SRD 5.1's Divine Health) | S | 🔲 |
 | CONT-97 | A feature's one-off boost has a path: Second Wind's healing, a bonus to a failed check, a move after a critical hit | M | 🔲 |
@@ -474,6 +474,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | 🔲 |
 | CONT-148 | The Rest panel asks for the Song of Rest roll and shows it | S | 🔲 |
 | CONT-149 | A short rest takes the Song of Rest roll of a friendly Bard who is not on the sheet | S | 🔲 |
+| CONT-150 | A feature rerolls low damage dice and spends a reaction to cut a hit (SRD 5.1's Great Weapon Fighting and Protection) | M | 🔲 |
+| CONT-151 | A roll dialog's switch for a hit's added dice is shown only when the character can use it, names the damage type, and spends the slot | M | 🔲 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
 - **CONT-119** — found by CONT-39: Staff of Fire, Healing and Power regain "1d6 + 4" or "2d8 + 4"
@@ -562,12 +564,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     off-hand attack's damage, which has no target, and Natural Explorer doubles the proficiency
     bonus on Intelligence and Wisdom checks in the favored terrain, which needs a terrain the
     character names. Neither has a path; both Ranger files stay manual until the row.
-  - **CONT-94** — found by CONT-28: an effect's target is a weapon kind, never one weapon, so the
-    Oath of Devotion's Sacred Weapon (Charisma modifier, minimum 1, to the attacks of the one
-    weapon imbued; both SRDs) has no effect, and Divine Smite's extra radiant damage when a hit
-    spends a slot, and SRD 5.1's Great Weapon Fighting and Protection (a reroll and a reaction),
-    have no path at all. The row decides the target for one chosen weapon and the hook for what a
-    hit adds, and writes the files.
   - **CONT-95** — found by CONT-28: SRD 5.2.1's Blessed Warrior (the Paladin's Fighting Style
     alternative, level 2) is two Cleric cantrips that count as Paladin spells. A `spell` choice
     lists spells by id or by a filter on type, tag or category, and no filter says "of the Cleric's
@@ -620,6 +616,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     field in a `startingEquipment` option's item, so the slot holds the plain item and only the
     class's or background's words keep the note. The row adds an optional `note` to an option's item
     (a version step and the published JSON Schema, as CONT-71 did) and fills it from the source.
+  - **CONT-150** — found by CONT-94: SRD 5.1's Great Weapon Fighting rerolls a 1 or 2 on a damage die of a two-handed or versatile melee weapon, and Protection spends a reaction to give a creature attacked disadvantage. Neither is an add: the roll has no reroll and no reaction use. Both files stay manual. The row decides how a roll rerolls dice and how a reaction is used, and writes them.
+  - **CONT-151** — found by CONT-94: the dialog lists a situational effect without reading its `when`, so Divine Smite shows five slot levels to a character with one; added dice carry no damage type (radiant); the slot is not spent by the roll. The row decides each and edits CONT-94's files.
 
 ---
 ## Phases 4–7 — cut when the phase before closes

@@ -19,6 +19,7 @@ import {
   rollTestWith,
   signsOf,
   situationalBonus,
+  situationalDice,
 } from '../src/sheet/roll';
 import { SheetContext, type SheetValue } from '../src/sheet/SheetContext';
 import { type AppCharacter, sheetSystemOf } from '../src/systems';
@@ -378,5 +379,20 @@ describe('CONT-144 a situational bonus on the roll', () => {
     expect(
       situationalBonus(damage, { ...NO_SWITCHES, situational: [damage[0]?.part ?? ''] }, 'd20'),
     ).toBe(0);
+  });
+});
+
+describe('CONT-94 the dice a hit adds', () => {
+  it('adds the switched-on dice to the damage text, once each, before the number', () => {
+    const offered = [
+      { part: 'a#one', label: { en: 'Smite' }, situation: { en: 'x' }, dice: '2d8' },
+      { part: 'b#two', label: { en: 'Other' }, situation: { en: 'y' }, dice: '1d8' },
+    ];
+    expect(situationalDice(offered, NO_SWITCHES)).toEqual([]);
+    const on = { ...NO_SWITCHES, situational: ['a#one'] };
+    expect(situationalDice(offered, on)).toEqual(['2d8']);
+    expect(damageText(['2d6', ...situationalDice(offered, on)].join(' + '), 4)).toBe(
+      '2d6 + 2d8 + 4',
+    );
   });
 });
