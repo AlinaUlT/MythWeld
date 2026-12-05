@@ -35,6 +35,7 @@ import { hitDicePath } from './hit-dice';
 import { INSPIRATION_LONG_REST_PATH, inspirationGiven } from './inspiration';
 import { fifthEditionModule } from './module';
 import { rulesOf } from './rulesets';
+import { SHORT_REST_BONUS_DIE_PATH, shortRestBonusDie } from './short-rest-bonus';
 import { spellSwitchesOffAtRest } from './spell-switches';
 import { HIT_DIE_SIZES, MAX_SPELL_LEVEL } from './system';
 import { isDead } from './unconscious';
@@ -57,6 +58,8 @@ import { isDead } from './unconscious';
 // (`inspirationGiven`).
 // CONT-124: a long rest switches off every spell's switches (ADR 021 item 3), and the end of the
 // concentration switches off the spell held (`concentrationEnded`).
+// CONT-79: a short rest adds the extra roll `ask.bonusRoll` (SRD 5.1's Song of Rest) once, when
+// `rest.shortBonusDie` is above 0 and at least one hit die was spent.
 
 /**
  * The recovery events each rest triggers, in order: a long rest gives back what comes back on a
@@ -87,6 +90,8 @@ export interface SpentHitDie {
 export interface RestOutcome {
   /** Each hit die the rest spent, in the order asked. */
   hitDice: SpentHitDie[];
+  /** CONT-79: the extra hit points the rest added to the hit dice's, when it added any. */
+  bonus?: { die: number; roll: number };
   /**
    * What the formulas of the condition levels lowered met. A formula of the uses given back is
    * computed with the character, so `compute()` warns what it meets (SHEET-20).
@@ -105,6 +110,9 @@ export type RestRefusal = { message: string } & (
   | { code: 'badDie'; die: number }
   | { code: 'badRoll'; die: number; roll: number }
   | { code: 'noHitDieLeft'; die: number; left: number; count: number }
+  | { code: 'noBonusDie' }
+  | { code: 'noHitDieSpent' }
+  | { code: 'badBonusRoll'; die: number; roll: number }
   | { code: 'tooFewHitPoints'; hp: number; min: number }
   | { code: 'dead' }
 );
@@ -185,10 +193,10 @@ function rested(
 export function shortRest(
   character: FifthEditionCharacter,
   index: ContentIndex<FifthEditionEntity>,
-  ask: { readonly hitDice?: readonly HitDieAsk[] },
+  ask: { readonly hitDice?: readonly HitDieAsk[]; readonly bonusRoll?: number },
   stamp: LogStamp,
 ): RestResult {
-  const { hitDice = [] } = ask;
+  const { hitDice = [], bonusRoll } = ask;
   for (const { die, roll } of hitDice) {
     if (!(HIT_DIE_SIZES as readonly number[]).includes(die)) {
       return { ok: false, code: 'badDie', die, message: `d${die} is not a hit die.` };
@@ -221,8 +229,25 @@ export function shortRest(
     spent.push({ die, roll, hp: Math.max(rules.hitDieMinimum, roll + mod) });
   }
 
+  let bonus: { die: number; roll: number } | undefined;
+  if (bonusRoll !== undefined) {
+    const die = shortRestBonusDie(computed.values[SHORT_REST_BONUS_DIE_PATH]);
+    if (die === 0) {
+      const message = 'Nothing the character has gives an extra roll at a short rest.';
+      return { ok: false, code: 'noBonusDie', message };
+    }
+    if (spent.length === 0) {
+      const message = 'The extra roll goes only to a creature that spent a hit die.';
+      return { ok: false, code: 'noHitDieSpent', message };
+    }
+    if (!isWhole(bonusRoll, 1) || bonusRoll > die) {
+      const message = `A d${die} cannot roll ${bonusRoll}.`;
+      return { ok: false, code: 'badBonusRoll', die, roll: bonusRoll, message };
+    }
+    bonus = { die, roll: bonusRoll };
+  }
   const max = Math.floor(numberAt(computed, 'hp.max'));
-  const regained = spent.reduce((sum, each) => sum + each.hp, 0);
+  const regained = spent.reduce((sum, each) => sum + each.hp, 0) + (bonus?.roll ?? 0);
   const current = Math.max(hp.current, Math.min(max, hp.current + regained));
   const revived = hp.current === 0 && current > 0;
   const recovered = recoveredOn(character, computed, REST_EVENTS.short);
@@ -243,7 +268,7 @@ export function shortRest(
       ...eased.changes,
       ...knockOutRested(character, current),
     ],
-    { hitDice: spent, warnings: eased.warnings },
+    { hitDice: spent, ...(bonus && { bonus }), warnings: eased.warnings },
   );
 }
 

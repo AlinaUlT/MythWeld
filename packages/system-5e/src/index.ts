@@ -60,6 +60,7 @@ export * from './sheet-roll';
 export * from './sheet-senses';
 export * from './sheet-spells';
 export * from './sheet-turn';
+export * from './short-rest-bonus';
 export * from './size';
 export * from './slot-convert';
 export * from './slot-regain';

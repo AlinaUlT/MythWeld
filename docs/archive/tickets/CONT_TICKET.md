@@ -7989,6 +7989,15 @@ Prone's distance switch (CONT-146). A skill is not tied to a sense by the module
 **Size:** S
 **Screen:** No
 **SPEC:** §5.5 (grants), §6.1 step 4 (the base phase), §6.2 (breakdown)
+---
+
+### CONT-79 Song of Rest's extra healing joins a short rest's Hit Dice
+
+**Hat:** A short rest adds one extra roll of hit points when a feature gives the character a die for it
+**Depends on:** CONT-23 (the Bard's file set), ENG-21 (the rests), ENG-64 (the target style)
+**Size:** S
+**Screen:** No (the Rest panel's roll is CONT-148)
+**SPEC:** §6.4 (rests), §5.4 (effect targets); ADR 004
 
 ---
 
@@ -8075,3 +8084,62 @@ them, 17 − 7) now says 17 − 14. No golden value changed.
 **Changelog:** nothing a person can see changes.
 
 ---
+**Main file:** `packages/system-5e/src/short-rest-bonus.ts` — new: the target `rest.shortBonusDie` and its step.
+- `packages/system-5e/src/{rests,module,index}.ts` — `shortRest` takes `bonusRoll`; the step is registered; the export.
+- `packages/content/mechanics/srd-2014/feature/song-of-rest-d{6,8,10,12}.json` — new, one effect each.
+- `packages/content/test/engine-cont-79.test.ts` — new.
+
+#### 2. What is missing now
+
+Measured on `440db7d`: a short rest adds only the hit dice's rolls; no path holds an extra die; the four SRD 5.1 Song of Rest features (`song-of-rest-d6` level 2, `-d8` level 9, `-d10` level 13, `-d12` level 17) have no mechanics file. The class table has `songOfRestDie`: 0 at level 1, 6 at levels 2 to 8, 8 at 9 to 12, 10 at 13 to 16, 12 at 17 to 20 (printed by a test run).
+
+#### 3. What it should look like when done
+
+1. `rest.shortBonusDie` is a computed path of every character, 0 until an effect raises it.
+2. Each Song of Rest feature `max`-sets it to `@classes.bard.table.songOfRestDie`; an SRD 5.1 Bard of level 2 to 8 has 6, 9 to 12 has 8, 13 to 16 has 10, 17 or more has 12; level 1 and every SRD 5.2.1 character have 0 (SRD 5.2.1 has no Song of Rest).
+3. `shortRest(character, index, { hitDice, bonusRoll })` adds `bonusRoll` once to the hit points the dice gave, however many dice were spent, up to the maximum.
+4. It is refused as `noBonusDie` (the die is 0), `noHitDieSpent` (no hit die in the ask), and `badBonusRoll` (not a whole 1 to the die's faces). Without `bonusRoll` the rest is as before.
+5. `outcome.bonus` is `{ die, roll }` when the rest added it.
+
+#### 4. How to do it
+
+Same shape as ENG-64's `inspiration.longRest`: a step registered by the module, read by the rest from `computed.values`. The effect goes in a mechanics file (CONT-16), so no schema field or grant kind is new.
+
+**Technical choices (ADR 002):**
+- **A computed target, not a grant kind:** no stored or published shape changes, so no schema slot and no version bump.
+- **The same effect in all four files, with `max`:** each feature then counts as mechanized, and the class table gives the die for every level.
+- **The roll is asked for, not made:** like a hit die's roll, the person rolls it (the panel's dice, CONT-148).
+
+#### 5. Stored data
+
+None. No module version change.
+
+#### 6. What a person will see
+
+Nothing yet: the Rest panel does not ask for the roll (CONT-148).
+
+#### 7. Tests
+
+`engine-cont-79.test.ts` on the real built Bard (5 tests): the die at levels 1, 2, 8, 9, 12, 13, 16, 17, 20 and none in SRD 5.2.1; a d8 rolling 4 (CON +2) and an extra roll 5, from 12 hit points, to 23, one entry that undoes whole; two dice and one extra roll, from 1 to 16; the three refusals; no `bonusRoll` gives 18. All values worked by hand from the SRD 5.1 text and the stat block.
+
+#### 8. Checked against the source
+
+SRD 5.1 Song of Rest (read from the pinned source `e6edf9a`): "If you or any friendly creatures who can hear your performance regain hit points at the end of the short rest by spending one or more Hit Dice, each of those creatures regains an extra 1d6 hit points", to 1d8 at 9, 1d10 at 13, 1d12 at 17. Once, however many dice. `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+The panel's roll (CONT-148); a friendly Bard's die for a character that has no Song of Rest (CONT-149).
+
+#### 10. Rake check
+
+Core names no game: the path and step are in `system-5e`. No migration needed: nothing stored changes. Golden values untouched. No look and no string in a component: no component changed.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05 (on `440db7d`):** `pnpm lint` 987 files, no fixes; `pnpm typecheck` clean; `pnpm test` 242 files, 2913 passed, 0 failed (plus 2 passed in the second suite). `pnpm e2e` not run: `apps/web` is untouched. New tests: 5.
+
+**Difference from the row:** the row says "reads the die from the class table"; it does, in the effect's formula, not in the rest's code.
+
+**Found, not fixed:** CONT-148 (the Rest panel has no extra roll) and CONT-149 (a character with no Song of Rest cannot take a friendly Bard's roll).
+
+**Changelog:** none; nothing a person can see changes yet.

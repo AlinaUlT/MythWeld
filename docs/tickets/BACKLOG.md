@@ -411,7 +411,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-76 | A spell that raises the hit point maximum changes the character's maximum | S | 🔲 |
 | CONT-77 | A choice between two bundles of features has a place in a pack (SRD 5.2.1's Divine Order) | M | 🔲 |
 | CONT-78 | A spell's damage can be one of several, repeat on a later turn, or grow in two dice | M | 🔲 |
-| CONT-79 | Song of Rest's extra healing joins a short rest's Hit Dice | S | 🔲 |
+| CONT-79 | Song of Rest's extra healing joins a short rest's Hit Dice | S | ✅ 2026-12-05 |
 | CONT-80 | A feature can spend a spell slot to regain one use of a resource | S | ✅ 2026-12-04 |
 | CONT-81 | An effect can name every skill or every stat at once | M | ✅ 2026-12-04 |
 | CONT-82 | A weapon names its ammunition and a bundle its container | S | ✅ 2026-12-04 |
@@ -472,12 +472,16 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-145 | The sheet shows what a condition does to attacks against the character, and a save or check that fails on its own | S | ✅ 2026-12-05 |
 | CONT-146 | Prone's attack rule has a switch for the attacker's distance | S | 🔲 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | 🔲 |
+| CONT-148 | The Rest panel asks for the Song of Rest roll and shows it | S | 🔲 |
+| CONT-149 | A short rest takes the Song of Rest roll of a friendly Bard who is not on the sheet | S | 🔲 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
 - **CONT-119** — found by CONT-39: Staff of Fire, Healing and Power regain "1d6 + 4" or "2d8 + 4"
   charges at dawn, a roll that a `recovery` amount (a formula) cannot write, and each spell costs
   1 to 6 charges. ENG-51's pick of the casting stat is already there (`abilityFrom`).
 - **CONT-142** — found by CONT-38: Shillelagh (both rulebooks) lets a club or quarterstaff attack with the casting stat instead of Strength and makes its damage die a d8 (2024: d10, d12 and 2d6 at levels 5, 11 and 17). The engine fixes a weapon's stat by its kind (`statOf`, `attacks.ts`) and takes the die from the item, and `attack.weapon.melee.bonus` would reach every melee weapon, so no effect says it. The row adds the targets for a stat swap and a die for named weapons, then writes the two Shillelagh files. Stays an ADR 021 spell: its switch is its cast.
+- **CONT-148** — found by CONT-79: `shortRest` takes `bonusRoll` and `rest.shortBonusDie` holds the die's faces (6, 8, 10 or 12 for an SRD 5.1 Bard), but the Rest panel (`RestPanel.tsx`) asks for no extra roll. The row shows one more die, rolled fair or typed with "I roll myself" like a hit die, only while the die is above 0 and a hit die is spent, and adds a line for it to the list of what comes back.
+- **CONT-149** — found by CONT-79: Song of Rest helps every friendly creature that hears the Bard, but the extra roll is offered only to a character whose own sheet holds the feature. A character with no Bard of their own gets `noBonusDie`. The row decides how a sheet records the party Bard's die (a per-rest field, or a feature on the sheet) and lets the rest take it. How the table link carries it is for the owner to say if it needs one.
 - **CONT-147** — found by CONT-145: `library.spec.ts` "CONT-115 a book switched off on the Sources page…" failed once in a full run and once in three runs alone (`expect(locator).toHaveCount` failed), and passed in every other run, with and without CONT-145's changes. It is the same kind of race as CONT-132, CONT-140 and CONT-143: the check runs before the stored switch is saved. The row waits for the saved value before it checks the list.
 - **CONT-146** — found by CONT-112: Prone's words ("advantage if the attacker is within 5 feet, otherwise disadvantage") have no path. `attacked.mode` holds one sign for every attacker, and a condition's effect has no switch on the sheet. The row shows a condition's switch where the person sets it and writes Prone's two effects behind it. `attacked.crit` needs no switch: its meaning is already "a hit from within 5 feet".
 - **CONT-131** — found by CONT-120: the Boots of Striding and Springing also let the wearer jump three times as far (2014) or 30 feet for 10 feet of movement (2024), and their speed is not reduced by an encumbered load. No path computes a jump, and the app counts no carried weight against a speed. The row adds the paths the Boots, the Jump spell and Longstrider-like rules can write to.
@@ -523,10 +527,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     Elemental's 4d8, Vitriolic Sphere's 5d4, Weird, Tsunami, Wall of Ice's 5d6), the rounds of Storm
     of Vengeance, and a growth in two dice (Arcane Hand's 2d8 and 2d6). The row adds those shapes to
     the spell schema (a migration if a stored shape changes) and reads each from the words.
-  - **CONT-79** — found by CONT-23: SRD 5.1's Song of Rest gives each friendly creature that spends
-    Hit Dice on a short rest an extra 1d6 (1d8 at level 9, 1d10 at 13, 1d12 at 17). A short rest
-    (ENG-21) spends the Hit Dice the person rolled and has no hook for a bonus to what they give.
-    The row adds one, reads the die from the class table's `songOfRestDie`, and writes the file.
   - **CONT-83** — found by CONT-25: SRD 5.2.1's Circle of the Land Spells (Druid level 3) says that on
     each Long Rest the person picks one of four lands (arid, polar, temperate, tropical) and has
     that land's spells prepared. The import has no entity per land, a mechanics file cannot add one

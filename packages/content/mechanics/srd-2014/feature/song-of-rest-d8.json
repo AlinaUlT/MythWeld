@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "extra-hit-points-die",
+      "target": "rest.shortBonusDie",
+      "op": "max",
+      "value": "@classes.bard.table.songOfRestDie"
+    }
+  ]
+}
