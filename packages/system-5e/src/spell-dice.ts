@@ -2,14 +2,16 @@ import {
   addDice,
   addPath,
   type DerivedStep,
+  type DeriveInput,
   type FormulaError,
   type FormulaValue,
   LEVEL_PATH,
   parseRoll,
   renamePaths,
 } from '@grimoire/engine';
+import type { FifthEditionCharacter } from './character';
 import { zeroStep } from './checks';
-import type { SpellDef } from './entity-types';
+import type { FifthEditionEntity, SpellDef } from './entity-types';
 import type { HEALING_KINDS } from './system';
 
 // ENG-50: a spell's dice for the character's level (ADR 014 item 6). A spell's `scaling` formula
@@ -31,6 +33,41 @@ import type { HEALING_KINDS } from './system';
 // is a bonus added once and one added per level of the cast, `@<path> * <level>`: a computed path
 // is one number, so the cast writes its level beside it. Each SRD's feature names its own pair, so
 // the editions' difference is data. The rules are ENG-60 §8's.
+
+// CONT-86: a bonus to damage that reaches fewer spells than `damage.spell.bonus`: one spell, one
+// school, one damage type, or the cantrips of one class (SRD 5.1's Agonizing Blast and Empowered
+// Evocation). Each is a path of its own, `damage.spell.<which>.<key>.bonus`, which a pack's effect
+// names: an effect target is camelCase steps, so a spell is named by its id's slug in camelCase
+// (`eldritch-blast` is `eldritchBlast`, the same in both rulebooks). A path exists for each such
+// target some effect names, whatever its switch says now (as `defenses.*`), and is read like the
+// general bonus: added once, to the one damage roll the rules name (CONT-86 §8).
+
+/** The parts a narrower damage bonus is aimed by, and the path each one's keys are written after. */
+export const DAMAGE_BONUS_AIMS = ['id', 'school', 'type', 'cantrip'] as const;
+export type DamageBonusAim = (typeof DAMAGE_BONUS_AIMS)[number];
+
+/** The path of the bonus to the damage of what `key` names, by `aim`. */
+export function aimedBonusPath(aim: DamageBonusAim, key: string): string {
+  return `damage.spell.${aim}.${key}.bonus`;
+}
+
+const AIMED_BONUS = /^damage\.spell\.(id|school|type|cantrip)\.[a-z][A-Za-z0-9]*\.bonus$/;
+
+/** A spell's id as a step of a path: its slug in camelCase, `srd-2014:spell/eldritch-blast` is `eldritchBlast`. */
+export function spellPathKey(id: string): string {
+  const slug = id.slice(id.lastIndexOf('/') + 1);
+  return slug.replace(/-([a-z0-9])/g, (_, next: string) => next.toUpperCase());
+}
+
+/** A zero for each narrower damage bonus an effect of anything the character has aims at. */
+export function aimedBonusSteps(
+  input: Pick<DeriveInput<FifthEditionCharacter, FifthEditionEntity>, 'gathered'>,
+): Record<string, DerivedStep> {
+  const paths = input.gathered.entities.flatMap(({ entity }) =>
+    (entity.effects ?? []).map(({ target }) => target).filter((target) => AIMED_BONUS.test(target)),
+  );
+  return Object.fromEntries([...new Set(paths)].map((path) => [path, zeroStep]));
+}
 
 /** The character levels at which a cantrip's dice grow, one step each (§8: both SRDs). */
 export const CANTRIP_LEVELS: readonly number[] = [5, 11, 17];
@@ -200,7 +237,8 @@ export function spellDice(
   spell: Pick<
     SpellDef,
     'id' | 'level' | 'damage' | 'healing' | 'healingEachTurn' | 'scaling' | 'upgrades'
-  >,
+  > &
+    Partial<Pick<SpellDef, 'school' | 'classes'>>,
   values: Readonly<Record<string, FormulaValue>>,
   cast: SpellCast = {},
 ): SpellDice {
@@ -245,6 +283,7 @@ export function spellDice(
   }
 
   addDamageBonus(spell, damage[0], values, warnings);
+  addAimedBonuses(spell, damage, values, warnings);
   addHealingBonus(spell, healing, values, cast.slot, warnings);
 
   // `@mod`: the modifier of the stat the spell is cast with, in every formula.
@@ -384,6 +423,59 @@ function addDamageBonus(
     error: added.error,
     message: `${added.error.message} ("${spell.id}": "${first.formula}" with @${DAMAGE_SPELL_BONUS_PATH}; "${first.formula}" is used).`,
   });
+}
+
+/**
+ * CONT-86: each narrower damage bonus that aims at the spell added to one damage roll, in place:
+ * the first damage for a spell, a school or a class's cantrips, the first damage of the type for a
+ * type. A path no effect names has no value and adds nothing; 0 adds nothing; a value that is not
+ * a number warns and adds nothing.
+ */
+function addAimedBonuses(
+  spell: Pick<SpellDef, 'id' | 'level'> & Partial<Pick<SpellDef, 'school' | 'classes'>>,
+  damage: SpellDamage[],
+  values: Readonly<Record<string, FormulaValue>>,
+  warnings: SpellDiceWarning[],
+): void {
+  const aimed: [string, SpellDamage | undefined][] = [
+    [aimedBonusPath('id', spellPathKey(spell.id)), damage[0]],
+    ...(spell.school === undefined
+      ? []
+      : [[aimedBonusPath('school', spell.school), damage[0]] as [string, SpellDamage | undefined]]),
+    ...(spell.level === 0 ? (spell.classes ?? []) : []).map(
+      (key): [string, SpellDamage | undefined] => [aimedBonusPath('cantrip', key), damage[0]],
+    ),
+    ...[...new Set(damage.map(({ type }) => type))].map(
+      (type): [string, SpellDamage | undefined] => [
+        aimedBonusPath('type', type),
+        damage.find((roll) => roll.type === type),
+      ],
+    ),
+  ];
+  for (const [path, roll] of aimed) {
+    const bonus = values[path];
+    if (bonus === undefined || roll === undefined) continue;
+    if (typeof bonus !== 'number') {
+      warnings.push({
+        code: 'missingPath',
+        path,
+        message: `Missing: @${path}; "${spell.id}" adds no bonus to its damage for it.`,
+      });
+      continue;
+    }
+    if (bonus === 0) continue;
+    const added = addPath(roll.formula, path);
+    if (added.ok) {
+      roll.formula = added.formula.text;
+      continue;
+    }
+    warnings.push({
+      code: 'damageBonusFormula',
+      spell: spell.id,
+      error: added.error,
+      message: `${added.error.message} ("${spell.id}": "${roll.formula}" with @${path}; "${roll.formula}" is used).`,
+    });
+  }
 }
 
 /**

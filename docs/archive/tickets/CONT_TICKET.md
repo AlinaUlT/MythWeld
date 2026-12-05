@@ -8920,3 +8920,85 @@ None found.
 **Changelog:** one line.
 
 ---
+
+### CONT-86 A bonus to damage can be limited to one spell, a school or a damage type
+
+**Hat:** A bonus to a spell's damage can aim at one spell, one school, one damage type or a class's cantrips
+**Depends on:** CONT-78 (damages typed by the same key), ENG-55 (`damage.spell.bonus`)
+**Size:** M
+**Screen:** No
+**SPEC:** §5.4, §6.8; ADR 002, ADR 021
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/spell-dice.ts` — the four aims, `aimedBonusPath`, `spellPathKey`, `aimedBonusSteps` and `addAimedBonuses`.
+- `packages/system-5e/src/module.ts` — `derive` adds `aimedBonusSteps(input)`.
+- `packages/content/mechanics/srd-2014/feature/eldritch-invocation-agonizing-blast.json`, `srd-2014/feature/empowered-evocation.json`, `srd-2024/feature/evoker-empowered-evocation.json` (new).
+- Tests: `packages/system-5e/test/cont-86.test.ts`, `packages/content/test/engine-cont-86.test.ts` (new).
+
+#### 2. What is missing now
+
+Measured on `07a1c97`: `damage.spell.bonus` adds to the first damage of every spell, so no feature can use it. Agonizing Blast, Elemental Affinity, Empowered Evocation and both Potent Spellcastings each aim at one spell, one type, one school or one class's cantrips.
+
+#### 3. What it should look like when done
+
+1. An effect may name `damage.spell.id.<spell>.bonus`, `damage.spell.school.<school>.bonus`, `damage.spell.type.<type>.bonus` or `damage.spell.cantrip.<class>.bonus`; each is a number path with its breakdown, 0 while no applying effect names it.
+2. `spellDice` adds each such bonus once to one damage roll: the first damage for a spell, a school or a class's cantrips; the first damage of that type for a type.
+3. SRD 5.1's Agonizing Blast (Charisma, Eldritch Blast), SRD 5.1's Empowered Evocation and SRD 5.2.1's Evoker Empowered Evocation (Intelligence, Evocation) have their effect.
+4. The quality gate is green.
+
+#### 4. How to do it
+
+1. Read the five features' words in both rulebooks (§8).
+2. Add the paths and the sum in `spell-dice.ts`; `derive` makes a path for each target an effect names.
+3. Write the three mechanics files; test them on the built packs.
+
+Technical choices (ADR 002):
+- **No schema edit.** An effect's target is camelCase steps, so a spell is named by its id's slug in camelCase (`eldritch-blast` is `eldritchBlast`), the same in both rulebooks and in a homebrew pack that reuses the slug. The path exists for each target some effect names, whatever its switch says now (as `defenses.*`); a spell with no such effect reads no value and adds nothing, with no warning.
+- **Added to one roll.** "One damage roll of that spell" (Empowered Evocation, Elemental Affinity) and Agonizing Blast's per-hit roll are the first damage of the type or the first damage; the player's choice among several rolls is not modelled.
+- **`spellDice` takes `school` and `classes` as optional**, so a caller that passes less than a whole spell reads no aim by school or class.
+
+#### 5. Stored data
+
+No stored shape changes. Nothing to migrate.
+
+#### 6. What a person will see
+
+Not a screen. The built-in packs are not yet the full SRDs (CONT-61), so no sheet shows it yet.
+
+#### 7. Tests
+
+- `cont-86.test.ts` — 9: the path of a spell and of an aim; each aim reaches only what it names; both added once after the scaling; 0, absent and non-number values; the paths a character computes, with their breakdown and with a switch off.
+- `engine-cont-86.test.ts` — 5, on the built packs: Eldritch Blast with Agonizing Blast at Charisma 12 (+1); another cantrip untouched; Empowered Evocation at Intelligence 8 (-1, SRD 5.1) and at Intelligence 15 (+2, SRD 5.2.1) on Fireball, none on Cure Wounds; the three files are in `mechanized`.
+- Expected values come from golden A's and golden C 2024's scores (SPEC §6.7), not from a run.
+
+#### 8. Checked against the source
+
+- SRD 5.1 (fetched `5e-SRD-Features.json`, `e6edf9a`): Agonizing Blast "add your Charisma modifier to the damage it deals on a hit" (Eldritch Blast); Empowered Evocation "one damage roll of any wizard evocation spell"; Elemental Affinity "one damage roll of that spell", type from the draconic ancestry.
+- SRD 5.2.1: Evoker's Empowered Evocation "a Wizard spell from the Evocation school ... one damage roll"; Elemental Affinity, one of five types chosen; Agonizing Blast (PDF page 71) one chosen Warlock cantrip; Blessed Strikes and Elemental Fury have Potent Spellcasting as one of two options, Wisdom, all of the class's cantrips.
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Elemental Affinity (CONT-159) and SRD 5.2.1's Agonizing Blast, Blessed Strikes and Elemental Fury (CONT-160): each depends on a choice the packs have no entity for. SRD 5.1 has no Potent Spellcasting.
+
+#### 10. Rake check
+
+- **Everything is data:** a spell, school, type and class are keys in a path, never named in code.
+- **Missing is not broken:** a path no effect names adds nothing and warns nothing.
+- **Golden tests:** none touched.
+- **Stored data:** none.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` and `pnpm typecheck` clean; `pnpm test` 256 files, 3054 passed, 0 failed (unit) and 2 passed (speed), 65.6 s. `pnpm e2e` not run: no `apps/web` file changed. 14 new tests.
+
+**Differences from §3:** the row named Elemental Affinity, both Potent Spellcastings and SRD 5.2.1's Agonizing Blast. The target they need exists; their files do not, because each needs the character's choice (a type, a cantrip, an option) and no pack entity holds it. SRD 5.1 has no Potent Spellcasting. Moved to CONT-159 and CONT-160.
+
+**Found, not fixed:** Empowered Evocation (SRD 5.1) is for wizard spells only; the school aim also reaches an Evocation spell from another class that a Wizard casts. A bonus to one of two typed damages (Flame Strike) always takes the first of the type.
+
+**Changelog:** none: the built-in packs have no Warlock or Wizard until CONT-61.
+
+---

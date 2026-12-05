@@ -38,7 +38,7 @@ import { rollModeSteps } from './rolls';
 import { senseSteps } from './senses';
 import { shortRestBonusSteps } from './short-rest-bonus';
 import { sizeKeys } from './size';
-import { spellDiceSteps } from './spell-dice';
+import { aimedBonusSteps, spellDiceSteps } from './spell-dice';
 import { switchedSpells } from './spell-switches';
 import { spellUsesGrants } from './spell-uses';
 import { spellcastingSteps } from './spellcasting';
@@ -231,6 +231,7 @@ export const fifthEditionModule: SystemModule<FifthEditionCharacter, FifthEditio
     ...rollModeSteps(input),
     ...trainingSteps(input),
     ...spellDiceSteps(),
+    ...aimedBonusSteps(input),
     ...inspirationSteps(),
     ...shortRestBonusSteps(),
     ...defenseSteps(input),

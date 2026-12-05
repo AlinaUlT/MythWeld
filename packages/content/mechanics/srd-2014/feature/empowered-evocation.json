@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "damage",
+      "target": "damage.spell.school.evocation.bonus",
+      "op": "add",
+      "value": "@abilities.int.mod"
+    }
+  ]
+}

@@ -418,7 +418,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-83 | A spell list picked at each long rest is a choice a pack can say (SRD 5.2.1's Circle of the Land Spells) | M | 🔲 |
 | CONT-84 | A language the source lists no entry for has a place in the pack (SRD 5.1's Druidic) | S | 🔲 |
 | CONT-85 | A choice can name its list and still keep only what the character is proficient with (SRD 5.2.1's Scholar) | S | ✅ 2026-12-04 |
-| CONT-86 | A bonus to damage can be limited to one spell, a school or a damage type | M | 🔲 |
+| CONT-86 | A bonus to damage can be limited to one spell, a school or a damage type | M | ✅ 2026-12-05 |
 | CONT-87 | A spell a feature gives can be cast at will, or once with a Pact slot | M | 🔲 |
 | CONT-88 | Eldritch Invocations are a choice with the class table's count | M | 🔲 |
 | CONT-89 | Extra Attack sets how many attacks the Attack action makes | M | ✅ 2026-12-05 |
@@ -482,6 +482,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-156 | A feature lets the character move without provoking: Tactical Shift and Remarkable Athlete's half-Speed move | S | 🔲 |
 | CONT-157 | A choice of "another" proficiency leaves out what the character already has, without dropping its own pick (Primal Knowledge's skill) | S | 🔲 |
 | CONT-158 | The cast panel rolls a spell's damage options, its later damage and an option's growth, and the Library card lists them | M | 🔲 |
+| CONT-159 | Elemental Affinity adds Charisma to damage of the character's chosen type (SRD 5.1's draconic ancestry, SRD 5.2.1's own choice) | M | 🔲 |
+| CONT-160 | A damage bonus follows a chosen cantrip or option: SRD 5.2.1's Agonizing Blast, Blessed Strikes and Elemental Fury | M | 🔲 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
@@ -533,11 +535,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     `Languages` file has no Druidic, so the `language` grant has nothing to name (SRD 5.2.1 has
     `srd-2024:language/druidic`). The row decides where the entry comes from and gives it to the
     SRD 5.1 Druid.
-  - **CONT-86** — found by CONT-32: Agonizing Blast adds Charisma to Eldritch Blast's damage (SRD 5.1)
-    or to one chosen cantrip (SRD 5.2.1); Elemental Affinity (a damage type), Empowered Evocation (a
-    school) and both Potent Spellcastings (a class's cantrips) are the same shape. ENG-55's
-    `damage.spell.bonus` adds to every spell, so no file uses it. The row adds a narrower target
-    (a spell id, a school or a type) in `spell-dice.ts`, and writes those features.
   - **CONT-87** — found by CONT-32: SRD 5.1's invocations cast Armor of Shadows, Beast Speech, Eldritch
     Sight, Fiendish Vigor, Mask of Many Faces and Misty Visions at will, and Thief of Five Fates, Mire
     the Mind and Sign of Ill Omen once a long rest with a Pact slot. A spell grant is cast with a slot
@@ -616,6 +613,20 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     Shield rolls fire only. The row makes `spellDice` return the option picked and each growth
     joined, lets the cast name the option, rolls the later damage as its own roll with its when,
     and lists all of it on the Library card.
+  - **CONT-159** — found by CONT-86: Elemental Affinity (Sorcerer, level 6 in SRD 5.1, a Draconic
+    Sorcery feature in SRD 5.2.1) adds Charisma to one damage roll of a spell whose type is the
+    character's. CONT-86 added `damage.spell.type.<type>.bonus`, but the type is not data yet: SRD
+    5.1's feature points at the draconic ancestry (a Sorcerer's trait, `draconic-ancestry-<color>`,
+    which none of the Sorcerer's files reads), SRD 5.2.1's asks for a choice of five types, and
+    neither pack has an entity for it. The row gives the type a place in the pack, and writes the
+    two files.
+  - **CONT-160** — found by CONT-86: SRD 5.2.1's Agonizing Blast adds Charisma to one chosen
+    Warlock cantrip, and its Blessed Strikes (Cleric) and Elemental Fury (Druid) add Wisdom to
+    all of a class's cantrips by one of two options. The pack has the invocations only as one
+    `Eldritch Invocations` feature (the options are in the PDF, not in the fetched source), and no
+    entity for the options. CONT-86's `damage.spell.id.<spell>.bonus` and
+    `damage.spell.cantrip.<class>.bonus` hold the numbers; the row gives the pick a place in the
+    pack and writes the files.
 
 ---
 ## Phases 4–7 — cut when the phase before closes
