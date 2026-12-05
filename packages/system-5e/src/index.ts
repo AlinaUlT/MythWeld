@@ -61,6 +61,7 @@ export * from './sheet-senses';
 export * from './sheet-spells';
 export * from './sheet-turn';
 export * from './size';
+export * from './slot-convert';
 export * from './slot-regain';
 export * from './spell-dice';
 export * from './spell-switches';

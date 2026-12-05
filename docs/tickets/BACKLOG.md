@@ -424,7 +424,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-89 | Extra Attack sets how many attacks the Attack action makes | M | 🔲 |
 | CONT-90 | A choice's filter can keep the skills that lack Expertise | S | 🔲 |
 | CONT-91 | A fighting style's off-hand damage and a terrain's doubled proficiency have a path | M | 🔲 |
-| CONT-92 | Sorcery points can be gained from a slot, turned into a slot, and regained on a short rest up to a limit | M | 🔲 |
+| CONT-92 | Sorcery points can be gained from a slot, turned into a slot, and regained on a short rest up to a limit | M | ✅ 2026-12-05 |
 | CONT-93 | A spell save DC or attack effect can name one class's spells | S | ✅ 2026-12-04 |
 | CONT-94 | A feature adds to the attack or damage of one chosen weapon, or of a hit that spends a slot | M | 🔲 |
 | CONT-95 | A choice of spells can name another class's list (SRD 5.2.1's Blessed Warrior) | S | 🔲 |
@@ -561,10 +561,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     off-hand attack's damage, which has no target, and Natural Explorer doubles the proficiency
     bonus on Intelligence and Wisdom checks in the favored terrain, which needs a terrain the
     character names. Neither has a path; both Ranger files stay manual until the row.
-  - **CONT-92** — found by CONT-31: Font of Magic's slot for points and points for a slot (SRD 5.1
-    Flexible Casting, SRD 5.2.1 Font of Magic) and SRD 5.2.1's Sorcerous Restoration (regain
-    points up to half the Sorcerer level, once a long rest) have no action. CONT-31 gives the
-    resource `sorceryPoints` and Sorcerous Restoration's one use; the row adds the actions.
   - **CONT-94** — found by CONT-28: an effect's target is a weapon kind, never one weapon, so the
     Oath of Devotion's Sacred Weapon (Charisma modifier, minimum 1, to the attacks of the one
     weapon imbued; both SRDs) has no effect, and Divine Smite's extra radiant damage when a hit

@@ -315,6 +315,20 @@ export function spellcastingSteps(
     }
   }
 
+  // CONT-92: a slot made from sorcery points is one slot more of its level, until a long rest.
+  const created: Readonly<Partial<Record<string, number>>> =
+    character.systemData.state.slotsCreated ?? {};
+  for (const [at, made = 0] of Object.entries(created)) {
+    const path = slotsPath(Number(at));
+    const own = steps[path];
+    if (own === undefined || made < 1) continue;
+    steps[path] = (...read) => {
+      const { value, steps: parts } = own(...read);
+      const step: BreakdownStep = { kind: 'rule', rule: 'createdSlots', value: made, change: made };
+      return { value: value + made, steps: [...parts, step] };
+    };
+  }
+
   // Pact magic: the first pact class's row holds its slots at one spell level, the highest given.
   const pact = casters.find(({ def }) => def.progression === 'pact');
   if (pact !== undefined) {

@@ -108,6 +108,94 @@ function SlotRegain({ resource, spent }: { resource: string; spent: number }) {
   );
 }
 
+/**
+ * CONT-92: what the grants of a resource let the person do with its points: gain them from a spell
+ * slot, make a slot of them, or regain spent ones. The module says which of these can run now
+ * (`convertOffersOf`); a button is drawn only for what it offers, and a level that cannot be made
+ * now is drawn disabled.
+ */
+function Convert({ resource }: { resource: string }) {
+  const { t } = useTranslation('features');
+  const { character, content, computed, system } = useSheet();
+  const { toPoints, toSlot, restore } = system.convertOffersOf(character, computed, resource);
+  if (toPoints.length === 0 && toSlot.length === 0 && restore === 0) return null;
+  const run = (action: Parameters<typeof perform>[1]) =>
+    perform(character, action).catch((error: unknown) => console.error(error));
+  const button = 'flex h-control items-center px-3 text-13 font-semibold';
+  return (
+    <div className="flex flex-col gap-2" data-testid="convert">
+      {toPoints.length > 0 && (
+        <div className="flex flex-col gap-1">
+          <span className="text-12 text-muted">{t('convert.toPoints')}</span>
+          <div className="flex flex-wrap gap-2">
+            {toPoints.map(({ slot, level }) => (
+              <Part
+                key={slot === 'pact' ? 'pact' : level}
+                as="button"
+                type="button"
+                name="button-secondary"
+                data-gain={slot === 'pact' ? 'pact' : level}
+                onClick={() =>
+                  run((stamp) =>
+                    system.slotToResource(character, content.index, { slot, resource }, stamp),
+                  )
+                }
+                className={button}
+              >
+                {slot === 'pact'
+                  ? t('convert.toPointsPact', { level })
+                  : t('convert.toPointsLevel', { level })}
+              </Part>
+            ))}
+          </div>
+        </div>
+      )}
+      {toSlot.length > 0 && (
+        <div className="flex flex-col gap-1">
+          <span className="text-12 text-muted">{t('convert.toSlot')}</span>
+          <div className="flex flex-wrap gap-2">
+            {toSlot.map(({ level, cost, now }) => (
+              <Part
+                key={level}
+                as="button"
+                type="button"
+                name="button-secondary"
+                disabled={!now}
+                data-make={level}
+                onClick={() =>
+                  run((stamp) =>
+                    system.resourceToSlot(character, content.index, { level, resource }, stamp),
+                  )
+                }
+                className={button}
+              >
+                {t('convert.toSlotLevel', { level, cost })}
+              </Part>
+            ))}
+          </div>
+        </div>
+      )}
+      {restore > 0 && (
+        <div className="flex flex-col gap-1">
+          <span className="text-12 text-muted">{t('convert.restore', { count: restore })}</span>
+          <Part
+            as="button"
+            type="button"
+            name="button-secondary"
+            data-restore={restore}
+            onClick={() =>
+              run((stamp) => system.resourceRestore(character, content.index, { resource }, stamp))
+            }
+            className={button}
+          >
+            {t('convert.restoreButton', { count: restore })}
+          </Part>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Uses({ resource, name }: { resource: string; name?: string }) {
   const { t } = useTranslation('features');
   const { character, computed } = useSheet();
@@ -148,6 +236,7 @@ function Uses({ resource, name }: { resource: string; name?: string }) {
         </Part>
       </div>
       <SlotRegain resource={resource} spent={uses.spent} />
+      <Convert resource={resource} />
     </div>
   );
 }

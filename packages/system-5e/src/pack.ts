@@ -49,6 +49,9 @@ export const FIFTH_EDITION_PACK_MIGRATIONS: readonly Migration[] = [
   // 14 → 15: CONT-80: `slotRegain` is a new grant kind, and no version 14 pack has one, so each
   // entity is kept as it is.
   (file) => ({ ...file }),
+  // 15 → 16: CONT-92: three grant kinds are new (`slotToResource`, `resourceToSlot`,
+  // `resourceRestore`), and no version 15 pack has one, so each entity is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** A fifth-edition content pack: its entities are fifth edition's union (ENG-32). */

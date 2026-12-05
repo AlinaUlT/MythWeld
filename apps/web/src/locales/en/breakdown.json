@@ -90,6 +90,7 @@
     "criticalHit": "Critical hit",
     "fixedDamage": "Fixed damage",
     "heavyWeapon": "Heavy weapon",
+    "createdSlots": "Slots made from points",
     "hitPointsMinimum": "Hit points raised to the minimum",
     "hitPointsMultiplier": "Hit points multiplier",
     "speedFloor": "Speed cannot go below 0",

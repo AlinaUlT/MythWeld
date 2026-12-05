@@ -4,10 +4,50 @@
       "id": "sorcery-points",
       "kind": "resource",
       "key": "sorceryPoints",
-      "label": { "en": "Sorcery Points" },
+      "label": {
+        "en": "Sorcery Points"
+      },
       "uses": {
         "max": "@classes.sorcerer.table.sorceryPoints",
-        "recovery": [{ "on": "long", "amount": "all" }]
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-to-points",
+      "kind": "slotToResource",
+      "resource": "sorceryPoints"
+    },
+    {
+      "id": "points-to-slot",
+      "kind": "resourceToSlot",
+      "resource": "sorceryPoints",
+      "class": "sorcerer",
+      "slots": {
+        "1": {
+          "cost": 2,
+          "minLevel": 2
+        },
+        "2": {
+          "cost": 3,
+          "minLevel": 3
+        },
+        "3": {
+          "cost": 5,
+          "minLevel": 5
+        },
+        "4": {
+          "cost": 6,
+          "minLevel": 7
+        },
+        "5": {
+          "cost": 7,
+          "minLevel": 9
+        }
       }
     }
   ]

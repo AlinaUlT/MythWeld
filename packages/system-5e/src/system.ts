@@ -2,6 +2,7 @@ import {
   chooseEntitiesSchema,
   entityIdSchema,
   entityKeySchema,
+  formulaSchema,
   grantBaseSchema,
   listWithUniqueIds,
   slugSchema,
@@ -22,7 +23,7 @@ export const FIFTH_EDITION_SYSTEM = '5e';
  * The stored shape of the module's part of a file: a pack's entities, a character's own entities
  * and its `systemData` (ENG-39). A change to it needs a step in each list of migrations.
  */
-export const FIFTH_EDITION_SCHEMA_VERSION = 15;
+export const FIFTH_EDITION_SCHEMA_VERSION = 16;
 
 /** The highest level a class or a character reaches, in both editions. */
 export const MAX_LEVEL = 20;
@@ -178,6 +179,49 @@ export const slotRegainGrantSchema = grantBaseSchema.safeExtend({
   resource: entityKeySchema,
 });
 
+/** The spell levels as record keys, `"1"` to `"9"`. */
+const spellLevelKeys = Array.from({ length: MAX_SPELL_LEVEL }, (_, at) => `${at + 1}`) as [
+  string,
+  ...string[],
+];
+
+/**
+ * CONT-92: a spell slot the person may spend to gain points of the resource `resource` equal to the
+ * slot's level (SRD 5.1's Flexible Casting, SRD 5.2.1's Font of Magic). It gives nothing itself;
+ * the sheet reads it (`slotToResourceOf`).
+ */
+export const slotToResourceGrantSchema = grantBaseSchema.safeExtend({
+  kind: z.literal('slotToResource'),
+  resource: entityKeySchema,
+});
+
+/**
+ * CONT-92: points of `resource` the person may spend to create one spell slot of a level in
+ * `slots`, each with its `cost` and, in SRD 5.2.1, the least level of the class `class` that can
+ * create it (`minLevel`). The slot lasts to the next long rest. It gives nothing itself.
+ */
+export const resourceToSlotGrantSchema = grantBaseSchema.safeExtend({
+  kind: z.literal('resourceToSlot'),
+  resource: entityKeySchema,
+  class: entityKeySchema.optional(),
+  slots: z.partialRecord(
+    z.enum(spellLevelKeys),
+    z.strictObject({ cost: z.int().min(1), minLevel: z.int().min(1).max(MAX_LEVEL).optional() }),
+  ),
+});
+
+/**
+ * CONT-92: the person may regain spent points of `resource`, no more than the number `limit`
+ * (a formula) gives, by spending one use of the resource `uses` (SRD 5.2.1's Sorcerous
+ * Restoration). It gives nothing itself.
+ */
+export const resourceRestoreGrantSchema = grantBaseSchema.safeExtend({
+  kind: z.literal('resourceRestore'),
+  resource: entityKeySchema,
+  uses: entityKeySchema,
+  limit: formulaSchema,
+});
+
 /** Fifth edition's grants, prerequisites, entity base and core types. */
 export const fifthEdition = systemSchemasOf(fifthEditionLists, [
   spellGrantSchema,
@@ -185,4 +229,7 @@ export const fifthEdition = systemSchemasOf(fifthEditionLists, [
   startingEquipmentGrantSchema,
   expandedSpellsGrantSchema,
   slotRegainGrantSchema,
+  slotToResourceGrantSchema,
+  resourceToSlotGrantSchema,
+  resourceRestoreGrantSchema,
 ]);

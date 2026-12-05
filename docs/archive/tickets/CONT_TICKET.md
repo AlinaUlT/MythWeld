@@ -7790,3 +7790,109 @@ SRD 5.1 Stonecunning and Artificer's Lore, as CONT-109 §8. `[ПРОВЕРИТЬ
 
 **Tests:** `apps/web/e2e/library.spec.ts`, the test "CONT-18 Sources turns a book off; CONT-115 it is the Sources page switch" and its neighbour "CONT-115 a book switched off on the Sources page leaves the library list and its search"; a helper `storedInUse` reads the row with raw IndexedDB. Control values are the switch's own states (`true` after the second click of the first test, `false` then `true` in the second).
 **What came out of it:** Cause, read in `apps/web/src/pages/SourcesPage.tsx`: `change` sets the page state at once (so `aria-checked` flips) and calls `savePackInUse` without waiting. Waiting for `aria-checked` proves nothing about the store, and a `goto` right after the click can drop the IndexedDB write. The app is right by design; the test was wrong, so only the test changed. The neighbour test (CONT-115) had the same two clicks and failed once in a three-run set before the fix, so it got the same wait (same file, same cause). Gate, after rebasing on a009194 (CONT-132 is on main since 7053e51): `pnpm lint` clean; `pnpm typecheck` clean; `pnpm test` 238 files, 2841 passed, 0 failed, 48.1 s, then 2 passed, 2.3 s. `pnpm e2e` three full runs: 155 passed, 0 failed, 1.8 min; 155 passed, 0 failed, 1.8 min; 155 passed, 0 failed, 1.8 min (an earlier set on 7053e51 gave 153, 153, 153, all 0 failed). Before the fix (three full runs, own tree): `library.spec.ts` failed once (the CONT-115 neighbour), the CONT-18 Sources test passed in all three; the other failures were `library-prefer.spec.ts`, CONT-132's. After the fix and with CONT-132 on main, nothing failed in three runs, so the green runs are the two fixes together; the CONT-18 test did not fail in my runs before the fix either (the row's 4 in 9 was not reproduced here), so the fix is proved by the cause and the wait, not by a before/after failure count. Found, not fixed: nothing. Changelog: no line, nothing a person can see.
+
+### CONT-92 Sorcery points and spell slots turn into each other, and spent points come back up to a limit
+
+**Hat:** Three grant kinds and three actions that move sorcery points and spell slots
+**Depends on:** CONT-31 (the resource `sorceryPoints` and Sorcerous Restoration's use), CONT-80 (`slotToUse`, the style), CONT-85 (the schema slot, closed)
+**Size:** M
+**Screen:** Yes, a small part of the Features tab (board V3-Features, `docs/design/BRIEF.md` Part 5, row P4); no board draws it
+**SPEC:** §5.5 (grants), §5.8 (migrations), §6.4 (slots); ADR 004, ADR 014 item 10
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/slot-convert.ts` — new: `slotToResource`, `resourceToSlot`, `resourceRestore`, `convertOffersOf`.
+- `packages/system-5e/src/system.ts` — grant kinds `slotToResource`, `resourceToSlot`, `resourceRestore`; module version 15 to 16.
+- `packages/system-5e/src/character.ts` — `state.slotsCreated` (optional) and the `15 → 16` step; `pack.ts` — the step for packs.
+- `packages/system-5e/src/spellcasting.ts` — a made slot adds to its level's maximum, with a breakdown step; `rests.ts` — a long rest takes made slots away; `actions.ts` — `SLOTS_CREATED_PATH`.
+- `packages/content/mechanics/srd-2024/feature/{sorcerer-font-of-magic,sorcerer-sorcerous-restoration}.json`, `srd-2014/feature/{flexible-casting-converting-spell-slot,flexible-casting-creating-spell-slots}.json` — the grants.
+- `apps/web/src/sheet/sections/FeatureList.tsx` (`Convert`), `apps/web/src/systems.ts`, `apps/web/src/locales/en/{features,toast,breakdown}.json` — the buttons.
+- `apps/web/public/schema/5e/pack.schema.json` — regenerated.
+
+#### 2. What is missing now
+
+Measured on `7053e51`: CONT-31 gave the resource `sorceryPoints` (SRD 5.1 Font of Magic, SRD 5.2.1 Font of Magic) and Sorcerous Restoration's one use, and nothing moves points into a slot or a slot into points. No stored field holds a slot beyond the class table: `slotsSpent` is never below 0 and a slot's maximum is the table's.
+
+#### 3. What it should look like when done
+
+1. Three fifth-edition grant kinds: `slotToResource { resource }`, `resourceToSlot { resource, class?, slots: { <level>: { cost, minLevel? } } }`, `resourceRestore { resource, uses, limit }` (`limit` is a formula).
+2. `slotToResource(character, index, { slot, resource }, stamp)` spends one slot (level 1 to 9, or `pact`) and takes the slot's level off the points spent, as one entry with two changes. Refused as `notOffered`, with the slot's own refusals, and as `overMaximum` when fewer points are spent than the slot gives.
+3. `resourceToSlot(character, index, { level, resource }, stamp)` spends the cost in points and adds one to `state.slotsCreated[level]`, as one entry. Refused as `notOffered`, `noSuchSlot` (a level with no cost), `levelTooLow` (below `minLevel` of the named class), `notEnoughPoints`.
+4. `resourceRestore(character, index, { resource }, stamp)` takes `min(points spent, limit)` off the points spent and spends one use of the resource `uses`, as one entry. Refused as `notOffered`, `noUseLeft`, `nothingSpent`.
+5. A level 5 Sorcerer (5 points; slots 4 / 3 / 2) who makes a level 3 slot has 3 slots of level 3 and 0 points left; its breakdown ends with "Slots made from points"; a long rest takes the slot away.
+6. SRD 5.2.1 Restoration at Sorcerer level 5 gives back at most `floor(5 / 2)` = 2 points.
+7. The Features tab shows, under a resource with such grants, only the buttons it offers now (`convertOffersOf`); a slot level that cannot be made now is drawn disabled.
+8. The module version is 16 with a no-op step for characters and for packs, each tested; the published JSON Schema is regenerated.
+
+#### 4. How to do it
+
+Add the three grant kinds beside `slotRegain`; write `slot-convert.ts` on top of `spendSlot` and `settled`; add `slotsCreated` and one wrapper in `spellcastingSteps` that adds it to each level's slots; clear it in `longRest`; add the grants to the four files; add `Convert` to `Uses`; bump the version and add the steps.
+
+**Technical choices (ADR 002):**
+- **Three grant kinds, not one:** each says one thing (a gain, a cost table, a restore), as `slotRegain` does; one kind with optional halves would allow a file that offers nothing.
+- **The costs and least levels are data in the grant,** keyed by slot level (a record, so no level is named twice); the gain from a slot is its level, as both SRDs say, so it is not a table.
+- **`class` names whose level `minLevel` is compared to,** read from `classes.<key>.level`; SRD 5.1 has no least level, so its grant has none.
+- **A made slot is a stored count, `state.slotsCreated`,** read into the slot maximum by the compute pipeline, so the sheet, the cast and the rests see one number; the other way (a negative spent count) would give `slotsSpent` a second meaning. The field is optional, so a version 15 file is already valid and the step is a copy.
+- **The limit is a formula,** `floor(@classes.sorcerer.level / 2)`, so the rule is in the pack, not in code (D3).
+- **The restore action does not read the rest log:** "when you finish a Short Rest" is the person's to say, as `slotToUse`'s timing is; the action is limited by the use it spends.
+- **A pact slot can be turned into points** (its level is the gain); points never make a pact slot.
+- **`convertOffersOf` is the module's,** so the component holds no rule (CLAUDE.md, the engine rules).
+
+#### 5. Stored data
+
+`state.slotsCreated`: optional, `{ "<level>": positive integer }`. Module version 15 → 16; step `15 → 16` in both lists is a copy. Tests: `character.test.ts`, "CONT-92", for each list, with a frozen input, and the field's bounds.
+
+#### 6. What a person will see
+
+The Features tab at 360×800, under the circles of a resource that has such a grant: a line "Gain points from a spell slot" with one secondary button for each slot level that has one left and fits ("Level 2 slot: +2"); a line "Make a spell slot with points" with one button for each level the grant prices ("Level 3 slot: 5 points"), disabled while it cannot be made; a line "Regain up to 2 spent points" with the button "Regain 2 points". Keys in `features.json`: `convert.*`; `toast.json`: `done.slotToResource`, `done.resourceToSlot`, `done.resourceRestore`; `breakdown.json`: `rule.createdSlots`. No board draws the buttons; they use the existing secondary button part.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-92.test.ts` — 20, on the real built entities: both builds name sorcery points with the SRD costs 2 / 3 / 5 / 6 / 7 and SRD 5.2.1's least levels 2 / 3 / 5 / 7 / 9; a slot gives points, one entry undone whole; the maximum and no-slot refusals; a made slot (3 slots of level 3, breakdown step, spent three times, the fourth refused); a long rest takes it away; the cost, level and key refusals; the least level at Sorcerer 4 and 3; Restoration gives 2 of 5, 1 of 1, and is refused with its use spent, with nothing spent, in SRD 5.1 and at level 4.
+- `packages/system-5e/test/character.test.ts` — the two steps and `slotsCreated`'s bounds; `entity-types.test.ts` — the kind list.
+- `apps/web/test/features.test.tsx` — the buttons on a made-up feat; `toast.test.tsx` — the three actions have their text.
+- Control numbers from: both SRDs' Sorcerer tables (5 points and 4 / 3 / 2 slots at level 5), the Creating Spell Slots table, and Restoration's half level, worked by hand.
+
+#### 8. Checked against the source
+
+- SRD 5.1 (5e-database `2014/5e-SRD-Features.json`, `flexible-casting-converting-spell-slot`): "you can expend one spell slot and gain a number of sorcery points equal to the slot's level"; `creating-spell-slots` lists "no higher in level than 5th" and that the slot "vanishes when you finish a long rest". The costs are in `2014/5e-SRD-Levels.json`, Sorcerer level 3 `class_specific.creating_spell_slots`: levels 1 to 5 cost 2, 3, 5, 6, 7.
+- SRD 5.1 Font of Magic: "You can never have more sorcery points than shown on the table for your level" — the reason for `overMaximum`.
+- SRD 5.2.1 (the PDF `SRD_CC_v5.2.1.pdf`, Sorcerer, Font of Magic): converting needs no action and gives "Sorcery Points equal to the slot's level"; creating is a Bonus Action, "no higher than level 5", and the slot vanishes on a Long Rest; the table gives cost 2 / 3 / 5 / 6 / 7 and "Min. Sorcerer Level" 2 / 3 / 5 / 7 / 9.
+- SRD 5.2.1 Sorcerous Restoration (level 5): "regain expended Sorcery Points, but no more than a number equal to half your Sorcerer level (round down). Once you use this feature, you can't do so again until you finish a Long Rest."
+- SRD 5.1's Sorcerous Restoration is level 20 and gives 4 points every short rest, a different rule; it is not in this row (§9).
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- SRD 5.1's level 20 Sorcerous Restoration (4 points on a short rest) and Metamagic's point costs.
+- A board for the buttons: the Features board does not draw them.
+- The rest summary does not list a made slot that vanishes.
+
+#### 10. Rake check
+
+- The core names no game: the grant kinds, the actions and the offers are in `system-5e`; `schema` and `engine` are untouched.
+- A stored-shape change has a migration and its test: §5.
+- Golden values: no expected value changed; only the fixtures' version number went 15 → 16, and the "newer than current" tests went to 17.
+- No look in a component: the buttons use the `button-secondary` part and the existing text classes; every string is an i18next key.
+- Everything is data: costs, least levels, limit and resource keys are in the pack files, not in code.
+- Manual overrides and `compute()`: an override on `spell.slots.levelN` still wins, since the made slots are added in the step before the `final` phase.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05, after the last rebase (on `455203b`):** `pnpm lint` 979 files, no fixes; `pnpm typecheck` clean; `pnpm test` 240 files, 2896 passed, 0 failed, 44.5 s (plus 2 passed in the second suite); `pnpm e2e` 157 passed, 0 failed, 1.8 min (153 passed, 0 failed before the rebase). The two known flaky specs did not fail.
+
+**New tests:** 20 in `engine-cont-92.test.ts`, 3 in `features.test.tsx`, 3 in `character.test.ts` (two migration steps and `slotsCreated`'s bounds); `entity-types.test.ts` and `toast.test.tsx` each gained list rows. Mutations, each caught: a long rest that keeps the made slots (2 fail), a restore with no limit (1 fail), a made slot that adds nothing to the maximum (2 fail).
+
+**Published schema:** `pack.schema.json` 112,427 → 115,462 bytes; regenerated, under the 150,000 limit.
+
+**Differences from the row:** SRD 5.1 has no Sorcerous Restoration below level 20 and its Flexible Casting is two features, so the 2014 grants sit on `flexible-casting-converting-spell-slot` and `flexible-casting-creating-spell-slots`, not on `font-of-magic`. SRD 5.2.1's least Sorcerer level per slot is new in the grant (`minLevel`).
+
+**Existing tests edited:** the "newer than current" cases in `character.test.ts` and `import-character.test.tsx` now use version 17; the migration-list lengths went 14 → 15. No golden expected value changed.
+
+**No screenshot:** no board draws the buttons, and the built-in packs' Sorcerer is reached only through a character built in a test; the draw is tested on a made-up feat, as in CONT-80.
+
+**Found, not fixed:** nothing outside the row's hat. Two limits are written in §4 and §9: the restore action does not read the rest log, and the rest summary does not list a made slot that vanishes.
+
+**Changelog:** one line.

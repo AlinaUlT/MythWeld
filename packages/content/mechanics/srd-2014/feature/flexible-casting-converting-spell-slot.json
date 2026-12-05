@@ -1,0 +1,9 @@
+{
+  "grants": [
+    {
+      "id": "slot-to-points",
+      "kind": "slotToResource",
+      "resource": "sorceryPoints"
+    }
+  ]
+}

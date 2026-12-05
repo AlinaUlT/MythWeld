@@ -1,0 +1,26 @@
+{
+  "grants": [
+    {
+      "id": "points-to-slot",
+      "kind": "resourceToSlot",
+      "resource": "sorceryPoints",
+      "slots": {
+        "1": {
+          "cost": 2
+        },
+        "2": {
+          "cost": 3
+        },
+        "3": {
+          "cost": 5
+        },
+        "4": {
+          "cost": 6
+        },
+        "5": {
+          "cost": 7
+        }
+      }
+    }
+  ]
+}

@@ -90,6 +90,10 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 14 → 15 (CONT-80): `slotRegain` is a new grant kind, and no version 14 file has one, so its own
   // entities are kept as they are.
   (file) => ({ ...file }),
+  // 15 → 16 (CONT-92): `state.slotsCreated` is new and optional, and three grant kinds are new
+  // (`slotToResource`, `resourceToSlot`, `resourceRestore`); no version 15 file has any, so it is
+  // kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */
@@ -268,6 +272,13 @@ const trackersSchema = z.strictObject({
   ),
   /** Slots spent, by spell level. */
   slotsSpent: z.partialRecord(z.enum(slotLevels as [string, ...string[]]), z.int().nonnegative()),
+  /**
+   * CONT-92: slots made from sorcery points, by spell level; they are slots beyond the class's
+   * table, and a long rest takes them back. Absent when none is made.
+   */
+  slotsCreated: z
+    .partialRecord(z.enum(slotLevels as [string, ...string[]]), z.int().positive())
+    .optional(),
   /** Pact magic slots spent: all of them are of one level. */
   pactSlotsSpent: z.int().nonnegative(),
   /**

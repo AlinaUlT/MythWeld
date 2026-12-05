@@ -4,8 +4,25 @@
       "id": "uses",
       "kind": "resource",
       "key": "sorcerousRestoration",
-      "label": { "en": "Sorcerous Restoration" },
-      "uses": { "max": "1", "recovery": [{ "on": "long", "amount": "all" }] }
+      "label": {
+        "en": "Sorcerous Restoration"
+      },
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    },
+    {
+      "id": "restore",
+      "kind": "resourceRestore",
+      "resource": "sorceryPoints",
+      "uses": "sorcerousRestoration",
+      "limit": "floor(@classes.sorcerer.level / 2)"
     }
   ]
 }

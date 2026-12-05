@@ -26,6 +26,15 @@
   "slotRegain": "Regain one use with a spell slot",
   "slotRegainLevel": "Level {{level}} slot, {{left}} left",
   "slotRegainPact": "Pact slot, {{left}} left",
+  "convert": {
+    "toPoints": "Gain points from a spell slot",
+    "toPointsLevel": "Level {{level}} slot: +{{level}}",
+    "toPointsPact": "Pact slot: +{{level}}",
+    "toSlot": "Make a spell slot with points",
+    "toSlotLevel": "Level {{level}} slot: {{cost}} points",
+    "restore": "Regain up to {{count}} spent points",
+    "restoreButton": "Regain {{count}} points"
+  },
   "recovery": {
     "all": {
       "short": "all on a short rest",

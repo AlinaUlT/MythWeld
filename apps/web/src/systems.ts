@@ -29,6 +29,7 @@ import {
   concentrationOf,
   concentrationSavePath,
   conditionsToAdd,
+  convertOffersOf,
   criticalDamage,
   type DamageOutcome,
   DEATH_SAVE_PATH,
@@ -101,6 +102,8 @@ import {
   removeConditionOf,
   removeCustomFeature,
   removeRow,
+  resourceRestore,
+  resourceToSlot,
   restNeedsFood,
   revive,
   rollDeathSave,
@@ -117,6 +120,7 @@ import {
   setTempHp,
   shortRest,
   slotRegainsOf,
+  slotToResource,
   slotToUse,
   spellCastingStat,
   spellDice,
@@ -283,6 +287,11 @@ export interface SheetSystem {
   /** CONT-80: a slot spent to regain a use of a resource, and the resources a grant offers it for. */
   slotToUse: typeof slotToUse;
   slotRegainsOf: typeof slotRegainsOf;
+  /** CONT-92: sorcery points and slots for each other, points back, and what the sheet offers. */
+  slotToResource: typeof slotToResource;
+  resourceToSlot: typeof resourceToSlot;
+  resourceRestore: typeof resourceRestore;
+  convertOffersOf: typeof convertOffersOf;
   /** The cast panel's spell: its cast, what forbids it now, its dice and its stat (SHEET-47). */
   castSpell: typeof castSpell;
   castWarnings: typeof castWarnings;
@@ -422,6 +431,10 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     regainSlot,
     slotToUse,
     slotRegainsOf,
+    slotToResource,
+    resourceToSlot,
+    resourceRestore,
+    convertOffersOf,
     castSpell,
     castWarnings,
     spellDice,

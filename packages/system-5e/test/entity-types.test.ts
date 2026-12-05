@@ -517,6 +517,9 @@ describe('ENG-32 fifth-edition entity types', () => {
       | 'startingEquipment'
       | 'expandedSpells'
       | 'slotRegain'
+      | 'slotToResource'
+      | 'resourceToSlot'
+      | 'resourceRestore'
     >();
     expectTypeOf<Extract<Grant, { kind: 'proficiency' }>['level']>().toEqualTypeOf<
       0.5 | 1 | 2 | undefined

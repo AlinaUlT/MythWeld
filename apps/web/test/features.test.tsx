@@ -249,3 +249,78 @@ describe('CONT-80 a spell slot regains a use on the Features tab', () => {
     expect(sparked(1, { '1': 2 })).not.toContain('data-testid="slot-regain"');
   });
 });
+
+describe('CONT-92 points and slots turn into each other on the Features tab', () => {
+  // Golden A: a cleric 1 with two level 1 slots. The made-up feat has 4 points of `gem` and 1 use
+  // of `again`, and its grants let a slot give points, points make a slot (level 1 costs 2; level 2
+  // costs 3 from cleric level 2), and spent points come back up to 2 with the use of `again`.
+  const feat = {
+    id: 'character:feat/gemmed',
+    type: 'feat',
+    ruleset: 'any',
+    name: { en: 'Gemmed' },
+    source: { pack: 'character' },
+    grants: [
+      {
+        id: 'gem',
+        kind: 'resource',
+        key: 'gem',
+        label: { en: 'Gem' },
+        uses: { max: '4', recovery: [{ on: 'long', amount: 'all' }] },
+      },
+      {
+        id: 'again',
+        kind: 'resource',
+        key: 'again',
+        label: { en: 'Again' },
+        uses: { max: '1', recovery: [{ on: 'long', amount: 'all' }] },
+      },
+      { id: 'from-slot', kind: 'slotToResource', resource: 'gem' },
+      {
+        id: 'to-slot',
+        kind: 'resourceToSlot',
+        resource: 'gem',
+        class: 'cleric',
+        slots: { '1': { cost: 2 }, '2': { cost: 3, minLevel: 2 } },
+      },
+      { id: 'restore', kind: 'resourceRestore', resource: 'gem', uses: 'again', limit: '2' },
+    ],
+  };
+  const gemmed = (spent: { gem?: number; again?: number }, slots: Record<string, number> = {}) =>
+    drawn({
+      ...goldenA,
+      localEntities: [feat],
+      state: { ...goldenA.state, resources: { gem: spent.gem ?? 0, again: spent.again ?? 0 } },
+      systemData: {
+        ...goldenA.systemData,
+        feats: [{ id: feat.id }],
+        state: { ...goldenA.systemData.state, slotsSpent: slots },
+      },
+    });
+
+  it('with 3 of 4 points spent: a slot gives points, level 2 is out of reach, 2 come back', () => {
+    const html = gemmed({ gem: 3 });
+    expect(html).toContain('data-testid="convert"');
+    expect(text(html)).toContain('|Gain points from a spell slot|');
+    expect(text(html)).toContain('|Level 1 slot: +1|');
+    expect(text(html)).toContain('|Make a spell slot with points|');
+    expect(html).toMatch(/<button[^>]*disabled[^>]*data-make="1"/);
+    expect(html).toMatch(/<button[^>]*disabled[^>]*data-make="2"/);
+    expect(text(html)).toContain('|Regain up to 2 spent points|');
+    expect(text(html)).toContain('|Regain 2 points|');
+  });
+
+  it('with no point spent: level 1 can be made, level 2 needs cleric level 2, no gain, no regain', () => {
+    const html = gemmed({});
+    expect(html).not.toContain('data-gain=');
+    expect(html).not.toContain('data-restore=');
+    expect(html).toMatch(/<button(?![^>]*disabled)[^>]*data-make="1"/);
+    expect(html).toMatch(/<button[^>]*disabled[^>]*data-make="2"/);
+    expect(text(html)).toContain('|Level 1 slot: 2 points|');
+  });
+
+  it('offers no gain once every slot is spent, and no regain once the use is spent', () => {
+    expect(gemmed({ gem: 3 }, { '1': 2 })).not.toContain('data-gain=');
+    expect(gemmed({ gem: 3, again: 1 })).not.toContain('data-restore=');
+  });
+});

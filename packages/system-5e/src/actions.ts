@@ -72,6 +72,9 @@ export function slotSpentPath(level: number): string[] {
   return [...STATE, 'slotsSpent', `${level}`];
 }
 
+/** CONT-92: the slots made from sorcery points, all spell levels in one record. */
+export const SLOTS_CREATED_PATH = [...STATE, 'slotsCreated'];
+
 /** An action's refusal that every action shares: it would change nothing. */
 export interface Unchanged {
   code: 'unchanged';

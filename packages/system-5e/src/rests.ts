@@ -21,6 +21,7 @@ import {
   isWhole,
   knockOutEnded,
   PACT_SPENT_PATH,
+  SLOTS_CREATED_PATH,
   settled,
   slotSpentPath,
   type Unchanged,
@@ -266,7 +267,13 @@ export function longRest(
   if (refused !== undefined) return refused;
   const rules = rulesOf(character);
   const computed = compute(character, index, fifthEditionModule);
-  const { hp, hitDiceSpent, slotsSpent, concentration } = character.systemData.state;
+  const {
+    hp,
+    hitDiceSpent,
+    slotsSpent,
+    slotsCreated: createdSlots,
+    concentration,
+  } = character.systemData.state;
   const max = Math.floor(numberAt(computed, 'hp.max'));
   const current = Math.max(hp.current, max);
 
@@ -300,6 +307,9 @@ export function longRest(
         .filter((level) => (slots[`${level}`] ?? 0) > 0)
         .map((level) => changeTo(character, slotSpentPath(level), 0)),
       changeTo(character, PACT_SPENT_PATH, 0),
+      ...(Object.keys(createdSlots ?? {}).length > 0
+        ? [changeTo(character, SLOTS_CREATED_PATH, {})]
+        : []),
       ...recovered.changes,
       ...eased.changes,
       ...inspired.changes,
