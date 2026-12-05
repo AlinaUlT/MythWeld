@@ -443,7 +443,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-108 | A trait's tool proficiency that the source lists becomes a grant (the Rock Gnome's Tinker) | XS | ✅ 2026-12-05 |
 | CONT-109 | A check about one thing can add double the proficiency bonus (Stonecunning, Artificer's Lore) | S | ✅ 2026-12-04 |
 | CONT-110 | A feature's extra damage dice have a path: Sneak Attack and Cunning Strike | M | ✅ 2026-12-05 |
-| CONT-111 | A proficiency choice can offer a skill or a tool, and SRD 5.1 has Thieves' Cant | S | 🔲 |
+| CONT-111 | A proficiency choice can offer a skill or a tool, and SRD 5.1 has Thieves' Cant | S | ✅ 2026-12-05 |
 | CONT-112 | Rolls made against a creature and automatic failures have a path (the conditions' attack, critical-hit and save rules) | M | ✅ 2026-12-04 |
 | CONT-113 | A library card's second line can name pack entries (a background's skills) | XS | ✅ 2026-12-04 |
 | CONT-114 | Settings opens the About screen, with thanks to ITS Theme and the support links | S | ✅ 2026-12-04 |
@@ -545,11 +545,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   and a field the engine ignores gives a quiet wrong number, so each row is wave 2 and comes before
   the mechanics row that writes data in its field (CONT-22 to 33, 37, 38).
   - **CONT-174** — found by CONT-96: SRD 5.1's Nature's Ward (Druid 10: immune to poison and disease, and not charmed or frightened by elementals or fey) and Purity of Body (Monk 10: immune to disease and poison) have no mechanics file. Disease is a note on `defenses.conditionImmune` as in Divine Health; poison is `defenses.immune.poison` and `defenses.conditionImmune.poisoned`, as the Periapt of Proof against Poison has them (CONT-39).
-  - **CONT-111** — found by CONT-30: SRD 5.1's Expertise offers "two skill proficiencies, or one
-    skill and Thieves' Tools", and a choice's filter has one `type`, so CONT-30's file offers
-    skills only. SRD 5.1 has no Thieves' Cant language (SRD 5.2.1 does, as `thievesCant`), so SRD
-    5.1's Thieves' Cant stays manual. The row decides how a choice offers two types, and whether
-    SRD 5.1's pack gets the language, after the owner's word on adding it.
   - **CONT-175** — found by CONT-83: `swap` (CONT-104) exists on a `spell` grant only, and the Circle of
     the Land Spells' land is an `entity` grant. Its pick can be changed at any time now, though the
     SRD lets the person pick again only on finishing a Long Rest. The row adds `swap` to the `entity`

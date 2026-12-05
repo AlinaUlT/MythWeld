@@ -10559,3 +10559,85 @@ Nothing in the SPEC or an SRD is involved.
 **Found, not fixed:** nothing.
 
 ---
+
+### CONT-111 A proficiency choice can offer a skill or a tool, and SRD 5.1 has Thieves' Cant
+
+**Hat:** A choice's `from` can be a list of filters, and SRD 5.1's pack has the Thieves' Cant language
+**Depends on:** CONT-30 (found it), CONT-90 (the schema slot, closed)
+**Size:** S
+**Screen:** No new screen: the existing choices panel lists the options
+**SPEC:** §5.5 (grants), §6.1 (gathering); ADR 003, ADR 023
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/schema/src/grant.ts` (`chooseOf`, `givesAs`), `packages/engine/src/gather.ts` (`filtersOf`, `keysMatching`, `categoryOfPick`), `packages/system-5e/src/proficient-with.ts`, `packages/content/src/import/smallTypes.ts` (`LANGUAGES_BY_HAND`), `packages/content/mechanics/srd-2014/feature/{rogue-expertise-1,thieves-cant}.json`, `docs/adr/023-*.md`, `apps/web/public/schema/5e/pack.schema.json`.
+
+#### 2. What is missing now
+
+Measured on `ff812d5`: a choice's filter had one `type`, so SRD 5.1's Rogue Expertise offered skills only. The SRD text says "two of your skill proficiencies, or one of your skill proficiencies and your proficiency with thieves' tools". SRD 5.1's `5e-SRD-Languages.json` lists 16 languages, none of them Thieves' Cant (its Features file has the Rogue's `thieves-cant`, level 1), and the 2014 feature had no grant.
+
+#### 3. What it should look like when done
+
+1. A choice's `from` may be a list of 2 to 8 filters; it offers what any one of them finds. A filter's `givesAs` is the category its picks are given as.
+2. A SRD 5.1 Rogue is offered its proficient skills and Thieves' Tools for Expertise. A picked skill is given as `skill` level 2, Thieves' Tools as `tool` level 2.
+3. A tool the Rogue is not proficient with is used and warns `notAnOption`, as a skill is.
+4. SRD 5.1's pack has the language `thieves-cant` (key `thievesCant`, the key SRD 5.2.1 uses) and the Rogue's Thieves' Cant feature gives it.
+5. The owner's answer is in ADR 023.
+
+#### 4. How to do it
+
+`filtersOf(from)` reads `from` as one filter, a list of filters, or `undefined` for a list of keys. `keysMatching` and the entity branch match any filter, each with its own classes. `categoryOfPick` finds the first filter with `givesAs` that names the picked key's entry by type, key and tag (what the character is proficient with aside, so the category is known before the proficiencies are all gathered). `isProficientWith` reads a `toolKind` through the `tool` proficiencies, with the Expertise level 2. The language is one row of a table in the import, by ruleset, from the SRD text.
+
+**Technical choices (ADR 002):**
+- **`givesAs` on the filter, not a map on the grant:** the category follows the filter that found the pick, and nothing else about proficiency grants changes.
+- **Thieves' Tools only:** the second filter names `keys: ["thievesTools"]`, as the SRD text says, not every tool the character has.
+- **No stored-shape version bump:** a pack that uses a list of filters or `givesAs` is newer than an old app, but no stored value changes shape; as CONT-90's added field, it needs no `vN → vN+1` step.
+
+#### 5. Stored data
+
+Nothing stored changes: a new optional shape in a pack's entity, a new entity in the SRD 5.1 pack.
+
+#### 6. What a person will see
+
+A Rogue of SRD 5.1 at level 1 sees "Expertise" with its skills and Thieves' Tools, and Thieves' Cant among its languages.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-111.test.ts` — 7, on the real built pack: builds with no problem; the options are the four skills and `thievesTools`; a skill and Thieves' Tools are given at level 2 in their own categories; two skills still take; a tool the Rogue lacks warns; the language is an entity; the Rogue gives it.
+- `packages/schema/test/cont-111.test.ts` — 3: one filter and two pass; one, none and an empty filter fail; a count over a list of keys fails.
+- Control values: the SRD text above, by hand.
+
+#### 8. Checked against the source
+
+- SRD 5.1 Rogue, Expertise (from the SRD's text as quoted above) and the `5e-database` feature `thieves-cant` (level 1, "During your rogue training you learned thieves' cant").
+- `5e-SRD-Languages.json` of 2014: 16 entries, no Thieves' Cant. `5e-SRD-Languages.json` of 2024 has `thieves-cant`.
+- Licence: SRD 5.1 text is CC-BY-4.0 (ADR 003); the owner approved the addition in the chat (ADR 023).
+
+#### 9. Not in this ticket
+
+- SRD 5.1's Druidic: CONT-84 (it cites ADR 023).
+- The Bard's Expertise offers skills only in SRD 5.1: unchanged.
+- SRD 5.2.1's Expertise: skills only: unchanged.
+
+#### 10. Rake check
+
+- The core names no game: `givesAs` is a category key; the tool and its type are in the module and the pack.
+- Missing is not broken: a pick not offered warns and is used.
+- Only open content: the language's name comes from SRD 5.1's text.
+- Golden values: none changed. The two counts of the import tests (16 to 18 languages, with CONT-84's Druidic) are the pack's new entities, by ADR 023.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` 1148 files, no fixes; `pnpm typecheck` clean; `pnpm test` 282 files, 3256 passed, 0 failed, 60.3 s, plus the speed project 2 passed; `pnpm e2e` 165 passed, 0 failed, 2.0 min.
+
+**Differences from the row:** the row asked for a `schemaVersion` bump with a migration; none was made (§4: no stored shape changes, as CONT-90). The existing CONT-30 test now expects Thieves' Tools among the Rogue's options in SRD 5.1.
+
+**Published schema:** `pack.schema.json` regenerated.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.
+
+---

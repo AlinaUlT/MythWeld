@@ -23,10 +23,16 @@ export function isProficientWith(
   given: readonly ProficiencyGiven[],
   expert = false,
 ): boolean {
-  if (entity.type === 'skill')
+  // CONT-111: a kind of tool is one the character is proficient with when a `tool` proficiency
+  // names its key, and counts as an expert one from level 2 (SRD 5.1 Expertise: Thieves' Tools).
+  const category =
+    entity.type === 'skill' ? SKILL_PROFICIENCY : entity.type === 'toolKind' ? 'tool' : undefined;
+  if (category !== undefined)
     return given.some(
-      ({ category, key, level }) =>
-        category === SKILL_PROFICIENCY && key === entity.key && (level ?? 1) >= (expert ? 2 : 1),
+      (each) =>
+        each.category === category &&
+        each.key === entity.key &&
+        (each.level ?? 1) >= (expert ? 2 : 1),
     );
   if (expert) return false;
   if (entity.type !== 'item' || entity.weapon === undefined || entity.magic !== undefined) {

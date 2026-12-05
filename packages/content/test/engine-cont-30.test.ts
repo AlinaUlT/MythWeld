@@ -163,7 +163,9 @@ describe.each(['2014', '2024'] as const)('CONT-30 the Rogue in SRD %s', (ruleset
     const choice = rogue(ruleset, { level: 1, skills: PICKS.skills }).pendingChoices.find(
       ({ part }) => part === expertisePart,
     );
-    expect([...(choice?.options ?? [])].sort()).toEqual([...PICKS.skills].sort());
+    // CONT-111: SRD 5.1's Expertise also offers the proficiency with Thieves' Tools.
+    const offered = ruleset === '2014' ? [...PICKS.skills, 'thievesTools'] : PICKS.skills;
+    expect([...(choice?.options ?? [])].sort()).toEqual([...offered].sort());
     expect(choice?.grant).toMatchObject({ level: 2, choose: { count: 2 } });
   });
 

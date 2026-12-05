@@ -1,0 +1,10 @@
+{
+  "grants": [
+    {
+      "id": "cant",
+      "kind": "proficiency",
+      "category": "language",
+      "fixed": ["thievesCant"]
+    }
+  ]
+}

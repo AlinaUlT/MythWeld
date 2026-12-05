@@ -59,7 +59,9 @@ export type UsesDef = z.infer<typeof usesDefSchema>;
  * Explorer: a skill proficiency "with which you lack Expertise"). CONT-107: `classListFrom` is the
  * id of another grant of the same entity and take; it keeps only the entries whose `classes` name a
  * class that every item picked there names (SRD 5.2.1's Magic Initiate: the level 1 spell is from
- * the list the cantrips are from). Until that grant has a pick it narrows nothing. `classListAmong`
+ * the list the cantrips are from). CONT-111: `givesAs`, in a proficiency choice, is the category the
+ * picks of this filter are given as, and `from` may be a list of filters, offering what any finds
+ * (SRD 5.1's Expertise: skills, or Thieves' Tools of the `tool` category). Until that grant has a pick it narrows nothing. `classListAmong`
  * keeps only the entries on one of those classes' lists, and bounds the classes `classListFrom`
  * reads (the Cleric, Druid and Wizard lists, whatever other class the cantrips are also on).
  */
@@ -75,6 +77,7 @@ const chooseFilterSchema = z
     level: z.int().min(0).optional(),
     classListFrom: slugSchema.optional(),
     classListAmong: uniqueList(entityKeySchema).optional(),
+    givesAs: entityKeySchema.optional(),
   })
   .refine(
     (filter) =>
@@ -97,14 +100,22 @@ export type CountFromTable = z.infer<typeof countFromTableSchema>;
  * A choice a person makes: `count` items from a list or from what a filter finds. `count` is a
  * number, or (CONT-88) the column of a table, such as the invocations a warlock's table gives.
  */
+/** CONT-111: several filters, offering what any one of them finds. */
+const uniqueFilters = z.array(chooseFilterSchema).min(2).max(8);
+
+function isFilterList(from: unknown): from is z.infer<typeof uniqueFilters> {
+  return Array.isArray(from) && from.length > 0 && typeof from[0] === 'object';
+}
+
 function chooseOf<T extends z.ZodType>(item: T) {
   return z
     .strictObject({
       count: z.union([z.int().positive(), countFromTableSchema]),
-      from: z.union([uniqueList(item), chooseFilterSchema]),
+      from: z.union([uniqueList(item), chooseFilterSchema, uniqueFilters]),
     })
     .refine(
       (choose) => {
+        if (isFilterList(choose.from)) return true;
         const named = Array.isArray(choose.from) ? choose.from : choose.from.keys;
         return (
           named === undefined || typeof choose.count !== 'number' || choose.count <= named.length

@@ -62,6 +62,11 @@ export interface ChooseFilter {
    * classes it reads are bounded to these.
    */
   readonly classListAmong?: readonly string[];
+  /**
+   * CONT-111: in a proficiency choice, the category the picks of this filter are given as, where
+   * it is not the grant's own (a tool picked in a choice whose grant is of skills).
+   */
+  readonly givesAs?: string;
 }
 
 /**
@@ -84,7 +89,8 @@ export function countOf(choose: ChooseView): number {
 export interface ChooseView {
   /** A number, or (CONT-88) a column of the table of the entity with that key, at the grant's level. */
   readonly count: number | { readonly of: string; readonly column: string };
-  readonly from: readonly string[] | ChooseFilter;
+  /** CONT-111: a list of filters offers what any one of them finds. */
+  readonly from: readonly string[] | ChooseFilter | readonly ChooseFilter[];
 }
 
 /** What the core reads of any grant, a module's kinds included. */
@@ -344,9 +350,12 @@ export function patternOf(
   return grant.patterns.find((pattern) => pattern.length === chosen.length);
 }
 
-/** A filter, not a list. */
-function isFilter(from: ChooseView['from']): from is ChooseFilter {
-  return !Array.isArray(from);
+/** The filters a choice offers from: one, or (CONT-111) several whose finds are all offered. */
+function filtersOf(from: ChooseView['from']): readonly ChooseFilter[] | undefined {
+  if (!Array.isArray(from)) return [from as ChooseFilter];
+  return from.length > 0 && typeof from[0] === 'object'
+    ? (from as readonly ChooseFilter[])
+    : undefined;
 }
 
 /**
@@ -596,9 +605,13 @@ export function gather<E extends GatherableEntity>(
         }
       } else if (isCoreKind(grant, 'proficiency')) {
         for (const key of [...(grant.fixed ?? []), ...chosen]) {
-          const { category, level: profLevel } = grant;
+          const { level: profLevel } = grant;
           proficiencies.push({
-            category,
+            category: categoryOfPick(
+              chosen.includes(key) ? filtersOf(grant.choose?.from ?? []) : undefined,
+              grant.category,
+              key,
+            ),
             key,
             ...(profLevel !== undefined && { level: profLevel }),
             from: part,
@@ -653,16 +666,16 @@ export function gather<E extends GatherableEntity>(
     if (choose === undefined) return [];
     tooMany(part, countOf(choose), stored.length);
     const takesKeys = isCoreKind(grant, 'proficiency');
-    const filter = isFilter(choose.from) ? choose.from : undefined;
+    const filters = filtersOf(choose.from);
     const waits =
-      (filter?.proficient !== undefined || filter?.expertise !== undefined) &&
+      (filters?.some((each) => each.proficient !== undefined || each.expertise !== undefined) ??
+        false) &&
       proficient !== undefined;
-    const inClasses = filter === undefined ? undefined : classesPicked(filter, source, take);
-    const keysFound = filter === undefined ? undefined : keysMatching(filter, inClasses);
+    const keysFound = filters === undefined ? undefined : keysMatching(filters, source, take);
     const used: string[] = [];
     for (const item of stored.slice(0, countOf(choose))) {
       let offered: () => boolean;
-      if (filter === undefined) {
+      if (filters === undefined) {
         const list = choose.from as readonly string[];
         offered = () => list.includes(item);
         if (!takesKeys && find(item) === undefined) {
@@ -670,14 +683,15 @@ export function gather<E extends GatherableEntity>(
           continue;
         }
       } else if (takesKeys) {
-        offered = () => (waits ? keysMatching(filter, inClasses) : keysFound)?.has(item) ?? false;
+        offered = () =>
+          (waits ? keysMatching(filters, source, take) : keysFound)?.has(item) ?? false;
       } else {
         const found = find(item);
         if (found === undefined) {
           warnMissing(item, part);
           continue;
         }
-        offered = () => matches(found, filter, proficient, inClasses);
+        offered = () => matchesAnyOf(found, filters, source, take);
       }
       const warnNotOffered = () => {
         if (offered()) return;
@@ -763,18 +777,54 @@ export function gather<E extends GatherableEntity>(
   }
 
   /** The keys of the entries a filter finds among those the character can use. */
-  function keysMatching(filter: ChooseFilter, inClasses?: ReadonlySet<string>): Set<string> {
+  function keysMatching(
+    filters: readonly ChooseFilter[],
+    source: string,
+    take: number,
+  ): Set<string> {
     const keys = new Set<string>();
     for (const entity of everyEntry) {
       if (
         entity.key !== undefined &&
         usable(entity) &&
-        matches(entity, filter, proficient, inClasses)
+        matchesAnyOf(entity, filters, source, take)
       ) {
         keys.add(entity.key);
       }
     }
     return keys;
+  }
+
+  /** CONT-111: the entry is found by any one of the filters, each with the classes it reads. */
+  function matchesAnyOf(
+    entity: E,
+    filters: readonly ChooseFilter[],
+    source: string,
+    take: number,
+  ): boolean {
+    return filters.some((filter) =>
+      matches(entity, filter, proficient, classesPicked(filter, source, take)),
+    );
+  }
+
+  /**
+   * CONT-111: the category a picked key is given as: the `givesAs` of the first filter that names
+   * its entry by type, key, tag and category (whatever the character is proficient with aside),
+   * else the grant's own.
+   */
+  function categoryOfPick(
+    filters: readonly ChooseFilter[] | undefined,
+    own: string,
+    key: string,
+  ): string {
+    for (const filter of filters ?? []) {
+      if (filter.givesAs === undefined) continue;
+      const { proficient: _p, expertise: _e, ...kept } = filter;
+      for (const entity of everyEntry) {
+        if (entity.key === key && usable(entity) && matches(entity, kept)) return filter.givesAs;
+      }
+    }
+    return own;
   }
 
   for (const check of later) check();
@@ -790,8 +840,9 @@ export function gather<E extends GatherableEntity>(
     const givesEntities = isCoreKind(grant, 'entity');
     const offered = (item: string) => !chosen.includes(item) && !(givesEntities && had.has(item));
     let options: string[];
-    if (!isFilter(choose.from)) {
-      options = choose.from.filter((item) => {
+    const filters = filtersOf(choose.from);
+    if (filters === undefined) {
+      options = (choose.from as readonly string[]).filter((item) => {
         if (takesKeys) return offered(item);
         if (find(item) === undefined) {
           warnMissing(item, part);
@@ -800,16 +851,14 @@ export function gather<E extends GatherableEntity>(
         return offered(item);
       });
     } else if (takesKeys) {
-      options = [
-        ...keysMatching(choose.from, classesPicked(choose.from, source, take ?? 1)),
-      ].filter(offered);
+      options = [...keysMatching(filters, source, take ?? 1)].filter(offered);
     } else {
-      const filter = choose.from;
-      const inClasses = classesPicked(filter, source, take ?? 1);
       options = everyEntry
         .filter(
           (entity) =>
-            usable(entity) && matches(entity, filter, proficient, inClasses) && offered(entity.id),
+            usable(entity) &&
+            matchesAnyOf(entity, filters, source, take ?? 1) &&
+            offered(entity.id),
         )
         .map((entity) => entity.id);
     }

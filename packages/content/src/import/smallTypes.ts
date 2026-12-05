@@ -136,8 +136,13 @@ function toolKinds(input: ImportInput) {
  * CONT-84: a language SRD 5.1's text names but its source's `Languages` file lacks, added by hand
  * from the SRD 5.1 text (CC-BY-4.0), by the owner's decision. The Druid class feature says "You
  * know Druidic, the secret language of druids." SRD 5.2.1 has it in its source (`druidic`).
+ * CONT-111, ADR 023: the Rogue feature Thieves' Cant says "you learned thieves' cant, a secret mix
+ * of dialect, jargon, and code"; SRD 5.2.1's source has it as `thieves-cant`.
  */
-const HAND_LANGUAGES_2014: readonly (readonly [string, string])[] = [['druidic', 'Druidic']];
+const HAND_LANGUAGES_2014: readonly (readonly [string, string])[] = [
+  ['druidic', 'Druidic'],
+  ['thieves-cant', "Thieves' Cant"],
+];
 
 /** The one skill whose passive score the sheet shows (SPEC §8; the hand-written packs say it too). */
 const PASSIVE_SKILL = 'perception';
