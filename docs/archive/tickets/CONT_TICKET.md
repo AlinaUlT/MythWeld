@@ -8516,3 +8516,81 @@ SRD 5.1 and 5.2.1 Prone, as the packs' source text: an attacker within 5 feet ha
 
 **Changelog:** one line.
 
+### CONT-95 A choice of spells can name another class's list (SRD 5.2.1's Blessed Warrior)
+
+**Hat:** A choice filter names a class's list and a level
+**Depends on:** CONT-28
+**Size:** S
+**Screen:** No
+**SPEC:** §5.5 (grants, choose)
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/schema/src/grant.ts` — changes: the choice filter gains `classList` and `level`.
+- `packages/engine/src/gather.ts` — `ChooseFilter` and `matches` read them.
+- `packages/content/mechanics/srd-2024/feature/paladin-fighting-style.json` — the Blessed Warrior grant.
+- `apps/web/public/schema/5e/pack.schema.json` — regenerated.
+- Tests: `packages/engine/test/cont-95.test.ts`, `packages/content/test/engine-cont-95.test.ts`.
+
+#### 2. What is missing now
+
+A `spell` choice lists spells by id or by a filter on `type`, `tag`, `category` or `keys`. No filter says "of the Cleric's list" or "of level 0", so the Paladin's Fighting Style (SRD 5.2.1) had no Blessed Warrior and a Paladin of level 2 had no cantrip choice.
+
+#### 3. What it should look like when done
+
+1. A filter `classList: "<key>"` keeps the entries whose `classes` field names that key; `level: <n>` keeps those whose `level` field is `n` (0 is a cantrip). An entry without the field does not match.
+2. A Paladin of SRD 5.2.1 at level 2 has a pending choice `srd-2024:feature/paladin-fighting-style#blessed-warrior` of two, offering the seven Cleric cantrips; at level 1 none.
+3. The grant is cast with Charisma (`ability: cha`).
+4. A pick outside the list gives the existing `notAnOption` warning.
+
+#### 4. How to do it
+
+Two optional fields in the schema's filter, two lines in `matches`, read off the entry as `category` is. The filter is system-neutral: it names two fields, and a module's type fills them. The Paladin file gets a second grant.
+
+#### 5. Stored data
+
+A new optional field of a filter inside a pack's entities; no stored value changes meaning, so no `schemaVersion` bump (as CONT-85's `keys`). The JSON Schema is regenerated.
+
+#### 6. What a person will see
+
+Not a screen. The Paladin's Features tab lists a second pending choice at level 2, "Blessed Warrior", offering the seven Cleric cantrips (sheet choices read the grant already).
+
+#### 7. Tests
+
+- `engine/test/cont-95.test.ts` (2): made-up charms; `classList` finds a and b, `level: 0` finds a and c, both finds a; a pick off the list warns and one on it does not.
+- `content/test/engine-cont-95.test.ts` (4): the build has no problem; the grant is `spell` with `cha`; at level 2 the seven options, none at level 1; two picks leave no pending choice and no warning, and both are granted spells.
+- Control values: the Cleric's level 0 spells of SRD 5.2.1 read from `5e-SRD-Spells.json` (5e-database e6edf9a): guidance, light, mending, resistance, sacred-flame, spare-the-dying, thaumaturgy.
+
+#### 8. Checked against the source
+
+SRD 5.2.1, Paladin, Fighting Style: "Instead of choosing one of those feats, you can choose the option below. Blessed Warrior. You learn two Cleric cantrips of your choice ... The chosen cantrips count as Paladin spells for you, and Charisma is your spellcasting ability for them. Whenever you gain a Paladin level, you can replace one of these cantrips with another Cleric cantrip." Read from `5e-SRD-Features.json`, `paladin-fighting-style`.
+
+#### 9. Not in this ticket
+
+- "Instead of": the choice is offered beside the Fighting Style feat, not in place of it: CONT-154.
+- Druidic Warrior of the Ranger: CONT-153.
+- Magic Initiate's one list for both spells and Skilled's skills-or-tools: CONT-107 (below).
+- Primal Knowledge's class skill list: CONT-98 (below).
+
+#### 10. Rake check
+
+- Everything is data: the class key and level are in the file; no class name in code.
+- The core names no game: the filter reads two fields by name, as it reads `category`.
+- Missing is not broken: an entry without `classes` or `level` simply does not match.
+- Prerequisites warn; the replacing of a cantrip at a Paladin level is editing the pick.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` clean; `pnpm typecheck` clean (6 packages); `pnpm test` 250 files, 2991 passed, 0 failed, 59.8 s; `pnpm e2e` 162 passed, 0 failed, 2.1 m (`apps/web` changed only by the regenerated JSON Schema).
+
+**Left open for CONT-107:** the filter says "of this class's list at this level" for a fixed class and level. Magic Initiate asks for one list chosen once for both picks (Cleric, Druid or Wizard), so its level 1 spell must read the class chosen with the cantrips: a filter whose `classList` comes from an earlier pick. `classList` and `level` are the two fields that filter will fill. Its per-take resource key is untouched.
+**Left open for CONT-98:** Primal Knowledge's "this class's list" for skills needs the same idea on keys: a class has no skill list as an entity field, so the filter cannot read it; `classList` reads the entry's `classes`, which a skill does not have.
+
+**Found, not fixed:** CONT-153 (Druidic Warrior), CONT-154 (the "instead of" is two pending choices).
+
+**Changelog:** one line.
+
+---
+

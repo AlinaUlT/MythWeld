@@ -51,7 +51,10 @@ export type UsesDef = z.infer<typeof usesDefSchema>;
  * each weapon. CONT-64: gathering reads `proficient` through the module's `proficientWith`; a
  * system that gives none leaves the flag out of the match. CONT-85: `keys` keeps only the entries
  * with one of those keys, so a named list can be narrowed to what the character is proficient with
- * (SRD 5.2.1's Scholar: six skills "in which you have proficiency").
+ * (SRD 5.2.1's Scholar: six skills "in which you have proficiency"). CONT-95: `classList` keeps
+ * only the entries whose `classes` name that class (SRD 5.2.1's Blessed Warrior: Cleric spells),
+ * and `level` only those of that `level` (a cantrip is level 0). Both are fields of a module's
+ * type, read as `category` is; an entry without the field does not match.
  */
 const chooseFilterSchema = z
   .strictObject({
@@ -60,6 +63,8 @@ const chooseFilterSchema = z
     category: entityKeySchema.optional(),
     proficient: z.boolean().optional(),
     keys: uniqueList(entityKeySchema).optional(),
+    classList: entityKeySchema.optional(),
+    level: z.int().min(0).optional(),
   })
   .refine(
     (filter) =>

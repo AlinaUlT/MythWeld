@@ -4,6 +4,12 @@
       "id": "fighting-style",
       "kind": "entity",
       "choose": { "count": 1, "from": { "type": "feat", "category": "fightingStyle" } }
+    },
+    {
+      "id": "blessed-warrior",
+      "kind": "spell",
+      "choose": { "count": 2, "from": { "type": "spell", "classList": "cleric", "level": 0 } },
+      "ability": "cha"
     }
   ]
 }

@@ -45,6 +45,10 @@ export interface ChooseFilter {
   readonly proficient?: boolean;
   /** CONT-85: only the entries with one of these keys. */
   readonly keys?: readonly string[];
+  /** CONT-95: only the entries whose `classes` name this class (Cleric spells). */
+  readonly classList?: string;
+  /** CONT-95: only the entries of this `level` (0 is a cantrip). */
+  readonly level?: number;
 }
 
 /**
@@ -333,11 +337,17 @@ function matches<E extends GatherableEntity>(
   proficient?: (entity: E) => boolean,
 ): boolean {
   const category = (entity as { readonly category?: unknown }).category;
+  const { classes, level } = entity as {
+    readonly classes?: readonly string[];
+    readonly level?: unknown;
+  };
   return (
     (filter.type === undefined || entity.type === filter.type) &&
     (filter.tag === undefined || (entity.tags ?? []).includes(filter.tag)) &&
     (filter.category === undefined || category === filter.category) &&
     (filter.keys === undefined || (entity.key !== undefined && filter.keys.includes(entity.key))) &&
+    (filter.classList === undefined || classes?.includes(filter.classList) === true) &&
+    (filter.level === undefined || level === filter.level) &&
     (filter.proficient === undefined ||
       proficient === undefined ||
       proficient(entity) === filter.proficient)
