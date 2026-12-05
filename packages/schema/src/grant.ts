@@ -83,17 +83,32 @@ const chooseFilterSchema = z
   )
   .meta({ anyOf: [{ required: ['type'] }, { required: ['tag'] }, { required: ['category'] }] });
 
-/** A choice a person makes: `count` items from a list or from what a filter finds. */
+/**
+ * CONT-88: how many items a choice takes, read from a table column at the level the grant is
+ * reached at. `of` is the key of the entity whose table it is (a class's), `column` the column.
+ */
+export const countFromTableSchema = z.strictObject({
+  of: entityKeySchema,
+  column: entityKeySchema,
+});
+export type CountFromTable = z.infer<typeof countFromTableSchema>;
+
+/**
+ * A choice a person makes: `count` items from a list or from what a filter finds. `count` is a
+ * number, or (CONT-88) the column of a table, such as the invocations a warlock's table gives.
+ */
 function chooseOf<T extends z.ZodType>(item: T) {
   return z
     .strictObject({
-      count: z.int().positive(),
+      count: z.union([z.int().positive(), countFromTableSchema]),
       from: z.union([uniqueList(item), chooseFilterSchema]),
     })
     .refine(
       (choose) => {
         const named = Array.isArray(choose.from) ? choose.from : choose.from.keys;
-        return named === undefined || choose.count <= named.length;
+        return (
+          named === undefined || typeof choose.count !== 'number' || choose.count <= named.length
+        );
       },
       { message: 'Asks for more items than the list holds.', path: ['count'] },
     );

@@ -2,6 +2,7 @@
 // entry a pending choice is about, how many picks it still needs, the name of a pick, and the change
 // that stores the picks. Each pending choice of a grant is `choices[part]`, a list in the order
 // picked; the order is the order of a distribution's numbers (SRD 5.2.1's ability score pattern).
+import { countOf } from '@grimoire/engine';
 import type { LogEntry } from '@grimoire/schema';
 import type { AppCharacter, AppComputed, SheetSystem } from '../systems';
 import { playerEntry } from './changes';
@@ -20,7 +21,7 @@ export function entityOfPart(part: string): string {
 /** How many picks a pending choice takes in all: its count, or its longest pattern's. */
 export function picksOf(choice: PendingChoice): number {
   const { grant } = choice;
-  if ('choose' in grant && grant.choose !== undefined) return grant.choose.count;
+  if ('choose' in grant && grant.choose !== undefined) return countOf(grant.choose);
   if ('patterns' in grant) return Math.max(...grant.patterns.map((pattern) => pattern.length));
   return choice.chosen.length;
 }

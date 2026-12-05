@@ -75,9 +75,15 @@ export type ProficientWith<E extends GatherableEntity> = (
   expert?: boolean,
 ) => boolean;
 
+/** The number of picks a choice takes once gathering has read its count (0 while it is a column). */
+export function countOf(choose: ChooseView): number {
+  return typeof choose.count === 'number' ? choose.count : 0;
+}
+
 /** A choice: `count` items from a list, or from what a filter finds. Every kind's has this shape. */
 export interface ChooseView {
-  readonly count: number;
+  /** A number, or (CONT-88) a column of the table of the entity with that key, at the grant's level. */
+  readonly count: number | { readonly of: string; readonly column: string };
   readonly from: readonly string[] | ChooseFilter;
 }
 
@@ -282,6 +288,7 @@ export type GatherWarning = { message: string } & (
   | { code: 'notAnOption'; part: EntityPartId; item: string }
   | { code: 'tooManyChosen'; part: EntityPartId; count: number; chosen: number }
   | { code: 'fewOptions'; part: EntityPartId; needed: number; found: number }
+  | { code: 'noColumn'; part: EntityPartId; of: string; column: string }
   | { code: 'conditionLevel'; entity: EntityId; level: number; max: number }
   | { code: 'repeatedKey'; type: string; key: string; entity: EntityId; kept: EntityId }
 );
@@ -434,6 +441,7 @@ export function gather<E extends GatherableEntity>(
   namedIds: (grant: GrantOf<E>) => readonly string[] = namesNone,
   without: ReadonlySet<string> = new Set(),
   proficientWith?: ProficientWith<E>,
+  tableValue?: (of: string, column: string, level: number) => number | undefined,
 ): Gathered<E> {
   const warnings: GatherWarning[] = [];
   const warnedMissing = new Map<Origin, Set<string>>();
@@ -562,9 +570,10 @@ export function gather<E extends GatherableEntity>(
   function reach(entity: E, step: Step, take: number): Step[] {
     // ENG-44: a dormant entity's grants are not reached.
     const given: Step[] = [];
-    for (const grant of step.dormant === true ? [] : grantsOf(entity)) {
-      if (grant.atLevel !== undefined && grant.atLevel > step.level) continue;
-      const part = partOf(entity.id, grant.id, take);
+    for (const own of step.dormant === true ? [] : grantsOf(entity)) {
+      if (own.atLevel !== undefined && own.atLevel > step.level) continue;
+      const part = partOf(entity.id, own.id, take);
+      const grant = counted(own, part, step.level);
       const chosen = chosenFor(grant, part, entity.id, take);
       const reached = {
         part,
@@ -576,7 +585,7 @@ export function gather<E extends GatherableEntity>(
       };
       grants.push(reached);
       if (
-        (grant.choose !== undefined && chosen.length < grant.choose.count) ||
+        (grant.choose !== undefined && chosen.length < countOf(grant.choose)) ||
         (isDistribution(grant) && patternOf(grant, chosen) === undefined)
       ) {
         unmade.push(reached);
@@ -613,6 +622,27 @@ export function gather<E extends GatherableEntity>(
   }
 
   /**
+   * CONT-88: the grant with its choice's count read from the table column it names, at the level
+   * the grant is reached at. A column the module does not give counts 0, with a warning.
+   */
+  function counted(grant: GrantOf<E>, part: EntityPartId, at: number): GrantOf<E> {
+    const choose = grant.choose;
+    if (choose === undefined || typeof choose.count === 'number') return grant;
+    const { of, column } = choose.count;
+    const value = tableValue?.(of, column, at);
+    if (value === undefined) {
+      warnings.push({
+        code: 'noColumn',
+        part,
+        of,
+        column,
+        message: `"${part}" counts by the column "${column}" of "${of}", which has none.`,
+      });
+    }
+    return { ...grant, choose: { ...choose, count: value ?? 0 } };
+  }
+
+  /**
    * The items stored for a grant that is a choice, as used: at most `count`, each warned when
    * not offered. An item of a choice of ids that is not found gives `missing`, and is dropped.
    */
@@ -621,7 +651,7 @@ export function gather<E extends GatherableEntity>(
     if (isDistribution(grant)) return distributed(grant, part, stored);
     const choose = grant.choose;
     if (choose === undefined) return [];
-    tooMany(part, choose.count, stored.length);
+    tooMany(part, countOf(choose), stored.length);
     const takesKeys = isCoreKind(grant, 'proficiency');
     const filter = isFilter(choose.from) ? choose.from : undefined;
     const waits =
@@ -630,7 +660,7 @@ export function gather<E extends GatherableEntity>(
     const inClasses = filter === undefined ? undefined : classesPicked(filter, source, take);
     const keysFound = filter === undefined ? undefined : keysMatching(filter, inClasses);
     const used: string[] = [];
-    for (const item of stored.slice(0, choose.count)) {
+    for (const item of stored.slice(0, countOf(choose))) {
       let offered: () => boolean;
       if (filter === undefined) {
         const list = choose.from as readonly string[];
@@ -783,7 +813,7 @@ export function gather<E extends GatherableEntity>(
         )
         .map((entity) => entity.id);
     }
-    const needed = choose.count - chosen.length;
+    const needed = countOf(choose) - chosen.length;
     if (options.length < needed) {
       warnings.push({
         code: 'fewOptions',

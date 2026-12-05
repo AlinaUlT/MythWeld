@@ -202,6 +202,16 @@ export const fifthEditionModule: SystemModule<FifthEditionCharacter, FifthEditio
     maxRule: 'abilityMax',
   }),
 
+  // CONT-88: a choice's count read from a class's table, at the level the grant is reached at.
+  tableValue: (of, column, level, findKey) => {
+    const found = findKey('class', of);
+    const value =
+      found?.type === 'class'
+        ? found.levels?.find((row) => row.level === level)?.table?.[column]
+        : undefined;
+    return typeof value === 'number' ? value : undefined;
+  },
+
   // A base-phase formula reads a class's level (SPEC §5.6).
   basePath: (character, path, gathered) =>
     classesOf(character, gathered).find(({ entity }) => path === `classes.${entity.key}.level`)

@@ -749,6 +749,10 @@ function bundlesOf(input: ImportInput): Map<string, ReturnType<typeof baseOf>[]>
   return found;
 }
 
+/** CONT-88: the index prefix of SRD 5.1's invocations, and the tag the import gives them. */
+const INVOCATION_PREFIX = 'eldritch-invocation-';
+const INVOCATION_TAG = 'eldritch-invocation';
+
 /** A feature: its words, and the choice among its sub-features that the source names. */
 function featuresOf(
   input: ImportInput,
@@ -791,6 +795,8 @@ function featuresOf(
     const prerequisites = featurePrerequisites(input, entry);
     return {
       ...baseOf(input, 'feature', entry),
+      // CONT-88: the invocations carry the tag the Eldritch Invocations choice lists them by.
+      ...(entry.index.startsWith(INVOCATION_PREFIX) && { tags: [INVOCATION_TAG] }),
       ...(prerequisites.length > 0 && { prerequisites }),
       ...(grants.length > 0 && { grants }),
     };

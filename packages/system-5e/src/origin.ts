@@ -1,4 +1,4 @@
-import type { EntityFinder, GrantOf } from '@grimoire/engine';
+import { countOf, type EntityFinder, type GrantOf } from '@grimoire/engine';
 import type { FifthEditionCharacter } from './character';
 import { characterLevel } from './classes';
 import type { FifthEditionEntity } from './entity-types';
@@ -53,7 +53,7 @@ export function originEntities(
     grantsBy(entity).flatMap((grant) => {
       if (grant.kind !== 'entity' || !reached(grant, level)) return [];
       const stored = character.choices[`${entity.id}#${grant.id}`] ?? [];
-      const chosen = stored.slice(0, grant.choose?.count ?? 0);
+      const chosen = stored.slice(0, grant.choose === undefined ? 0 : countOf(grant.choose));
       return [...(grant.fixed ?? []), ...chosen].flatMap((id) => onSide(find, id, 'species'));
     }),
   );

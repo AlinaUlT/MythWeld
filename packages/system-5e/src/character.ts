@@ -127,6 +127,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 26 → 27 (CONT-121): an inventory row's `base` is new and optional; a file of version 26 has no
   // picked base, so it is kept as it is.
   (file) => ({ ...file }),
+  // 27 → 28 (CONT-88): a choice's `count` may name a table column, in a character's own entities;
+  // a file of version 27 has only numbers, so it is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */

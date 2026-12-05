@@ -420,7 +420,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-85 | A choice can name its list and still keep only what the character is proficient with (SRD 5.2.1's Scholar) | S | ✅ 2026-12-04 |
 | CONT-86 | A bonus to damage can be limited to one spell, a school or a damage type | M | ✅ 2026-12-05 |
 | CONT-87 | A spell a feature gives can be cast at will, or once with a Pact slot | M | ✅ 2026-12-05 |
-| CONT-88 | Eldritch Invocations are a choice with the class table's count | M | 🔲 |
+| CONT-88 | Eldritch Invocations are a choice with the class table's count | M | ✅ 2026-12-05 |
 | CONT-89 | Extra Attack sets how many attacks the Attack action makes | M | ✅ 2026-12-05 |
 | CONT-90 | A choice's filter can keep the skills that lack Expertise | S | ✅ 2026-12-05 |
 | CONT-91 | A fighting style's off-hand damage and a terrain's doubled proficiency have a path | M | ✅ 2026-12-05 |
@@ -504,6 +504,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-180 | A Pact slot can pay a hit's added dice (Divine Smite of a Paladin who is also a Warlock) | S | 🔲 |
 | CONT-181 | The damage result lists the dice of a hit by damage type | S | 🔲 |
 | CONT-182 | The other magic weapons and armors that name a base item take the base the person picks | S | 🔲 |
+| CONT-183 | SRD 5.2.1's Eldritch Invocations are entities, and the Warlock's pick lists them | M | 🔲 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
@@ -530,6 +531,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-179** — found by CONT-122: SRD 5.2.1's Potion of Giant Strength (a table of six giants) and Potion of Resistance (a table of ten damage types) are one entity each, and no potion of either ruleset has mechanics, because its effect lasts one hour and no path says an item's effect ends. The row makes an item of each kind, as CONT-122 did for the belts, and decides how a drunk potion's effect ends (a duration, a rest).
 - **CONT-180** — found by CONT-151: a hit's chip that names a slot level lists only the ordinary slots (`spendsSlot` is a level 1 to 9), so a Paladin who is also a Warlock cannot pay Divine Smite with a Pact slot. The row decides how an effect names a Pact slot and edits CONT-151's files.
 - **CONT-181** — found by CONT-151: a damage roll with added radiant dice is one formula and one total, so the result and the roll log do not say how much of it is radiant. The row decides whether the dice are rolled and listed by type, and edits CONT-151's files.
+- **CONT-183** — found by CONT-88: SRD 5.2.1's Warlock table has the column `eldritchInvocations` (1 at level 1, 3 at level 2, measured), but its import has no invocation entities (the feature is one text, with the list inside). The row writes each invocation as a `feature` with the tag `eldritch-invocation` and gives `srd-2024:feature/warlock-eldritch-invocations` the same choice by that tag and column.
 - **CONT-182** — found by CONT-121: `magic.base` and the row's `base` are built and used by Weapon +N, Armor +N, Flame Tongue, Frost Brand, Vorpal Sword and the 2024 Elven Chain, Dwarven Plate, Oathbow and Hammer of Thunderbolts. The magic items that name a base in the same way stay manual: Dancing Sword, Defender, Dragon Slayer, Giant Slayer, Holy Avenger, Luck Blade, Nine Lives Stealer, the Swords of Life Stealing, Sharpness and Wounding, Berserker Axe, Vicious Weapon, Weapon of Warning, Adamantine and Mithral Armor, Armor of Resistance, Armor of Vulnerability, Demon Armor, Plate Armor of Etherealness, Armor of Invulnerability, the "varies" rows of Weapon and Armor, and Shield +N and Ammunition +N. Each needs a file; no schema change. The rows whose number needs an effect (Holy Avenger, Dragon Slayer) say which part is left.
 - **CONT-139** — found by CONT-114: the About screen's Support section draws a link for each URL in `apps/web/src/config/support.ts` (`patreon`, `tips`), both empty because the owner has no Patreon yet. The row sets the URLs the owner gives (a stop for them) and adds a test that each set URL opens in a new tab. Until then nothing shows.
 - **CONT-128** — found by CONT-115: `main.tsx` calls `syncEntityIndex` with every installed pack, so the `entityIndex` rows of a book switched off on Sources are kept, and a switch changing later does not resync them. Pass the packs in use and resync when a switch changes. Nothing reads the rows yet.
@@ -547,10 +549,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     `Languages` file has no Druidic, so the `language` grant has nothing to name (SRD 5.2.1 has
     `srd-2024:language/druidic`). The row decides where the entry comes from and gives it to the
     SRD 5.1 Druid.
-  - **CONT-88** — found by CONT-32: SRD 5.1's invocations are features nothing offers, and the class
-    table's invocation count (2 at level 2, 3 at level 5) has no consumer; SRD 5.2.1's import has no
-    invocation entities at all. The row decides how a pack lists a pick of features by a tag, and
-    reads the count from the table.
   - **CONT-174** — found by CONT-96: SRD 5.1's Nature's Ward (Druid 10: immune to poison and disease, and not charmed or frightened by elementals or fey) and Purity of Body (Monk 10: immune to disease and poison) have no mechanics file. Disease is a note on `defenses.conditionImmune` as in Divine Health; poison is `defenses.immune.poison` and `defenses.conditionImmune.poisoned`, as the Periapt of Proof against Poison has them (CONT-39).
   - **CONT-111** — found by CONT-30: SRD 5.1's Expertise offers "two skill proficiencies, or one
     skill and Thieves' Tools", and a choice's filter has one `type`, so CONT-30's file offers

@@ -3,6 +3,7 @@
 // type line and a box with what its grants give: ability scores, feat, skills, tools, languages and
 // feature. Everything is read from the entry's `grants`, and a name from the entry's own pack (a
 // key the pack does not name shows as it is). Its text: the `libBackgrounds` namespace.
+import { countOf } from '@grimoire/engine';
 import type { AppEntity } from '../../content/packs';
 import type { TopicDef, TopicProperty, TopicText } from '../topic';
 
@@ -35,7 +36,7 @@ const fixedKeys = (grants: readonly ProficiencyGrant[]): string[] =>
 
 /** How many a list of proficiency grants lets the person pick. */
 const pickCount = (grants: readonly ProficiencyGrant[]): number =>
-  grants.reduce((sum, grant) => sum + (grant.choose?.count ?? 0), 0);
+  grants.reduce((sum, grant) => sum + (grant.choose === undefined ? 0 : countOf(grant.choose)), 0);
 
 const names = (list: readonly string[]): TopicText => ({
   key: 'list',

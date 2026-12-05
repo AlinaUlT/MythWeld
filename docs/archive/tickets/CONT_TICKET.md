@@ -10336,3 +10336,85 @@ The Gear tab of a character who carries one of these items, at 360×800: under t
 **Changelog:** one line.
 
 ---
+
+### CONT-88 Eldritch Invocations are a choice with the class table's count
+
+**Hat:** A choice's count can be a table column, and SRD 5.1's invocations are listed by a tag
+**Depends on:** CONT-32 (found it), CONT-71 (the table columns), CONT-87 (the nine spell invocations), CONT-121 (the schema slot, closed)
+**Size:** M
+**Screen:** No new screen: the existing choices panel and Features tab list the pick
+**SPEC:** §5.5 (grants), §5.8 (migrations), §6.1 (gathering); ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/schema/src/grant.ts` (`countFromTableSchema`), `packages/engine/src/gather.ts` (`counted`, `countOf`), `packages/engine/src/compute.ts` (`tableValue`), `packages/system-5e/src/module.ts` (`tableValue`), `packages/content/src/import/classes.ts` (the tag), `packages/content/mechanics/srd-2014/feature/eldritch-invocations.json`, `packages/system-5e/src/{system,character,pack}.ts` (version 28), `apps/web/public/schema/5e/pack.schema.json`.
+
+#### 2. What is missing now
+
+Measured on `414123b`: `choose.count` was a number. The 32 SRD 5.1 invocation features (`eldritch-invocation-*`) had no tag, and the `Eldritch Invocations` feature (level 2) had no grants and `meta.manual`. The class table's `invocationsKnown` (2, 2, 3, 3 at levels 2 to 5) had no reader.
+
+#### 3. What it should look like when done
+
+1. A choice's `count` is a number, or `{ of, column }`: the column of the table of the entity with key `of`, at the level the grant is reached at.
+2. A Warlock below level 2 has no invocation choice. At levels 2 and 3 it must pick 2, at levels 4 and 5 it must pick 3, from every SRD 5.1 invocation.
+3. A column the module does not give counts 0 and warns `noColumn`; nothing throws.
+4. What the picked invocations give (CONT-86, CONT-87) applies.
+5. Module version 28, with a no-op step for characters and for packs.
+
+#### 4. How to do it
+
+`gather` resolves a grant's count while it reaches the grant (`counted`), so every later reader (pending choices, the web's `picksOf`) sees a number. The module answers `tableValue(of, column, level)` from the class entity's `levels` row. The import tags features whose index starts `eldritch-invocation-`; the feature `eldritch-invocations` gets a `choose` grant by `{ type: 'feature', tag: 'eldritch-invocation' }`.
+
+**Technical choices (ADR 002):**
+- **The count is read at the level the grant is reached at**, which for a feature the class gives is the class level; no second path to the class level is needed.
+- **The core never names a class:** `of` is a key and `column` a name; only the module knows they are a class and its table.
+- **A prerequisite warns and never blocks:** the options list holds every invocation.
+- **The tag is set by the import,** from the source's index; a pack may tag its own features the same way.
+
+#### 5. Stored data
+
+A new optional shape of `choose.count` in a pack's entity. Module version 27 to 28; step `27 → 28` in both lists is a copy. Tests: `character.test.ts`, "CONT-88", for each list, with a frozen input.
+
+#### 6. What a person will see
+
+A Warlock 2 sees a pending choice "Eldritch Invocations: choose 2 more" and the list of invocations; at level 4, one more.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-88.test.ts` — 6, on the real built pack: none at level 1; 2 at levels 2 and 3; 3 at levels 4 and 5; every invocation is offered; two picks make it at level 2 and leave one at level 4; picked invocations are had; a missing column counts 0 with `noColumn`.
+- `packages/schema/test/cont-88.test.ts` — 3: a number and a column pass; a column with no `of`, an extra field and 0 fail; a number over the list still fails.
+- Control numbers: SRD 5.1's Warlock table, by hand (2, 2, 3, 3).
+
+#### 8. Checked against the source
+
+- Built SRD 5.1 Warlock `levels`: `invocationsKnown` 0, 2, 2, 3, 3 at levels 1 to 5 (the table of the SRD: "Invocations Known").
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- SRD 5.2.1's invocations (CONT-183): its import has the feature as one text.
+- Replacing an invocation at a level up: no row; the person edits the pick on the choices panel.
+
+#### 10. Rake check
+
+- The core names no game: `of` and `column` are a key and a name.
+- A stored-shape change has a migration and its test: §5.
+- Golden values: no expected value changed; only version stamps.
+- Missing is not broken: a missing column warns and counts 0. Prerequisites warn, never block.
+- No look in a component, no string literal added.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` 1145 files, no fixes; `pnpm typecheck` clean; `pnpm test` 279 files, 3243 passed, 0 failed, 88.6 s, plus the speed project 2 passed; `pnpm e2e` 165 passed, 0 failed, 2.4 min.
+
+**Differences from the row:** the table gives 3 invocations from level 4, not level 5 as the row's note said (2 at levels 2 and 3, 3 at levels 4 and 5, measured). SRD 5.2.1's half moved to CONT-183.
+
+**Published schema:** `pack.schema.json` regenerated.
+
+**Found, not fixed:** SRD 5.2.1's invocations (CONT-183).
+
+**Changelog:** one line.
+
+---

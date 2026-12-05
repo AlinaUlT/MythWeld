@@ -78,6 +78,9 @@ export const FIFTH_EDITION_PACK_MIGRATIONS: readonly Migration[] = [
   (file) => ({ ...file }),
   // 26 → 27: CONT-121 added the optional `magic.base` to an item, so each entity is kept as it is.
   (file) => ({ ...file }),
+  // 27 → 28: CONT-88 let a choice's `count` name a table column; a count that is a number stays one,
+  // so each entity is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** A fifth-edition content pack: its entities are fifth edition's union (ENG-32). */

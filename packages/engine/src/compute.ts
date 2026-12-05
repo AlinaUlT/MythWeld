@@ -116,6 +116,12 @@ export interface SystemModule<C, E extends GatherableEntity = GatherableEntity> 
    */
   proficientWith?(entity: E, given: readonly ProficiencyGiven[], expert?: boolean): boolean;
   /**
+   * CONT-88: the number a table column holds at a level, for a choice whose `count` names it (a
+   * fifth-edition class's `invocationsKnown`). `of` is the key of the entity whose table it is.
+   * None when the entity or the column is not there.
+   */
+  tableValue?(of: string, column: string, level: number, findKey: KeyFinder<E>): number | undefined;
+  /**
    * CONT-63: the choices a rule of the system asks for beside the grants' own (a fifth-edition
    * `spell` grant's casting stat, picked from its `abilityFrom`), each one not yet made or made
    * with fewer picks than it needs. They join `pendingChoices` after the gathered ones; a pick is
@@ -303,6 +309,9 @@ function computeOnce<C extends CharacterCore<E>, E extends GatherableEntity>(
     system.namedIds,
     left,
     system.proficientWith,
+    system.tableValue === undefined
+      ? undefined
+      : (of, column, at) => system.tableValue?.(of, column, at, findKey),
   );
   const defaults = system.statDefaults(character);
   // The stats are the stat entities had; suppressing an effect changes none of them.
