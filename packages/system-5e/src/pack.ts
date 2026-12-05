@@ -52,6 +52,9 @@ export const FIFTH_EDITION_PACK_MIGRATIONS: readonly Migration[] = [
   // 15 → 16: CONT-92: three grant kinds are new (`slotToResource`, `resourceToSlot`,
   // `resourceRestore`), and no version 15 pack has one, so each entity is kept as it is.
   (file) => ({ ...file }),
+  // 16 → 17: CONT-116: a monster's `gear` and an ability's `spellcasting` are optional, so each
+  // entity is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** A fifth-edition content pack: its entities are fifth edition's union (ENG-32). */

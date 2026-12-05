@@ -448,7 +448,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-113 | A library card's second line can name pack entries (a background's skills) | XS | ✅ 2026-12-04 |
 | CONT-114 | Settings opens the About screen, with thanks to ITS Theme and the support links | S | ✅ 2026-12-04 |
 | CONT-115 | The library, search and Quick rules leave out the books switched off on Sources | S | ✅ 2026-12-04 |
-| CONT-116 | A monster keeps its gear and the spells its spellcasting names | S | 🔲 |
+| CONT-116 | A monster keeps its gear and the spells its spellcasting names | S | ✅ 2026-12-05 |
 | CONT-117 | The golden characters' Versatile pick uses the real import's part name | XS | 🔲 |
 | CONT-118 | Quick rules' rules get icons by key | S | ✅ 2026-12-04 |
 | CONT-119 | A resource's recovery can be a roll, and a spell can cost several charges (the staffs and wands) | M | 🔲 |
@@ -493,7 +493,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-122** — found by CONT-39: SRD 5.2.1 has the Belt of Giant Strength, the Ioun Stone and the
   Dragon Scale Mail as one entity each, with the kinds in a table; SRD 5.1 has ten Dragon Scale Mail
   entities (+1 AC, a resistance by color) and the Potions and Horns that need the same split.
-- **CONT-116** — found by CONT-20: SRD 5.2.1 gives 55 monsters a `gear` list ("Light Crossbow, Shortsword, Studded Leather Armor") and SRD 5.1 gives 36 abilities and SRD 5.2.1 gives 90 a `spellcasting` block with a spell list; the `monster` schema (CONT-06) has no field for either, so the import keeps them in the words only. The row adds the two fields to the schema (a stored-shape change: a migration step) and fills them.
 - **CONT-125** — found by CONT-44: SRD 5.1's source gives 185 of 319 spells a `subclasses` list (`lore`, `land`, `life`, `devotion`, `fiend`) that CONT-07 drops, and the `spell` schema has no field for it; SRD 5.2.1's source has none. Add the field (a stored-shape change: a migration step), fill it, and list the subclasses in `library/windows/SpellCasters.tsx` (ADR 013 item 4).
 - **CONT-139** — found by CONT-114: the About screen's Support section draws a link for each URL in `apps/web/src/config/support.ts` (`patreon`, `tips`), both empty because the owner has no Patreon yet. The row sets the URLs the owner gives (a stop for them) and adds a test that each set URL opens in a new tab. Until then nothing shows.
 - **CONT-128** — found by CONT-115: `main.tsx` calls `syncEntityIndex` with every installed pack, so the `entityIndex` rows of a book switched off on Sources are kept, and a switch changing later does not resync them. Pass the packs in use and resync when a switch changes. Nothing reads the rows yet.

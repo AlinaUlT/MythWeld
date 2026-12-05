@@ -14,6 +14,21 @@ interface Ability {
   damage?: { formula: string; type: string }[];
   save?: { ability: string; dc?: number };
   usage?: { kind: string; times?: number; inLair?: number; dice?: string; min?: number };
+  spellcasting?: {
+    ability: string;
+    dc?: number;
+    attackBonus?: number;
+    level?: number;
+    school?: string;
+    components?: string[];
+    slots?: Record<string, number>;
+    spells: {
+      spell: string;
+      level: number;
+      usage?: { kind: string; times?: number };
+      notes?: { en: string };
+    }[];
+  };
 }
 
 interface Monster {
@@ -44,6 +59,7 @@ interface Monster {
   bonusActions?: Ability[];
   reactions?: Ability[];
   legendaryActions?: Ability[];
+  gear?: { name: { en: string }; quantity?: number; item?: string }[];
   forms?: string[];
 }
 
@@ -332,12 +348,136 @@ describe('CONT-20 monsters, the stat blocks as the source gives them', () => {
     ]);
   });
 
-  it('keeps no picture and no gear: the schema has no field for them', () => {
+  it('keeps no picture: the schema has no field for it', () => {
     for (const ruleset of RULESETS) {
-      for (const m of made(ruleset)) {
-        expect(Object.keys(m)).not.toContain('image');
-        expect(Object.keys(m)).not.toContain('gear');
-      }
+      for (const m of made(ruleset)) expect(Object.keys(m)).not.toContain('image');
     }
+  });
+});
+
+// CONT-116: the spellcasting blocks and the gear lists. Control values were counted from the source
+// at `e6edf9a` by a script outside the repository (CONT-116 §8), not read from the importer.
+const SPELLCASTING = {
+  '2014': { monsters: 36, blocks: 36, spells: 313, atWill: 46, perDay: 94, notes: 11, slots: 12 },
+  '2024': { monsters: 67, blocks: 90, spells: 379, atWill: 153, perDay: 148, notes: 28, slots: 0 },
+} as const;
+
+const listsOf = (m: Monster) => [
+  m.traits,
+  m.actions,
+  m.bonusActions,
+  m.reactions,
+  m.legendaryActions,
+];
+const castersOf = (ruleset: Ruleset) =>
+  made(ruleset).flatMap((m) =>
+    listsOf(m)
+      .flatMap((list) => list ?? [])
+      .flatMap((ability) => (ability.spellcasting === undefined ? [] : [ability.spellcasting])),
+  );
+
+describe.each(RULESETS)("CONT-116 monsters' spellcasting, ruleset %s", (ruleset) => {
+  const expected = SPELLCASTING[ruleset];
+  const casters = castersOf(ruleset);
+  const spells = casters.flatMap((c) => c.spells);
+
+  it('keeps every spellcasting block and every spell it names', () => {
+    expect(
+      made(ruleset).filter((m) => listsOf(m).some((l) => l?.some((a) => a.spellcasting))),
+    ).toHaveLength(expected.monsters);
+    expect(casters).toHaveLength(expected.blocks);
+    expect(spells).toHaveLength(expected.spells);
+  });
+
+  it('counts the at-will and daily spells, the notes and the slot tables', () => {
+    expect(spells.filter((s) => s.usage?.kind === 'atWill')).toHaveLength(expected.atWill);
+    expect(spells.filter((s) => s.usage?.kind === 'perDay')).toHaveLength(expected.perDay);
+    expect(spells.filter((s) => s.notes !== undefined)).toHaveLength(expected.notes);
+    expect(casters.filter((c) => c.slots !== undefined)).toHaveLength(expected.slots);
+  });
+
+  it('names each spell by the id of a spell this pack imports', () => {
+    const ids = new Set(
+      readSourceFile(ruleset, 'Spells').map((e) => `${PACK_OF[ruleset]}:spell/${e.index}`),
+    );
+    for (const spell of spells) expect(ids.has(spell.spell)).toBe(true);
+  });
+});
+
+describe("CONT-116 monsters' spellcasting, the blocks as the source gives them", () => {
+  it('SRD 5.1 Archmage: its stat, numbers, level, class and slots', () => {
+    const block = monster('2014', 'archmage').traits?.find((a) => a.spellcasting)?.spellcasting;
+    expect(block).toMatchObject({
+      ability: 'int',
+      dc: 17,
+      attackBonus: 9,
+      level: 18,
+      school: 'wizard',
+      components: ['v', 's', 'm'],
+      slots: { '1': 4, '2': 3, '3': 3, '4': 3, '5': 3, '6': 1, '7': 1, '8': 1, '9': 1 },
+    });
+    expect(block?.spells.find((s) => s.spell === 'srd-2014:spell/time-stop')).toEqual({
+      spell: 'srd-2014:spell/time-stop',
+      level: 9,
+    });
+    expect(block?.spells.find((s) => s.spell === 'srd-2014:spell/disguise-self')?.usage).toEqual({
+      kind: 'atWill',
+    });
+  });
+
+  it('SRD 5.2.1 Green Hag: its Coven Magic has no attack bonus and names six spells', () => {
+    const block = monster('2024', 'green-hag').traits?.find(
+      (a) => a.name.en === 'Coven Magic',
+    )?.spellcasting;
+    expect(block?.ability).toBe('int');
+    expect(block?.dc).toBe(11);
+    expect(block?.attackBonus).toBeUndefined();
+    expect(block?.spells.map((s) => s.spell)).toEqual(
+      ['augury', 'find-familiar', 'identify', 'locate-object', 'scrying', 'unseen-servant'].map(
+        (slug) => `srd-2024:spell/${slug}`,
+      ),
+    );
+  });
+
+  it('SRD 5.2.1 spells carry their daily uses', () => {
+    const dragon = castersOf('2024').find((c) =>
+      c.spells.some((s) => s.spell === 'srd-2024:spell/vitriolic-sphere'),
+    );
+    expect(
+      dragon?.spells.filter((s) => s.usage?.kind === 'perDay').map((s) => [s.spell, s.usage]),
+    ).toContainEqual(['srd-2024:spell/vitriolic-sphere', { kind: 'perDay', times: 1 }]);
+  });
+});
+
+describe("CONT-116 monsters' gear", () => {
+  const gearOf2024 = made('2024').filter((m) => m.gear !== undefined);
+  const pieces = gearOf2024.flatMap((m) => m.gear ?? []);
+
+  it('SRD 5.1 has no gear list', () => {
+    for (const m of made('2014')) expect(m.gear).toBeUndefined();
+  });
+
+  it('keeps the 55 gear lists of SRD 5.2.1 and their 110 pieces', () => {
+    expect(gearOf2024).toHaveLength(55);
+    expect(pieces).toHaveLength(110);
+    expect(pieces.filter((g) => g.item !== undefined)).toHaveLength(90);
+    expect(pieces.filter((g) => g.quantity !== undefined)).toHaveLength(15);
+  });
+
+  it('names an item by the id of an item this pack imports', () => {
+    const ids = new Set(readSourceFile('2024', 'Equipment').map((e) => `srd-2024:item/${e.index}`));
+    for (const g of pieces) if (g.item !== undefined) expect(ids.has(g.item)).toBe(true);
+  });
+
+  it('SRD 5.2.1 Assassin and Ogre: the words, the quantity and the item', () => {
+    expect(monster('2024', 'assassin').gear).toEqual([
+      { name: { en: 'Light Crossbow' }, item: 'srd-2024:item/light-crossbow' },
+      { name: { en: 'Shortsword' }, item: 'srd-2024:item/shortsword' },
+      { name: { en: 'Studded Leather Armor' }, item: 'srd-2024:item/studded-leather-armor' },
+    ]);
+    expect(monster('2024', 'ogre').gear).toEqual([
+      { name: { en: 'Greatclub' }, item: 'srd-2024:item/greatclub' },
+      { name: { en: 'Javelins (3)' }, quantity: 3 },
+    ]);
   });
 });

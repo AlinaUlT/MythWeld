@@ -636,8 +636,38 @@ const monsterUsageSchema = z.discriminatedUnion('kind', [
 ]);
 
 /**
+ * A monster's spellcasting (CONT-116): the stat it casts with, the numbers the source gives (the DC,
+ * the attack bonus, a caster's level, the class its list is from, the slots of each spell level) and
+ * the spells it names, each an id of a `spell` entity. A spell is cast at will, a number of times a
+ * day, or by the slots (no `usage`); `notes` is the source's words for it ("Self only").
+ */
+const monsterSpellSchema = z.strictObject({
+  spell: entityIdSchema,
+  level: z.int().nonnegative(),
+  usage: z
+    .discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('atWill') }),
+      z.strictObject({ kind: z.literal('perDay'), times: z.int().positive() }),
+    ])
+    .optional(),
+  notes: l10nSchema.optional(),
+});
+
+const monsterSpellcastingSchema = z.strictObject({
+  ability: entityKeySchema,
+  dc: z.int().positive().optional(),
+  attackBonus: z.int().optional(),
+  level: z.int().positive().optional(),
+  school: entityKeySchema.optional(),
+  components: uniqueList(entityKeySchema).optional(),
+  slots: z.record(z.string().regex(/^[1-9]$/), z.int().positive()).optional(),
+  spells: z.array(monsterSpellSchema).min(1),
+});
+
+/**
  * One trait, action, bonus action, reaction or legendary action of a monster: its name and words,
- * and the numbers a table rolls: the attack bonus, the damage, the save and its DC, the usage.
+ * and the numbers a table rolls: the attack bonus, the damage, the save and its DC, the usage, the
+ * spells it names (CONT-116).
  */
 const monsterAbilitySchema = z.strictObject({
   name: l10nSchema,
@@ -646,6 +676,17 @@ const monsterAbilitySchema = z.strictObject({
   damage: z.array(damageSchema).min(1).optional(),
   save: z.strictObject({ ability: entityKeySchema, dc: z.int().positive().optional() }).optional(),
   usage: monsterUsageSchema.optional(),
+  spellcasting: monsterSpellcastingSchema.optional(),
+});
+
+/**
+ * One piece of a monster's gear (CONT-116): its words as the source writes them ("Javelins (6)"),
+ * how many when the words say so, and the `item` it is when the source names it exactly.
+ */
+const monsterGearSchema = z.strictObject({
+  name: l10nSchema,
+  quantity: z.int().positive().optional(),
+  item: entityIdSchema.optional(),
 });
 
 /** A list of abilities that may be empty is absent instead, as elsewhere. */
@@ -697,6 +738,7 @@ export const monsterDefSchema = base.safeExtend({
   bonusActions: monsterAbilities,
   reactions: monsterAbilities,
   legendaryActions: monsterAbilities,
+  gear: z.array(monsterGearSchema).min(1).optional(),
   forms: uniqueList(entityIdSchema).optional(),
 });
 export type MonsterDef = z.infer<typeof monsterDefSchema>;

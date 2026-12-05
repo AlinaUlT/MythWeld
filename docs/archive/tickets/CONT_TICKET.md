@@ -8229,3 +8229,68 @@ Read from the import of 5e-database `e6edf9a`: SRD 5.1 Sacred Weapon "add your C
 
 **Tests:** `apps/web/e2e/library.spec.ts` ("CONT-115 a book switched off on the Sources page…"); control values are the switch's own `aria-checked` and the stored `inUse` of the first pack row.
 **What came out of it:** The test already waited for the stored value after each click (CONT-140's polls). What it did not wait for is the second visit: `SourcesPage` shows every switch as on until its first read of the `packs` table lands (`inUse[pack.id] ?? true`, `SourcesPage.tsx`), so a click right after `goto('sources')` can toggle from the shown state, not the stored one. The app is right by design (the switches show at once; a tap before the read is the newer word); only the test changed. I could not make the failure happen: on the unchanged test, 30 runs alone, 40 runs with 4 busy CPU loops beside it, and 20 runs with the page's CPU throttled 12 times all passed. So the fix is from reading the code, not from a failing run before and a passing run after. Proof on the final tree: the test alone 30 of 30 passed, 29.8 s; full `pnpm e2e` three times in a row: 160 passed, 0 failed, 1.9 min; 160 passed, 0 failed, 1.9 min; 160 passed, 0 failed, 1.9 min. Gate, 2026-12-05: `pnpm lint` 981 files, no fixes; `pnpm typecheck` clean; `pnpm test` 241 files, 2908 passed, 0 failed, 54.1 s, then 2 passed, 1.9 s. **Found, not fixed:** the first failure the row names (`toHaveCount`) is not explained by this race; if `library.spec.ts` fails again, a failing run's trace is the next step. **Changelog:** nothing a person can see.
+
+### CONT-116 A monster keeps its gear and the spells its spellcasting names
+
+**Hat:** A monster keeps its gear list and the spells of its spellcasting blocks
+**Depends on:** CONT-06, CONT-20
+**Size:** S
+**Screen:** No
+**SPEC:** §5.1, §5.7, §5.8
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/entity-types.ts` — changes: `monster` gains `gear`, and a monster's ability gains `spellcasting`. `packages/content/src/import/monsters.ts` fills both. `packages/system-5e/src/{system,character,pack}.ts` bump the module's schema version and add the step. `apps/web/public/schema/5e/pack.schema.json` is regenerated.
+
+#### 2. What is missing now
+
+CONT-20 kept both in the words only. Measured on 5e-database `e6edf9a`: SRD 5.2.1 has 55 monsters with a `gear` string (110 pieces); SRD 5.1 has 36 spellcasting blocks (313 spells) and SRD 5.2.1 has 90 (379 spells), in traits, actions, bonus actions, reactions and legendary actions. The schema had no field for either.
+
+#### 3. What it should look like when done
+
+1. An ability may have `spellcasting`: `ability`, and when the source gives them `dc`, `attackBonus`, `level`, `school`, `components`, `slots`, and `spells` (each: `spell` as an id, `level`, `usage` of `atWill` or `perDay` with `times`, `notes`).
+2. A monster may have `gear`: a list of `{ name, quantity?, item? }`.
+3. All 36 + 90 blocks and 313 + 379 spells are kept; all 55 lists and 110 pieces.
+4. The module's schema version is 17, with a no-op step for characters and for packs.
+
+#### 4. How to do it
+
+Technical choices (ADR 002): a spell is an id of the pack's own `spell` entity (SRD 5.1 gives only a `url`, so the index is its last part). A gear piece keeps the source's words; "(3)" after them is its `quantity`; it is an `item` only when the words are exactly an equipment name of the same source. No plural guessing, so "Javelins (3)" has no `item`: 20 of 110 pieces have none ("Holy Symbol", "Half Plate Armor", plurals), and 90 do. Components are stored in lower case (`v`, `s`, `m`) because a key starts with a lower-case letter.
+
+#### 5. Stored data
+
+`FIFTH_EDITION_SCHEMA_VERSION` 16 → 17. Both new fields are optional, so the characters' and the packs' steps return the file as it is. Tests for both steps are in `packages/system-5e/test/character.test.ts`.
+
+#### 6. What a person will see
+
+Not a screen. The library does not show a monster yet.
+
+#### 7. Tests
+
+- `packages/content/test/import-monsters.test.ts` — counts of blocks, spells, at-will, per-day, notes and slot tables per ruleset; every spell id and item id is one the pack imports; the Archmage, the Green Hag, the Assassin and the Ogre as the source gives them.
+- `packages/system-5e/test/character.test.ts` — the version, the two steps, and the "newer" refusals at 18.
+- Control numbers: counted from the source files by a script outside the repository.
+
+#### 8. Checked against the source
+
+Counts above, from 5e-database `e6edf9a`. SRD 5.1 spells have `url` and no `index`; SRD 5.2.1's have both. SRD 5.1 has no `gear` field. Spell `usage` kinds in the source: `at will`, `per day` (times 1, 2 or 3).
+
+#### 9. Not in this ticket
+
+- What a monster's spells do when cast, and a screen that shows them: no row yet.
+- Naming a plural gear piece's item ("Javelins (3)"): a hand-written mapping, if ever wanted.
+
+#### 10. Rake check
+
+- Ids are stable and a missing reference is not broken: ids are built as the other importers build them; none is checked at import beyond the test.
+- A stored-shape change has a migration: version 17 with its tests. No rules text added: numbers, ids and the source's own short notes.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` 997 files, no fixes; `pnpm typecheck` clean; `pnpm test` 244 files, 2953 passed, 0 failed, 76.1 s; `pnpm e2e` 160 passed, 0 failed, 2.5 min. One web test changed: the "newer version" import test now uses 18. No golden value changed (only their `systemSchemaVersion` field, 16 → 17). The checkout was a detached HEAD naming no development branch, so the push goes to `main` only.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** nothing a person can see.

@@ -94,6 +94,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // (`slotToResource`, `resourceToSlot`, `resourceRestore`); no version 15 file has any, so it is
   // kept as it is.
   (file) => ({ ...file }),
+  // 16 → 17 (CONT-116): a monster may say `gear` and an ability `spellcasting`; both are optional, so
+  // a version 16 file is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */
