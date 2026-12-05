@@ -8,6 +8,7 @@ import {
   isCoreKind,
   type KeyFinder,
   type KeysOfType,
+  keyOfTake,
 } from './gather';
 import { type BreakdownStep, type KeyStep, STAT_TYPE, type Stats } from './stats';
 
@@ -314,10 +315,12 @@ export function computeDerived<E extends GatherableEntity>(input: {
       return { value: max ?? 0, steps: parts };
     };
   const byKey = new Map<string, { max: Given[]; recovery: Map<string, Given[]> }>();
-  for (const { part, source, grant } of gathered.grants) {
+  for (const { part, source, grant, take } of gathered.grants) {
     if (!isCoreKind(grant, 'resource')) continue;
-    const given = byKey.get(grant.key) ?? { max: [], recovery: new Map<string, Given[]>() };
-    byKey.set(grant.key, given);
+    // CONT-107: each take of a repeatable entity has uses of its own.
+    const key = keyOfTake(grant.key, take);
+    const given = byKey.get(key) ?? { max: [], recovery: new Map<string, Given[]>() };
+    byKey.set(key, given);
     given.max.push({ part, source, formula: grant.uses.max });
     for (const { on, amount } of grant.uses.recovery) {
       if (amount === 'all') continue;

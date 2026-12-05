@@ -51,6 +51,17 @@ export interface ChooseFilter {
   readonly classList?: string;
   /** CONT-95: only the entries of this `level` (0 is a cantrip). */
   readonly level?: number;
+  /**
+   * CONT-107: only the entries whose `classes` name a class that every item picked so far in the
+   * grant of this id (of the same entity and the same take) names. Left out of the match while that
+   * grant has no pick, so the options are not narrowed before the first one.
+   */
+  readonly classListFrom?: string;
+  /**
+   * CONT-107: only the entries whose `classes` name one of these; with `classListFrom`, the
+   * classes it reads are bounded to these.
+   */
+  readonly classListAmong?: readonly string[];
 }
 
 /**
@@ -339,6 +350,7 @@ function matches<E extends GatherableEntity>(
   entity: E,
   filter: ChooseFilter,
   proficient?: (entity: E, expert?: boolean) => boolean,
+  inClasses?: ReadonlySet<string>,
 ): boolean {
   const category = (entity as { readonly category?: unknown }).category;
   const { classes, level } = entity as {
@@ -352,6 +364,7 @@ function matches<E extends GatherableEntity>(
     (filter.keys === undefined || (entity.key !== undefined && filter.keys.includes(entity.key))) &&
     (filter.classList === undefined || classes?.includes(filter.classList) === true) &&
     (filter.level === undefined || level === filter.level) &&
+    (inClasses === undefined || (classes?.some((each) => inClasses.has(each)) ?? false)) &&
     (filter.proficient === undefined ||
       proficient === undefined ||
       proficient(entity) === filter.proficient) &&
@@ -370,6 +383,15 @@ export const MAX_TAKES = 50;
 /** Whether the entity may be taken more than once: its `repeatable`, a feat's own field. */
 function isRepeatable(entity: GatherableEntity): boolean {
   return (entity as { readonly repeatable?: unknown }).repeatable === true;
+}
+
+/**
+ * CONT-107: the key of a resource a grant gives, for the take `take` of its entity: the key itself
+ * for the first take, `<key>Take<n>` for a later one, so each take of a repeatable entity has uses
+ * of its own.
+ */
+export function keyOfTake(key: string, take = 1): string {
+  return take > 1 ? `${key}Take${take}` : key;
 }
 
 /** A grant's part: `<entityId>#<grantId>`, and for the take `n` after the first, `-take-<n>`. */
@@ -543,7 +565,7 @@ export function gather<E extends GatherableEntity>(
     for (const grant of step.dormant === true ? [] : grantsOf(entity)) {
       if (grant.atLevel !== undefined && grant.atLevel > step.level) continue;
       const part = partOf(entity.id, grant.id, take);
-      const chosen = chosenFor(grant, part);
+      const chosen = chosenFor(grant, part, entity.id, take);
       const reached = {
         part,
         source: entity.id,
@@ -574,7 +596,12 @@ export function gather<E extends GatherableEntity>(
           });
         }
       } else if (isCoreKind(grant, 'resource')) {
-        resources.push({ key: grant.key, label: grant.label, uses: grant.uses, from: part });
+        resources.push({
+          key: keyOfTake(grant.key, take),
+          label: grant.label,
+          uses: grant.uses,
+          from: part,
+        });
       } else {
         // The ids a module's own kind names are looked up only: they are not had (ENG-49).
         for (const each of namedIds(grant)) {
@@ -589,7 +616,7 @@ export function gather<E extends GatherableEntity>(
    * The items stored for a grant that is a choice, as used: at most `count`, each warned when
    * not offered. An item of a choice of ids that is not found gives `missing`, and is dropped.
    */
-  function chosenFor(grant: GrantView, part: EntityPartId): string[] {
+  function chosenFor(grant: GrantView, part: EntityPartId, source: string, take: number): string[] {
     const stored = character.choices[part] ?? [];
     if (isDistribution(grant)) return distributed(grant, part, stored);
     const choose = grant.choose;
@@ -600,7 +627,8 @@ export function gather<E extends GatherableEntity>(
     const waits =
       (filter?.proficient !== undefined || filter?.expertise !== undefined) &&
       proficient !== undefined;
-    const keysFound = filter === undefined ? undefined : keysMatching(filter);
+    const inClasses = filter === undefined ? undefined : classesPicked(filter, source, take);
+    const keysFound = filter === undefined ? undefined : keysMatching(filter, inClasses);
     const used: string[] = [];
     for (const item of stored.slice(0, choose.count)) {
       let offered: () => boolean;
@@ -612,14 +640,14 @@ export function gather<E extends GatherableEntity>(
           continue;
         }
       } else if (takesKeys) {
-        offered = () => (waits ? keysMatching(filter) : keysFound)?.has(item) ?? false;
+        offered = () => (waits ? keysMatching(filter, inClasses) : keysFound)?.has(item) ?? false;
       } else {
         const found = find(item);
         if (found === undefined) {
           warnMissing(item, part);
           continue;
         }
-        offered = () => matches(found, filter, proficient);
+        offered = () => matches(found, filter, proficient, inClasses);
       }
       const warnNotOffered = () => {
         if (offered()) return;
@@ -682,11 +710,37 @@ export function gather<E extends GatherableEntity>(
     return used;
   }
 
+  /**
+   * CONT-107: the classes a filter's entries may be on: those that every item picked in its
+   * `classListFrom` grant names (of this entity and take), within its `classListAmong`; `undefined`
+   * when the filter has neither, or no pick to read and no `classListAmong`.
+   */
+  function classesPicked(
+    filter: ChooseFilter,
+    source: string,
+    take: number,
+  ): ReadonlySet<string> | undefined {
+    const among = filter.classListAmong === undefined ? undefined : new Set(filter.classListAmong);
+    if (filter.classListFrom === undefined) return among;
+    let common: ReadonlySet<string> | undefined = among;
+    for (const item of character.choices[partOf(source, filter.classListFrom, take)] ?? []) {
+      const classes = (find(item) as { readonly classes?: readonly string[] } | undefined)?.classes;
+      if (classes === undefined) continue;
+      const before = common;
+      common = new Set(before === undefined ? classes : classes.filter((each) => before.has(each)));
+    }
+    return common;
+  }
+
   /** The keys of the entries a filter finds among those the character can use. */
-  function keysMatching(filter: ChooseFilter): Set<string> {
+  function keysMatching(filter: ChooseFilter, inClasses?: ReadonlySet<string>): Set<string> {
     const keys = new Set<string>();
     for (const entity of everyEntry) {
-      if (entity.key !== undefined && usable(entity) && matches(entity, filter, proficient)) {
+      if (
+        entity.key !== undefined &&
+        usable(entity) &&
+        matches(entity, filter, proficient, inClasses)
+      ) {
         keys.add(entity.key);
       }
     }
@@ -696,7 +750,7 @@ export function gather<E extends GatherableEntity>(
   for (const check of later) check();
 
   // The options of each pending choice, now that every entity the character has is known.
-  const pendingChoices: PendingChoice<E>[] = unmade.map(({ part, grant, chosen }) => {
+  const pendingChoices: PendingChoice<E>[] = unmade.map(({ part, grant, chosen, source, take }) => {
     const choose = grant.choose;
     if (choose === undefined) {
       const from = isDistribution(grant) ? grant.from : [];
@@ -716,12 +770,16 @@ export function gather<E extends GatherableEntity>(
         return offered(item);
       });
     } else if (takesKeys) {
-      options = [...keysMatching(choose.from)].filter(offered);
+      options = [
+        ...keysMatching(choose.from, classesPicked(choose.from, source, take ?? 1)),
+      ].filter(offered);
     } else {
       const filter = choose.from;
+      const inClasses = classesPicked(filter, source, take ?? 1);
       options = everyEntry
         .filter(
-          (entity) => usable(entity) && matches(entity, filter, proficient) && offered(entity.id),
+          (entity) =>
+            usable(entity) && matches(entity, filter, proficient, inClasses) && offered(entity.id),
         )
         .map((entity) => entity.id);
     }

@@ -56,7 +56,12 @@ export type UsesDef = z.infer<typeof usesDefSchema>;
  * and `level` only those of that `level` (a cantrip is level 0). Both are fields of a module's
  * type, read as `category` is; an entry without the field does not match. CONT-90: `expertise`
  * keeps only those the character has (`true`) or lacks (`false`) Expertise in (SRD 5.2.1's Deft
- * Explorer: a skill proficiency "with which you lack Expertise").
+ * Explorer: a skill proficiency "with which you lack Expertise"). CONT-107: `classListFrom` is the
+ * id of another grant of the same entity and take; it keeps only the entries whose `classes` name a
+ * class that every item picked there names (SRD 5.2.1's Magic Initiate: the level 1 spell is from
+ * the list the cantrips are from). Until that grant has a pick it narrows nothing. `classListAmong`
+ * keeps only the entries on one of those classes' lists, and bounds the classes `classListFrom`
+ * reads (the Cleric, Druid and Wizard lists, whatever other class the cantrips are also on).
  */
 const chooseFilterSchema = z
   .strictObject({
@@ -68,6 +73,8 @@ const chooseFilterSchema = z
     keys: uniqueList(entityKeySchema).optional(),
     classList: entityKeySchema.optional(),
     level: z.int().min(0).optional(),
+    classListFrom: slugSchema.optional(),
+    classListAmong: uniqueList(entityKeySchema).optional(),
   })
   .refine(
     (filter) =>

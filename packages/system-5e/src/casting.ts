@@ -7,6 +7,7 @@ import {
   changeTo,
   compute,
   finderOf,
+  keyOfTake,
   type LogStamp,
   resourceSpentPath,
   resourceUses,
@@ -197,7 +198,8 @@ function spendingUse(
     (each) => each.part === grant && each.grant.kind === 'spell',
   );
   const given = reached?.grant.kind === 'spell' ? reached.grant : undefined;
-  const key = given?.key;
+  // CONT-107: each take of a repeatable entity has uses of its own.
+  const key = given?.key === undefined ? undefined : keyOfTake(given.key, reached?.take);
   const free = given?.cast === 'atWill';
   const uses = key === undefined ? undefined : resourceUses(character, computed, key);
   if (reached === undefined || given === undefined || (!free && uses === undefined)) {

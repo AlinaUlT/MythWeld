@@ -1,4 +1,4 @@
-import type { Computed } from '@grimoire/engine';
+import { type Computed, keyOfTake } from '@grimoire/engine';
 import type { FifthEditionCharacter } from './character';
 import type { FifthEditionEntity } from './entity-types';
 import { PACT_LEVEL_PATH, PACT_SLOTS_PATH, slotsPath } from './spellcasting';
@@ -86,16 +86,18 @@ export function fifthEditionSpells(
     }),
   );
 
-  const granted = computed.grants.flatMap(({ part, source, grant, chosen }): GrantedSpell[] => {
-    if (grant.kind !== 'spell') return [];
-    return [...new Set([...(grant.fixed ?? []), ...chosen])].map((spell) => ({
-      spell,
-      part,
-      from: source,
-      ...(grant.key !== undefined && { key: grant.key }),
-      ...(grant.cast !== undefined && { cast: grant.cast }),
-      alwaysPrepared: grant.alwaysPrepared === true,
-    }));
-  });
+  const granted = computed.grants.flatMap(
+    ({ part, source, grant, chosen, take }): GrantedSpell[] => {
+      if (grant.kind !== 'spell') return [];
+      return [...new Set([...(grant.fixed ?? []), ...chosen])].map((spell) => ({
+        spell,
+        part,
+        from: source,
+        ...(grant.key !== undefined && { key: keyOfTake(grant.key, take) }),
+        ...(grant.cast !== undefined && { cast: grant.cast }),
+        alwaysPrepared: grant.alwaysPrepared === true,
+      }));
+    },
+  );
   return { slots, lists, granted };
 }

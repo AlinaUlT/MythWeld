@@ -64,6 +64,9 @@ export const FIFTH_EDITION_PACK_MIGRATIONS: readonly Migration[] = [
   (file) => ({ ...file }),
   // 20 → 21: CONT-87: a spell grant's `cast` is optional, so each entity is kept as it is.
   (file) => ({ ...file }),
+  // 21 → 22: CONT-107: a choice filter's `classListFrom` is optional, so each entity is kept as it
+  // is.
+  (file) => ({ ...file }),
 ];
 
 /** A fifth-edition content pack: its entities are fifth edition's union (ENG-32). */

@@ -439,7 +439,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-104 | A cantrip a trait gives can be replaced after a long rest | S | 🔲 |
 | CONT-105 | A Monk with only a shield gets Armor Class from it, or the reason is written | XS | ✅ 2026-12-05 |
 | CONT-106 | The epic boons have mechanics | S | ✅ 2026-12-05 |
-| CONT-107 | A feat's choice keeps to one list and its uses count per take | S | 🔲 |
+| CONT-107 | A feat's choice keeps to one list and its uses count per take | S | ✅ 2026-12-05 |
 | CONT-108 | A trait's tool proficiency that the source lists becomes a grant (the Rock Gnome's Tinker) | XS | 🔲 |
 | CONT-109 | A check about one thing can add double the proficiency bonus (Stonecunning, Artificer's Lore) | S | ✅ 2026-12-04 |
 | CONT-110 | A feature's extra damage dice have a path: Sneak Attack and Cunning Strike | M | ✅ 2026-12-05 |
@@ -489,6 +489,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-163 | The cast panel's hint for a spell a feature gives tells what that feature spends: nothing, a use, or a use and a Pact slot | XS | 🔲 |
 | CONT-164 | SRD 5.2.1's Great Weapon Fighting feat treats a 1 on a two-handed or versatile melee weapon's damage die as a 3 | S | 🔲 |
 | CONT-165 | A roll record keeps the faces a reroll replaced, and a switch is offered only for a weapon with the property it names | M | 🔲 |
+| CONT-166 | Magic Initiate's two cantrips come from one list, and a second take names a different list | S | 🔲 |
+| CONT-167 | A feat's choice can be a skill or a tool proficiency (SRD 5.2.1's Skilled) | S | 🔲 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
@@ -498,6 +500,13 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-162** — found by CONT-142: Shillelagh (SRD 5.1) also makes the weapon magical, and (SRD 5.2.1) lets its damage be Force. While it is on, the weapon's roll mode and Rage's bonus still read Strength. The row adds the paths those need.
 - **CONT-163** — found by CONT-87: the cast panel's switch hint for a granted spell reads "to spend one use of the feature that gives this spell" (`cast.json`, `noSlotHintGrant`). It is wrong for an at-will spell (spends nothing) and incomplete for a Pact one (a use and a Pact slot). The row tells the panel the grant's `cast` and words the hint for each.
 - **CONT-149** — found by CONT-79: Song of Rest helps every friendly creature that hears the Bard, but the extra roll is offered only to a character whose own sheet holds the feature. A character with no Bard of their own gets `noBonusDie`. The row decides how a sheet records the party Bard's die (a per-rest field, or a feature on the sheet) and lets the rest take it. How the table link carries it is for the owner to say if it needs one.
+- **CONT-166** — found by CONT-107: Magic Initiate (SRD 5.2.1) takes its two cantrips from one list
+  and its level 1 spell from the same list; a choice reads the class its earlier pick names (CONT-107)
+  but the second cantrip does not read the first, so a Cleric cantrip and a Wizard cantrip are both
+  accepted. The feat also says a repeated take must name a different list, which nothing checks. The
+  row decides where the list is chosen once.
+- **CONT-167** — found by CONT-107: Skilled (SRD 5.2.1) gives "proficiency in any combination of three skills or tools"; its grant is one category, `skill`,
+  so tools cannot be picked. The row decides how a choice spans two categories.
 - **CONT-131** — found by CONT-120: the Boots of Striding and Springing also let the wearer jump three times as far (2014) or 30 feet for 10 feet of movement (2024), and their speed is not reduced by an encumbered load. No path computes a jump, and the app counts no carried weight against a speed. The row adds the paths the Boots, the Jump spell and Longstrider-like rules can write to.
 - **CONT-121** — found by CONT-39: the Weapon +N, Armor +N, Flame Tongue, Frost Brand and Vorpal
   Sword say "any sword" or "any armor", and SRD 5.2.1's Elven Chain, Dwarven Plate, Oathbow and
@@ -551,13 +560,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   - **CONT-104** — found by CONT-35: SRD 5.2.1's High Elf knows Prestidigitation and may swap it for
     another Wizard cantrip after each long rest; the grant is fixed. The row decides how a grant is
     changed after a rest.
-  - **CONT-107** — found by CONT-37: Magic Initiate (SRD 5.2.1) offers the 24 cantrips and 48 level 1
-    spells of the Cleric, Druid and Wizard lists together, where the words say one list for both;
-    no filter says "of this class's list at this level" (CONT-95 meets the same gap). Skilled
-    offers skills only, where the words say skills or tools. Each take of Magic Initiate casts its
-    level 1 spell once, but both takes share the resource `magicInitiate`, so one use serves both.
-    The row decides how a choice depends on an earlier pick and how a repeated take keeps its own
-    resource key, and narrows the files.
   - **CONT-108** — found by CONT-34: SRD 5.1's Tinker lists `tinkers-tools` among its
     `proficiencies` and the import makes no grant of it (its feature has none). The row decides
     whether the import or the mechanics file gives it, and writes it.

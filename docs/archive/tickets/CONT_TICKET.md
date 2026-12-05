@@ -9426,3 +9426,90 @@ Read from the import of 5e-database `e6edf9a`, SRD 5.1 features: Fighter `fighte
 **Found, not fixed:** CONT-164 (SRD 5.2.1's Great Weapon Fighting feat has no mechanics file; its rule is a 1 counted as a 3, not a reroll), CONT-165 (the faces a reroll replaced are not in the roll log; a chip cannot name a weapon property). Both are rows in `BACKLOG.md`.
 
 **Changelog:** one line.
+
+### CONT-107 A feat's choice keeps to one list and its uses count per take (SRD 5.2.1's Magic Initiate)
+
+**Hat:** A choice reads the class its earlier pick names, and a repeated take keeps its own resource
+**Depends on:** CONT-37, CONT-95
+**Size:** S
+**Screen:** No
+**SPEC:** §5.5 (grants, choose), §5.3 (resources)
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/schema/src/grant.ts` — changes: the choice filter gains `classListFrom` and `classListAmong`.
+- `packages/engine/src/gather.ts` — `ChooseFilter`, `matches`, `classesPicked`, and `keyOfTake` (exported).
+- `packages/engine/src/derived.ts` — a `resource` grant's maximum is read under `keyOfTake`.
+- `packages/system-5e/src/casting.ts`, `sheet-spells.ts` — a granted spell's uses are read under `keyOfTake`.
+- `packages/system-5e/src/{system,pack,character}.ts` — `FIFTH_EDITION_SCHEMA_VERSION` 21 → 22, the two migration steps.
+- `packages/content/mechanics/srd-2024/feat/magic-initiate.json` — both choices are filters.
+- `apps/web/public/schema/5e/pack.schema.json` — regenerated.
+- Tests: `packages/engine/test/cont-107.test.ts`, `packages/content/test/engine-cont-107.test.ts`, `packages/system-5e/test/character.test.ts` (the two steps).
+
+#### 2. What is missing now
+
+Magic Initiate (SRD 5.2.1) listed the 24 cantrips and the 48 level 1 spells of the Cleric, Druid and Wizard lists together, so a character could take Cleric cantrips and a Wizard spell. Both takes of the feat shared the resource `magicInitiate`, so one use served both.
+
+#### 3. What it should look like when done
+
+1. `classListFrom: "<grantId>"` keeps the entries whose `classes` name a class that every item picked in that grant (same entity, same take) names. While that grant has no pick it narrows nothing.
+2. `classListAmong: [...]` keeps the entries on one of those classes, and bounds the classes `classListFrom` reads.
+3. Magic Initiate's cantrips are `type spell, level 0, classListAmong cleric/druid/wizard` (24); its level 1 spell is `level 1, classListFrom cantrips, classListAmong cleric/druid/wizard` (48 before a cantrip is picked).
+4. A level 1 spell off the picked cantrips' list gives the `notAnOption` warning.
+5. Take 1 of a repeatable entity keeps the key `magicInitiate`; take `n` after it has `magicInitiateTake<n>`, with its own maximum, spending and recovery.
+
+#### 4. How to do it
+
+Technical choices (ADR 002): the list is not picked as a value of its own. It is read from the cantrips, because no grant kind picks a bare class. The cost is that the cantrips themselves are not forced to one list (see 11). `classListAmong` is needed because Light is also a Bard, Sorcerer and Wizard cantrip: without a bound, a Bard-only level 1 spell would be offered after Light and Mage Hand. The take's key is a camelCase suffix (`Take2`) because a resource key is a camelCase word, and `-take-2` is the form of a part id.
+
+#### 5. Stored data
+
+A new optional pair of fields inside a pack's entities: `schemaVersion` of the fifth-edition module 21 → 22, with the pure steps `(file) => ({ ...file })` in `pack.ts` and `character.ts` and a test of each (`character.test.ts`). No stored character value changes meaning: a character's uses spent of take 2 would be stored under `magicInitiateTake2`; none exists, as the key was never made before.
+
+#### 6. What a person will see
+
+Not a new screen. At level 4 and 8, Magic Initiate's level 1 spell offers only spells of a list the cantrips chosen are on; the Spells tab's "From your features" line counts each take's use on its own.
+
+#### 7. Tests
+
+- `engine/test/cont-107.test.ts` (4): made-up charms; no pick offers all within the bound; picks a / a+b / b+c / a+c offer w+x, w+x, w+y, none; a pick off the list warns and one on it does not; `keyOfTake` of take 1, 2 and 3.
+- `content/test/engine-cont-107.test.ts` (6): the build has no problem; 24 cantrips and 48 level 1 spells before a pick; Guidance+Light offer Bless and Cure Wounds, not Magic Missile or Shield; Fire Bolt+Mage Hand offer Magic Missile and Shield, not Bless or Cure Wounds; a pick off the list warns; the second take reads its own cantrips; each take has a maximum of 1.
+- `system-5e/test/character.test.ts` (2): the 21 → 22 steps of a character and of a pack.
+- Control values: the `classes` of those spells in `5e-SRD-Spells.json` (5e-database e6edf9a), in the comment of the content test.
+
+#### 8. Checked against the source
+
+SRD 5.2.1, Magic Initiate, read from `5e-SRD-Feats.json` (5e-database e6edf9a): "You learn two cantrips of your choice from the Cleric, Druid, or Wizard spell list." "Level 1 Spell. Choose a level 1 spell from the same list you selected for this feat's cantrips. ... You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest." Repeatable: "You can take this feat more than once, but you must choose a different spell list each time."
+
+#### 9. Not in this ticket
+
+- The two cantrips are not forced to the same list: CONT-166.
+- Skilled's "skills or tools": a choice across two categories of proficiency: CONT-167.
+- "a different spell list each time" (a second take may not repeat the list): CONT-168.
+
+#### 10. Rake check
+
+- Everything is data: the three classes are in the file; no class name in code.
+- The core names no game: the filter reads `classes` and `level` by name, as for `classList` (CONT-95); `keyOfTake` knows only a key and a take.
+- Missing is not broken: no pick to read, or an entry without `classes`, gives no error; an empty list offers nothing and warns `fewOptions`.
+- A stored-shape change has a migration and its test: §5.
+- Golden values: no expected value changed; only the fixtures' version number went 21 → 22.
+- Manual overrides and `compute()` stay pure.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` 1055 files, no fixes; `pnpm typecheck` clean (6 packages); `pnpm test` 264 files, 3104 passed, 0 failed, 68.8 s (plus 2 passed in the second suite); `pnpm e2e` 163 passed, 0 failed, 2.3 m (`apps/web` changed only by the regenerated JSON Schema and a version number in a test).
+
+**Existing tests edited:** the version numbers in the golden fixtures, `character.test.ts` and `import-character.test.tsx` (21 → 22, newer 22 → 23, lists 20 → 21). `engine-cont-37.test.ts` passes unchanged (24 cantrips, 48 spells before a pick). No golden expected value changed.
+
+**Published schema:** `pack.schema.json` 126,639 bytes, regenerated.
+
+**Differences from the row:** the row's note also said Skilled offers skills only where the words say skills or tools. That is a different shape (a choice across two categories), so it moved to CONT-167, as the commit message says.
+
+**Found, not fixed:** CONT-166 (the cantrips are not forced to one list), CONT-167 (Skilled), CONT-168 (a different list for each take).
+
+**Changelog:** one line.
+
+---
