@@ -1,0 +1,94 @@
+{
+  "effects": [
+    {
+      "id": "arcana",
+      "target": "skills.arcana.bonus",
+      "op": "add",
+      "value": "if(@skills.arcana.prof == 1, @prof, 0)",
+      "situational": {
+        "en": "on a check related to your favored terrain"
+      }
+    },
+    {
+      "id": "history",
+      "target": "skills.history.bonus",
+      "op": "add",
+      "value": "if(@skills.history.prof == 1, @prof, 0)",
+      "situational": {
+        "en": "on a check related to your favored terrain"
+      }
+    },
+    {
+      "id": "investigation",
+      "target": "skills.investigation.bonus",
+      "op": "add",
+      "value": "if(@skills.investigation.prof == 1, @prof, 0)",
+      "situational": {
+        "en": "on a check related to your favored terrain"
+      }
+    },
+    {
+      "id": "nature",
+      "target": "skills.nature.bonus",
+      "op": "add",
+      "value": "if(@skills.nature.prof == 1, @prof, 0)",
+      "situational": {
+        "en": "on a check related to your favored terrain"
+      }
+    },
+    {
+      "id": "religion",
+      "target": "skills.religion.bonus",
+      "op": "add",
+      "value": "if(@skills.religion.prof == 1, @prof, 0)",
+      "situational": {
+        "en": "on a check related to your favored terrain"
+      }
+    },
+    {
+      "id": "animal-handling",
+      "target": "skills.animalHandling.bonus",
+      "op": "add",
+      "value": "if(@skills.animalHandling.prof == 1, @prof, 0)",
+      "situational": {
+        "en": "on a check related to your favored terrain"
+      }
+    },
+    {
+      "id": "insight",
+      "target": "skills.insight.bonus",
+      "op": "add",
+      "value": "if(@skills.insight.prof == 1, @prof, 0)",
+      "situational": {
+        "en": "on a check related to your favored terrain"
+      }
+    },
+    {
+      "id": "medicine",
+      "target": "skills.medicine.bonus",
+      "op": "add",
+      "value": "if(@skills.medicine.prof == 1, @prof, 0)",
+      "situational": {
+        "en": "on a check related to your favored terrain"
+      }
+    },
+    {
+      "id": "perception",
+      "target": "skills.perception.bonus",
+      "op": "add",
+      "value": "if(@skills.perception.prof == 1, @prof, 0)",
+      "situational": {
+        "en": "on a check related to your favored terrain"
+      }
+    },
+    {
+      "id": "survival",
+      "target": "skills.survival.bonus",
+      "op": "add",
+      "value": "if(@skills.survival.prof == 1, @prof, 0)",
+      "situational": {
+        "en": "on a check related to your favored terrain"
+      }
+    }
+  ]
+}

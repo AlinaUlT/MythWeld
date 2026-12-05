@@ -423,7 +423,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-88 | Eldritch Invocations are a choice with the class table's count | M | 🔲 |
 | CONT-89 | Extra Attack sets how many attacks the Attack action makes | M | ✅ 2026-12-05 |
 | CONT-90 | A choice's filter can keep the skills that lack Expertise | S | 🔲 |
-| CONT-91 | A fighting style's off-hand damage and a terrain's doubled proficiency have a path | M | 🔲 |
+| CONT-91 | A fighting style's off-hand damage and a terrain's doubled proficiency have a path | M | ✅ 2026-12-05 |
 | CONT-92 | Sorcery points can be gained from a slot, turned into a slot, and regained on a short rest up to a limit | M | ✅ 2026-12-05 |
 | CONT-93 | A spell save DC or attack effect can name one class's spells | S | ✅ 2026-12-04 |
 | CONT-94 | A feature adds to the attack or damage of one chosen weapon, or of a hit that spends a slot | M | ✅ 2026-12-05 |
@@ -484,6 +484,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-158 | The cast panel rolls a spell's damage options, its later damage and an option's growth, and the Library card lists them | M | 🔲 |
 | CONT-159 | Elemental Affinity adds Charisma to damage of the character's chosen type (SRD 5.1's draconic ancestry, SRD 5.2.1's own choice) | M | 🔲 |
 | CONT-160 | A damage bonus follows a chosen cantrip or option: SRD 5.2.1's Agonizing Blast, Blessed Strikes and Elemental Fury | M | 🔲 |
+| CONT-161 | SRD 5.2.1's Two-Weapon Fighting feat adds the ability modifier to the off-hand attack's damage | XS | 🔲 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
@@ -547,10 +548,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     with which you lack Expertise". The `proficient` filter keeps every skill the character is
     proficient with, so a skill that already has Expertise is offered too. The row adds the
     filter's other half.
-  - **CONT-91** — found by CONT-29: SRD 5.1's Two-Weapon Fighting adds the ability modifier to the
-    off-hand attack's damage, which has no target, and Natural Explorer doubles the proficiency
-    bonus on Intelligence and Wisdom checks in the favored terrain, which needs a terrain the
-    character names. Neither has a path; both Ranger files stay manual until the row.
   - **CONT-96** — found by CONT-28: SRD 5.1's Divine Health makes the Paladin immune to disease.
     `defenses.conditionImmune` names a condition and the SRD 5.1 has no disease among its 15; a
     disease is no entity. The row decides where it is said (a condition, or a rule note) and
@@ -626,6 +623,9 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     entity for the options. CONT-86's `damage.spell.id.<spell>.bonus` and
     `damage.spell.cantrip.<class>.bonus` hold the numbers; the row gives the pick a place in the
     pack and writes the files.
+  - **CONT-161** — found by CONT-91: the feat `two-weapon-fighting` of SRD 5.2.1 stays manual. CONT-91's
+    effect `damage.weapon.stat.<stat>.bonus` with `max(@abilities.<stat>.mod, 0)` fits it; the row reads the
+    feat's text from the pack, writes the file and its test.
 
 ---
 ## Phases 4–7 — cut when the phase before closes

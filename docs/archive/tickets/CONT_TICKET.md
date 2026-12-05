@@ -9103,5 +9103,72 @@ The spell's window at 360×800, under the spell's text, the list "Who can cast i
 
 **Tests:** `engine-cont-27.test.ts`, the Unarmored Defense case — exact totals and the rule step. Control numbers from: SRD 5.1 Armor table (a shield adds +2), SRD 5.2.1 Armor Training ("You gain the Armor Class benefit of a Shield only if you have training with it"); the Monk of SRD 5.2.1 has no shield training.
 **What came out of it:** Not a bug. Measured on `main`: SRD 5.1 gives `ac.total` 14 (`ac.base` 12, `ac.bonus` +2 from `srd-2014:item/shield`); SRD 5.2.1 gives 12 (`ac.bonus` 0, one rule step `untrainedShield`, from ENG-46's `rulesets/2024.ts` `untrained.shield: ['noArmorClass']`). The SRD 5.2.1 text settles it, so no code changed. CONT-27's loose bounds (`>= 12`, `< 15`) became exact values per edition. Gate, 2026-12-05: lint 1032 files clean; typecheck clean; test 257 files, 3064 passed, 0 failed (unit) and 2 passed (speed), 70.9 s; e2e not run (`apps/web` untouched). Found, not fixed: none. Changelog: nothing.
+### CONT-91 A fighting style's off-hand damage and a terrain's doubled proficiency have a path
+
+**Hat:** Two situational effects, an off-hand damage and a doubled proficiency, for three SRD 5.1 features
+**Depends on:** CONT-29, CONT-99, CONT-144
+**Size:** M
+**Screen:** No
+**SPEC:** §5.4, §6.8
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/content/mechanics/srd-2014/feature/` — five new files: `fighter-` and `ranger-fighting-style-two-weapon-fighting.json`, `natural-explorer-1-terrain-type.json`, `-2-terrain-types.json`, `-3-terrain-types.json`. No schema or engine change.
+
+#### 2. What is missing now
+
+The five features carry `meta.manual: true` (measured by `engine-cont-29.test.ts`, which asserted it).
+
+#### 3. What it should look like when done
+
+1. Two-Weapon Fighting offers a situational `add` of `max(@abilities.<stat>.mod, 0)` on `damage.weapon.stat.str.bonus` and `.dex.bonus`. STR 16 gives 3, DEX 8 gives 0, DEX 14 gives 2.
+2. Natural Explorer offers `if(@skills.<key>.prof == 1, @prof, 0)` on the ten Intelligence and Wisdom skills' `.bonus`. Survival and Nature at level 1 give 2; Arcana, not proficient, gives 0.
+3. Neither changes a sheet number. The five files lose `meta.manual`.
+
+#### 4. How to do it
+
+Situational `add` effects (CONT-144): the roll dialog lists them and the person switches them on. A terrain is not named: the switch text says "related to your favored terrain".
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Two new switches in the roll dialog. Not a screen.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-91.test.ts` — 7 tests: the amounts above, no sheet number changed, no build problem, no `manual` mark.
+- `engine-cont-29.test.ts` — the "stays manual" test is removed.
+- Control numbers: modifiers and proficiency bonus +2 at level 1 worked by hand.
+
+#### 8. Checked against the source
+
+- SRD 5.1 Fighting Style: "you can add your ability modifier to the damage of the second attack". A negative modifier is already applied, so the effect adds 0 then.
+- SRD 5.1 Natural Explorer: "your proficiency bonus is doubled if you are using a skill that you're proficient in". With Expertise it is already doubled, so only a proficiency level of exactly 1 adds.
+
+#### 9. Not in this ticket
+
+- A tool proficiency on an Intelligence or Wisdom check (no skill, so no path).
+- SRD 5.2.1's Two-Weapon Fighting feat (a different rule, not in the row).
+- The rest of Natural Explorer (travel rules, no number).
+
+#### 10. Rake check
+
+- Formulas run no code. Skill keys are data in the effects; the core names no skill.
+- Manual overrides and the golden values are untouched.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` clean; `pnpm typecheck` clean; `pnpm test` 258 files, 3070 passed, 0 failed, 98.4 s (unit) and 2 passed (speed). No `apps/web` file changed, so no e2e.
+
+**Differences from §3:** none. A skill's key is `animalHandling` in a target and `animal-handling` in an effect id.
+
+**Found, not fixed:** CONT-161 (the 2024 feat `two-weapon-fighting` is still manual). The Fighter 2014 file was done here too, since it is the same text as the Ranger's.
+
+**Changelog:** one line.
 
 ---
