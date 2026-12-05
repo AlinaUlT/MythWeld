@@ -44,7 +44,10 @@ const costSchema = z.strictObject({
 });
 
 /** Damage of one type: a roll formula and the damage type's key. */
-const damageSchema = z.strictObject({ formula: formulaSchema, type: entityKeySchema });
+const damageSchema = z.strictObject({
+  formula: formulaSchema,
+  type: entityKeySchema,
+});
 
 /**
  * A spell's healing: a roll formula and what it gives (`HEALING_KINDS`). CONT-05: `hitDice` is the
@@ -95,7 +98,10 @@ export const spellcastingDefSchema = z.strictObject({
     .length(MAX_LEVEL)
     .optional(),
   spellList: z
-    .strictObject({ classKey: entityKeySchema.optional(), tag: visibleTextSchema.optional() })
+    .strictObject({
+      classKey: entityKeySchema.optional(),
+      tag: visibleTextSchema.optional(),
+    })
     .refine(
       (list) => list.classKey !== undefined || list.tag !== undefined,
       'Needs `classKey`, `tag` or both.',
@@ -165,7 +171,9 @@ export const subclassDefSchema = base.safeExtend({
 export type SubclassDef = z.infer<typeof subclassDefSchema>;
 
 /** A background. Its stats, feat and proficiencies are its grants. */
-export const backgroundDefSchema = base.safeExtend({ type: z.literal('background') });
+export const backgroundDefSchema = base.safeExtend({
+  type: z.literal('background'),
+});
 export type BackgroundDef = z.infer<typeof backgroundDefSchema>;
 
 /**
@@ -298,10 +306,17 @@ const spellScalingSchema = z
   })
   .meta({
     allOf: [
-      { anyOf: [{ not: { required: ['every'] } }, { properties: { kind: { const: 'slot' } } }] },
+      {
+        anyOf: [{ not: { required: ['every'] } }, { properties: { kind: { const: 'slot' } } }],
+      },
       {
         anyOf: [
-          { not: { required: ['pickOne'], properties: { pickOne: { const: true } } } },
+          {
+            not: {
+              required: ['pickOne'],
+              properties: { pickOne: { const: true } },
+            },
+          },
           {
             required: ['damageTypes'],
             properties: { damageTypes: { type: 'array', minItems: 2 } },
@@ -344,6 +359,106 @@ const cantripUpgradeSchema = z
   });
 
 /**
+ * CONT-78: a damage a spell does on a later occasion, beside the `damage` it does when it takes
+ * effect. `when` says which: `nextTurn`, at the end of the target's next turn (Acid Arrow, Vitriolic
+ * Sphere); `eachTurn`, on each of the target's turns while the spell lasts (Weird); `round`, on the
+ * spell's own rounds `rounds.from` to `rounds.to` (Storm of Vengeance's rounds 2 to 10, Tsunami's
+ * later rounds, which `reducedBy` takes from each round); `event`, whenever the words' event
+ * happens again (Wall of Ice's sheet of frigid air). `growth` joins it once for each slot level
+ * above the spell's own.
+ */
+const laterDamageSchema = z
+  .strictObject({
+    formula: formulaSchema,
+    type: entityKeySchema,
+    when: z.enum(['nextTurn', 'eachTurn', 'round', 'event']),
+    rounds: z
+      .strictObject({ from: z.int().min(2), to: z.int().min(2).optional() })
+      .refine((rounds) => rounds.to === undefined || rounds.to >= rounds.from, {
+        message: 'The last round is before the first.',
+        path: ['to'],
+      })
+      .optional(),
+    growth: formulaSchema.optional(),
+    reducedBy: formulaSchema.optional(),
+  })
+  .refine((later) => (later.when === 'round') === (later.rounds !== undefined), {
+    message: '`rounds` goes with `when: "round"`, and only with it.',
+    path: ['rounds'],
+  })
+  .refine((later) => later.reducedBy === undefined || later.when === 'round', {
+    message: '`reducedBy` is a drop from round to round; only `round` damage has it.',
+    path: ['reducedBy'],
+  })
+  .meta({
+    allOf: [
+      {
+        anyOf: [
+          { required: ['rounds'], properties: { when: { const: 'round' } } },
+          {
+            not: { required: ['rounds'] },
+            properties: { when: { not: { const: 'round' } } },
+          },
+        ],
+      },
+      {
+        anyOf: [{ not: { required: ['reducedBy'] } }, { properties: { when: { const: 'round' } } }],
+      },
+    ],
+  });
+export type SpellLaterDamage = z.infer<typeof laterDamageSchema>;
+
+/**
+ * CONT-78: one option of a spell's `damageOptions`: the damage it does when it takes effect, what
+ * joins that damage for each slot level above the spell's own (`growth`; Arcane Hand's Clenched
+ * Fist 2d8, its Grasping Hand 2d6), and what it does later.
+ */
+const damageOptionSchema = z
+  .strictObject({
+    key: entityKeySchema,
+    damage: z.array(damageSchema).min(1).optional(),
+    growth: formulaSchema.optional(),
+    laterDamage: z.array(laterDamageSchema).min(1).optional(),
+  })
+  .refine((option) => option.damage !== undefined || option.laterDamage !== undefined, {
+    message: 'An option with no `damage` and no `laterDamage` has nothing to list.',
+    path: ['damage'],
+  })
+  .refine((option) => option.growth === undefined || option.damage !== undefined, {
+    message: "`growth` joins the option's `damage`; it needs one.",
+    path: ['growth'],
+  })
+  .meta({
+    allOf: [
+      { anyOf: [{ required: ['damage'] }, { required: ['laterDamage'] }] },
+      { anyOf: [{ not: { required: ['growth'] } }, { required: ['damage'] }] },
+    ],
+  });
+
+/**
+ * CONT-78: damage that is one of several. `pick` says who picks: the `caster` when the spell is
+ * cast (Fire Shield's warm or chill shield, Arcane Hand's effect of the turn); `random`, a die the
+ * words roll for each target (Prismatic Spray's color); `each`, every option in turn (Prismatic
+ * Wall's layers). An option with no damage is not listed. The spell's `damage`, where it has one,
+ * stays what the source lists, for a reader that does not know this field.
+ */
+const damageOptionsSchema = z
+  .strictObject({
+    pick: z.enum(['caster', 'random', 'each']),
+    options: listWithUnique(damageOptionSchema, 'key').min(1),
+  })
+  .refine((options) => options.pick === 'caster' || options.options.length >= 2, {
+    message: 'A random pick or a pass through each option needs two options or more.',
+    path: ['options'],
+  })
+  .meta({
+    anyOf: [
+      { properties: { pick: { const: 'caster' } } },
+      { properties: { options: { type: 'array', minItems: 2 } } },
+    ],
+  });
+
+/**
  * A spell. Level 0 is a cantrip. `scaling` is how its dice grow (ADR 014 item 6): a cantrip's with
  * the character's level, another spell's with the slot it is cast with. `healing` is what it heals
  * (ENG-53). In its roll formulas, `@mod` is the modifier of the stat it is cast with.
@@ -372,6 +487,9 @@ export const spellDefSchema = base
     // points; Regenerate's 1 hit point, beside its `healing` of 4d8 + 15), and a cantrip's growth
     // that `scaling` cannot hold, by character level.
     healingEachTurn: healingSchema.optional(),
+    // CONT-78: damage of a later turn or round, and damage that is one of several options.
+    laterDamage: z.array(laterDamageSchema).min(1).optional(),
+    damageOptions: damageOptionsSchema.optional(),
     scaling: spellScalingSchema.optional(),
     upgrades: listWithUnique(cantripUpgradeSchema, 'atLevel').min(1).optional(),
   })
@@ -403,7 +521,10 @@ export type SpellDef = z.infer<typeof spellDefSchema>;
 
 /** A range in feet, the long one no shorter than the normal one. */
 const rangeSchema = z
-  .strictObject({ normal: z.int().positive(), long: z.int().positive().optional() })
+  .strictObject({
+    normal: z.int().positive(),
+    long: z.int().positive().optional(),
+  })
   .refine((range) => range.long === undefined || range.long >= range.normal, {
     message: 'The long range is below the normal one.',
     path: ['long'],
@@ -447,7 +568,10 @@ const armorSchema = z.strictObject({
  * mile is 5,280 feet). `capacity` is the carrying capacity in pounds.
  */
 const transportSchema = z.strictObject({
-  speed: z.strictObject({ amount: z.number().positive(), per: z.enum(['round', 'hour']) }),
+  speed: z.strictObject({
+    amount: z.number().positive(),
+    per: z.enum(['round', 'hour']),
+  }),
   capacity: z.number().positive().optional(),
 });
 
@@ -466,8 +590,16 @@ const toolSchema = z.strictObject({
 
 /** Which block each category needs; no other category has it. */
 const ITEM_BLOCKS = [
-  { block: 'weapon', category: 'weapon', needs: 'A weapon needs its `weapon` block.' },
-  { block: 'armor', category: 'armor', needs: 'Armor needs its `armor` block.' },
+  {
+    block: 'weapon',
+    category: 'weapon',
+    needs: 'A weapon needs its `weapon` block.',
+  },
+  {
+    block: 'armor',
+    category: 'armor',
+    needs: 'Armor needs its `armor` block.',
+  },
 ] as const;
 
 /** An item. A shield is the category `shield` with an effect on `ac.bonus` (SPEC §5.3). */
@@ -631,8 +763,15 @@ const monsterUsageSchema = z.discriminatedUnion('kind', [
     times: z.int().positive(),
     inLair: z.int().positive().optional(),
   }),
-  z.strictObject({ kind: z.literal('recharge'), dice: formulaSchema, min: z.int().positive() }),
-  z.strictObject({ kind: z.literal('rest'), rests: uniqueList(entityKeySchema) }),
+  z.strictObject({
+    kind: z.literal('recharge'),
+    dice: formulaSchema,
+    min: z.int().positive(),
+  }),
+  z.strictObject({
+    kind: z.literal('rest'),
+    rests: uniqueList(entityKeySchema),
+  }),
 ]);
 
 /**
@@ -674,7 +813,12 @@ const monsterAbilitySchema = z.strictObject({
   text: l10nSchema,
   attackBonus: z.int().optional(),
   damage: z.array(damageSchema).min(1).optional(),
-  save: z.strictObject({ ability: entityKeySchema, dc: z.int().positive().optional() }).optional(),
+  save: z
+    .strictObject({
+      ability: entityKeySchema,
+      dc: z.int().positive().optional(),
+    })
+    .optional(),
   usage: monsterUsageSchema.optional(),
   spellcasting: monsterSpellcastingSchema.optional(),
 });
@@ -713,7 +857,10 @@ export const monsterDefSchema = base.safeExtend({
   subtype: l10nSchema.optional(),
   alignment: l10nSchema.optional(),
   armorClass: z.array(monsterArmorSchema).min(1),
-  hitPoints: z.strictObject({ average: z.int().nonnegative(), formula: formulaSchema }),
+  hitPoints: z.strictObject({
+    average: z.int().nonnegative(),
+    formula: formulaSchema,
+  }),
   speed: speedSchema,
   hover: z.boolean().optional(),
   scores: z

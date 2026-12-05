@@ -8741,3 +8741,106 @@ SRD 5.2.1 Barbarian, Primal Knowledge (level 3), read from `5e-SRD-Features.json
 **Changelog:** one line.
 
 ---
+
+### CONT-78 A spell's damage can be one of several, repeat on a later turn, or grow in two dice
+
+**Hat:** A spell can say damage that is one of several options, damage that comes on a later turn or round, and a growth per option
+**Depends on:** CONT-72 (the damages the source lists), CONT-05 (the scaling fields)
+**Size:** M
+**Screen:** No
+**SPEC:** §5.7, §5.8, §6.8; ADR 002, ADR 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/entity-types.ts` — three new schemas (`laterDamageSchema`, `damageOptionSchema`, `damageOptionsSchema`) and two optional spell fields.
+- `packages/content/src/import/spells.ts` — `SHAPES`, one table by ruleset and spell index, and the three lines that read it.
+- `packages/system-5e/src/system.ts`, `pack.ts`, `character.ts` — version 18 to 19 and its two copy steps.
+- `apps/web/public/schema/5e/pack.schema.json` — regenerated.
+- Tests: `packages/content/test/import-spells-cont-78.test.ts` (new), `packages/system-5e/test/cont-05.test.ts`, `character.test.ts`, `packages/content/test/import-spells.test.ts`.
+
+#### 2. What is missing now
+
+Measured on `ec7a58c`: a spell has `damage` (one list, all of it applies when the spell takes effect) and `scaling` (one growth die). The words of both SRDs give damage in four shapes this cannot hold; CONT-72 left them out.
+- SRD 5.1's Prismatic Spray and SRD 5.2.1's list one color, `acid`, as the spell's damage. SRD 5.2.1's Prismatic Wall lists it too, and SRD 5.1's lists none.
+- Fire Shield, Arcane Hand, Bestow Curse (and SRD 5.2.1's Conjure Elemental) say one damage per option.
+- Acid Arrow, Vitriolic Sphere, Weird, Tsunami, Wall of Ice and Storm of Vengeance say damage on a later turn or round.
+- Arcane Hand grows its two effects by 2d8 and 2d6: `growthOf` finds two dice and gives none.
+
+#### 3. What it should look like when done
+
+1. A spell may say `damageOptions`: who picks (`caster`, `random`, `each`) and a list of options, each with its `damage`, a `growth` die for each slot level above the spell's own, and its own `laterDamage`.
+2. A spell may say `laterDamage`: a roll, a type and when it comes (`nextTurn`, `eachTurn`, `round` with `rounds`, `event`), a `growth`, and for a round a `reducedBy`.
+3. SRD 5.1 has 5 spells with `damageOptions` and 4 with `laterDamage`; SRD 5.2.1 has 6 and 6.
+4. Prismatic Spray (random) and Prismatic Wall (each) have the five colors that deal damage, fire, acid, lightning, poison, cold, at 10d6 (SRD 5.1) and 12d6 (SRD 5.2.1), and no single `damage`: SRD 5.2.1's `damage` count goes from 98 to 96.
+5. Arcane Hand's Clenched Fist grows by 2d8 and its Grasping Hand, with `@mod`, by 2d6, in both editions.
+6. Every roll and type of the table is in the spell's words.
+7. The stored shape changed: `FIFTH_EDITION_SCHEMA_VERSION` 18 to 19, a copy step for a character and for a pack, each with a test; the published JSON Schema agrees with Zod.
+8. The quality gate is green.
+
+#### 4. How to do it
+
+1. Read the words of the twelve spells in both editions, and the Prismatic tables of SRD 5.2.1 in its PDF.
+2. Add the schemas. The new fields sit beside `damage` and `scaling`, which keep their meaning, so a reader that does not know them still rolls what it rolled.
+3. Add `SHAPES` and read it in `spellOf`.
+4. Bump the version, add the steps and their tests, regenerate the JSON Schema, move the counts CONT-72 measured.
+
+Technical choices (ADR 002):
+- **New fields, not a change to `damage`.** `damage` stays "all of it applies at once", so the cast panel and `spellDice` are untouched and nothing already stored changes meaning.
+- **The growth sits on the entry it grows**, not as a second die in `scaling`: an option's `growth` and a later entry's `growth`. `scaling` stays one die for the spell's `damage`.
+- **A random or each-in-turn pick lists no `damage`.** The source's one entry was the first color; keeping it would make the panel roll acid for a spell that rolls five colors. A caster's pick keeps the source's listing (Fire Shield's fire), which is a valid default.
+- **Conjure Elemental (SRD 5.2.1)**: "the damage increases by 1d8" is read as both the 8d8 and the 4d8, one die each.
+- **Bestow Curse** has one option, its necrotic curse: the other curses deal no damage and are not listed.
+
+#### 5. Stored data
+
+A pack's spell may carry `damageOptions` and `laterDamage`; both are optional, so every version 18 file opens as it is. Module version 18 to 19. Nothing in a character changes.
+
+#### 6. What a person will see
+
+Not a screen. The cast panel and the Library cards do not read the new fields yet (§11, the new row).
+
+#### 7. Tests
+
+- `import-spells-cont-78.test.ts` — 14: which spells have each shape; each table roll and type in the spell's words; Prismatic Spray and Wall; Fire Shield; Arcane Hand; Bestow Curse; Conjure Elemental; Acid Arrow, Vitriolic Sphere, Weird; Tsunami; Wall of Ice; Storm of Vengeance.
+- `cont-05.test.ts` — 5 for the schema, each judged by Zod and by the JSON Schema, which must agree (a round range that ends before it starts is Zod's alone).
+- `character.test.ts` — 2: a version 18 character and pack open as they are; the copy step does not change its input.
+- `import-spells.test.ts` — SRD 5.2.1's `damage` count 98 to 96.
+- Control numbers come from the spells' words (§8), not from a run.
+
+#### 8. Checked against the source
+
+- Each spell's words in the fetched `5e-SRD-Spells.json` at `e6edf9a`, both editions.
+- SRD 5.2.1's fetched Prismatic Spray and Prismatic Wall keep only the Orange and Green rows of their tables. The SRD 5.2.1 PDF (`SRD_CC_v5.2.1.pdf`, pages 154 and 155) holds all five: Red 12d6 Fire, Orange 12d6 Acid, Yellow 12d6 Lightning, Green 12d6 Poison, Blue 12d6 Cold. SRD 5.1's words give the same five at 10d6. The PDF and the SRD agree, so no stop: the file only lost rows.
+- Fire Shield's fetched SRD 5.1 words say "fire damage or cold" for the shield chosen; warm is fire and chill is cold in both.
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- The cast panel rolling an option, a later damage and an option's growth: new row.
+- The Library showing them.
+- Bestow Curse's other curses, Conjure Elemental's elemental of SRD 5.1 (a creature, no damage).
+
+#### 10. Rake check
+
+- **Everything is data:** the table holds keys, rolls and types, no sentences.
+- **Missing is not broken:** a spell with no entry imports as before.
+- **Golden tests:** none touched. The golden fixtures changed their version number from 18 to 19 and no expected value.
+- **Stored data:** migration 18 to 19 with its test.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` 1011 files, no fixes; `pnpm typecheck` clean; `pnpm test` 253 files, 3020 passed, 0 failed (unit) and 2 passed (speed), lint + typecheck + test 84.6 s; `pnpm e2e` 162 passed, 0 failed, 2.1 m (run before the rebase over CONT-98, which no `apps/web` file of this row depends on). 21 new tests.
+
+**Differences from §3:** none.
+
+**What CONT-86 can build on:** a spell's `damageOptions.options[].damage[]` and `laterDamage[]` hold damages typed by the same `type` key as `damage[]`, so a bonus limited to a damage type or a spell can read all three lists with one walk. `spell-dice.ts` is untouched: `damage`, `scaling` and `SpellDice` mean what they meant. A bonus that must apply to an option's damage reads `damageOptions`, which no code does yet.
+
+**Decisions (ADR 002):** in §4.
+
+**Found, not fixed:** the cast panel (CONT-65) and the Library's spell card read none of the new fields, so Prismatic Spray now rolls nothing in the panel (it rolled acid alone, a wrong value) and Fire Shield rolls fire only. New row CONT-158.
+
+**Changelog:** none: no screen shows the change.
+
+---

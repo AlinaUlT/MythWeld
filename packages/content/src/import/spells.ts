@@ -326,7 +326,8 @@ const hit = (formula: string, ...types: string[]): Damage[] =>
  * Shield, Bestow Curse), a second turn's repeat (Acid Arrow's 2d4, Conjure Elemental's 4d8), a
  * damage of a side effect (Earthquake, Meld into Stone), a random color's damage (Prismatic Spray),
  * a weapon hit's extra damage (Hunter's Mark, Enlarge/Reduce), a monster's attack (Summon Dragon),
- * and a roll of hit points that is no damage (Sleep, Color Spray).
+ * and a roll of hit points that is no damage (Sleep, Color Spray). CONT-78: the first four of those
+ * kinds are in `SHAPES`, below, as the spell's `damageOptions` and `laterDamage`.
  */
 const DAMAGES: Readonly<
   Record<Ruleset, Readonly<Record<string, { add: Damage[]; choice?: true }>>>
@@ -338,7 +339,10 @@ const DAMAGES: Readonly<
       add: hit('5d8', 'acid', 'cold', 'fire', 'lightning', 'thunder'),
       choice: true,
     },
-    'spirit-guardians': { add: hit('3d8', 'radiant', 'necrotic'), choice: true },
+    'spirit-guardians': {
+      add: hit('3d8', 'radiant', 'necrotic'),
+      choice: true,
+    },
     'wall-of-thorns': { add: hit('7d8', 'slashing') },
   },
   '2024': {
@@ -346,7 +350,10 @@ const DAMAGES: Readonly<
       add: hit('3d8', 'acid', 'cold', 'fire', 'lightning', 'poison', 'thunder'),
       choice: true,
     },
-    'conjure-elemental': { add: hit('8d8', 'lightning', 'thunder', 'fire', 'cold'), choice: true },
+    'conjure-elemental': {
+      add: hit('8d8', 'lightning', 'thunder', 'fire', 'cold'),
+      choice: true,
+    },
     'conjure-minor-elementals': {
       add: hit('2d8', 'acid', 'cold', 'fire', 'lightning'),
       choice: true,
@@ -384,6 +391,169 @@ const DAMAGES: Readonly<
 const GROWTHS: Readonly<Record<Ruleset, Readonly<Record<string, Growth>>>> = {
   '2014': { 'wall-of-ice': { formula: '2d6', clause: '' } },
   '2024': { 'wall-of-ice': { formula: '2d6', clause: '' } },
+};
+
+// --- Damage of several shapes (CONT-78)
+
+type Later = {
+  formula: string;
+  type: string;
+  when: 'nextTurn' | 'eachTurn' | 'round' | 'event';
+  rounds?: { from: number; to?: number };
+  growth?: string;
+  reducedBy?: string;
+};
+type Option = {
+  key: string;
+  damage?: Damage[];
+  growth?: string;
+  laterDamage?: Later[];
+};
+type Shape = {
+  options?: { pick: 'caster' | 'random' | 'each'; options: Option[] };
+  later?: Later[];
+};
+
+/** The five colors of Prismatic Spray and Prismatic Wall that deal damage, at one roll. */
+const colors = (formula: string): Option[] =>
+  (
+    [
+      ['red', 'fire'],
+      ['orange', 'acid'],
+      ['yellow', 'lightning'],
+      ['green', 'poison'],
+      ['blue', 'cold'],
+    ] as const
+  ).map(([key, type]) => ({ key, damage: hit(formula, type) }));
+
+/** Fire Shield's two shields: the attacker takes the damage of the shield the caster chose. */
+const shields: Shape = {
+  options: {
+    pick: 'caster',
+    options: [
+      { key: 'warmShield', damage: hit('2d8', 'fire') },
+      { key: 'chillShield', damage: hit('2d8', 'cold') },
+    ],
+  },
+};
+
+const acidArrow: Shape = {
+  later: [{ formula: '2d4', type: 'acid', when: 'nextTurn', growth: '1d4' }],
+};
+const wallOfIce: Shape = {
+  later: [{ formula: '5d6', type: 'cold', when: 'event', growth: '1d6' }],
+};
+const hand = (fist: string): Shape['options'] => ({
+  pick: 'caster',
+  options: [
+    { key: 'clenchedFist', damage: hit(fist, 'force'), growth: '2d8' },
+    {
+      key: 'graspingHand',
+      damage: hit('@mod + 4d6', 'bludgeoning'),
+      growth: '2d6',
+    },
+  ],
+});
+const storm = (acid: string): Later[] => [
+  { formula: acid, type: 'acid', when: 'round', rounds: { from: 2, to: 2 } },
+  {
+    formula: '10d6',
+    type: 'lightning',
+    when: 'round',
+    rounds: { from: 3, to: 3 },
+  },
+  {
+    formula: '2d6',
+    type: 'bludgeoning',
+    when: 'round',
+    rounds: { from: 4, to: 4 },
+  },
+  { formula: '1d6', type: 'cold', when: 'round', rounds: { from: 5, to: 10 } },
+];
+const element = (key: string, type: string): Option => ({
+  key,
+  damage: hit('8d8', type),
+  growth: '1d8',
+  laterDamage: [{ formula: '4d8', type, when: 'eachTurn', growth: '1d8' }],
+});
+
+/**
+ * The damage the words give in a shape `damage` cannot hold, by ruleset and spell index: one of
+ * several options, and a damage of a later turn or round. Each roll and type is in the spell's
+ * words, and a test looks each one up. A spell that has `options` where the caster does not pick
+ * (a random color, each layer) lists no `damage`: the source's one entry was only the first color.
+ * Arcane Hand's grasping hand adds the casting stat's modifier (`@mod`).
+ */
+const SHAPES: Readonly<Record<Ruleset, Readonly<Record<string, Shape>>>> = {
+  '2014': {
+    'prismatic-spray': { options: { pick: 'random', options: colors('10d6') } },
+    'prismatic-wall': { options: { pick: 'each', options: colors('10d6') } },
+    'arcane-hand': {
+      options: {
+        pick: 'caster',
+        options: [
+          { key: 'clenchedFist', damage: hit('4d8', 'force'), growth: '2d8' },
+          {
+            key: 'graspingHand',
+            damage: hit('@mod + 2d6', 'bludgeoning'),
+            growth: '2d6',
+          },
+        ],
+      },
+    },
+    'fire-shield': shields,
+    'bestow-curse': {
+      options: {
+        pick: 'caster',
+        options: [{ key: 'necroticCurse', damage: hit('1d8', 'necrotic') }],
+      },
+    },
+    'acid-arrow': acidArrow,
+    weird: { later: [{ formula: '4d10', type: 'psychic', when: 'eachTurn' }] },
+    'wall-of-ice': wallOfIce,
+    'storm-of-vengeance': { later: storm('1d6') },
+  },
+  '2024': {
+    'prismatic-spray': { options: { pick: 'random', options: colors('12d6') } },
+    'prismatic-wall': { options: { pick: 'each', options: colors('12d6') } },
+    'arcane-hand': { options: hand('5d8') },
+    'fire-shield': shields,
+    'bestow-curse': {
+      options: {
+        pick: 'caster',
+        options: [{ key: 'necroticCurse', damage: hit('1d8', 'necrotic') }],
+      },
+    },
+    'acid-arrow': acidArrow,
+    'conjure-elemental': {
+      options: {
+        pick: 'caster',
+        options: [
+          element('air', 'lightning'),
+          element('earth', 'thunder'),
+          element('fire', 'fire'),
+          element('water', 'cold'),
+        ],
+      },
+    },
+    'vitriolic-sphere': {
+      later: [{ formula: '5d4', type: 'acid', when: 'nextTurn' }],
+    },
+    weird: { later: [{ formula: '5d10', type: 'psychic', when: 'eachTurn' }] },
+    tsunami: {
+      later: [
+        {
+          formula: '5d10',
+          type: 'bludgeoning',
+          when: 'round',
+          rounds: { from: 2 },
+          reducedBy: '1d10',
+        },
+      ],
+    },
+    'wall-of-ice': wallOfIce,
+    'storm-of-vengeance': { later: storm('4d6') },
+  },
 };
 
 /** A typo of the source: "1dl0" for "1d10" (SRD 5.1's Moonbeam, CONT-07 §8). */
@@ -519,8 +689,12 @@ const UPGRADES: Readonly<Record<Ruleset, Readonly<Record<string, readonly Upgrad
   '2014': { 'eldritch-blast': BEAMS },
   '2024': {
     'eldritch-blast': BEAMS,
-    shillelagh: steps(AT, (i) => ({ die: ['1d10', '1d12', '2d6'][i] as string })),
-    'spare-the-dying': steps(AT, (i) => ({ range: [30, 60, 120][i] as number })),
+    shillelagh: steps(AT, (i) => ({
+      die: ['1d10', '1d12', '2d6'][i] as string,
+    })),
+    'spare-the-dying': steps(AT, (i) => ({
+      range: [30, 60, 120][i] as number,
+    })),
     'true-strike': steps(AT, (i) => ({
       extraDamage: { formula: `${i + 1}d6`, type: 'radiant' },
     })),
@@ -547,7 +721,10 @@ function healingTable(entry: SourceEntry): Roll | undefined {
  * equal to 2d8 plus your spellcasting ability modifier", "regains 4d8 + 15 Hit Points", "restoring
  * 70 Hit Points", "gain 2d4 + 4 Temporary Hit Points", "Hit Point maximum … increase by 5".
  */
-const HEALING_WORDS: readonly { pattern: RegExp; read: (m: RegExpExecArray) => Roll }[] = [
+const HEALING_WORDS: readonly {
+  pattern: RegExp;
+  read: (m: RegExpExecArray) => Roll;
+}[] = [
   {
     pattern:
       /regains? (?:a number of )?Hit Points equal to (\d+d\d+) plus your spellcasting ability modifier/i,
@@ -572,7 +749,10 @@ const HEALING_WORDS: readonly { pattern: RegExp; read: (m: RegExpExecArray) => R
 ];
 
 /** What heals at the start of each of the target's turns (Heroism, Regenerate; CONT-05 §3 item 6). */
-const EACH_TURN: readonly { pattern: RegExp; read: (m: RegExpExecArray) => Roll }[] = [
+const EACH_TURN: readonly {
+  pattern: RegExp;
+  read: (m: RegExpExecArray) => Roll;
+}[] = [
   {
     pattern:
       /gains? Temporary Hit Points equal to your spellcasting ability modifier at the start of each of its turns/i,
@@ -680,11 +860,19 @@ function spellOf(
   // CONT-72: where the caster picks the damage's type, the growth is of the one picked.
   const scaling =
     grown !== undefined && extra?.choice === true && damages.length > 1
-      ? { ...grown, damageTypes: damages.map((damage) => damage.type), pickOne: true }
+      ? {
+          ...grown,
+          damageTypes: damages.map((damage) => damage.type),
+          pickOne: true,
+        }
       : grown;
   const save = saveOf(entry, stats);
   const attack = entry.attack_type;
   const upgrades = UPGRADES[input.ruleset][entry.index];
+  const shape = SHAPES[input.ruleset][entry.index];
+  // CONT-78: the source's one damage of a spell with a random or each-in-turn pick is its first color.
+  const listed =
+    shape?.options?.pick === 'random' || shape?.options?.pick === 'each' ? [] : damages;
   return {
     ...baseOf(input, 'spell', entry),
     ...wordsOf(entry, input.ruleset),
@@ -699,9 +887,11 @@ function spellOf(
     classes: ((entry.classes as Ref[]) ?? []).map((ref) => keyOf(ref.index)),
     ...(typeof attack === 'string' && { attack }),
     ...(save !== undefined && { save }),
-    ...(damages.length > 0 && { damage: damages }),
+    ...(listed.length > 0 && { damage: listed }),
     ...(healing !== undefined && { healing }),
     ...(eachTurn !== undefined && { healingEachTurn: eachTurn }),
+    ...(shape?.later !== undefined && { laterDamage: shape.later }),
+    ...(shape?.options !== undefined && { damageOptions: shape.options }),
     ...(scaling !== undefined && { scaling }),
     ...(upgrades !== undefined && { upgrades }),
   };

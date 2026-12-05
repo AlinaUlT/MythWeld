@@ -17,7 +17,11 @@ import { cantrip, feat, gear, klass, species, spell, weapon } from './entities.t
 // writes it into a made-up entity (pack `hb-test`, no rules text). Each entity is judged by the
 // Zod schema and by the published JSON Schema, which must agree.
 
-const ajv = new Ajv2020({ strict: true, strictRequired: false, allErrors: true });
+const ajv = new Ajv2020({
+  strict: true,
+  strictRequired: false,
+  allErrors: true,
+});
 addFormats.default(ajv);
 const jsonValid = ajv.compile(fifthEditionPackJsonSchema());
 
@@ -76,7 +80,14 @@ describe('CONT-05 a spell grant whose stat the person picks', () => {
   // Charisma is your spellcasting ability" (ENG-32 §8).
   const grant = (more: object) => ({
     ...feat,
-    grants: [{ id: 'spark', kind: 'spell', fixed: ['hb-test:spell/ember-spark'], ...more }],
+    grants: [
+      {
+        id: 'spark',
+        kind: 'spell',
+        fixed: ['hb-test:spell/ember-spark'],
+        ...more,
+      },
+    ],
   });
 
   it('names the stats it picks from, two or more, each once', () => {
@@ -99,15 +110,22 @@ describe("CONT-05 a spell's growth by every other slot level and by one damage",
   it('has a step in slot levels, from two', () => {
     expect(accepted(slot({ kind: 'slot', formula: '1d6', every: 2 }))).toBe(true);
     expect(accepted(slot({ kind: 'slot', formula: '1d6', every: 1 }))).toBe(false);
-    expect(accepted({ ...cantrip, scaling: { kind: 'cantrip', formula: '1d6', every: 2 } })).toBe(
-      false,
-    );
+    expect(
+      accepted({
+        ...cantrip,
+        scaling: { kind: 'cantrip', formula: '1d6', every: 2 },
+      }),
+    ).toBe(false);
   });
 
   // 2014 Flame Strike: "the fire damage or the radiant damage (your choice) increases by 1d6";
   // 2024: "The Fire damage and the Radiant damage increase by 1d6".
   it('names the damage that grows, and whether the caster picks one of them', () => {
-    const both = { kind: 'slot', formula: '1d6', damageTypes: ['fire', 'radiant'] };
+    const both = {
+      kind: 'slot',
+      formula: '1d6',
+      damageTypes: ['fire', 'radiant'],
+    };
     expect(accepted(slot(both))).toBe(true);
     expect(accepted(slot({ ...both, pickOne: true }))).toBe(true);
     expect(accepted(slot({ kind: 'slot', formula: '1d6', pickOne: true }))).toBe(false);
@@ -147,7 +165,9 @@ describe("CONT-05 a cantrip's growth by character level", () => {
   // SRD 5.2.1 True Strike: "extra Radiant damage when you reach levels 5 (1d6), 11 (2d6), and 17
   // (3d6)", none before level 5.
   it('adds a damage, with none before its first step', () => {
-    const extra = (formula: string) => ({ extraDamage: { formula, type: 'radiant' } });
+    const extra = (formula: string) => ({
+      extraDamage: { formula, type: 'radiant' },
+    });
     expect(
       accepted(upgraded([at(5, extra('1d6')), at(11, extra('2d6')), at(17, extra('3d6'))])),
     ).toBe(true);
@@ -214,7 +234,10 @@ describe("CONT-05 a spell's healing of another kind", () => {
 describe('CONT-05 a magic weapon that is a kind of weapon', () => {
   // dnd5e `type.baseItem`: a "Longsword, +1" is a longsword for a proficiency and a mastery.
   it('names the key of the weapon it is a kind of', () => {
-    const magic = (baseKey: string) => ({ ...weapon, weapon: { ...weapon.weapon, baseKey } });
+    const magic = (baseKey: string) => ({
+      ...weapon,
+      weapon: { ...weapon.weapon, baseKey },
+    });
     expect(accepted(magic('longsword'))).toBe(true);
     expect(accepted(magic('Long Sword'))).toBe(false);
   });
@@ -226,7 +249,12 @@ describe("CONT-05 a mastery choice's filter", () => {
   const mastery = (from: object) => ({
     ...feat,
     grants: [
-      { id: 'drills', kind: 'proficiency', category: 'mastery', choose: { count: 2, from } },
+      {
+        id: 'drills',
+        kind: 'proficiency',
+        category: 'mastery',
+        choose: { count: 2, from },
+      },
     ],
   });
 
@@ -271,7 +299,86 @@ describe('CONT-05 what the schemas already held', () => {
       atLevel: level,
     });
     expect(
-      accepted({ ...klass, grants: [...klass.grants, ...[4, 8, 12, 16].map(improvement)] }),
+      accepted({
+        ...klass,
+        grants: [...klass.grants, ...[4, 8, 12, 16].map(improvement)],
+      }),
     ).toBe(true);
+  });
+});
+
+// CONT-78: a spell's damage that is one of several options, or comes on a later turn or round. The
+// numbers are SRD 5.1's and SRD 5.2.1's words for Prismatic Spray, Acid Arrow and Storm of
+// Vengeance (CONT-78 §8); the spell is made up.
+describe('CONT-78 damage that is one of several or comes later', () => {
+  const fire = { formula: '10d6', type: 'fire' };
+  const acid = { formula: '10d6', type: 'acid' };
+  const colors = {
+    pick: 'random',
+    options: [
+      { key: 'red', damage: [fire] },
+      { key: 'orange', damage: [acid] },
+    ],
+  };
+  const arrow = {
+    formula: '2d4',
+    type: 'acid',
+    when: 'nextTurn',
+    growth: '1d4',
+  };
+  const storm = {
+    formula: '1d6',
+    type: 'cold',
+    when: 'round',
+    rounds: { from: 5, to: 10 },
+  };
+
+  it('accepts options and later damage, in both schemas', () => {
+    expect(accepted({ ...spell, damageOptions: colors })).toBe(true);
+    expect(accepted({ ...spell, laterDamage: [arrow, storm] })).toBe(true);
+    const hand = {
+      pick: 'caster',
+      options: [
+        {
+          key: 'clenchedFist',
+          damage: [fire],
+          growth: '2d8',
+          laterDamage: [arrow],
+        },
+      ],
+    };
+    expect(accepted({ ...spell, damageOptions: hand })).toBe(true);
+  });
+
+  it('refuses a random pick of one option, in both schemas', () => {
+    const one = { pick: 'random', options: [{ key: 'red', damage: [fire] }] };
+    expect(accepted({ ...spell, damageOptions: one })).toBe(false);
+    expect(accepted({ ...spell, damageOptions: { ...one, pick: 'each' } })).toBe(false);
+  });
+
+  it('refuses an option with nothing, or a growth with no damage', () => {
+    const empty = { pick: 'caster', options: [{ key: 'red' }] };
+    expect(accepted({ ...spell, damageOptions: empty })).toBe(false);
+    const grown = {
+      pick: 'caster',
+      options: [{ key: 'red', laterDamage: [arrow], growth: '1d4' }],
+    };
+    expect(accepted({ ...spell, damageOptions: grown })).toBe(false);
+    expect(accepted({ ...spell, damageOptions: { pick: 'caster', options: [] } })).toBe(false);
+  });
+
+  it('refuses rounds without `round`, `round` without rounds, and a drop that is no round’s', () => {
+    expect(accepted({ ...spell, laterDamage: [{ ...arrow, rounds: { from: 2 } }] })).toBe(false);
+    expect(accepted({ ...spell, laterDamage: [{ ...storm, rounds: undefined }] })).toBe(false);
+    expect(accepted({ ...spell, laterDamage: [{ ...arrow, reducedBy: '1d10' }] })).toBe(false);
+    expect(accepted({ ...spell, laterDamage: [{ ...storm, reducedBy: '1d10' }] })).toBe(true);
+  });
+
+  it('refuses a round range that ends before it starts', () => {
+    const backwards = { ...storm, rounds: { from: 5, to: 3 } };
+    expect(
+      fifthEditionPackSchema.safeParse(packOf({ ...spell, laterDamage: [backwards] })).success,
+    ).toBe(false);
+    expect(accepted({ ...spell, laterDamage: [{ ...storm, rounds: { from: 1 } }] })).toBe(false);
   });
 });

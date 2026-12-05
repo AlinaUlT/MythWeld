@@ -171,7 +171,7 @@ describe('CONT-07 the numbers of the source', () => {
       // CONT-72: the 89 the source lists and 9 more from the words (Chromatic Orb, Conjure Elemental,
       // Conjure Minor Elementals, Dragon's Breath, Sorcerous Burst, Disintegrate, Finger of Death,
       // Magic Missile, Glyph of Warding).
-      damage: 98,
+      damage: 96, // CONT-72 had 98; CONT-78 takes the first color off Prismatic Spray and Prismatic Wall
     },
   } as const;
 

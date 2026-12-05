@@ -410,7 +410,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-75 | The rogue's martial weapons follow SRD 5.2.1's text | S | ✅ 2026-12-03 |
 | CONT-76 | A spell that raises the hit point maximum changes the character's maximum | S | 🔲 |
 | CONT-77 | A choice between two bundles of features has a place in a pack (SRD 5.2.1's Divine Order) | M | 🔲 |
-| CONT-78 | A spell's damage can be one of several, repeat on a later turn, or grow in two dice | M | 🔲 |
+| CONT-78 | A spell's damage can be one of several, repeat on a later turn, or grow in two dice | M | ✅ 2026-12-05 |
 | CONT-79 | Song of Rest's extra healing joins a short rest's Hit Dice | S | ✅ 2026-12-05 |
 | CONT-80 | A feature can spend a spell slot to regain one use of a resource | S | ✅ 2026-12-04 |
 | CONT-81 | An effect can name every skill or every stat at once | M | ✅ 2026-12-04 |
@@ -481,6 +481,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-155 | A feature's use heals: Second Wind rolls 1d10 plus the Fighter level and the hit points come back | M | 🔲 |
 | CONT-156 | A feature lets the character move without provoking: Tactical Shift and Remarkable Athlete's half-Speed move | S | 🔲 |
 | CONT-157 | A choice of "another" proficiency leaves out what the character already has, without dropping its own pick (Primal Knowledge's skill) | S | 🔲 |
+| CONT-158 | The cast panel rolls a spell's damage options, its later damage and an option's growth, and the Library card lists them | M | 🔲 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
@@ -523,14 +524,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     a choice. The row decides how a pack says "one of these bundles" (an entity per option, or an
     effect with a condition on a choice) and then writes Divine Order. SRD 5.2.1's other
     two-bundle choices (the Druid's Primal Order) wait for it.
-  - **CONT-78** — found by CONT-72: `damage` and `scaling` hold one list of damages that all apply
-    at the spell's own level, and one growth die. The words of both SRDs also give damage in shapes
-    they cannot hold, which CONT-72 left out: a color picked at random (Prismatic Spray and Prismatic
-    Wall; the source lists acid alone for both editions' Prismatic Spray), one damage per option
-    (Arcane Hand, Fire Shield, Bestow Curse), a repeat on a later turn (Acid Arrow's 2d4, Conjure
-    Elemental's 4d8, Vitriolic Sphere's 5d4, Weird, Tsunami, Wall of Ice's 5d6), the rounds of Storm
-    of Vengeance, and a growth in two dice (Arcane Hand's 2d8 and 2d6). The row adds those shapes to
-    the spell schema (a migration if a stored shape changes) and reads each from the words.
   - **CONT-83** — found by CONT-25: SRD 5.2.1's Circle of the Land Spells (Druid level 3) says that on
     each Long Rest the person picks one of four lands (arid, polar, temperate, tropical) and has
     that land's spells prepared. The import has no entity per land, a mechanics file cannot add one
@@ -619,6 +612,14 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     `proficient: false` does that, but the pick makes the character proficient, so the pick then
     drops out of the options and warns `notAnOption`. The row decides how a choice that grants
     what it filters is read (the options before its own pick) and applies it to the file.
+  - **CONT-158** — found by CONT-78: a spell may now say `damageOptions` (one of several, picked by
+    the caster, at random, or each in turn: Fire Shield, Arcane Hand, Prismatic Spray and Wall,
+    SRD 5.2.1's Conjure Elemental) and `laterDamage` (Acid Arrow, Weird, Tsunami, Wall of Ice,
+    Storm of Vengeance), each with a growth per slot level. `spellDice` and the cast panel read
+    only `damage` and `scaling`, so Prismatic Spray rolls nothing (it rolled acid alone) and Fire
+    Shield rolls fire only. The row makes `spellDice` return the option picked and each growth
+    joined, lets the cast name the option, rolls the later damage as its own roll with its when,
+    and lists all of it on the Library card.
 
 ---
 ## Phases 4–7 — cut when the phase before closes
