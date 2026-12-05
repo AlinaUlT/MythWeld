@@ -1,0 +1,14 @@
+{
+  "effects": [
+    {
+      "id": "failed-check-die",
+      "target": "checks.all.dice",
+      "op": "add",
+      "value": "1d10",
+      "label": { "en": "Tactical Mind" },
+      "situational": {
+        "en": "After failing an ability check, spend a use of Second Wind instead of its healing (the use is not spent if the check still fails)"
+      }
+    }
+  ]
+}

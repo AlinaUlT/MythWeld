@@ -8594,3 +8594,78 @@ SRD 5.2.1, Paladin, Fighting Style: "Instead of choosing one of those feats, you
 
 ---
 
+
+### CONT-97 A check's one-off die has a path: Tactical Mind's 1d10 is a switch in the roll dialog
+
+**Hat:** A situational effect can add dice to a check's d20 roll, and Tactical Mind uses it
+**Depends on:** CONT-94 (the dice target), CONT-144 (the situational switches), CONT-26 (the Fighter's files)
+**Size:** M
+**Screen:** Yes, one new hint line in the roll dialog (no new layout)
+**SPEC:** §5.4 (effects), §6.8 (mechanics); ADR 002
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/system-5e/src/checks.ts` (`CHECK_DICE_PATH`), `packages/system-5e/src/sheet-roll.ts` (`SituationalDice.to`, the check, skill and initiative `bonusTargets`), `apps/web/src/sheet/roll.ts` (`situationalDice(…, to)`, `d20Text(…, dice)`), `apps/web/src/shared/RollDialog.tsx`, `apps/web/src/locales/en/roll.json`, `packages/content/mechanics/srd-2024/feature/fighter-tactical-mind.json` (new).
+- `packages/content/test/engine-cont-97.test.ts` — new; `apps/web/test/roll.test.tsx` and `packages/system-5e/test/sheet-roll.test.ts` — updated.
+
+#### 2. What is missing now
+
+Measured on `c8b2aff`: a situational `add` on a d20 test could only add a number; dice joined the damage roll only. Tactical Mind (SRD 5.2.1) was manual. Second Wind's heal, Tactical Shift's move and Remarkable Athlete's move had no effect target.
+
+#### 3. What it should look like when done
+
+1. A situational `add` whose value has dice (`1d10`), on `checks.all.dice`, shows in the roll dialog of an ability check, a skill check and an initiative roll, and adds its dice to the d20 roll when switched on: `1d20 + 3 + 1d10`.
+2. Tactical Mind is that effect, from Fighter level 2; its text says the use of Second Wind is spent by hand, and not spent if the check still fails.
+3. A saving throw does not offer it.
+4. The heal and the two moves are split out (§9).
+
+#### 4. How to do it
+
+Technical choices (ADR 002):
+- **A feature's one-off boost is a situational effect on a path no sheet number reads**, the way CONT-94's `damage.weapon.<kind>.dice` is. No schema change: `SituationalDice` is a system type, and an effect's target is any path.
+- **`checks.all.dice`, not one target for each stat.** The six abilities are data (D3), and a target does not take a `*` in a situational lookup.
+- **The die joins before the roll.** The dialog rolls once, so "after failing" is the person's choice to switch it on, as for every situational bonus (CONT-144).
+- **The spent use is not automatic.** The effect has no cost; the situational text says to spend a use of Second Wind, and that it is not spent when the check still fails.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+In the roll dialog of a check of a Fighter of level 2 or more: a switch "Tactical Mind", with the line "…: 1d10 on the roll". Not screenshotted: it is one more switch of the existing row.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-97.test.ts` — 3: the build has no problem; the built Fighter of level 2 offers `1d10` to the d20 on `checks.str.total`, `skills.athletics.total` and `init.total`; level 1 and a saving throw offer none.
+- `apps/web/test/roll.test.tsx` — 1: the d20 dice and the damage dice are kept apart; `1d20 + 3 + 1d10`, `1d20 + 1d10`, `1d20 - 1`.
+- Expected values come from the SRD words (§8), not from a run.
+
+#### 8. Checked against the source
+
+- SRD 5.2.1 Tactical Mind (Fighter, level 2): "When you fail an ability check, you can expend a use of your Second Wind to push yourself toward success. Rather than regaining Hit Points, you roll 1d10 and add the number rolled to the ability check, potentially turning it into a success. If the check still fails, this use of Second Wind isn't expended." Read from the pack's feature text in the import.
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Second Wind's heal (1d10 plus the Fighter level): CONT-155.
+- Tactical Shift's and Remarkable Athlete's move without provoking: CONT-156.
+- Spending the use when the die is used, and not spending it when the check still fails: CONT-155's button is the place to look at it.
+
+#### 10. Risks
+
+None found.
+
+#### 11. What was learned
+
+**Done:** 1 new file, 8 edited, 1 new test file. The gate stayed green after the two old expected lists (the check, skill and initiative `bonusTargets`, and the damage dice entry's new `to`) were updated to the new shape; they hold structure, not golden values.
+
+**Gate, 2026-12-05:** `pnpm lint` clean; `pnpm typecheck` clean; `pnpm test` 249 files, 2990 passed, 0 failed; `pnpm e2e` 162 passed, 0 failed, 2.3 m.
+
+**Found, not fixed:** CONT-155 (Second Wind's heal), CONT-156 (a move without provoking). The ability check path `checks.all.dice` is also what a later Bardic Inspiration die on a check can use.
+
+**Changelog:** one line.
+
+---

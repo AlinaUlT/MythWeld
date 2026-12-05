@@ -25,6 +25,13 @@ export const PROF_PATH = 'prof';
 /** What every d20 test adds: checks, saves, skills, initiative, attacks (SPEC §5.4). */
 export const D20_BONUS_PATH = 'd20.all.bonus';
 
+/**
+ * CONT-97: the dice an ability check adds when the person switches an effect on (Tactical Mind's
+ * 1d10). No sheet number reads it: only a situational effect names it, and the roll dialog adds
+ * its dice to the d20 roll of a check, a skill check or an initiative roll.
+ */
+export const CHECK_DICE_PATH = 'checks.all.dice';
+
 /** What a passive value adds to its check's total (SRD 5.1 Passive Checks; ENG-13 §8). */
 export const PASSIVE_BASE = 10;
 

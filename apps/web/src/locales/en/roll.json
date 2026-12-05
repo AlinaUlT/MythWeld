@@ -20,6 +20,7 @@
   "bonusHint": "{{situation}}: {{amount}}",
   "bonusDamageHint": "{{situation}}: {{amount}} damage",
   "diceDamageHint": "{{situation}}: {{dice}} damage",
+  "diceD20Hint": "{{situation}}: {{dice}} on the roll",
   "roll": "Roll",
   "again": "Roll again",
   "done": "Done",

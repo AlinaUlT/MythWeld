@@ -384,11 +384,51 @@ describe('CONT-144 a situational bonus on the roll', () => {
   });
 });
 
+describe('CONT-97 the dice a check adds', () => {
+  it('adds the switched-on d20 dice after the number, and keeps them out of the damage', () => {
+    const offered = [
+      {
+        part: 'a#mind',
+        label: { en: 'Mind' },
+        situation: { en: 'x' },
+        dice: '1d10',
+        to: 'd20' as const,
+      },
+      {
+        part: 'b#smite',
+        label: { en: 'Smite' },
+        situation: { en: 'y' },
+        dice: '2d8',
+        to: 'damage' as const,
+      },
+    ];
+    const on = { ...NO_SWITCHES, situational: ['a#mind', 'b#smite'] };
+    expect(situationalDice(offered, on, 'd20')).toEqual(['1d10']);
+    expect(situationalDice(offered, on)).toEqual(['2d8']);
+    const system = { d20: () => '1d20' };
+    expect(d20Text(system, 0, 3, ['1d10'])).toBe('1d20 + 3 + 1d10');
+    expect(d20Text(system, 0, 0, ['1d10'])).toBe('1d20 + 1d10');
+    expect(d20Text(system, 0, -1)).toBe('1d20 - 1');
+  });
+});
+
 describe('CONT-94 the dice a hit adds', () => {
   it('adds the switched-on dice to the damage text, once each, before the number', () => {
     const offered = [
-      { part: 'a#one', label: { en: 'Smite' }, situation: { en: 'x' }, dice: '2d8' },
-      { part: 'b#two', label: { en: 'Other' }, situation: { en: 'y' }, dice: '1d8' },
+      {
+        part: 'a#one',
+        label: { en: 'Smite' },
+        situation: { en: 'x' },
+        dice: '2d8',
+        to: 'damage' as const,
+      },
+      {
+        part: 'b#two',
+        label: { en: 'Other' },
+        situation: { en: 'y' },
+        dice: '1d8',
+        to: 'damage' as const,
+      },
     ];
     expect(situationalDice(offered, NO_SWITCHES)).toEqual([]);
     const on = { ...NO_SWITCHES, situational: ['a#one'] };

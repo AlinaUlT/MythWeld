@@ -142,6 +142,7 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
   );
   const extraD20 = situationalBonus(offered, on, 'd20');
   const extraDamage = situationalBonus(offered, on, 'damage');
+  const d20Dice = situationalDice(offered, on, 'd20');
   const bonus = (test.bonus === undefined ? 0 : (numberAt(computed, test.bonus) ?? 0)) + extraD20;
   const mode = system.rollMode(signsOf(computed, test, offered, on));
   const { held, rules } = system.inspiration(character);
@@ -158,7 +159,7 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
 
   // "I roll myself": one field for each d20 of the mode, and for each damage die (SHEET-69).
   const typing = rollMyself && die === undefined;
-  const d20Parsed = parseRoll(d20Text(system, mode, bonus));
+  const d20Parsed = parseRoll(d20Text(system, mode, bonus, d20Dice));
   const d20Fields = typing && d20Parsed.ok ? diceFields(d20Parsed.formula) : [];
   const d20Ready = allFaces(d20Fields, d20Typed);
   const damageRoll =
@@ -184,6 +185,7 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
       name,
       mode,
       extra: extraD20,
+      dice: d20Dice,
       die: die ?? (typing ? typedDie(typedNumbers(d20Fields, d20Typed)) : panelDie()),
       roller,
       id: crypto.randomUUID(),
@@ -269,7 +271,7 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
     <BottomSheet title={t('title')} onClose={onClose}>
       <div className="flex flex-col gap-4 pb-3">
         <p className="text-17 font-bold" data-testid="roll-formula">
-          {t('formula', { formula: d20Text(system, mode, bonus), name })}
+          {t('formula', { formula: d20Text(system, mode, bonus, d20Dice), name })}
         </p>
 
         {failPath === undefined && (
@@ -336,7 +338,7 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
                           amount: signed(each.amount),
                         })
                       : 'dice' in each
-                        ? t('diceDamageHint', {
+                        ? t(each.to === 'd20' ? 'diceD20Hint' : 'diceDamageHint', {
                             situation: nameIn(each.situation),
                             dice: signedDice(each.dice),
                           })

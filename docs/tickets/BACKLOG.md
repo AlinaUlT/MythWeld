@@ -429,7 +429,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-94 | A feature adds to the attack or damage of one chosen weapon, or of a hit that spends a slot | M | ✅ 2026-12-05 |
 | CONT-95 | A choice of spells can name another class's list (SRD 5.2.1's Blessed Warrior) | S | ✅ 2026-12-05 |
 | CONT-96 | A feature can make the character immune to a disease (SRD 5.1's Divine Health) | S | 🔲 |
-| CONT-97 | A feature's one-off boost has a path: Second Wind's healing, a bonus to a failed check, a move after a critical hit | M | 🔲 |
+| CONT-97 | A check's one-off die has a path: Tactical Mind's 1d10 is a switch in the roll dialog (the heal and the move are CONT-155 and CONT-156) | M | ✅ 2026-12-05 |
 | CONT-98 | A feature's skill choice and a rage's Strength check have a path (SRD 5.2.1's Primal Knowledge) | S | 🔲 |
 | CONT-99 | An effect can be limited to Strength attacks, and a feature can give advantage against the character | M | ✅ 2026-12-04 |
 | CONT-100 | A spell's window shows its range, casting time, components and duration | S | ✅ 2026-12-04 |
@@ -478,6 +478,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-152 | A hit's effect has a path: Cunning Strike's save and condition, Uncanny Dodge's halving, Steady Aim's Speed 0 | M | 🔲 |
 | CONT-153 | SRD 5.2.1's Druidic Warrior is two Druid cantrips the Ranger learns instead of a fighting style feat | S | 🔲 |
 | CONT-154 | A feature's "instead of" alternative is one choice, not two pending choices | S | 🔲 |
+| CONT-155 | A feature's use heals: Second Wind rolls 1d10 plus the Fighter level and the hit points come back | M | 🔲 |
+| CONT-156 | A feature lets the character move without provoking: Tactical Shift and Remarkable Athlete's half-Speed move | S | 🔲 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
@@ -567,11 +569,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     `defenses.conditionImmune` names a condition and the SRD 5.1 has no disease among its 15; a
     disease is no entity. The row decides where it is said (a condition, or a rule note) and
     writes the file.
-  - **CONT-97** — found by CONT-26: Second Wind (both SRDs) heals 1d10 plus the Fighter level,
-    SRD 5.2.1's Tactical Mind adds 1d10 to a failed ability check and spends a use of Second Wind,
-    and Tactical Shift and the Champion's Remarkable Athlete let the character move up to half the
-    Speed without provoking. Each gives its resource only; the heal, the added die and the move have
-    no effect target. The row decides how a feature says what its use does, and writes the files.
   - **CONT-98** — found by CONT-22: SRD 5.2.1's Primal Knowledge gives one more skill proficiency
     from the Barbarian's class list, and lets a check of five skills use Strength while Rage is
     active. A choice lists skills by id or by a filter, and none says "this class's list"; no
@@ -613,6 +610,13 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   - **CONT-154** — found by CONT-95: Blessed Warrior is "instead of" the Fighting Style feat, and the
     Paladin file gives two grants, so a Paladin of level 2 has both choices pending and may fill both.
     The row decides how a feature says "one of these two grants" (also Druidic Warrior).
+  - **CONT-155** — found by CONT-97: Second Wind (both SRDs) heals 1d10 plus the Fighter level. A
+    switch in the roll dialog cannot do it: nothing is rolled against a test. The row decides where
+    the heal rolls (the Features tab's use button, beside the spent use) and how the effect names
+    it, and writes both Second Wind files.
+  - **CONT-156** — found by CONT-97: SRD 5.2.1's Tactical Shift and the Champion's Remarkable
+    Athlete let the character move up to half the Speed without provoking opportunity attacks. No
+    sheet number is that move. The row decides where the sheet says it and writes the files.
 
 ---
 ## Phases 4–7 — cut when the phase before closes

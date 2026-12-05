@@ -45,7 +45,7 @@ describe('SHEET-39 the test a number is', () => {
       bonus: 'checks.str.total',
       mode: 'checks.str.mode',
       targets: ROLL_TARGETS.check('str'),
-      bonusTargets: ['checks.str.bonus', 'd20.all.bonus'],
+      bonusTargets: ['checks.str.bonus', 'd20.all.bonus', 'checks.all.dice'],
       senseChecks: [
         { sense: 'sight', path: 'autoFail.check.sight' },
         { sense: 'hearing', path: 'autoFail.check.hearing' },
@@ -69,6 +69,7 @@ describe('SHEET-39 the test a number is', () => {
         'skills.all.bonus',
         'checks.str.bonus',
         'd20.all.bonus',
+        'checks.all.dice',
       ],
       senseChecks: [
         { sense: 'sight', path: 'autoFail.check.sight' },
@@ -80,7 +81,7 @@ describe('SHEET-39 the test a number is', () => {
       bonus: 'init.total',
       mode: 'init.mode',
       targets: ROLL_TARGETS.init(),
-      bonusTargets: ['init.bonus', 'checks.dex.bonus', 'd20.all.bonus'],
+      bonusTargets: ['init.bonus', 'checks.dex.bonus', 'd20.all.bonus', 'checks.all.dice'],
     });
   });
 
@@ -321,6 +322,7 @@ describe('CONT-94 the dice a hit adds', () => {
         part: 'character:feat/smiting#smite',
         label: { en: 'Smite' },
         situation: { en: 'On a melee hit' },
+        to: 'damage',
         dice: '2d8',
       },
       {

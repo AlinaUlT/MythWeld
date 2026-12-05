@@ -9,7 +9,7 @@ import {
   statOf,
   type WeaponKind,
 } from './attacks';
-import { D20_BONUS_PATH } from './checks';
+import { CHECK_DICE_PATH, D20_BONUS_PATH } from './checks';
 import { RULE_STATS } from './combat';
 import type { FifthEditionEntity } from './entity-types';
 import {
@@ -130,7 +130,12 @@ export function fifthEditionRollTest(
       bonus: path,
       mode: ROLL_MODE_PATHS.init,
       targets: ROLL_TARGETS.init(),
-      bonusTargets: ['init.bonus', `checks.${RULE_STATS.initiative}.bonus`, D20_BONUS_PATH],
+      bonusTargets: [
+        'init.bonus',
+        `checks.${RULE_STATS.initiative}.bonus`,
+        D20_BONUS_PATH,
+        CHECK_DICE_PATH,
+      ],
     };
   }
   const [root, key, last, extra] = path.split('.');
@@ -141,7 +146,7 @@ export function fifthEditionRollTest(
       bonus: path,
       mode: ROLL_MODE_PATHS.check(key),
       targets: ROLL_TARGETS.check(key),
-      bonusTargets: [`checks.${key}.bonus`, D20_BONUS_PATH],
+      bonusTargets: [`checks.${key}.bonus`, D20_BONUS_PATH, CHECK_DICE_PATH],
       ...senseChecksOf(computed),
     };
   }
@@ -171,6 +176,7 @@ export function fifthEditionRollTest(
         'skills.all.bonus',
         `checks.${stat}.bonus`,
         D20_BONUS_PATH,
+        CHECK_DICE_PATH,
       ],
       ...senseChecksOf(computed),
     };
@@ -247,6 +253,8 @@ export interface SituationalBonus extends SituationalBase {
  */
 export interface SituationalDice extends SituationalBase {
   dice: string;
+  /** CONT-97: which roll the dice join: the damage, or a check's d20 (Tactical Mind's 1d10). */
+  to: 'd20' | 'damage';
 }
 
 export type Situational = SituationalMode | SituationalBonus | SituationalDice;
@@ -305,8 +313,8 @@ export function fifthEditionSituational(
       if (to === undefined) continue;
       const text =
         to === 'damage' ? withTableNumbers(String(effect.value), computed) : String(effect.value);
-      if (to === 'damage' && hasDice(text)) {
-        found.push({ ...base, dice: text });
+      if (hasDice(text)) {
+        found.push({ ...base, dice: text, to });
         continue;
       }
       const { value } = evaluateNumber(text, (at) => computed.values[at]);

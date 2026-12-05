@@ -80,10 +80,17 @@ export function failsOf(
     ?.path;
 }
 
-/** CONT-94: the dice the situational effects switched on add to the damage, as their text. */
-export function situationalDice(offered: readonly Situational[], on: RollSwitches): string[] {
+/**
+ * CONT-94: the dice the situational effects switched on add to the damage, as their text.
+ * CONT-97: with `to` set to `d20`, the dice they add to the d20 roll (Tactical Mind's 1d10).
+ */
+export function situationalDice(
+  offered: readonly Situational[],
+  on: RollSwitches,
+  to: 'd20' | 'damage' = 'damage',
+): string[] {
   return offered.flatMap((each) =>
-    'dice' in each && on.situational.includes(each.part) ? [each.dice] : [],
+    'dice' in each && each.to === to && on.situational.includes(each.part) ? [each.dice] : [],
   );
 }
 
@@ -104,10 +111,16 @@ export function signedDice(dice: string): string {
 }
 
 /** The text of a roll: the d20 of its mode and the number added, `2d20kh1 + 5`, `1d20 - 1`. */
-export function d20Text(system: Pick<SheetSystem, 'd20'>, mode: number, bonus: number): string {
+export function d20Text(
+  system: Pick<SheetSystem, 'd20'>,
+  mode: number,
+  bonus: number,
+  dice: readonly string[] = [],
+): string {
   const d20 = system.d20(mode);
-  if (bonus === 0) return d20;
-  return `${d20} ${bonus > 0 ? '+' : '-'} ${Math.abs(bonus)}`;
+  const number = bonus === 0 ? d20 : `${d20} ${bonus > 0 ? '+' : '-'} ${Math.abs(bonus)}`;
+  // CONT-97: the dice a switched-on effect adds come after the number.
+  return dice.reduce((text, each) => `${text} + ${each}`, number);
 }
 
 /** The d20 face the roll kept: the first kept face of its first dice term. */
@@ -136,6 +149,8 @@ export interface RollTestRequest {
   mode: number;
   /** CONT-144: what the situational bonuses switched on add to the sheet's number. */
   extra?: number;
+  /** CONT-97: the dice the situational effects switched on add to the d20 roll. */
+  dice?: readonly string[];
   die: DieSource;
   roller: Roller;
   id: string;
@@ -144,11 +159,23 @@ export interface RollTestRequest {
 
 /** Rolls the test's d20 and its number; the record is for the roll log. */
 export function rollTestWith(request: RollTestRequest): RolledTest | undefined {
-  const { system, computed, test, name, mode, extra = 0, die, roller, id, now } = request;
+  const {
+    system,
+    computed,
+    test,
+    name,
+    mode,
+    extra = 0,
+    dice = [],
+    die,
+    roller,
+    id,
+    now,
+  } = request;
   // A death save adds no number (SHEET-43): its roll is named by its mode's path.
   const sheet = test.bonus === undefined ? 0 : numberAt(computed, test.bonus);
   if (sheet === undefined) return undefined;
-  const formula = parseRoll(d20Text(system, mode, sheet + extra));
+  const formula = parseRoll(d20Text(system, mode, sheet + extra, dice));
   if (!formula.ok) return undefined;
   const made = rollWith({
     formula: formula.formula,
