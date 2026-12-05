@@ -469,7 +469,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-140 | The Sources e2e test waits for the switch's saved value before it leaves the page | XS | ✅ 2026-12-04 |
 | CONT-143 | The Prefer 2014 e2e test waits for the saved setting before it checks the library list | XS | ✅ 2026-12-05 |
 | CONT-144 | The roll dialog shows a situational bonus and adds it when the person switches it on (Stonecunning, Artificer's Lore, Dueling) | S | ✅ 2026-12-04 |
-| CONT-145 | The sheet shows what a condition does to attacks against the character, and a save or check that fails on its own | S | 🔲 |
+| CONT-145 | The sheet shows what a condition does to attacks against the character, and a save or check that fails on its own | S | ✅ 2026-12-05 |
 | CONT-146 | Prone's attack rule has a switch for the attacker's distance | S | 🔲 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | 🔲 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
