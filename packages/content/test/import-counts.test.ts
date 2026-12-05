@@ -100,9 +100,15 @@ function expectedCounts(ruleset: Ruleset): Record<string, number> {
     (ruleset === '2024' ? 2 + 4 : 0) +
     count(ruleset, 'Traits') +
     read(ruleset, 'Backgrounds').filter((entry) => entry.feature !== undefined).length;
-  // Gear, magic items, and the poisons of SRD 5.2.1.
+  // Gear, magic items, and the poisons of SRD 5.2.1. CONT-122: SRD 5.2.1 writes three items as one
+  // entity with the kinds in its words, and the import makes an item of each kind: the six belts
+  // of giant strength (the table's five rows, one of them two giants), the fourteen ioun stones
+  // and the ten Dragon Scale Mail colors.
   expected.item =
-    count(ruleset, 'Equipment') + count(ruleset, 'Magic-Items') + optional(ruleset, 'Poisons');
+    count(ruleset, 'Equipment') +
+    count(ruleset, 'Magic-Items') +
+    optional(ruleset, 'Poisons') +
+    (ruleset === '2024' ? 6 + 14 + 10 : 0);
   // Every rule but a chapter (its words are in its sections), and every alignment.
   expected.rule =
     read(ruleset, 'Rules').filter((entry) => entry.kind !== 'chapter').length +

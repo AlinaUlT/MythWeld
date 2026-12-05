@@ -1,0 +1,32 @@
+{
+  "key": "dragonScaleMailBlack",
+  "category": "armor",
+  "armor": {
+    "group": "medium",
+    "baseAC": 14,
+    "dexCap": 2,
+    "stealthDisadvantage": true,
+    "donMinutes": 5,
+    "doffMinutes": 1
+  },
+  "magic": {
+    "bonus": 1
+  },
+  "effects": [
+    {
+      "id": "resistance",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "acid"
+    },
+    {
+      "id": "breath",
+      "target": "roll.save.all",
+      "op": "advantage",
+      "value": true,
+      "situational": {
+        "en": "against the breath weapons of Dragons"
+      }
+    }
+  ]
+}

@@ -217,7 +217,7 @@ describe('CONT-04 runImport', () => {
 });
 
 describe('CONT-04 the registry', () => {
-  it('has one importer file for each row of wave 2 and wave 3 that imports, each in the Importer shape', () => {
+  it('has one importer file for each row of wave 2 and wave 3 that imports (CONT-122 adds the kinds), each in the Importer shape', () => {
     expect(Object.keys(importers)).toEqual([
       'spells',
       'classes',
@@ -226,6 +226,7 @@ describe('CONT-04 the registry', () => {
       'feats',
       'equipment',
       'magicItems',
+      'magicItemKinds',
       'smallTypes',
       'rules',
       'alignmentsPoisons',

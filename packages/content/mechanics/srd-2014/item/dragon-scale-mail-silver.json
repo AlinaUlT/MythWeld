@@ -1,0 +1,30 @@
+{
+  "key": "dragonScaleMailSilver",
+  "category": "armor",
+  "armor": {
+    "group": "medium",
+    "baseAC": 14,
+    "dexCap": 2,
+    "stealthDisadvantage": true
+  },
+  "magic": {
+    "bonus": 1
+  },
+  "effects": [
+    {
+      "id": "resistance",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "cold"
+    },
+    {
+      "id": "breath",
+      "target": "roll.save.all",
+      "op": "advantage",
+      "value": true,
+      "situational": {
+        "en": "against the Frightful Presence and breath weapons of dragons"
+      }
+    }
+  ]
+}

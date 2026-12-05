@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "wis",
+      "target": "abilities.wis.score",
+      "op": "add",
+      "value": 2
+    }
+  ]
+}

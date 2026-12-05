@@ -32,7 +32,7 @@ function firstLine(entry: SourceEntry): string {
  * The rarity key (`itemRarity`, CONT-14). One rarity is its key; an item that has several (`Uncommon
  * (+1), Rare (+2), or Very Rare (+3)`) or says it varies is `varies`.
  */
-function rarityOf(entry: SourceEntry): string {
+export function rarityOf(entry: SourceEntry): string {
   const name = (entry.rarity as Rarity).name;
   const names = name
     .replace(/\([^)]*\)/g, '')
@@ -49,7 +49,7 @@ function rarityOf(entry: SourceEntry): string {
  * writes it in the first line: "(requires attunement)", "(requires attunement by a cleric)".
  * `true` when anyone may, else the words of who may.
  */
-function attunementOf(
+export function attunementOf(
   input: ImportInput,
   entry: SourceEntry,
 ): boolean | { en: string } | undefined {

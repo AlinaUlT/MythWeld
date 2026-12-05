@@ -454,7 +454,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-119 | A resource's recovery can be a roll, and a spell can cost several charges (the staffs and wands) | M | ✅ 2026-12-05 |
 | CONT-120 | An item can make a speed at least a value, and the Goggles of Night give a sense | S | ✅ 2026-12-04 |
 | CONT-121 | A magic weapon or armor of "any" base, or of one of two, takes the base the person picks | M | 🔲 |
-| CONT-122 | The 2024 magic items that are one entity with a table, and the 2014 Dragon Scale Mail colors, have mechanics | M | 🔲 |
+| CONT-122 | The 2024 magic items that are one entity with a table, and the 2014 Dragon Scale Mail colors, have mechanics | M | ✅ 2026-12-05 |
 | CONT-123 | A spell's effects count while its switch is on | M | ✅ 2026-12-04 |
 | CONT-124 | Casting a spell turns its switch on, and a rest or the end of concentration turns it off | M | ✅ 2026-12-04 |
 | CONT-125 | A spell keeps the subclasses that have it | S | ✅ 2026-12-05 |
@@ -499,6 +499,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-175 | A pick of an `entity` grant can be swapped after a long rest (SRD 5.2.1's Circle of the Land Spells picks a land again at each long rest) | S | 🔲 |
 | CONT-176 | The Circle of the Land's lands give their spells of Druid levels 7 and 9, and Natural Recovery reads the prepared circle spells | S | 🔲 |
 | CONT-177 | A raised hit point maximum can be ended by hand, and the sheet says it is raised | S | 🔲 |
+| CONT-178 | The Ioun Stones of Awareness and Mastery have effects in both rulesets | S | 🔲 |
+| CONT-179 | The kinds of SRD 5.2.1's Potion of Giant Strength and Potion of Resistance are items, and a drunk potion's effect lasts its hour | M | 🔲 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
@@ -525,9 +527,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   Sword say "any sword" or "any armor", and SRD 5.2.1's Elven Chain, Dwarven Plate, Oathbow and
   Hammer of Thunderbolts name two base items. A magic item cannot have a block until the base is
   chosen.
-- **CONT-122** — found by CONT-39: SRD 5.2.1 has the Belt of Giant Strength, the Ioun Stone and the
-  Dragon Scale Mail as one entity each, with the kinds in a table; SRD 5.1 has ten Dragon Scale Mail
-  entities (+1 AC, a resistance by color) and the Potions and Horns that need the same split.
+- **CONT-178** — found by CONT-122: the Ioun Stone of Awareness (advantage on Initiative rolls and Wisdom (Perception) checks) and of Mastery (the Proficiency Bonus rises by 1) have no effect, in SRD 5.1 or SRD 5.2.1. Awareness has the `roll.init` and `roll.skill.perception` paths; Mastery needs a path for the Proficiency Bonus, which the row looks for before it writes.
+- **CONT-179** — found by CONT-122: SRD 5.2.1's Potion of Giant Strength (a table of six giants) and Potion of Resistance (a table of ten damage types) are one entity each, and no potion of either ruleset has mechanics, because its effect lasts one hour and no path says an item's effect ends. The row makes an item of each kind, as CONT-122 did for the belts, and decides how a drunk potion's effect ends (a duration, a rest).
 - **CONT-139** — found by CONT-114: the About screen's Support section draws a link for each URL in `apps/web/src/config/support.ts` (`patreon`, `tips`), both empty because the owner has no Patreon yet. The row sets the URLs the owner gives (a stop for them) and adds a test that each set URL opens in a new tab. Until then nothing shows.
 - **CONT-128** — found by CONT-115: `main.tsx` calls `syncEntityIndex` with every installed pack, so the `entityIndex` rows of a book switched off on Sources are kept, and a switch changing later does not resync them. Pass the packs in use and resync when a switch changes. Nothing reads the rows yet.
 - **CONT-60** — a check over the build (SPEC §6.8, gate): each feature has effects or `meta.manual:

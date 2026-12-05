@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "cha",
+      "target": "abilities.cha.score",
+      "op": "add",
+      "value": 2
+    }
+  ]
+}

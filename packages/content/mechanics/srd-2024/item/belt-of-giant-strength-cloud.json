@@ -1,0 +1,16 @@
+{
+  "effects": [
+    {
+      "id": "str",
+      "target": "abilities.str.score",
+      "op": "max",
+      "value": 27
+    },
+    {
+      "id": "str-max",
+      "target": "abilities.str.max",
+      "op": "max",
+      "value": 27
+    }
+  ]
+}

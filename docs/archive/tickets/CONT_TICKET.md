@@ -10062,3 +10062,101 @@ CONT-05 §8, not read again: Aid and Heroes' Feast raise the hit point maximum a
 **Found, not fixed:** no button ends the raise by hand, the header does not say it is raised, and no e2e test casts a spell with it: CONT-177.
 
 **Changelog:** one line.
+
+---
+
+### CONT-122 The 2024 magic items that are one entity with a table, and the 2014 Dragon Scale Mail colors, have mechanics
+
+**Hat:** The kinds of three SRD 5.2.1 items, and SRD 5.1's Dragon Scale Mail colors, have their mechanics
+**Depends on:** CONT-39 (the magic items' mechanics), CONT-120 (closed, read), CONT-119 (closed, read), CONT-82 (closed, read)
+**Size:** M
+**Screen:** No
+**SPEC:** §6.8 (mechanics), §5.4 (effect targets); ADR 002, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/src/import/magicItemKinds.ts` — new: an importer that makes an item of each kind of the Belt of Giant Strength, the Ioun Stone and the Dragon Scale Mail of SRD 5.2.1.
+- `packages/content/src/import/magicItems.ts` — changes: `rarityOf` and `attunementOf` are exported. `registry.ts` — one line for the new importer.
+- `packages/content/mechanics/srd-2024/item/` — new: 6 `belt-of-giant-strength-<giant>`, 7 `ioun-stone-of-<kind>`, 10 `dragon-scale-mail-<color>`. `srd-2014/item/` — new: 10 `dragon-scale-mail-<color>`.
+- `packages/content/test/engine-cont-122.test.ts` — new. `import-counts.test.ts` and `import-frame.test.ts` — change: the counts and the list of importers.
+
+#### 2. What is missing now
+
+Measured on `main` after `pnpm fetch-source`:
+1. SRD 5.2.1 has the Belt of Giant Strength, the Ioun Stone and the Dragon Scale Mail as one entity each (`srd-2024:item/belt-of-giant-strength`, `ioun-stone`, `dragon-scale-mail`), with the kinds in a table or in paragraphs, all `meta.manual: true`. A character cannot say which kind it carries: an inventory row has an item id and nothing else.
+2. SRD 5.1's ten Dragon Scale Mail colors are items (`dragon-scale-mail-black` and nine more) with no mechanics file, so they are `gear` with no armor block: a character wearing one has no armor class from it and no resistance.
+
+#### 3. What it should look like when done
+
+1. The import makes an item of each kind of the three 2024 entities, `meta.variantOf` the entity, as SRD 5.1's are: 6 belts (hill, frost, stone, fire, cloud, storm), 14 ioun stones (Absorption to Sustenance), 10 dragon scale mails (Black to White). The entity stays, as it is. Each kind has its own name, rarity and attunement from the source, and words only of its own kind.
+2. The belts put Strength at 21, 23, 23, 25, 27 and 29 and raise the maximum with it; two belts give the larger; not attuned, nothing.
+3. The ioun stones of Agility, Fortitude, Insight, Intellect, Leadership and Strength add 2 to their score, to at most 20; Protection adds 1 to AC. Not attuned, nothing.
+4. Each Dragon Scale Mail, both rulesets, is medium armor with the base of scale mail (14, Dexterity bonus at most 2, stealth disadvantage), +1, one damage resistance by color (black and copper acid, blue and bronze lightning, brass, gold and red fire, green poison, silver and white cold), and a situational advantage on saves against dragons. Golden A (DEX 10) in one: AC 15, with a shield 17. Golden B (DEX 13, Defense style): 17.
+5. `buildEntities` gives 0 problems for both rulesets, and the quality gate is green.
+
+#### 4. How to do it
+
+1. The kinds are read from SRD 5.2.1's own words by an importer of its own, after `magicItems`, so that importer's "one item for each entry of the source" stays true. The belt's table gives a row for each giant (`frost or stone` is two); the ioun stones are the paragraphs that start `Name (Rarity). `; the mail's rows are `Dragon | Resistance`. A kind's words are the general lines before the table (belt, mail) or the first line (stones), and the kind's own.
+2. The files are written from one script kept outside the repository, so each value is typed once. The 2014 resistance of each color is read from SRD 5.1's text (`resistance to <type> damage`) and checked against SRD 5.2.1's table: the two agree for all ten.
+3. The test builds both rulesets and computes golden A and golden B carrying exactly the items of each case.
+
+Technical choices (ADR 002):
+- **A kind is an item of its own, not a pick on one entity.** An inventory row has no field for a pick, and a stored-shape change is another row's slot (CONT-76 held the schema while this ran). SRD 5.1 already has an item for each kind, so both rulesets work the same.
+- **The entity stays.** A character that carries the table item keeps it; it is `manual`, as before.
+- **The ids** `belt-of-giant-strength-<giant>`, `ioun-stone-of-<kind>`, `dragon-scale-mail-<color>` follow SRD 5.1's. Ids are stable (§5.1).
+- **The stones whose words the engine cannot carry stay `manual`**, as SRD 5.1's do (CONT-39).
+- **One advantage effect for the dragons**, `roll.save.all` with `situational`, as the Dwarf's save advantage is.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. The built-in packs are still the mini-packs until CONT-61.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-122.test.ts` — 19: the build (no problem; 30 kinds; the entity stays manual; names, rarity, own words; the stones without effects manual); the belts (six scores, the maximum, nothing unattuned, the larger of two); six stones (+2, unattuned none, the cap of 20); Protection; the colors' resistances in both rulesets; the armor class (15, 17, 17, the cap of 2, unattuned 14 and 16); the situational advantage.
+- Mutation: with the 33 new mechanics files moved away, 15 of 19 tests fail.
+- Existing tests edited: `import-counts.test.ts` (the item count adds the 30 kinds, 6 + 14 + 10), `import-frame.test.ts` (the importer list has `magicItemKinds`). No golden expected value changed.
+- Control numbers worked out by hand: golden A STR 13, DEX 10, CON 16, WIS 16, CHA 12, scale mail 14 + 0, shield +2; golden B STR 17, DEX 13, CON 15, INT 8, WIS 12, CHA 10, scale mail 14 + 1, the Defense style +1.
+
+#### 8. Checked against the source
+
+Read from 5e-database `e6edf9a` (`5e-SRD-Magic-Items.json`, both rulesets) and the entities' own text:
+- Belt of Giant Strength (SRD 5.2.1): "your Strength changes to a score granted by the belt … no effect on you if your Strength without the belt is equal to or greater": hill 21 Rare, frost or stone 23 Very Rare, fire 25 Very Rare, cloud 27 Legendary, storm 29 Legendary.
+- Ioun Stone (SRD 5.2.1): "Your Dexterity increases by 2, to a maximum of 20" (and the same for Constitution, Wisdom, Intelligence, Charisma, Strength); Protection "+1 bonus to Armor Class".
+- Dragon Scale Mail: "+1 bonus to Armor Class, Advantage on saving throws against the breath weapons of Dragons, and Resistance to one damage type" (SRD 5.1 adds the Frightful Presence); the table is the same ten rows in both SRDs. Scale mail: 14, Dexterity bonus at most 2, stealth disadvantage (`5e-SRD-Equipment.json`, both rulesets), 5 minutes to don and 1 to doff in SRD 5.2.1.
+- `[ПРОВЕРИТЬ]`: none involved. The two sources do not disagree.
+
+#### 9. Not in this ticket
+
+- The effect on the Ioun Stones of Awareness (advantage on Initiative and Perception) and Mastery (+1 to the Proficiency Bonus), both rulesets: new row CONT-178.
+- The Potion of Giant Strength and the Potion of Resistance of SRD 5.2.1 are one entity each with a table, and no potion in either ruleset has mechanics, since an effect that lasts one hour has no path: new row CONT-179. The Horns of Valhalla are four items already in both rulesets.
+- Dragon Scale Mail's "discern the distance and direction to the closest dragon": an action once until dawn, with no path; left in the words.
+- The 2014 Ioun Stone of Absorption, Reserve and the like: as CONT-39 left them.
+
+#### 10. Rake check
+
+- **Everything is data:** JSON files; the one code addition is an importer that reads a table.
+- **Missing is not broken:** a mail or a belt not attuned is dormant, never an error.
+- **Ids are stable:** the entity's id is untouched; the kinds have ids of their own.
+- **Only open content:** the kinds carry SRD 5.2.1's own words, which are CC-BY-4.0; the mechanics files hold effects and blocks only.
+- **No ruleset checks scattered:** the importer reads only SRD 5.2.1's three entries; the two editions' files are separate; no `if (ruleset)` in a rule.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` 1115 files, no fixes; `pnpm typecheck` clean; `pnpm test` 273 files, 3193 passed, 0 failed, 58.5 s, plus the speed project 2 passed, 0 failed. `pnpm e2e` not run: `apps/web` is untouched.
+
+**Differences from §3:** none. Two things the first runs showed. The first version put the kinds in `magicItems`, and nine CONT-13 and CONT-21 tests, which count one item for each source entry, failed; the kinds are an importer of their own and CONT-21's count has the 30. A hill dwarf (golden A) resists poison already, so the test of a color reads the character's own resistances first.
+
+**Found, not fixed:**
+- The Ioun Stones of Awareness and Mastery have no effect in either ruleset: CONT-178.
+- The kinds of SRD 5.2.1's Potion of Giant Strength and Potion of Resistance, and the effect of a drunk potion for its hour: CONT-179.
+
+**Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
+
+---

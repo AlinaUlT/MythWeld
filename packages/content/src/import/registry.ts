@@ -7,6 +7,7 @@ import { classes } from './classes.ts';
 import { equipment } from './equipment.ts';
 import { feats } from './feats.ts';
 import type { Importer } from './frame.ts';
+import { magicItemKinds } from './magicItemKinds.ts';
 import { magicItems } from './magicItems.ts';
 import { monsters } from './monsters.ts';
 import { rules } from './rules.ts';
@@ -22,6 +23,7 @@ export const importers: Readonly<Record<string, Importer>> = {
   feats,
   equipment,
   magicItems,
+  magicItemKinds,
   smallTypes,
   rules,
   alignmentsPoisons,
