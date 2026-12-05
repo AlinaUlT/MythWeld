@@ -101,7 +101,11 @@ function proficiencyGrants(
   const grantOf = (category: string): Grant => {
     let grant = grants.get(category);
     if (grant === undefined) {
-      grant = { id: `${prefix}${GRANT_ID_OF[category]}`, kind: 'proficiency', category };
+      grant = {
+        id: `${prefix}${GRANT_ID_OF[category]}`,
+        kind: 'proficiency',
+        category,
+      };
       grants.set(category, grant);
     }
     return grant;
@@ -132,7 +136,10 @@ function proficiencyGrants(
     }
     const keys = picks.flatMap((pick) => pick.keys);
     const every = category === 'skill' && keys.length === skills.length;
-    grantOf(category).choose = { count: choice.choose, from: every ? { type: 'skill' } : keys };
+    grantOf(category).choose = {
+      count: choice.choose,
+      from: every ? { type: 'skill' } : keys,
+    };
   }
   return [...grants.values()];
 }
@@ -215,7 +222,10 @@ function columnsOf(row: SourceEntry, field = 'class_specific'): Record<string, n
   const columns: Record<string, number> = {};
   for (const [name, value] of Object.entries((row[field] as Record<string, unknown>) ?? {})) {
     if (Array.isArray(value)) {
-      for (const pair of value as { spell_slot_level: number; sorcery_point_cost: number }[]) {
+      for (const pair of value as {
+        spell_slot_level: number;
+        sorcery_point_cost: number;
+      }[]) {
         columns[camel(`${name}_${pair.spell_slot_level}`)] = pair.sorcery_point_cost;
       }
     } else if (typeof value === 'number') columns[camel(name)] = value;
@@ -232,7 +242,10 @@ function columnsOf(row: SourceEntry, field = 'class_specific'): Record<string, n
 function levelTable(rows: Map<number, SourceEntry>) {
   const table = LEVELS.map((level) => {
     const columns = columnsOf(rows.get(level) ?? ({ index: '' } as SourceEntry));
-    return { level, ...(Object.keys(columns).length > 0 && { table: columns }) };
+    return {
+      level,
+      ...(Object.keys(columns).length > 0 && { table: columns }),
+    };
   });
   return table.some((row) => 'table' in row) ? table : undefined;
 }
@@ -402,7 +415,9 @@ function wordsOf(entry: SourceEntry, known: Map<string, Proficiency>, stats: Map
     items.length + options.length > 0 && line('Equipment', [...items, ...options].join('; ')),
   ];
   return {
-    text: { en: parts.filter((part): part is string => typeof part === 'string').join('\n\n') },
+    text: {
+      en: parts.filter((part): part is string => typeof part === 'string').join('\n\n'),
+    },
   };
 }
 
@@ -509,7 +524,10 @@ function classesOf(input: ImportInput, casting: ReturnType<typeof spellcastingDe
                   id: 'epic-boon',
                   kind: 'entity',
                   atLevel: level,
-                  choose: { count: 1, from: { type: 'feat', category: 'epicBoon' } },
+                  choose: {
+                    count: 1,
+                    from: { type: 'feat', category: 'epicBoon' },
+                  },
                 },
               ];
             }
@@ -588,7 +606,12 @@ function subclassSpells(input: ImportInput, casting: ReturnType<typeof spellcast
       (a, b) => a.level - b.level,
     )) {
       const grant = expanded
-        ? { id: `expanded-spells-${level}`, kind: 'expandedSpells', atLevel: level, fixed: spells }
+        ? {
+            id: `expanded-spells-${level}`,
+            kind: 'expandedSpells',
+            atLevel: level,
+            fixed: spells,
+          }
         : {
             id: `domain-spells-${level}`,
             kind: 'spell',
@@ -644,17 +667,70 @@ function featurePrerequisites(input: ImportInput, entry: SourceEntry): Record<st
         if (owner === undefined) throw new Error(`"${entry.index}" asks a level of no class.`);
         return { kind: 'level', min: need.level, class: keyOf(owner) };
       case 'feature':
-        return { kind: 'entity', id: entityIdOf(input.packId, 'feature', last(need.feature)) };
+        return {
+          kind: 'entity',
+          id: entityIdOf(input.packId, 'feature', last(need.feature)),
+        };
       case 'spell':
-        return { kind: 'entity', id: entityIdOf(input.packId, 'spell', last(need.spell)) };
+        return {
+          kind: 'entity',
+          id: entityIdOf(input.packId, 'spell', last(need.spell)),
+        };
       default:
         throw new Error(`The prerequisite type "${need.type}" of "${entry.index}" is not read.`);
     }
   });
 }
 
+/**
+ * CONT-77: the features whose text lists bundles the person takes one of, by the names of the
+ * bundles. The source gives no entity for a bundle, so each becomes a `feature` entity of its own,
+ * `<feature>-<name>`, named "<feature>: <name>", holding its sentences of the text; the feature
+ * gets a one-of choice among them (the grant `order`). What a bundle does is the mechanics rows'.
+ * SRD 5.2.1's Druid Primal Order is the same shape and has its own row.
+ */
+const BUNDLES: Readonly<Record<string, readonly string[]>> = {
+  'cleric-divine-order': ['Protector', 'Thaumaturge'],
+};
+
+/** The slug of a bundle's name: `Protector` is `protector`. */
+const slugOf = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+/** The sentences of one bundle in its feature's text: the line that starts "<Name>. ". */
+function bundleText(feature: SourceEntry, name: string): string {
+  const raw = feature.description ?? feature.desc;
+  const lines = (typeof raw === 'string' ? [raw] : (raw ?? [])).flatMap((text) => text.split('\n'));
+  const line = lines.map((each) => each.trim()).find((each) => each.startsWith(`${name}. `));
+  if (line === undefined) throw new Error(`"${feature.index}" has no bundle "${name}".`);
+  return line.slice(name.length + 2);
+}
+
+/** The entities of the bundles a feature lists, by the feature's index. */
+function bundlesOf(input: ImportInput): Map<string, ReturnType<typeof baseOf>[]> {
+  const found = new Map<string, ReturnType<typeof baseOf>[]>();
+  for (const feature of input.files.Features ?? []) {
+    const names = BUNDLES[feature.index];
+    if (names === undefined) continue;
+    found.set(
+      feature.index,
+      names.map((name) =>
+        baseOf(input, 'feature', {
+          index: `${feature.index}-${slugOf(name)}`,
+          name: `${feature.name}: ${name}`,
+          description: bundleText(feature, name),
+        }),
+      ),
+    );
+  }
+  return found;
+}
+
 /** A feature: its words, and the choice among its sub-features that the source names. */
-function featuresOf(input: ImportInput, spells: Map<string, Grant[]>) {
+function featuresOf(
+  input: ImportInput,
+  spells: Map<string, Grant[]>,
+  bundles: Map<string, ReturnType<typeof baseOf>[]>,
+) {
   return (input.files.Features ?? []).map((entry) => {
     const options = (
       entry.feature_specific as { subfeature_options?: Options<{ item: Ref }> } | undefined
@@ -674,6 +750,18 @@ function featuresOf(input: ImportInput, spells: Map<string, Grant[]>) {
               },
             },
           ]),
+      ...(bundles.has(entry.index)
+        ? [
+            {
+              id: 'order',
+              kind: 'entity',
+              choose: {
+                count: 1,
+                from: (bundles.get(entry.index) ?? []).map((each) => each.id),
+              },
+            },
+          ]
+        : []),
       ...(spells.get(entry.index) ?? []),
     ];
     const prerequisites = featurePrerequisites(input, entry);
@@ -711,10 +799,12 @@ export const classes: Importer = {
   run: (input) => {
     const casting = spellcastingDefs(input);
     const spells = subclassSpells(input, casting);
+    const bundles = bundlesOf(input);
     return [
       ...classesOf(input, casting),
       ...subclassesOf(input, spells.own),
-      ...featuresOf(input, spells.byFeature),
+      ...featuresOf(input, spells.byFeature, bundles),
+      ...[...bundles.values()].flat(),
     ];
   },
 };

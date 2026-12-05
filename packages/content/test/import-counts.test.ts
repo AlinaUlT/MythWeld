@@ -92,9 +92,11 @@ function expectedCounts(ruleset: Ruleset): Record<string, number> {
   const expected: Record<string, number> = {};
   for (const [type, file] of Object.entries(ONE_TO_ONE[ruleset]))
     expected[type] = count(ruleset, file);
-  // Class features, species and subspecies traits, and the one background feature of SRD 5.1.
+  // Class features, species and subspecies traits, the one background feature of SRD 5.1, and the
+  // two bundles of SRD 5.2.1's Divine Order, which the importer makes entities of (CONT-77).
   expected.feature =
     count(ruleset, 'Features') +
+    (ruleset === '2024' ? 2 : 0) +
     count(ruleset, 'Traits') +
     read(ruleset, 'Backgrounds').filter((entry) => entry.feature !== undefined).length;
   // Gear, magic items, and the poisons of SRD 5.2.1.

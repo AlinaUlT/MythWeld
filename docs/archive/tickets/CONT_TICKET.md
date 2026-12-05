@@ -9670,3 +9670,80 @@ Read from 5e-database `e6edf9a` (`5e-SRD-Magic-Items.json`, both rulesets):
 - The sheet's way to roll a dawn recovery, the roll's text, and the last-charge d20 (new row CONT-171).
 
 **Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
+
+---
+
+### CONT-77 A choice between two bundles of features has a place in a pack (SRD 5.2.1's Divine Order)
+
+**Hat:** A feature's text that lists bundles becomes a one-of choice between bundle entities
+**Depends on:** CONT-16 (the merge), CONT-24 (the Cleric), CONT-95 (the cantrip choice by class list)
+**Size:** M
+**Screen:** No
+**SPEC:** §5.5 (grants), §6.8 (mechanics); ADR 002, ADR 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/src/import/classes.ts` — changes: `BUNDLES`, `bundlesOf`, and `featuresOf` gives the feature the choice.
+- `packages/content/mechanics/srd-2024/feature/cleric-divine-order-protector.json`, `cleric-divine-order-thaumaturge.json` — new.
+- `packages/content/test/engine-cont-77.test.ts` — new.
+- `packages/content/test/import-counts.test.ts` — the expected number of features of SRD 5.2.1 counts the two bundles.
+
+#### 2. What is missing now
+
+Measured on `414123b`: the Divine Order feature of SRD 5.2.1 (`srd-2024:feature/cleric-divine-order`) is text only, `meta.manual`. A Cleric at level 1 has no pending choice and gets neither the weapon and armor training, nor the cantrip, nor the check bonus.
+
+#### 3. What it should look like when done
+
+1. The import makes two `feature` entities, `cleric-divine-order-protector` and `cleric-divine-order-thaumaturge`, named "Divine Order: Protector" and "Divine Order: Thaumaturge", each with its own sentences of the SRD text.
+2. Divine Order has an `entity` grant `order`, choose 1 of the two. A level 1 Cleric has the pending choice `srd-2024:feature/cleric-divine-order#order`.
+3. Protector gives `weapon martial` and `armor heavy`, each with its part in the proficiency list.
+4. Thaumaturge asks for one Cleric cantrip (the seven of CONT-95), cast with Wisdom, and adds `max(1, Wisdom modifier)` to Arcana and Religion checks only.
+5. Before a pick, nothing of either bundle applies.
+
+#### 4. How to do it
+
+The answer to "how does a pack say one of these bundles": **an entity per bundle, chosen by an ordinary `entity` grant.** No schema change: an effect with a condition on a choice would need a new kind of condition, and the bundle entities reuse the choice, the part names and the breakdown that exist.
+The source has no entity for a bundle and a mechanics file cannot add one (CONT-16), so the importer makes them: `BUNDLES` lists the features and the names of their bundles (`cleric-divine-order`: Protector, Thaumaturge); the bundle's text is the line of the feature's text that starts "<Name>. ". A feature in the list with no such line is an import error. The two files hold what each bundle does.
+
+#### 5. Stored data
+
+Nothing stored changes. A pick is stored as any choice is, under the part `srd-2024:feature/cleric-divine-order#order`.
+
+#### 6. What a person will see
+
+Not a screen. The built packs (CONT-61) carry it.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-77.test.ts` — 5: the build (no problem, the two entities with their names and text, both mechanized); the pending choice at level 1 and nothing applied before it; Protector's two proficiencies with their parts; Thaumaturge's cantrip choice (seven options), the granted cantrip, no martial or heavy; the check bonus at Wisdom 8, 12 and 18 (+1, +1, +4) on Arcana and Religion and not on History, Nature or Medicine.
+- `packages/content/test/import-counts.test.ts` — features of SRD 5.2.1 are the source's plus 2.
+- Control numbers from: SRD 5.2.1 as §8 reads them (no value comes from a run).
+
+#### 8. Checked against the source
+
+5e-bits/5e-srd-api at `e6edf9a`, `2024/en/5e-SRD-Features.json`, read 2026-12-05: `cleric-divine-order` says "Protector. Trained for battle, you gain proficiency with Martial weapons and training with Heavy armor. Thaumaturge ... You know one extra cantrip from the Cleric spell list. ... a bonus to your Intelligence (Arcana or Religion) checks. The bonus equals your Wisdom modifier (minimum of +1)." `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- The Druid's Primal Order: new row CONT-172.
+- Replacing the choice later (Divine Order is picked once at level 1; SRD 5.2.1 lets a later level change it only through Blessed Warrior-like features, none of this row).
+
+#### 10. Rake check
+
+- **Golden tests are the truth:** no golden value changed.
+- **Everything is data:** the options are entities and grants; the abilities and skills are keys in the file.
+- **Missing is not broken:** an unmade pick is a pending choice and nothing applies.
+- **Ids are stable:** the bundle ids are `<feature id>-<slug of the name>`.
+- **Only open content:** the bundle text is the SRD's CC-BY-4.0 sentences, imported, not typed.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` 1070 files, no fixes; `pnpm typecheck` clean; `pnpm test` 268 files, 3137 passed, 0 failed, 59.5 s. No `pnpm e2e`: `apps/web` is not touched. No golden value moved.
+
+**Decisions (ADR 002, technical):** an entity per bundle, not an effect with a condition on a choice (§4).
+
+**Found, not fixed:** the Druid's Primal Order is the same shape (new row CONT-172). CONT-83 (the four lands) can use the same way: an entity per land.
+
+**Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.

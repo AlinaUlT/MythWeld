@@ -409,7 +409,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-74 | The cast panel casts a granted spell with its grant's stat | S | ✅ 2026-12-02 |
 | CONT-75 | The rogue's martial weapons follow SRD 5.2.1's text | S | ✅ 2026-12-03 |
 | CONT-76 | A spell that raises the hit point maximum changes the character's maximum | S | 🔲 |
-| CONT-77 | A choice between two bundles of features has a place in a pack (SRD 5.2.1's Divine Order) | M | 🔲 |
+| CONT-77 | A choice between two bundles of features has a place in a pack (SRD 5.2.1's Divine Order) | M | ✅ 2026-12-05 |
 | CONT-78 | A spell's damage can be one of several, repeat on a later turn, or grow in two dice | M | ✅ 2026-12-05 |
 | CONT-79 | Song of Rest's extra healing joins a short rest's Hit Dice | S | ✅ 2026-12-05 |
 | CONT-80 | A feature can spend a spell slot to regain one use of a resource | S | ✅ 2026-12-04 |
@@ -493,6 +493,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-167 | A feat's choice can be a skill or a tool proficiency (SRD 5.2.1's Skilled) | S | 🔲 |
 | CONT-170 | A staff's charge cost can grow with the level a spell is cast at (Cure Wounds, the upcast Fireball) | S | 🔲 |
 | CONT-171 | The sheet rolls a staff's dawn recovery, shows its roll, and rolls the d20 when the last charge goes | M | 🔲 |
+| CONT-172 | The Druid's Primal Order (SRD 5.2.1) is a choice between two bundles | S | 🔲 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
@@ -508,6 +509,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   so tools cannot be picked. The row decides how a choice spans two categories.
 - **CONT-170** — found by CONT-119: the Staff of Healing's Cure Wounds costs "1 charge per spell level, up to 4th", and the Staff of Power's Fireball and Lightning Bolt are "the 5th-level version" that may go higher for one more charge each. The staffs' grants hold one cost for each spell (Cure Wounds 1, Fireball and Lightning Bolt 5), and the cast has no level to scale it by. The row decides how a cost follows the level cast.
 - **CONT-171** — found by CONT-119: a staff's recovery is a roll ("1d6 + 4" at dawn). The engine has `regainByRoll` (the person enters the total) and shows the roll's average; no button on the sheet rolls it or takes a typed total, the Features tab and the spell list show the average instead of "1d6 + 4" (`recoveryOf` gives `roll`), and nothing asks for the d20 that destroys a staff when its last charge goes (1 on the d20, or a 1 on the Staff of Power's, 20 for 1d8 + 2 charges).
+- **CONT-172** — found by CONT-77: SRD 5.2.1's Primal Order (Druid level 1) lists two bundles the way Divine Order does: Magician (one more Druid cantrip, and Wisdom's modifier, minimum 1, to Arcana and Nature checks) and Warden (martial weapons, training with medium armor). CONT-77's importer makes an entity per bundle from a list of features (`BUNDLES` in `import/classes.ts`); this row adds the Druid's entry and the two mechanics files.
 - **CONT-131** — found by CONT-120: the Boots of Striding and Springing also let the wearer jump three times as far (2014) or 30 feet for 10 feet of movement (2024), and their speed is not reduced by an encumbered load. No path computes a jump, and the app counts no carried weight against a speed. The row adds the paths the Boots, the Jump spell and Longstrider-like rules can write to.
 - **CONT-121** — found by CONT-39: the Weapon +N, Armor +N, Flame Tongue, Frost Brand and Vorpal
   Sword say "any sword" or "any armor", and SRD 5.2.1's Elven Chain, Dwarven Plate, Oathbow and
@@ -534,13 +536,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     and a way for it to end, which is a stored-shape change (SPEC §5.8, a migration) and a rest or
     a duration that takes it away. The dice are CONT-65's; this row is the action and the stored
     amount.
-  - **CONT-77** — found by CONT-24: SRD 5.2.1's Divine Order (Cleric level 1) is a choice between
-    two bundles, Protector (martial weapons, training with heavy armor) and Thaumaturge (one more
-    cantrip, and Wisdom's modifier, minimum 1, as a bonus to Arcana and Religion checks). The import
-    has no entity for either option, a mechanics file cannot add one (CONT-16), and no effect reads
-    a choice. The row decides how a pack says "one of these bundles" (an entity per option, or an
-    effect with a condition on a choice) and then writes Divine Order. SRD 5.2.1's other
-    two-bundle choices (the Druid's Primal Order) wait for it.
   - **CONT-83** — found by CONT-25: SRD 5.2.1's Circle of the Land Spells (Druid level 3) says that on
     each Long Rest the person picks one of four lands (arid, polar, temperate, tropical) and has
     that land's spells prepared. The import has no entity per land, a mechanics file cannot add one
