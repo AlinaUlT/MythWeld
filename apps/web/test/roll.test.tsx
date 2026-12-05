@@ -14,9 +14,11 @@ import {
   d20Text,
   damageFormula,
   damageText,
+  joinDice,
   keptFace,
   NO_SWITCHES,
   rollTestWith,
+  signedDice,
   signsOf,
   situationalBonus,
   situationalDice,
@@ -394,5 +396,12 @@ describe('CONT-94 the dice a hit adds', () => {
     expect(damageText(['2d6', ...situationalDice(offered, on)].join(' + '), 4)).toBe(
       '2d6 + 2d8 + 4',
     );
+  });
+
+  it('CONT-110 joins dice that are taken away with a minus, and shows the sign', () => {
+    expect(joinDice(['2d6', '2d6', '-1d6'])).toBe('2d6 + 2d6 - 1d6');
+    expect(damageText(joinDice(['2d6', '-1d6']), 4)).toBe('2d6 - 1d6 + 4');
+    expect(signedDice('3d6')).toBe('+3d6');
+    expect(signedDice('-1d6')).toBe('-1d6');
   });
 });

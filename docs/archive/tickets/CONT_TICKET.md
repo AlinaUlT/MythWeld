@@ -8240,6 +8240,16 @@ Read from the import of 5e-database `e6edf9a`: SRD 5.1 Sacred Weapon "add your C
 
 ---
 
+### CONT-110 A feature's extra damage dice have a path: Sneak Attack and Cunning Strike
+
+**Hat:** A hit's added dice can grow with a level, and can be taken away
+**Depends on:** CONT-30 (found it), CONT-94 (the dice hook)
+**Size:** M
+**Screen:** Yes — the Roll dialog's Situational chips (CONT-94's board; no new line of layout); BRIEF Part 5, P5, sheet 1
+**SPEC:** §5.4 (`situational`), §6.5, §6.8
+
+---
+
 #### 1. Where the code lives
 
 **Main file:** `packages/system-5e/src/entity-types.ts` — changes: `monster` gains `gear`, and a monster's ability gains `spellcasting`. `packages/content/src/import/monsters.ts` fills both. `packages/system-5e/src/{system,character,pack}.ts` bump the module's schema version and add the step. `apps/web/public/schema/5e/pack.schema.json` is regenerated.
@@ -8294,3 +8304,60 @@ Counts above, from 5e-database `e6edf9a`. SRD 5.1 spells have `url` and no `inde
 **Found, not fixed:** nothing.
 
 **Changelog:** nothing a person can see.
+
+**Main files:** `packages/system-5e/src/sheet-roll.ts` (`withTableNumbers`), `apps/web/src/sheet/roll.ts` (`joinDice`, `signedDice`), `apps/web/src/shared/RollDialog.tsx`, `apps/web/src/locales/en/roll.json` (`diceDamageHint`, the sign is now part of the dice). Mechanics: `srd-2014/feature/sneak-attack.json`, `srd-2024/feature/rogue-sneak-attack.json` (changed), `srd-2024/feature/rogue-cunning-strike.json` (new). `packages/content/test/engine-cont-110.test.ts` — new.
+
+#### 2. What is missing now
+
+Sneak Attack's files hold `oncePerTurn` and no dice. A count of dice is digits (ENG-08), so an effect cannot write "the Rogue table's number of d6". Cunning Strike has no file.
+
+#### 3. What it should look like when done
+
+1. Sneak Attack, both SRDs, melee and ranged weapon hit: a switch adding 1d6 at levels 1 and 2, 2d6 at 3 and 4, 3d6 at 5 (the table's `sneakAttackDiceCount` and `sneakAttackDiceValue`).
+2. SRD 5.2.1 Cunning Strike (level 5): three switches (Poison, Trip, Withdraw) that each take 1d6 away from the damage; none at level 4; none in SRD 5.1.
+3. The sheet's numbers do not change.
+
+#### 4. How to do it
+
+No new effect field, no stored change. CONT-94's target `damage.weapon.<kind>.dice` is the target; this is not a second hook.
+- A dice value may hold numbers in braces, `{@classes.rogue.table.sneakAttackDiceCount}d{@classes.rogue.table.sneakAttackDiceValue}`. `fifthEditionSituational` works each out to a whole number before it reads the text as dice.
+- A dice text that starts with `-` takes dice away. The dialog joins parts with `joinDice` (`2d6 - 1d6`) and shows the sign (`signedDice`); a critical hit doubles the removed die with the rest.
+
+Technical choices (ADR 002): braces, not a new effect field, because the value is already text and no schema changes. The weapon's Finesse property is not read (the dice target is the weapon kind): the chip's text says "using a finesse or ranged weapon" and the person switches it on. Cunning Strike is three chips of a 1d6 cost each, because the cost is per effect and the dialog has no choice control.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The Roll dialog of a weapon attack lists "Sneak Attack: With advantage, or with an enemy of the target next to it, using a finesse or ranged weapon: +3d6 damage" and "Cunning Strike: Poison: Adding the Poison effect to a Sneak Attack costs 1d6: -1d6 damage". Key `diceDamageHint` is now "{{situation}}: {{dice}} damage". The built-in packs are not yet the full SRDs (CONT-61), so the chips are not on a built-in character; no screenshot is made.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-110.test.ts` — 9, on the real built packs: levels 1 to 5 in both SRDs for melee and ranged; no sheet number; none for a Fighter; Cunning Strike at level 5, absent at level 4 and in SRD 5.1.
+- `packages/system-5e/test/sheet-roll.test.ts` — 1: `{1 + 2}d{2 * 3}` is `3d6`, `-1d6` keeps its minus.
+- `apps/web/test/roll.test.tsx` — 1: `2d6 + 2d6 - 1d6`, `2d6 - 1d6 + 4`, the signs.
+- Control numbers: the Rogue table as imported (1, 1, 2, 2, 3 dice of d6, measured in `import-classes.test.ts`); SRD text (§8).
+
+#### 8. Checked against the source
+
+Read from the import of 5e-database `e6edf9a`: SRD 5.1 Sneak Attack "Once per turn... extra 1d6 damage ... if you have advantage on the attack roll. The attack must use a finesse or a ranged weapon", or another enemy of the target within 5 feet; SRD 5.2.1 the same with an ally. SRD 5.2.1 Cunning Strike: Poison, Trip and Withdraw each "Cost: 1d6"; "You remove the die before rolling". SRD 5.1 has no Cunning Strike.
+
+#### 9. Not in this ticket
+
+- Cunning Strike's saving throw and condition, Uncanny Dodge's halving, Steady Aim's Speed 0, a Finesse check on the weapon: CONT-152.
+- A chip shown only when it can be used, damage type of added dice: CONT-151.
+
+#### 10. Rake check
+
+- Everything is data / formulas never run code: files hold braces and class-table paths, evaluated by the formula reader. No SRD text in the files.
+- No string literal in a component: the one key changed. Golden values and manual overrides untouched.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` and `pnpm typecheck` clean; `pnpm test` 245 files, 2964 passed, 0 failed (the second pass 2 passed), after the last rebase; `pnpm e2e` 160 passed, 0 failed, 1.9 min. The checkout is a detached HEAD naming no development branch, so the push goes to `main` only. No golden value changed.
+
+**Found, not fixed:** CONT-152 (the effects of Cunning Strike, Uncanny Dodge's halving, Steady Aim's Speed 0, no Finesse check on the weapon). Cunning Strike's chips do not check that Sneak Attack is switched on.
+
+**Changelog:** one line.

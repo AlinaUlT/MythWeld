@@ -1,1 +1,29 @@
-{ "activation": "oncePerTurn" }
+{
+  "activation": "oncePerTurn",
+  "effects": [
+    {
+      "id": "dice-melee",
+      "target": "damage.weapon.melee.dice",
+      "op": "add",
+      "value": "{@classes.rogue.table.sneakAttackDiceCount}d{@classes.rogue.table.sneakAttackDiceValue}",
+      "label": {
+        "en": "Sneak Attack"
+      },
+      "situational": {
+        "en": "With advantage, or with an enemy of the target next to it, using a finesse or ranged weapon"
+      }
+    },
+    {
+      "id": "dice-ranged",
+      "target": "damage.weapon.ranged.dice",
+      "op": "add",
+      "value": "{@classes.rogue.table.sneakAttackDiceCount}d{@classes.rogue.table.sneakAttackDiceValue}",
+      "label": {
+        "en": "Sneak Attack"
+      },
+      "situational": {
+        "en": "With advantage, or with an enemy of the target next to it, using a finesse or ranged weapon"
+      }
+    }
+  ]
+}

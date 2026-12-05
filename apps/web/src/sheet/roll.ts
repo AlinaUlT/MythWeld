@@ -87,6 +87,22 @@ export function situationalDice(offered: readonly Situational[], on: RollSwitche
   );
 }
 
+/**
+ * CONT-110: the damage dice as one text. A part that takes dice away (Cunning Strike's `-1d6`) joins
+ * with a minus, the others with a plus: `3d6 - 1d6`.
+ */
+export function joinDice(parts: readonly string[]): string {
+  return parts.reduce((text, part, at) => {
+    if (at === 0) return part;
+    return part.startsWith('-') ? `${text} - ${part.slice(1).trim()}` : `${text} + ${part}`;
+  }, '');
+}
+
+/** CONT-110: a dice text with its sign shown, `+2d8` or `-1d6`. */
+export function signedDice(dice: string): string {
+  return dice.startsWith('-') ? dice : `+${dice}`;
+}
+
 /** The text of a roll: the d20 of its mode and the number added, `2d20kh1 + 5`, `1d20 - 1`. */
 export function d20Text(system: Pick<SheetSystem, 'd20'>, mode: number, bonus: number): string {
   const d20 = system.d20(mode);

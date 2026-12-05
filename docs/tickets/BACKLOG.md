@@ -442,7 +442,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-107 | A feat's choice keeps to one list and its uses count per take | S | 🔲 |
 | CONT-108 | A trait's tool proficiency that the source lists becomes a grant (the Rock Gnome's Tinker) | XS | 🔲 |
 | CONT-109 | A check about one thing can add double the proficiency bonus (Stonecunning, Artificer's Lore) | S | ✅ 2026-12-04 |
-| CONT-110 | A feature's extra damage dice have a path: Sneak Attack and Cunning Strike | M | 🔲 |
+| CONT-110 | A feature's extra damage dice have a path: Sneak Attack and Cunning Strike | M | ✅ 2026-12-05 |
 | CONT-111 | A proficiency choice can offer a skill or a tool, and SRD 5.1 has Thieves' Cant | S | 🔲 |
 | CONT-112 | Rolls made against a creature and automatic failures have a path (the conditions' attack, critical-hit and save rules) | M | ✅ 2026-12-04 |
 | CONT-113 | A library card's second line can name pack entries (a background's skills) | XS | ✅ 2026-12-04 |
@@ -475,6 +475,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-149 | A short rest takes the Song of Rest roll of a friendly Bard who is not on the sheet | S | 🔲 |
 | CONT-150 | A feature rerolls low damage dice and spends a reaction to cut a hit (SRD 5.1's Great Weapon Fighting and Protection) | M | 🔲 |
 | CONT-151 | A roll dialog's switch for a hit's added dice is shown only when the character can use it, names the damage type, and spends the slot | M | 🔲 |
+| CONT-152 | A hit's effect has a path: Cunning Strike's save and condition, Uncanny Dodge's halving, Steady Aim's Speed 0 | M | 🔲 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
@@ -592,13 +593,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   - **CONT-108** — found by CONT-34: SRD 5.1's Tinker lists `tinkers-tools` among its
     `proficiencies` and the import makes no grant of it (its feature has none). The row decides
     whether the import or the mechanics file gives it, and writes it.
-  - **CONT-110** — found by CONT-30: Sneak Attack (both SRDs; 1d6 at levels 1 and 2, 2d6 at 3 and 4,
-    3d6 at 5, from the class table's `sneakAttackDiceCount` and `sneakAttackDiceValue`) adds dice
-    to one hit when a condition holds (advantage, or an ally next to the target), and SRD 5.2.1's
-    Cunning Strike spends those dice for an effect. `damage.weapon.*.bonus` holds a flat number, so
-    the files give Sneak Attack its timing (`oncePerTurn`) and no damage. Uncanny Dodge's halving
-    and Steady Aim's Speed 0 have no path either. The row decides the target for added dice and
-    the hook for what a hit does, with CONT-94, and writes the files.
   - **CONT-111** — found by CONT-30: SRD 5.1's Expertise offers "two skill proficiencies, or one
     skill and Thieves' Tools", and a choice's filter has one `type`, so CONT-30's file offers
     skills only. SRD 5.1 has no Thieves' Cant language (SRD 5.2.1 does, as `thievesCant`), so SRD
@@ -616,6 +610,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     (a version step and the published JSON Schema, as CONT-71 did) and fills it from the source.
   - **CONT-150** — found by CONT-94: SRD 5.1's Great Weapon Fighting rerolls a 1 or 2 on a damage die of a two-handed or versatile melee weapon, and Protection spends a reaction to give a creature attacked disadvantage. Neither is an add: the roll has no reroll and no reaction use. Both files stay manual. The row decides how a roll rerolls dice and how a reaction is used, and writes them.
   - **CONT-151** — found by CONT-94: the dialog lists a situational effect without reading its `when`, so Divine Smite shows five slot levels to a character with one; added dice carry no damage type (radiant); the slot is not spent by the roll. The row decides each and edits CONT-94's files.
+  - **CONT-152** — found by CONT-110: Sneak Attack's dice and Cunning Strike's die cost are dice on a hit (CONT-110). What the rest of those features do has no path: Cunning Strike's saving throw (DC 8 + Dexterity modifier + proficiency bonus) and its condition (Poisoned, Prone) or move, Uncanny Dodge's halving of a hit taken, Steady Aim's Speed 0 and its "you did not move" condition. Sneak Attack's chip is also shown for a melee weapon without Finesse, because the dialog's dice target is the weapon kind, not its properties. The row decides each and edits CONT-110's files.
 
 ---
 ## Phases 4–7 — cut when the phase before closes

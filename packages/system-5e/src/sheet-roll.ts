@@ -258,6 +258,17 @@ function hasDice(text: string): boolean {
 }
 
 /**
+ * CONT-110: a count of dice is digits, never a formula (ENG-08), so a hit's added dice that grow
+ * with a level write each number in braces, `{@classes.rogue.table.sneakAttackDiceCount}d6`, and
+ * the sheet puts in the computed whole number: `3d6` for a Rogue of level 5.
+ */
+function withTableNumbers(text: string, computed: Computed<FifthEditionEntity>): string {
+  return text.replace(/\{([^{}]+)\}/g, (_, formula: string) =>
+    String(Math.trunc(evaluateNumber(formula, (at) => computed.values[at]).value)),
+  );
+}
+
+/**
  * The situational effects of the character that name one of `targets` with advantage or
  * disadvantage, then those that `add` to one of the test's `bonusTargets` (or, for its damage, the
  * `damageTargets`), in the entities' order. A dormant entity's effect is left out, as every effect
@@ -292,7 +303,8 @@ export function fifthEditionSituational(
           ? 'damage'
           : undefined;
       if (to === undefined) continue;
-      const text = String(effect.value);
+      const text =
+        to === 'damage' ? withTableNumbers(String(effect.value), computed) : String(effect.value);
       if (to === 'damage' && hasDice(text)) {
         found.push({ ...base, dice: text });
         continue;

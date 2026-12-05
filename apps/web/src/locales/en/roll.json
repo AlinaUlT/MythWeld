@@ -19,7 +19,7 @@
   "situational": "Situational",
   "bonusHint": "{{situation}}: {{amount}}",
   "bonusDamageHint": "{{situation}}: {{amount}} damage",
-  "diceDamageHint": "{{situation}}: +{{dice}} damage",
+  "diceDamageHint": "{{situation}}: {{dice}} damage",
   "roll": "Roll",
   "again": "Roll again",
   "done": "Done",

@@ -340,3 +340,37 @@ describe('CONT-94 the dice a hit adds', () => {
     );
   });
 });
+
+describe('CONT-110 the dice a hit adds that grow with a number', () => {
+  // A count of dice is digits, so a number in braces is worked out first: `{1 + 2}d6` is `3d6`.
+  // A text that takes dice away keeps its minus.
+  const rider = {
+    id: 'character:feat/rider',
+    type: 'feat',
+    ruleset: 'any',
+    name: { en: 'Rider' },
+    source,
+    effects: [
+      {
+        id: 'grows',
+        target: 'damage.weapon.melee.dice',
+        op: 'add',
+        value: '{1 + 2}d{2 * 3}',
+        situational: { en: 'grows' },
+      },
+      {
+        id: 'less',
+        target: 'damage.weapon.melee.dice',
+        op: 'add',
+        value: '-1d6',
+        situational: { en: 'less' },
+      },
+    ],
+  };
+
+  it('puts the worked-out number in the dice, and keeps a minus', () => {
+    const computed = computedFor(goldenB, [rider]);
+    const found = fifthEditionSituational(computed, [], [], ['damage.weapon.melee.dice']);
+    expect(found.map((each) => ('dice' in each ? each.dice : undefined))).toEqual(['3d6', '-1d6']);
+  });
+});

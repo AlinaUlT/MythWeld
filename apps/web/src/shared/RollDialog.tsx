@@ -19,11 +19,13 @@ import {
   damageFormula,
   damageText,
   failsOf,
+  joinDice,
   modeSources,
   NO_SWITCHES,
   type RolledTest,
   type RollSwitches,
   rollTestWith,
+  signedDice,
   signsOf,
   situationalBonus,
   situationalDice,
@@ -165,7 +167,7 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
       : damageFormula(
           system,
           damageText(
-            [test.damage.dice, ...situationalDice(offered, on)].join(' + '),
+            joinDice([test.damage.dice, ...situationalDice(offered, on)]),
             (numberAt(computed, test.damage.bonus) ?? 0) + extraDamage,
           ),
           rolled?.outcome === 'criticalHit',
@@ -336,7 +338,7 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
                       : 'dice' in each
                         ? t('diceDamageHint', {
                             situation: nameIn(each.situation),
-                            dice: each.dice,
+                            dice: signedDice(each.dice),
                           })
                         : nameIn(each.situation)
                   }

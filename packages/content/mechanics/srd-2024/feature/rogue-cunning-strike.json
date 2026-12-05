@@ -1,0 +1,76 @@
+{
+  "effects": [
+    {
+      "id": "poison-melee",
+      "target": "damage.weapon.melee.dice",
+      "op": "add",
+      "value": "-1d6",
+      "label": {
+        "en": "Cunning Strike: Poison"
+      },
+      "situational": {
+        "en": "Adding the Poison effect to a Sneak Attack costs 1d6"
+      }
+    },
+    {
+      "id": "trip-melee",
+      "target": "damage.weapon.melee.dice",
+      "op": "add",
+      "value": "-1d6",
+      "label": {
+        "en": "Cunning Strike: Trip"
+      },
+      "situational": {
+        "en": "Adding the Trip effect to a Sneak Attack costs 1d6"
+      }
+    },
+    {
+      "id": "withdraw-melee",
+      "target": "damage.weapon.melee.dice",
+      "op": "add",
+      "value": "-1d6",
+      "label": {
+        "en": "Cunning Strike: Withdraw"
+      },
+      "situational": {
+        "en": "Adding the Withdraw effect to a Sneak Attack costs 1d6"
+      }
+    },
+    {
+      "id": "poison-ranged",
+      "target": "damage.weapon.ranged.dice",
+      "op": "add",
+      "value": "-1d6",
+      "label": {
+        "en": "Cunning Strike: Poison"
+      },
+      "situational": {
+        "en": "Adding the Poison effect to a Sneak Attack costs 1d6"
+      }
+    },
+    {
+      "id": "trip-ranged",
+      "target": "damage.weapon.ranged.dice",
+      "op": "add",
+      "value": "-1d6",
+      "label": {
+        "en": "Cunning Strike: Trip"
+      },
+      "situational": {
+        "en": "Adding the Trip effect to a Sneak Attack costs 1d6"
+      }
+    },
+    {
+      "id": "withdraw-ranged",
+      "target": "damage.weapon.ranged.dice",
+      "op": "add",
+      "value": "-1d6",
+      "label": {
+        "en": "Cunning Strike: Withdraw"
+      },
+      "situational": {
+        "en": "Adding the Withdraw effect to a Sneak Attack costs 1d6"
+      }
+    }
+  ]
+}
