@@ -100,6 +100,44 @@ export function situationalDice(
   );
 }
 
+/** CONT-151: a spell slot column as the dialog needs it: its level, its count and the spent ones. */
+export interface SlotsLeft {
+  slot: unknown;
+  level: number;
+  max: number;
+  spent: number;
+}
+
+/**
+ * CONT-151: the offered effects, less those whose roll spends a slot of a level with none left (a
+ * Pact slot is its own column and never the level a hit's effect names).
+ */
+export function withSlotLeft(
+  offered: readonly Situational[],
+  slots: readonly SlotsLeft[],
+): Situational[] {
+  return offered.filter(
+    (each) =>
+      !('spendsSlot' in each && each.spendsSlot !== undefined) ||
+      slots.some(
+        ({ slot, level, max, spent }) =>
+          slot !== 'pact' && level === each.spendsSlot && spent < max,
+      ),
+  );
+}
+
+/** CONT-151: the part and the slot level of the switched-on effect that spends a slot, if any. */
+export function slotSpentBy(
+  offered: readonly Situational[],
+  on: RollSwitches,
+): { part: string; level: number } | undefined {
+  for (const each of offered) {
+    if ('spendsSlot' in each && each.spendsSlot !== undefined && on.situational.includes(each.part))
+      return { part: each.part, level: each.spendsSlot };
+  }
+  return undefined;
+}
+
 /**
  * CONT-150: the highest face the switched-on situational effects reroll on the weapon's damage dice
  * (Great Weapon Fighting's 2), or 0 when none is on. The highest one wins; they do not add.

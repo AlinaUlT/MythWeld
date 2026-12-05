@@ -10160,3 +10160,74 @@ Read from 5e-database `e6edf9a` (`5e-SRD-Magic-Items.json`, both rulesets) and t
 **Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.
 
 ---
+
+### CONT-151 A roll dialog's switch for a hit's added dice is shown only when the character can use it, names the damage type, and spends the slot
+
+**Hat:** A hit's added-dice switch reads its condition, names its damage type and spends its slot
+**Depends on:** CONT-94 (found it), CONT-119 (held the schema slot)
+**Size:** M
+**Screen:** Yes — the Roll dialog's Situational chips (CONT-94's board; one hint line changes); BRIEF Part 5, P5, sheet 1
+**SPEC:** §5.4 (`situational`, `when`), §6.5
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/schema/src/effect.ts` (two optional fields), `packages/system-5e/src/sheet-roll.ts` (`fifthEditionSituational`), `apps/web/src/sheet/roll.ts` (`withSlotLeft`, `slotSpentBy`), `apps/web/src/shared/RollDialog.tsx`, `apps/web/src/locales/en/roll.json` (one key). Mechanics: `srd-2014/feature/divine-smite.json`. Version step: `packages/system-5e/src/system.ts`, `character.ts`, `pack.ts`; `apps/web/public/schema/5e/pack.schema.json`.
+
+#### 2. What is missing now
+
+`fifthEditionSituational` never read an effect's `when`, so Divine Smite showed five slot levels to a Paladin of level 2 who has only 1st-level slots. Added dice carried no damage type. Switching a chip on spent nothing.
+
+#### 3. What it should look like when done
+
+1. A situational effect with a `when` is offered only while it is true. Divine Smite's five slot chips have `@spell.slots.levelN > 0`: a Paladin of level 2 is offered 2d8 and the undead die 1d8; level 5, 2d8, 3d8 and 1d8; level 9, up to 4d8; level 17, all five.
+2. A situational effect may say `damageType` (a key). The chip reads "On a melee hit, expending a 1st-level slot: +2d8 radiant damage".
+3. A situational effect may say `spendsSlot` (1 to 9). Rolling the damage with that chip on spends one slot of that level in one logged change, and the chip goes off. A chip is not offered when every slot of its level is spent. A Pact slot is never one of them.
+4. Two slot chips are never on together: one roll spends one slot.
+5. Both fields belong to a situational effect only (the schema refuses them elsewhere). The sheet's numbers do not change.
+
+#### 4. How to do it
+
+Technical choices (ADR 002): the two fields are on the effect, not in its target path, because the slot a roll spends cannot be derived from the path and a stored id convention would hardcode a game's rule in code. The slot is spent with the damage roll, because Divine Smite is declared after the hit. `when` is evaluated by `evaluateCondition` over the computed values, as the engine does for an applied effect.
+
+#### 5. Stored data
+
+`FIFTH_EDITION_SCHEMA_VERSION` 25 → 26. Both fields are optional, so the step of a character and the step of a pack keep the file as it is. Test: `packages/system-5e/test/cont-151.test.ts`. The published JSON Schema is regenerated.
+
+#### 6. What a person will see
+
+The Roll dialog of a melee attack by a Paladin of SRD 5.1. New key, `roll` namespace: `diceTypedDamageHint` "{{situation}}: {{dice}} {{type}} damage". The built-in packs are not yet the full SRDs (CONT-61), so the chips are not on a built-in character; no screenshot is made.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-151.test.ts` — 4, on the real built SRD 5.1 pack: the chips by Paladin level, the damage type, the slot levels.
+- `packages/system-5e/test/cont-151.test.ts` — 3: the schema fields, the refusals, the version step.
+- `apps/web/test/roll.test.tsx` — 3: a chip is offered while a slot is left and never for a Pact slot; a chip that spends no slot is always offered; the slot a switched-on chip spends.
+- Control numbers: SRD 5.1's Paladin table (level 2: two 1st-level slots; level 5: 4/2; level 9: 4/3/2; level 17: all five levels).
+
+#### 8. Checked against the source
+
+SRD 5.1 Paladin table and Divine Smite, as CONT-94 §8 read them. Nothing new.
+
+#### 9. Not in this ticket
+
+- A Pact slot as the payment: CONT-180.
+- The damage result and the roll log listing dice by type: CONT-181.
+
+#### 10. Rake check
+
+- Everything is data: two effect fields and a file; the code names no feature and no damage type. Formulas never run code: `when` is the engine's formula.
+- A stored-shape change has its migration and its test. No string literal in a component: one key. Golden values: no expected value changed; only the files' version stamps moved.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` 1117 files, no fixes; `pnpm typecheck` clean; `pnpm test` 275 files, 3203 passed, 0 failed, 76.4 s, plus the speed project 2 passed, 0 failed; `pnpm e2e` 164 passed, 0 failed, 2.3 min.
+
+**Differences from §3:** none. Existing tests changed: CONT-94's Divine Smite test now uses a Paladin of level 17, who has all five slot levels; the version stamps in the tests and the golden character files moved 25 → 26 (a stamp, never an expected value).
+
+**Found, not fixed:** CONT-180 (a Pact slot), CONT-181 (the damage by type). The 1d8 against an undead or a fiend is offered whenever the Paladin has Divine Smite, with or without a slot chip on, because it adds to a smite and no effect says "only with another".
+
+**Changelog:** one line.
+
+---

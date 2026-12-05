@@ -105,7 +105,8 @@ describe('CONT-94 Sacred Weapon', () => {
 
 describe("CONT-94 SRD 5.1's Divine Smite", () => {
   it('offers 2d8 to 5d8 by the slot spent, and 1d8 against an undead or a fiend', () => {
-    const dice = offered('2014', 2, 16, 'melee', 'damage').map((each) =>
+    // CONT-151: the five slot levels are offered to a Paladin of level 17, who has all five.
+    const dice = offered('2014', 17, 16, 'melee', 'damage').map((each) =>
       'dice' in each ? each.dice : undefined,
     );
     expect(dice).toEqual(['2d8', '3d8', '4d8', '5d8', '5d8', '1d8']);

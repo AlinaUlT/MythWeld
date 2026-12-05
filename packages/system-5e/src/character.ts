@@ -121,6 +121,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 24 → 25 (CONT-76): `state.hp.raised` is new and optional; a file of version 24 has no raised
   // maximum, so it is kept as it is.
   (file) => ({ ...file }),
+  // 25 → 26 (CONT-151): a situational effect's `damageType` and `spendsSlot` are new and optional,
+  // in a character's own entities; a file of version 25 has neither, so it is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */

@@ -33,9 +33,12 @@ import {
   situationalBonus,
   situationalDice,
   situationalReroll,
+  slotSpentBy,
+  withSlotLeft,
 } from '../sheet/roll';
 import { useSheet } from '../sheet/SheetContext';
 import { numberAt } from '../sheet/SheetNumber';
+import { wordsOf } from '../sheet/sections/AboutList';
 import type { DeathSaveOutcome } from '../systems';
 import { Part } from '../theme/Part';
 import { BottomSheet } from './BottomSheet';
@@ -142,12 +145,16 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
       : test.name !== undefined
         ? nameIn(test.name)
         : breakdownOf(computed, system, path, tb).name;
-  const offered = system.situational(
-    computed,
-    test.targets,
-    test.bonusTargets,
-    test.damage?.bonusTargets,
+  // CONT-151: an effect that spends a slot is offered while one of its level is left.
+  const offered = withSlotLeft(
+    system.situational(computed, test.targets, test.bonusTargets, test.damage?.bonusTargets),
+    system.spells(character, computed).slots,
   );
+  /** CONT-151: the name of a damage type: its entity's, else its key in words. */
+  const typeName = (key: string) => {
+    const entry = computed.byKey.damageType?.[key];
+    return entry === undefined ? wordsOf(key).toLowerCase() : nameIn(entry.name);
+  };
   const extraD20 = situationalBonus(offered, on, 'd20');
   const extraDamage = situationalBonus(offered, on, 'damage');
   const d20Dice = situationalDice(offered, on, 'd20');
@@ -281,6 +288,14 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
     });
     setDamage({ total: made.record.total, record: made.record, rerolled: rerolls.faces });
     setDamageTyped([]);
+    // CONT-151: a hit's added dice that spend a slot spend it with the damage roll, once.
+    const spending = slotSpentBy(offered, on);
+    if (spending !== undefined) {
+      perform(character, (stamp) =>
+        system.spendSlot(character, content.index, { slot: { level: spending.level } }, stamp),
+      ).catch((error: unknown) => console.error(error));
+      set({ situational: on.situational.filter((part) => part !== spending.part) });
+    }
     logRoll(made.record).then(
       (logged) => {
         if (!logged.ok) console.error(logged.message);
@@ -360,10 +375,16 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
                           amount: signed(each.amount),
                         })
                       : 'dice' in each
-                        ? t(each.to === 'd20' ? 'diceD20Hint' : 'diceDamageHint', {
-                            situation: nameIn(each.situation),
-                            dice: signedDice(each.dice),
-                          })
+                        ? each.damageType !== undefined && each.to === 'damage'
+                          ? t('diceTypedDamageHint', {
+                              situation: nameIn(each.situation),
+                              dice: signedDice(each.dice),
+                              type: typeName(each.damageType),
+                            })
+                          : t(each.to === 'd20' ? 'diceD20Hint' : 'diceDamageHint', {
+                              situation: nameIn(each.situation),
+                              dice: signedDice(each.dice),
+                            })
                         : 'reroll' in each
                           ? t('rerollHint', {
                               situation: nameIn(each.situation),
@@ -372,13 +393,21 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
                           : nameIn(each.situation)
                   }
                   on={on.situational.includes(each.part)}
-                  onChange={(next) =>
-                    set({
-                      situational: next
-                        ? [...on.situational, each.part]
-                        : on.situational.filter((part) => part !== each.part),
-                    })
-                  }
+                  onChange={(next) => {
+                    // CONT-151: one roll spends one slot, so a second slot's chip replaces the first.
+                    const spends = 'spendsSlot' in each && each.spendsSlot !== undefined;
+                    const others = spends
+                      ? offered.flatMap((other) =>
+                          'spendsSlot' in other && other.spendsSlot !== undefined
+                            ? [other.part]
+                            : [],
+                        )
+                      : [];
+                    const kept = on.situational.filter(
+                      (part) => part !== each.part && !(next && others.includes(part)),
+                    );
+                    set({ situational: next ? [...kept, each.part] : kept });
+                  }}
                 />
               ))}
             </div>

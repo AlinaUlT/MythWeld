@@ -474,7 +474,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-148 | The Rest panel asks for the Song of Rest roll and shows it | S | ✅ 2026-12-05 |
 | CONT-149 | A short rest takes the Song of Rest roll of a friendly Bard who is not on the sheet | S | 🔲 |
 | CONT-150 | A feature rerolls low damage dice and spends a reaction to cut a hit (SRD 5.1's Great Weapon Fighting and Protection) | M | ✅ 2026-12-05 |
-| CONT-151 | A roll dialog's switch for a hit's added dice is shown only when the character can use it, names the damage type, and spends the slot | M | 🔲 |
+| CONT-151 | A roll dialog's switch for a hit's added dice is shown only when the character can use it, names the damage type, and spends the slot | M | ✅ 2026-12-05 |
 | CONT-152 | A hit's effect has a path: Cunning Strike's save and condition, Uncanny Dodge's halving, Steady Aim's Speed 0 | M | 🔲 |
 | CONT-153 | SRD 5.2.1's Druidic Warrior is two Druid cantrips the Ranger learns instead of a fighting style feat | S | 🔲 |
 | CONT-154 | A feature's "instead of" alternative is one choice, not two pending choices | S | 🔲 |
@@ -501,6 +501,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-177 | A raised hit point maximum can be ended by hand, and the sheet says it is raised | S | 🔲 |
 | CONT-178 | The Ioun Stones of Awareness and Mastery have effects in both rulesets | S | 🔲 |
 | CONT-179 | The kinds of SRD 5.2.1's Potion of Giant Strength and Potion of Resistance are items, and a drunk potion's effect lasts its hour | M | 🔲 |
+| CONT-180 | A Pact slot can pay a hit's added dice (Divine Smite of a Paladin who is also a Warlock) | S | 🔲 |
+| CONT-181 | The damage result lists the dice of a hit by damage type | S | 🔲 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
@@ -529,6 +531,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   chosen.
 - **CONT-178** — found by CONT-122: the Ioun Stone of Awareness (advantage on Initiative rolls and Wisdom (Perception) checks) and of Mastery (the Proficiency Bonus rises by 1) have no effect, in SRD 5.1 or SRD 5.2.1. Awareness has the `roll.init` and `roll.skill.perception` paths; Mastery needs a path for the Proficiency Bonus, which the row looks for before it writes.
 - **CONT-179** — found by CONT-122: SRD 5.2.1's Potion of Giant Strength (a table of six giants) and Potion of Resistance (a table of ten damage types) are one entity each, and no potion of either ruleset has mechanics, because its effect lasts one hour and no path says an item's effect ends. The row makes an item of each kind, as CONT-122 did for the belts, and decides how a drunk potion's effect ends (a duration, a rest).
+- **CONT-180** — found by CONT-151: a hit's chip that names a slot level lists only the ordinary slots (`spendsSlot` is a level 1 to 9), so a Paladin who is also a Warlock cannot pay Divine Smite with a Pact slot. The row decides how an effect names a Pact slot and edits CONT-151's files.
+- **CONT-181** — found by CONT-151: a damage roll with added radiant dice is one formula and one total, so the result and the roll log do not say how much of it is radiant. The row decides whether the dice are rolled and listed by type, and edits CONT-151's files.
 - **CONT-139** — found by CONT-114: the About screen's Support section draws a link for each URL in `apps/web/src/config/support.ts` (`patreon`, `tips`), both empty because the owner has no Patreon yet. The row sets the URLs the owner gives (a stop for them) and adds a test that each set URL opens in a new tab. Until then nothing shows.
 - **CONT-128** — found by CONT-115: `main.tsx` calls `syncEntityIndex` with every installed pack, so the `entityIndex` rows of a book switched off on Sources are kept, and a switch changing later does not resync them. Pass the packs in use and resync when a switch changes. Nothing reads the rows yet.
 - **CONT-60** — a check over the build (SPEC §6.8, gate): each feature has effects or `meta.manual:
@@ -573,7 +577,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     field in a `startingEquipment` option's item, so the slot holds the plain item and only the
     class's or background's words keep the note. The row adds an optional `note` to an option's item
     (a version step and the published JSON Schema, as CONT-71 did) and fills it from the source.
-  - **CONT-151** — found by CONT-94: the dialog lists a situational effect without reading its `when`, so Divine Smite shows five slot levels to a character with one; added dice carry no damage type (radiant); the slot is not spent by the roll. The row decides each and edits CONT-94's files.
   - **CONT-152** — found by CONT-110: Sneak Attack's dice and Cunning Strike's die cost are dice on a hit (CONT-110). What the rest of those features do has no path: Cunning Strike's saving throw (DC 8 + Dexterity modifier + proficiency bonus) and its condition (Poisoned, Prone) or move, Uncanny Dodge's halving of a hit taken, Steady Aim's Speed 0 and its "you did not move" condition. Sneak Attack's chip is also shown for a melee weapon without Finesse, because the dialog's dice target is the weapon kind, not its properties. The row decides each and edits CONT-110's files.
   - **CONT-153** — found by CONT-95: SRD 5.2.1's Druidic Warrior (the Ranger's Fighting Style alternative, level 2)
     is two Druid cantrips cast with Wisdom, the same shape as Blessed Warrior. CONT-95 added the filter

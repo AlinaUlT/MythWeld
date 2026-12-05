@@ -73,6 +73,9 @@ export const FIFTH_EDITION_PACK_MIGRATIONS: readonly Migration[] = [
   (file) => ({ ...file }),
   // 24 → 25: CONT-76 changed a character's `systemData` only.
   (file) => ({ ...file }),
+  // 25 → 26: CONT-151: `damageType` and `spendsSlot` are optional on an effect, so each entity is
+  // kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** A fifth-edition content pack: its entities are fifth edition's union (ENG-32). */

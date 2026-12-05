@@ -38,6 +38,16 @@ const effectFields = {
    */
   unless: slugSchema.optional(),
   label: l10nSchema.optional(),
+  /**
+   * CONT-151: of a situational effect that adds dice to a hit, the key of the damage type the dice
+   * deal (`radiant`); the roll dialog names it. Absent: the weapon's own type.
+   */
+  damageType: slugSchema.optional(),
+  /**
+   * CONT-151: of a situational effect, the level of the spell slot the roll spends when the
+   * person switches the effect on (Divine Smite's 1st to 5th); the dialog spends it with the roll.
+   */
+  spendsSlot: z.int().min(1).max(9).optional(),
 };
 
 /** Passive mechanics of an entity (SPEC §5.4). `value` is checked against `op`. */
@@ -68,6 +78,14 @@ export const effectSchema = z
       message:
         'A "*" target takes a number or a key (add, mul, max, min, set), not a list, a roll or a note.',
       path: ['target'],
+    },
+  )
+  .refine(
+    ({ situational, damageType, spendsSlot }) =>
+      situational !== undefined || (damageType === undefined && spendsSlot === undefined),
+    {
+      message: 'A damage type or a spent slot belongs to a situational effect.',
+      path: ['situational'],
     },
   )
   .refine(({ toggle, unless }) => toggle === undefined || unless === undefined, {

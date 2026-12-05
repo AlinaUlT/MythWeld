@@ -10,7 +10,10 @@
       },
       "situational": {
         "en": "On a melee hit, expending a 1st-level slot"
-      }
+      },
+      "damageType": "radiant",
+      "when": "@spell.slots.level1 > 0",
+      "spendsSlot": 1
     },
     {
       "id": "slot-2",
@@ -22,7 +25,10 @@
       },
       "situational": {
         "en": "On a melee hit, expending a 2nd-level slot"
-      }
+      },
+      "damageType": "radiant",
+      "when": "@spell.slots.level2 > 0",
+      "spendsSlot": 2
     },
     {
       "id": "slot-3",
@@ -34,7 +40,10 @@
       },
       "situational": {
         "en": "On a melee hit, expending a 3rd-level slot"
-      }
+      },
+      "damageType": "radiant",
+      "when": "@spell.slots.level3 > 0",
+      "spendsSlot": 3
     },
     {
       "id": "slot-4",
@@ -46,7 +55,10 @@
       },
       "situational": {
         "en": "On a melee hit, expending a 4th-level slot"
-      }
+      },
+      "damageType": "radiant",
+      "when": "@spell.slots.level4 > 0",
+      "spendsSlot": 4
     },
     {
       "id": "slot-5",
@@ -58,7 +70,10 @@
       },
       "situational": {
         "en": "On a melee hit, expending a 5th-level slot"
-      }
+      },
+      "damageType": "radiant",
+      "when": "@spell.slots.level5 > 0",
+      "spendsSlot": 5
     },
     {
       "id": "undead-or-fiend",
@@ -70,7 +85,8 @@
       },
       "situational": {
         "en": "If the target is an undead or a fiend"
-      }
+      },
+      "damageType": "radiant"
     }
   ]
 }

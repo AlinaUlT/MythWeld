@@ -20,6 +20,7 @@
   "bonusHint": "{{situation}}: {{amount}}",
   "bonusDamageHint": "{{situation}}: {{amount}} damage",
   "diceDamageHint": "{{situation}}: {{dice}} damage",
+  "diceTypedDamageHint": "{{situation}}: {{dice}} {{type}} damage",
   "diceD20Hint": "{{situation}}: {{dice}} on the roll",
   "rerollHint": "{{situation}}: reroll a {{faces}} or lower on the weapon's dice",
   "rerolled": "Rerolled: {{faces}}",

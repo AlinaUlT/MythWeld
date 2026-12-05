@@ -26,6 +26,8 @@ import {
   situationalBonus,
   situationalDice,
   situationalReroll,
+  slotSpentBy,
+  withSlotLeft,
 } from '../src/sheet/roll';
 import { SheetContext, type SheetValue } from '../src/sheet/SheetContext';
 import { type AppCharacter, sheetSystemOf } from '../src/systems';
@@ -492,5 +494,42 @@ describe('CONT-150 the dice a switched-on effect rolls again', () => {
     if (!parsed.ok) throw new Error('parse');
     expect(firstDice(parsed.formula, 1)).toBe(2);
     expect(firstDice(parsed.formula, 2)).toBe(4);
+  });
+});
+
+describe('CONT-151 the dice of a hit that spend a slot', () => {
+  const chip = (part: string, spendsSlot: number) => ({
+    part,
+    label: { en: 'Smite' },
+    situation: { en: 'x' },
+    dice: `${spendsSlot + 1}d8`,
+    to: 'damage' as const,
+    damageType: 'radiant',
+    spendsSlot,
+  });
+  const offered = [chip('s#slot-1', 1), chip('s#slot-2', 2)];
+
+  it('offers a chip only while a slot of its level is left, and never for a Pact slot', () => {
+    const slots = [
+      { slot: { level: 1 }, level: 1, max: 2, spent: 2 },
+      { slot: { level: 2 }, level: 2, max: 2, spent: 1 },
+      { slot: 'pact', level: 1, max: 1, spent: 0 },
+    ];
+    expect(withSlotLeft(offered, slots).map(({ part }) => part)).toEqual(['s#slot-2']);
+    expect(withSlotLeft(offered, [])).toEqual([]);
+  });
+
+  it('offers a chip that spends no slot whatever the slots', () => {
+    const plain = { ...offered[0], part: 'u#undead' } as (typeof offered)[0];
+    const { spendsSlot: _, ...noSlot } = plain;
+    expect(withSlotLeft([noSlot], [])).toHaveLength(1);
+  });
+
+  it('names the slot the switched-on chip spends, and none when none is on', () => {
+    expect(slotSpentBy(offered, NO_SWITCHES)).toBeUndefined();
+    expect(slotSpentBy(offered, { ...NO_SWITCHES, situational: ['s#slot-2'] })).toEqual({
+      part: 's#slot-2',
+      level: 2,
+    });
   });
 });

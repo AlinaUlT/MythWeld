@@ -1,4 +1,10 @@
-import { type Computed, diceOf, evaluateNumber, parseRoll } from '@grimoire/engine';
+import {
+  type Computed,
+  diceOf,
+  evaluateCondition,
+  evaluateNumber,
+  parseRoll,
+} from '@grimoire/engine';
 import type { L10n } from '@grimoire/schema';
 import {
   attackBonusPath,
@@ -263,6 +269,10 @@ export interface SituationalBonus extends SituationalBase {
  */
 export interface SituationalDice extends SituationalBase {
   dice: string;
+  /** CONT-151: the key of the damage type the dice deal (`radiant`), when the effect names one. */
+  damageType?: string;
+  /** CONT-151: the level of the slot the roll spends when the switch is on (Divine Smite). */
+  spendsSlot?: number;
   /** CONT-97: which roll the dice join: the damage, or a check's d20 (Tactical Mind's 1d10). */
   to: 'd20' | 'damage';
 }
@@ -313,6 +323,13 @@ export function fifthEditionSituational(
       if (effect.situational === undefined) continue;
       if (dormant === true && effect.when === undefined) continue;
       if (suppressed?.includes(effect.id) === true) continue;
+      // CONT-151: a situational effect with a `when` is offered only while it is true (a slot of
+      // the level Divine Smite spends); a formula that does not read is false, as everywhere.
+      if (
+        effect.when !== undefined &&
+        !evaluateCondition(effect.when, (at) => computed.values[at]).value
+      )
+        continue;
       const base = {
         part: `${entity.id}#${effect.id}`,
         label: effect.label ?? entity.name,
@@ -339,7 +356,13 @@ export function fifthEditionSituational(
       const text =
         to === 'damage' ? withTableNumbers(String(effect.value), computed) : String(effect.value);
       if (hasDice(text)) {
-        found.push({ ...base, dice: text, to });
+        found.push({
+          ...base,
+          dice: text,
+          to,
+          ...(effect.damageType !== undefined && { damageType: effect.damageType }),
+          ...(effect.spendsSlot !== undefined && { spendsSlot: effect.spendsSlot }),
+        });
         continue;
       }
       const { value } = evaluateNumber(text, (at) => computed.values[at]);
