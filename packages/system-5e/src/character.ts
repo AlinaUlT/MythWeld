@@ -106,6 +106,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 19 → 20 (CONT-125): a spell may say `subclasses`; a character's own data holds no spell fields
   // that change, so a version 19 file is kept as it is.
   (file) => ({ ...file }),
+  // 20 → 21 (CONT-87): a spell grant may say `cast`; a character's own data holds no grant that
+  // changes, so a version 20 file is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */

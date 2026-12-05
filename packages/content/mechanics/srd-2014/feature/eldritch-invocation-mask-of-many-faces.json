@@ -1,0 +1,11 @@
+{
+  "grants": [
+    {
+      "id": "disguise-self",
+      "kind": "spell",
+      "fixed": ["srd-2014:spell/disguise-self"],
+      "ability": "cha",
+      "cast": "atWill"
+    }
+  ]
+}

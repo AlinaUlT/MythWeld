@@ -9245,3 +9245,104 @@ Two new switches in the roll dialog. Not a screen.
 **SPEC:** §5.5 (`Choose`), §6.1
 
 ---
+
+
+### CONT-87 A spell a feature gives can be cast at will, or once with a Pact slot
+
+**Hat:** A spell grant says how its cast is paid, and nine invocation files use it
+**Depends on:** CONT-32 (found it), CONT-80 and CONT-92 (the style; they do not touch the cast), CONT-90 (the schema slot, closed)
+**Size:** M
+**Screen:** Yes, a line of the Spells tab (board V3-Spells, `docs/design/BRIEF.md` Part 5); no board draws these two words
+**SPEC:** §5.5 (grants), §5.8 (migrations), §6.4 (slots); ADR 004, ADR 014 items 7 and 10, ADR 021
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/casting.ts` — `spendingUse` pays a cast by the grant's `cast`.
+- `packages/system-5e/src/system.ts` — `cast` on `spellGrantSchema`; module version 20 to 21.
+- `packages/system-5e/src/{character,pack}.ts` — the two no-op steps.
+- `packages/system-5e/src/sheet-spells.ts` — `GrantedSpell.cast`.
+- `packages/content/mechanics/srd-2014/feature/eldritch-invocation-*.json` — nine new files.
+- `apps/web/src/sheet/sections/SpellList.tsx`, `apps/web/src/locales/en/spells.json` — the line of a granted spell.
+- `apps/web/public/schema/5e/pack.schema.json` — regenerated.
+
+#### 2. What is missing now
+
+Measured on `f7524d7`: a `spell` grant is cast with a slot, or through its own `uses` (ENG-57); a grant with no `uses` and no `key` is refused as `noSpellUses`. No field says "no cost" or "one use and one Pact slot". The nine SRD 5.1 invocations that name a spell have no mechanics file.
+
+#### 3. What it should look like when done
+
+1. A `spell` grant has an optional `cast`: `atWill` or `pactSlot`. `atWill` takes no `uses` (and no `key`); `pactSlot` needs `uses` (and so `key`).
+2. A cast through an `atWill` grant (`castSpell` with `grant`) spends no slot and no use; it is never refused for a count.
+3. A cast through a `pactSlot` grant spends one use and one Pact slot, in one entry that undoes whole. Refused as `noUseLeft` with the use spent, `noSlotLeft` with every Pact slot spent (the use is left alone), and `slotTooLow` when the Pact slot's level is below the spell's.
+4. SRD 5.1's Armor of Shadows, Beast Speech, Eldritch Sight, Fiendish Vigor, Mask of Many Faces and Misty Visions give mage armor, speak with animals, detect magic, false life, disguise self and silent image `atWill`, cast with Charisma. Thief of Five Fates, Mire the Mind and Sign of Ill Omen give bane, slow and bestow curse `pactSlot`, with one use back on a long rest.
+5. A Warlock 5 (two Pact slots of level 3) who casts bane through Thief of Five Fates has one Pact slot spent and `thiefOfFiveFates` 1 spent; a second cast is refused until a long rest. A Warlock 2 (Pact slots of level 1) casting slow is refused: slot level 1, spell level 3.
+6. The Spells tab's "From your features" row says "at will, no spell slot" for the first kind and "1/LR · one Pact slot" for the second; tapping either opens the cast panel with the grant.
+7. The module version is 21 with a no-op step for characters and for packs, each tested; the published JSON Schema is regenerated.
+
+#### 4. How to do it
+
+Add `cast` and two refinements to `spellGrantSchema` (and the same two rules in its JSON Schema meta); rewrite `spendingUse` to return a list of changes, with the Pact slot taken from `spending(…, 'pact')`; pass `cast` through `fifthEditionSpells`; show it in `SpellRow`; write the nine files; bump the version.
+
+**Technical choices (ADR 002):**
+- **One field with two words, not two flags:** the two ways exclude each other, and one enum cannot say both.
+- **`atWill` has no `uses`:** a use it never spends would show "1 of 1 uses left" for nothing.
+- **`pactSlot` reuses the grant's own uses** (ENG-57), so the once-per-long-rest limit, the rest and the breakdown are the core's resource, not new code.
+- **The Pact slot is taken by `spending`,** the cast's own function, so its refusals (`noSlotLeft`, the level check) are the slot's own.
+- **No class check:** an invocation is cast "using a warlock spell slot", and the Pact slot is the character's only one of that kind.
+- **A prerequisite (Mire the Mind and Sign of Ill Omen need Warlock 5) warns and never blocks** (CLAUDE.md); the files hold none, since the invocations are picked by CONT-88.
+
+#### 5. Stored data
+
+A new optional field on a grant in a pack's entity; no character field changes. Module version 20 to 21; step `20 → 21` in both lists is a copy. Tests: `character.test.ts`, "CONT-87", for each list, with a frozen input; `entity-types.test.ts` for the field's rules.
+
+#### 6. What a person will see
+
+The Spells tab at 360×800, in "From your features": the second line of a granted spell reads `Level 1 · at will, no spell slot · from <feature>`, or `Level 1 · 1/LR · one Pact slot · from <feature>` followed by "1 of 1 uses left". Keys in `spells.json`: `atWill`, `pactSlot`. The built-in packs carry no Warlock invocation as a pick until CONT-88, so no screenshot of a real character exists; the draw is tested on a made-up feat.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-87.test.ts` — 8, on the real built entities: the nine invocations give the named spell with the named way; an at-will cast spends nothing; bane through Thief of Five Fates spends one use and one Pact slot in one entry, undone whole; the second cast is refused and a long rest gives the use back; both Pact slots spent refuses with the use untouched; slow at Warlock 2 and 5; two invocations keep separate uses.
+- `packages/system-5e/test/entity-types.test.ts` — `cast`'s rules; `character.test.ts` — the two steps.
+- `apps/web/test/spells.test.tsx` — the two lines, on a made-up feat.
+- Control numbers from: SRD 5.1's Warlock table (Pact slots 2 of level 1 at level 2, 2 of level 3 at level 5) and the four spells' levels, worked by hand.
+
+#### 8. Checked against the source
+
+- 5e-database `2014/5e-SRD-Features.json` at the pinned commit `e6edf9a`: Armor of Shadows "cast mage armor on yourself at will, without expending a spell slot or material components"; Beast Speech (speak with animals), Eldritch Sight (detect magic), Fiendish Vigor (false life, "as a 1st-level spell"), Mask of Many Faces (disguise self), Misty Visions (silent image), each "at will, without expending a spell slot". Thief of Five Fates (bane), Mire the Mind (slow, prerequisite level 5) and Sign of Ill Omen (bestow curse, level 5) "once using a warlock spell slot. You can't do so again until you finish a long rest".
+- The nine spells' ids exist in `2014/5e-SRD-Spells.json`.
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- A pick of invocations and the class table's count (CONT-88): the files give a spell to whoever has the feature.
+- SRD 5.2.1: its Eldritch Invocations are not in the import (CONT-88's note).
+- Magic Initiate-style "once, or with a slot" grants: a different rule.
+
+#### 10. Rake check
+
+- The core names no game: the field is in `system-5e`'s grant; `schema` and `engine` are untouched.
+- A stored-shape change has a migration and its test: §5.
+- Golden values: no expected value changed; only the fixtures' version number went 20 → 21 and the "newer than current" tests went to 22.
+- No look in a component: no class was added; every string is an i18next key.
+- Everything is data: the spell, the stat and the limit are in the pack files, not in code.
+- Manual overrides and `compute()` are not touched.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05, on `f7524d7`:** `pnpm lint` 1053 files, no fixes; `pnpm typecheck` clean; `pnpm test` 262 files, 3092 passed, 0 failed, 67.1 s (plus 2 passed in the second suite); `pnpm e2e` 163 passed, 0 failed, 2.2 min.
+
+**New tests:** 8 in `engine-cont-87.test.ts`, 1 in `entity-types.test.ts`, 2 in `character.test.ts` (the two migration steps), 1 in `spells.test.tsx`.
+
+**Published schema:** `pack.schema.json` 115,462 (CONT-92) → 126,258 bytes (other rows landed between); regenerated, under the 150,000 limit. The two refinements are written as two `not` rules in `allOf`, since the project's linter refuses an object with a `then` key.
+
+**Differences from the row:** none in scope. The mechanics files sit on `eldritch-invocation-*` features; nothing offers those features to a character yet (CONT-88), so a character gets them only through a test or a made feat.
+
+**Existing tests edited:** the version numbers in the golden fixtures, `character.test.ts` and `import-character.test.tsx` (20 → 21, newer 21 → 22, lists 19 → 20). No golden expected value changed.
+
+**No screenshot:** no board draws the two words, and the built-in packs carry no invocation pick (CONT-88); the draw is tested on a made-up feat.
+
+**Found, not fixed:** the cast panel's switch hint for a granted spell still reads "to spend one use of the feature that gives this spell". It is wrong for an at-will spell (spends nothing) and incomplete for a Pact one (also spends a Pact slot). The text is in `apps/web/src/locales/en/cast.json`; filed as CONT-163.
+
+**Changelog:** one line.

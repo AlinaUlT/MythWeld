@@ -1,0 +1,11 @@
+{
+  "grants": [
+    {
+      "id": "mage-armor",
+      "kind": "spell",
+      "fixed": ["srd-2014:spell/mage-armor"],
+      "ability": "cha",
+      "cast": "atWill"
+    }
+  ]
+}

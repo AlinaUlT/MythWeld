@@ -1,0 +1,21 @@
+{
+  "grants": [
+    {
+      "id": "slow",
+      "kind": "spell",
+      "fixed": ["srd-2014:spell/slow"],
+      "ability": "cha",
+      "key": "mireTheMind",
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      },
+      "cast": "pactSlot"
+    }
+  ]
+}

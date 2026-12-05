@@ -159,6 +159,7 @@ function SpellRow({
   extra = [],
   usesKey,
   part,
+  cast: pays,
 }: {
   id: string;
   /** What the row adds to its line: "always prepared", "no spell slot". */
@@ -167,6 +168,8 @@ function SpellRow({
   usesKey?: string | undefined;
   /** The grant's part id, for a granted spell that has its own uses: the cast spends one. */
   part?: string | undefined;
+  /** How the grant's cast is paid, when it says (CONT-87). */
+  cast?: 'atWill' | 'pactSlot' | undefined;
 }) {
   const { t } = useTranslation('spells');
   const { character, content, computed, cast } = useSheet();
@@ -183,18 +186,21 @@ function SpellRow({
   const limit =
     uses === undefined
       ? []
-      : [t('limit', { max: Math.floor(uses.max), events: events.join(t('or')) }), t('noSlot')];
+      : [
+          t('limit', { max: Math.floor(uses.max), events: events.join(t('or')) }),
+          t(pays === 'pactSlot' ? 'pactSlot' : 'noSlot'),
+        ];
   const line = [
     found.level === 0 ? t('cantrip') : t('level', { level: found.level }),
     ...(character.allowMixedRulesets || own ? [found.ruleset] : []),
-    ...limit,
+    ...(pays === 'atWill' ? [t('atWill')] : limit),
     ...extra,
   ].join(t('separator'));
   return (
     <li className="flex flex-col" data-spell={id}>
       <button
         type="button"
-        onClick={() => cast(id, usesKey === undefined ? undefined : part)}
+        onClick={() => cast(id, usesKey === undefined && pays !== 'atWill' ? undefined : part)}
         className="flex min-h-control items-center gap-3 px-4 py-2.5 text-left"
       >
         <span className="flex min-w-0 grow flex-col gap-0.5">
@@ -305,12 +311,13 @@ function Granted() {
     >
       <h2 className={`${heading} px-4 pb-1`}>{t('granted')}</h2>
       <ul className="flex flex-col divide-y divide-line">
-        {granted.map(({ spell, part, from, key, alwaysPrepared }) => (
+        {granted.map(({ spell, part, from, key, cast, alwaysPrepared }) => (
           <SpellRow
             key={`${part}:${spell}`}
             id={spell}
             usesKey={key}
             part={part}
+            cast={cast}
             extra={[
               t('from', { name: source(from) }),
               ...(alwaysPrepared ? [t('alwaysPrepared')] : []),

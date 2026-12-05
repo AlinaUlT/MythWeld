@@ -249,3 +249,42 @@ describe('SHEET-46 a character who casts nothing', () => {
     expect(drawn(goldenB)).toContain('No spells yet.');
   });
 });
+
+describe('CONT-87 a granted spell cast at will or with a Pact slot', () => {
+  // The feat and its spells are made up; the built-in packs of the app carry no invocations yet.
+  const feat = {
+    id: 'character:feat/gifted',
+    type: 'feat',
+    ruleset: 'any',
+    name: { en: 'Gifted' },
+    source: { pack: 'character' },
+    grants: [
+      { id: 'flame', kind: 'spell', fixed: ['character:spell/flame'], cast: 'atWill' },
+      {
+        id: 'mote',
+        kind: 'spell',
+        fixed: ['character:spell/mote'],
+        key: 'giftedMote',
+        uses: { max: '1', recovery: [{ on: 'long', amount: 'all' }] },
+        cast: 'pactSlot',
+      },
+    ],
+  };
+  const html = drawn({
+    ...goldenA,
+    localEntities: [spell('flame', 1, 'any'), spell('mote', 1, 'any'), feat],
+    systemData: {
+      ...goldenA.systemData,
+      feats: [...goldenA.systemData.feats, { id: feat.id }],
+    },
+  });
+
+  it('says "at will" for the one and "1/LR · one Pact slot" for the other', () => {
+    const flame = text(spellOf(html, 'character:spell/flame'));
+    expect(flame).toContain('Level 1 · at will, no spell slot · from Gifted');
+    expect(flame).not.toContain('uses left');
+    const mote = text(spellOf(html, 'character:spell/mote'));
+    expect(mote).toContain('Level 1 · 1/LR · one Pact slot · from Gifted');
+    expect(mote).toContain('1 of 1 uses left');
+  });
+});

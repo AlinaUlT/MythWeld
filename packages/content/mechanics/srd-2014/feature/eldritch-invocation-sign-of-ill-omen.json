@@ -1,0 +1,21 @@
+{
+  "grants": [
+    {
+      "id": "bestow-curse",
+      "kind": "spell",
+      "fixed": ["srd-2014:spell/bestow-curse"],
+      "ability": "cha",
+      "key": "signOfIllOmen",
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      },
+      "cast": "pactSlot"
+    }
+  ]
+}

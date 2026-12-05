@@ -23,7 +23,7 @@ export const FIFTH_EDITION_SYSTEM = '5e';
  * The stored shape of the module's part of a file: a pack's entities, a character's own entities
  * and its `systemData` (ENG-39). A change to it needs a step in each list of migrations.
  */
-export const FIFTH_EDITION_SCHEMA_VERSION = 20;
+export const FIFTH_EDITION_SCHEMA_VERSION = 21;
 
 /** The highest level a class or a character reaches, in both editions. */
 export const MAX_LEVEL = 20;
@@ -92,6 +92,10 @@ export const spellGrantSchema = withFixedOrChoose(
     alwaysPrepared: z.boolean().optional(),
     key: entityKeySchema.optional(),
     uses: fifthEditionLists.usesDefSchema.optional(),
+    // CONT-87: how a cast of the grant's spell is paid. `atWill`: no slot and no uses (SRD 5.1's
+    // Armor of Shadows). `pactSlot`: one Pact slot and one of the grant's own uses (SRD 5.1's
+    // Thief of Five Fates). With neither, the cast spends the grant's uses, or a slot.
+    cast: z.enum(['atWill', 'pactSlot']).optional(),
   }),
 )
   .refine((grant) => grant.uses === undefined || grant.key !== undefined, {
@@ -102,6 +106,14 @@ export const spellGrantSchema = withFixedOrChoose(
     message: 'Needs `uses` with `key`.',
     path: ['uses'],
   })
+  .refine((grant) => grant.cast !== 'atWill' || grant.uses === undefined, {
+    message: 'A spell cast at will has no `uses`.',
+    path: ['uses'],
+  })
+  .refine((grant) => grant.cast !== 'pactSlot' || grant.uses !== undefined, {
+    message: 'A spell cast with a Pact slot needs `uses`.',
+    path: ['uses'],
+  })
   .refine((grant) => grant.ability === undefined || grant.abilityFrom === undefined, {
     message: 'Names `ability` or `abilityFrom`, not both.',
     path: ['abilityFrom'],
@@ -109,6 +121,21 @@ export const spellGrantSchema = withFixedOrChoose(
   .meta({
     dependentRequired: { uses: ['key'], key: ['uses'] },
     not: { required: ['ability', 'abilityFrom'] },
+    allOf: [
+      {
+        not: {
+          required: ['cast', 'uses'],
+          properties: { cast: { const: 'atWill' } },
+        },
+      },
+      {
+        not: {
+          required: ['cast'],
+          properties: { cast: { const: 'pactSlot' } },
+          not: { required: ['uses'] },
+        },
+      },
+    ],
   });
 
 /** Items an entity gives, each with how many (SPEC §5.5). */

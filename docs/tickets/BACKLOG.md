@@ -419,7 +419,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-84 | A language the source lists no entry for has a place in the pack (SRD 5.1's Druidic) | S | 🔲 |
 | CONT-85 | A choice can name its list and still keep only what the character is proficient with (SRD 5.2.1's Scholar) | S | ✅ 2026-12-04 |
 | CONT-86 | A bonus to damage can be limited to one spell, a school or a damage type | M | ✅ 2026-12-05 |
-| CONT-87 | A spell a feature gives can be cast at will, or once with a Pact slot | M | 🔲 |
+| CONT-87 | A spell a feature gives can be cast at will, or once with a Pact slot | M | ✅ 2026-12-05 |
 | CONT-88 | Eldritch Invocations are a choice with the class table's count | M | 🔲 |
 | CONT-89 | Extra Attack sets how many attacks the Attack action makes | M | ✅ 2026-12-05 |
 | CONT-90 | A choice's filter can keep the skills that lack Expertise | S | ✅ 2026-12-05 |
@@ -486,6 +486,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-160 | A damage bonus follows a chosen cantrip or option: SRD 5.2.1's Agonizing Blast, Blessed Strikes and Elemental Fury | M | 🔲 |
 | CONT-161 | SRD 5.2.1's Two-Weapon Fighting feat adds the ability modifier to the off-hand attack's damage | XS | 🔲 |
 | CONT-162 | A spell can make a weapon magical and change a weapon roll's stat in its mode and its Rage bonus (Shillelagh's rest) | S | 🔲 |
+| CONT-163 | The cast panel's hint for a spell a feature gives tells what that feature spends: nothing, a use, or a use and a Pact slot | XS | 🔲 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
@@ -493,6 +494,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   charges at dawn, a roll that a `recovery` amount (a formula) cannot write, and each spell costs
   1 to 6 charges. ENG-51's pick of the casting stat is already there (`abilityFrom`).
 - **CONT-162** — found by CONT-142: Shillelagh (SRD 5.1) also makes the weapon magical, and (SRD 5.2.1) lets its damage be Force. While it is on, the weapon's roll mode and Rage's bonus still read Strength. The row adds the paths those need.
+- **CONT-163** — found by CONT-87: the cast panel's switch hint for a granted spell reads "to spend one use of the feature that gives this spell" (`cast.json`, `noSlotHintGrant`). It is wrong for an at-will spell (spends nothing) and incomplete for a Pact one (a use and a Pact slot). The row tells the panel the grant's `cast` and words the hint for each.
 - **CONT-149** — found by CONT-79: Song of Rest helps every friendly creature that hears the Bard, but the extra roll is offered only to a character whose own sheet holds the feature. A character with no Bard of their own gets `noBonusDie`. The row decides how a sheet records the party Bard's die (a per-rest field, or a feature on the sheet) and lets the rest take it. How the table link carries it is for the owner to say if it needs one.
 - **CONT-131** — found by CONT-120: the Boots of Striding and Springing also let the wearer jump three times as far (2014) or 30 feet for 10 feet of movement (2024), and their speed is not reduced by an encumbered load. No path computes a jump, and the app counts no carried weight against a speed. The row adds the paths the Boots, the Jump spell and Longstrider-like rules can write to.
 - **CONT-121** — found by CONT-39: the Weapon +N, Armor +N, Flame Tongue, Frost Brand and Vorpal
@@ -536,11 +538,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     `Languages` file has no Druidic, so the `language` grant has nothing to name (SRD 5.2.1 has
     `srd-2024:language/druidic`). The row decides where the entry comes from and gives it to the
     SRD 5.1 Druid.
-  - **CONT-87** — found by CONT-32: SRD 5.1's invocations cast Armor of Shadows, Beast Speech, Eldritch
-    Sight, Fiendish Vigor, Mask of Many Faces and Misty Visions at will, and Thief of Five Fates, Mire
-    the Mind and Sign of Ill Omen once a long rest with a Pact slot. A spell grant is cast with a slot
-    or through its own uses (ENG-57); neither is "at will" or "once, spending a slot". The row adds
-    both and writes the files.
   - **CONT-88** — found by CONT-32: SRD 5.1's invocations are features nothing offers, and the class
     table's invocation count (2 at level 2, 3 at level 5) has no consumer; SRD 5.2.1's import has no
     invocation entities at all. The row decides how a pack lists a pick of features by a tag, and

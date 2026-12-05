@@ -39,6 +39,8 @@ import { CANNOT_CAST_PATH } from './training';
 // are ENG-20 §8's.
 // ENG-57: or one of the own uses of the spell grant that gives the spell, named by its part: a
 // resource of the core (`spell-uses.ts`), spent while its maximum is more than the uses spent.
+// CONT-87: a grant that says `cast` pays otherwise: `atWill` spends nothing, `pactSlot` spends a use
+// and a pact slot.
 // SHEET-17: what forbids a cast warns and never blocks it (SHEET-17 §4): armor worn without training
 // (`spell.cannotCast`, ENG-46), and the Incapacitated condition, read by its key; which conditions
 // include it (Unconscious, Paralyzed, …) is each entry's grant in its pack (SHEET-17 §8).
@@ -178,37 +180,56 @@ function spending(
 }
 
 /**
- * The change that spends one of the own uses of the spell grant at `grant`, which must give
- * `spell`: refused when no spell grant with uses at that part reaches the character, when it does
- * not give the spell, and when none of its uses is left.
+ * The changes that pay a cast through the spell grant at `grant`, which must give `spell`: refused
+ * when no spell grant reaches the character that is cast at will or has uses of its own at that
+ * part, when it does not give the spell, and when none of its uses is left. A grant cast at will
+ * (CONT-87) pays nothing. One cast with a Pact slot (CONT-87) spends a use and one pact slot, which
+ * must be of the spell's level or higher.
  */
 function spendingUse(
   character: FifthEditionCharacter,
   index: ContentIndex<FifthEditionEntity>,
   grant: string,
-  spell: string,
-): { ok: true; change: LogChange } | ({ ok: false } & SlotRefusal) {
+  spell: { readonly id: string; readonly level: number },
+): { ok: true; changes: LogChange[] } | ({ ok: false } & SlotRefusal) {
   const computed = compute(character, index, fifthEditionModule);
   const reached = computed.grants.find(
     (each) => each.part === grant && each.grant.kind === 'spell',
   );
-  const key = reached?.grant.kind === 'spell' ? reached.grant.key : undefined;
+  const given = reached?.grant.kind === 'spell' ? reached.grant : undefined;
+  const key = given?.key;
+  const free = given?.cast === 'atWill';
   const uses = key === undefined ? undefined : resourceUses(character, computed, key);
-  if (reached === undefined || key === undefined || uses === undefined) {
+  if (reached === undefined || given === undefined || (!free && uses === undefined)) {
     const message = `No spell grant with its own uses at "${grant}" reaches the character.`;
     return { ok: false, code: 'noSpellUses', grant, message };
   }
-  const given = reached.grant.kind === 'spell' ? (reached.grant.fixed ?? []) : [];
-  if (![...given, ...reached.chosen].includes(spell)) {
-    const message = `"${grant}" does not give "${spell}".`;
-    return { ok: false, code: 'notGiven', grant, id: spell, message };
+  if (![...(given.fixed ?? []), ...reached.chosen].includes(spell.id)) {
+    const message = `"${grant}" does not give "${spell.id}".`;
+    return { ok: false, code: 'notGiven', grant, id: spell.id, message };
   }
+  if (free || key === undefined || uses === undefined) return { ok: true, changes: [] };
   const { max, spent, left } = uses;
   if (left < 1) {
     const message = `"${grant}" has ${max} uses of "${key}", ${spent} spent.`;
     return { ok: false, code: 'noUseLeft', grant, key, max, spent, message };
   }
-  return { ok: true, change: changeTo(character, resourceSpentPath(key), spent + 1) };
+  const changes = [changeTo(character, resourceSpentPath(key), spent + 1)];
+  if (given.cast !== 'pactSlot') return { ok: true, changes };
+  const pact = spending(character, index, 'pact');
+  if (!pact.ok) return pact;
+  if (pact.level < spell.level) {
+    const message = `A pact slot of level ${pact.level} cannot hold a spell of level ${spell.level}.`;
+    return {
+      ok: false,
+      code: 'slotTooLow',
+      slot: 'pact',
+      slotLevel: pact.level,
+      spellLevel: spell.level,
+      message,
+    };
+  }
+  return { ok: true, changes: [...changes, pact.change] };
 }
 
 /**
@@ -240,9 +261,9 @@ export function castSpell(
   }
   const changes: LogChange[] = [];
   if (grant !== undefined) {
-    const used = spendingUse(character, index, grant, spell.id);
+    const used = spendingUse(character, index, grant, spell);
     if (!used.ok) return used;
-    changes.push(used.change);
+    changes.push(...used.changes);
   }
   if (slot !== undefined) {
     if (spell.level === 0) {

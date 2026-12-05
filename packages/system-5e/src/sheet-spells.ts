@@ -39,6 +39,8 @@ export interface GrantedSpell {
   from: string;
   /** The key of the grant's own uses; none for a spell cast with a slot. */
   key?: string;
+  /** How a cast of the grant is paid when it says so (CONT-87): at will, or with a Pact slot. */
+  cast?: 'atWill' | 'pactSlot';
   alwaysPrepared: boolean;
 }
 
@@ -91,6 +93,7 @@ export function fifthEditionSpells(
       part,
       from: source,
       ...(grant.key !== undefined && { key: grant.key }),
+      ...(grant.cast !== undefined && { cast: grant.cast }),
       alwaysPrepared: grant.alwaysPrepared === true,
     }));
   });

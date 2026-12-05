@@ -198,6 +198,19 @@ describe('ENG-32 fifth-edition entity types', () => {
     expect(issuePaths(spellGrantSchema, { ...grant, key: 'steady-spark' })).toEqual(['key']);
   });
 
+  // CONT-87: a spell grant may say how its cast is paid.
+  it('takes `cast`: at will with no uses, with a Pact slot only with uses', () => {
+    const grant = feat.grants[0];
+    const { key: _, uses: __, ...plain } = { ...grant };
+    const atWill = { ...plain, cast: 'atWill' };
+    expect(spellGrantSchema.parse(atWill)).toEqual(atWill);
+    expect(issuePaths(spellGrantSchema, { ...grant, cast: 'atWill' })).toEqual(['uses']);
+    const pact = { ...grant, cast: 'pactSlot' };
+    expect(spellGrantSchema.parse(pact)).toEqual(pact);
+    expect(issuePaths(spellGrantSchema, { ...plain, cast: 'pactSlot' })).toEqual(['uses']);
+    expect(issuePaths(spellGrantSchema, { ...plain, cast: 'always' })).toEqual(['cast']);
+  });
+
   it('gives items by list, with how many, or by choice', () => {
     const grant = background.grants[2];
     expect(itemGrantSchema.parse(grant)).toEqual(grant);

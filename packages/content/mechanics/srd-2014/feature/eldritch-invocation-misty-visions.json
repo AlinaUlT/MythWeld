@@ -1,0 +1,11 @@
+{
+  "grants": [
+    {
+      "id": "silent-image",
+      "kind": "spell",
+      "fixed": ["srd-2014:spell/silent-image"],
+      "ability": "cha",
+      "cast": "atWill"
+    }
+  ]
+}

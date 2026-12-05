@@ -1,0 +1,11 @@
+{
+  "grants": [
+    {
+      "id": "false-life",
+      "kind": "spell",
+      "fixed": ["srd-2014:spell/false-life"],
+      "ability": "cha",
+      "cast": "atWill"
+    }
+  ]
+}

@@ -20,6 +20,8 @@
   "from": "from {{name}}",
   "alwaysPrepared": "always prepared",
   "noSlot": "no spell slot",
+  "atWill": "at will, no spell slot",
+  "pactSlot": "one Pact slot",
   "limit": "{{max}}/{{events}}",
   "or": " or ",
   "usesLeft": "{{left}} of {{max}} uses left",

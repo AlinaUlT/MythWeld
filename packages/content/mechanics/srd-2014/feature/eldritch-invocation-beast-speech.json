@@ -1,0 +1,11 @@
+{
+  "grants": [
+    {
+      "id": "speak-with-animals",
+      "kind": "spell",
+      "fixed": ["srd-2014:spell/speak-with-animals"],
+      "ability": "cha",
+      "cast": "atWill"
+    }
+  ]
+}
