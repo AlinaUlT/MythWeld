@@ -8669,3 +8669,75 @@ None found.
 **Changelog:** one line.
 
 ---
+
+
+### CONT-98 A feature's skill choice and a rage's Strength check have a path (SRD 5.2.1's Primal Knowledge)
+
+**Hat:** Primal Knowledge's skill choice and its Strength switches are written as data
+**Depends on:** CONT-22, CONT-85, CONT-95
+**Size:** S
+**Screen:** No
+**SPEC:** §5.4 (effects), §5.5 (grants, choose)
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/srd-2024/feature/barbarian-primal-knowledge.json` (new).
+- Test: `packages/content/test/engine-cont-98.test.ts` (new).
+- No schema, engine or system edit: the slot CONT-78 holds was not needed.
+
+#### 2. What is missing now
+
+Measured on the import: `srd-2024:feature/barbarian-primal-knowledge` had text only, no grant and no effect. CONT-95's note said the choice needed a "class's skill list" and the Strength check needed an effect that replaces a skill's stat.
+
+#### 3. What it should look like when done
+
+1. A Barbarian of level 3 has a pending choice of one skill, offering the six skills of the Barbarian's level 1 list; at level 2 none.
+2. Five switches, one for each of Acrobatics, Intimidation, Perception, Stealth and Survival, set that skill's stat to Strength when on; all are off by default.
+3. A pick off the list gives the existing `notAnOption` warning.
+
+#### 4. How to do it
+
+Technical choices (ADR 002):
+- **The list is the `keys` filter of CONT-85, with the six keys written out.** No filter reads "the class's list": a class has no skill list as an entity field, so CONT-95's `classList` cannot be used on skills. The list is the SRD's own fixed one, so writing it out is the same fact in a second place; a class change would need the file to follow.
+- **The Strength check is a `set` on `skills.<key>.ability`** (ENG-43), the path an effect or an override may set. No new effect was needed.
+- **One switch for each skill, not one for Rage.** The words say "you can make it", so it is the player's choice for each check; and the effect does not read the Rage toggle, as a toggle is not a condition another effect can read.
+
+#### 5. Stored data
+
+Nothing stored changes. No `schemaVersion` bump.
+
+#### 6. What a person will see
+
+On a Barbarian of SRD 5.2.1 at level 3, the Features tab lists a pending choice "Primal Knowledge" and five switches. Not a screen change: the sheet already reads grants, choices and effect switches.
+
+#### 7. Tests
+
+- `content/test/engine-cont-98.test.ts` (4): the build has no problem; the six options at level 3, none at level 2; a pick on the list leaves no pending choice and no warning, a pick off it warns; each of the five skills reads `str` with the switch on and its own stat off, another skill and level 2 are untouched.
+- Control values: the Barbarian's list read from `5e-SRD-Classes.json` (5e-database e6edf9a): Animal Handling, Athletics, Intimidation, Nature, Perception, Survival.
+
+#### 8. Checked against the source
+
+SRD 5.2.1 Barbarian, Primal Knowledge (level 3), read from `5e-SRD-Features.json`: "You gain proficiency in another skill of your choice from the skill list available to Barbarians at level 1. In addition, while your Rage is active, ... whenever you make an ability check using one of the following skills, you can make it as a Strength check even if it normally uses a different ability: Acrobatics, Intimidation, Perception, Stealth, or Survival."
+
+#### 9. Not in this ticket
+
+- "Another skill" leaves out skills the character already has: the filter that does this, `proficient: false`, drops the pick itself once it is made (measured on the golden Barbarian), so it was not used: CONT-157. Until then the choice may offer a skill already held.
+- The switches do not check that Rage is on; the person turns them on while raging.
+
+#### 10. Rake check
+
+- Everything is data: only a JSON file, no skill name in code.
+- Manual overrides still win: the `set` is an ordinary effect.
+- Missing is not broken: no new reference.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` clean; `pnpm typecheck` clean; `pnpm test` 252 files, 2999 passed, 0 failed, 67.5 s; `pnpm e2e` 162 passed, 0 failed, 2.3 m (`apps/web` not touched).
+
+**Found, not fixed:** CONT-157 (a choice of "another" proficiency).
+
+**Changelog:** one line.
+
+---

@@ -1,0 +1,85 @@
+{
+  "grants": [
+    {
+      "id": "skill",
+      "kind": "proficiency",
+      "category": "skill",
+      "choose": {
+        "count": 1,
+        "from": {
+          "type": "skill",
+          "keys": [
+            "animalHandling",
+            "athletics",
+            "intimidation",
+            "nature",
+            "perception",
+            "survival"
+          ]
+        }
+      }
+    }
+  ],
+  "effects": [
+    {
+      "id": "acrobatics",
+      "target": "skills.acrobatics.ability",
+      "op": "set",
+      "value": "str",
+      "toggle": {
+        "label": {
+          "en": "Primal Knowledge: Acrobatics as a Strength check (Rage active)"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "intimidation",
+      "target": "skills.intimidation.ability",
+      "op": "set",
+      "value": "str",
+      "toggle": {
+        "label": {
+          "en": "Primal Knowledge: Intimidation as a Strength check (Rage active)"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "perception",
+      "target": "skills.perception.ability",
+      "op": "set",
+      "value": "str",
+      "toggle": {
+        "label": {
+          "en": "Primal Knowledge: Perception as a Strength check (Rage active)"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "stealth",
+      "target": "skills.stealth.ability",
+      "op": "set",
+      "value": "str",
+      "toggle": {
+        "label": {
+          "en": "Primal Knowledge: Stealth as a Strength check (Rage active)"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "survival",
+      "target": "skills.survival.ability",
+      "op": "set",
+      "value": "str",
+      "toggle": {
+        "label": {
+          "en": "Primal Knowledge: Survival as a Strength check (Rage active)"
+        },
+        "default": false
+      }
+    }
+  ]
+}

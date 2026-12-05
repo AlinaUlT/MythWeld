@@ -430,7 +430,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-95 | A choice of spells can name another class's list (SRD 5.2.1's Blessed Warrior) | S | ✅ 2026-12-05 |
 | CONT-96 | A feature can make the character immune to a disease (SRD 5.1's Divine Health) | S | 🔲 |
 | CONT-97 | A check's one-off die has a path: Tactical Mind's 1d10 is a switch in the roll dialog (the heal and the move are CONT-155 and CONT-156) | M | ✅ 2026-12-05 |
-| CONT-98 | A feature's skill choice and a rage's Strength check have a path (SRD 5.2.1's Primal Knowledge) | S | 🔲 |
+| CONT-98 | A feature's skill choice and a rage's Strength check have a path (SRD 5.2.1's Primal Knowledge) | S | ✅ 2026-12-05 |
 | CONT-99 | An effect can be limited to Strength attacks, and a feature can give advantage against the character | M | ✅ 2026-12-04 |
 | CONT-100 | A spell's window shows its range, casting time, components and duration | S | ✅ 2026-12-04 |
 | CONT-101 | A spell's school and class show their pack's names, not their keys | S | ✅ 2026-12-04 |
@@ -480,6 +480,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-154 | A feature's "instead of" alternative is one choice, not two pending choices | S | 🔲 |
 | CONT-155 | A feature's use heals: Second Wind rolls 1d10 plus the Fighter level and the hit points come back | M | 🔲 |
 | CONT-156 | A feature lets the character move without provoking: Tactical Shift and Remarkable Athlete's half-Speed move | S | 🔲 |
+| CONT-157 | A choice of "another" proficiency leaves out what the character already has, without dropping its own pick (Primal Knowledge's skill) | S | 🔲 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
@@ -569,10 +570,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     `defenses.conditionImmune` names a condition and the SRD 5.1 has no disease among its 15; a
     disease is no entity. The row decides where it is said (a condition, or a rule note) and
     writes the file.
-  - **CONT-98** — found by CONT-22: SRD 5.2.1's Primal Knowledge gives one more skill proficiency
-    from the Barbarian's class list, and lets a check of five skills use Strength while Rage is
-    active. A choice lists skills by id or by a filter, and none says "this class's list"; no
-    effect replaces the stat a skill check uses. The row decides both and writes the file.
   - **CONT-104** — found by CONT-35: SRD 5.2.1's High Elf knows Prestidigitation and may swap it for
     another Wizard cantrip after each long rest; the grant is fixed. The row decides how a grant is
     changed after a rest.
@@ -617,6 +614,11 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   - **CONT-156** — found by CONT-97: SRD 5.2.1's Tactical Shift and the Champion's Remarkable
     Athlete let the character move up to half the Speed without provoking opportunity attacks. No
     sheet number is that move. The row decides where the sheet says it and writes the files.
+  - **CONT-157** — found by CONT-98: SRD 5.2.1's Primal Knowledge gives "another skill" from the
+    Barbarian's list, so a skill the character already has should not be offered. The filter
+    `proficient: false` does that, but the pick makes the character proficient, so the pick then
+    drops out of the options and warns `notAnOption`. The row decides how a choice that grants
+    what it filters is read (the options before its own pick) and applies it to the file.
 
 ---
 ## Phases 4–7 — cut when the phase before closes

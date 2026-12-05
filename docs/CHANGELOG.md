@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-05 · CONT-98 · A Barbarian of SRD 5.2.1 at level 3 has a new choice on the Features tab, Primal Knowledge: one more skill from the Barbarian's list (Animal Handling, Athletics, Intimidation, Nature, Perception, Survival), and five switches, one each for Acrobatics, Intimidation, Perception, Stealth and Survival, that make the check use Strength while Rage is active.
 - 2026-12-05 · CONT-95 · A Paladin of SRD 5.2.1 at level 2 has a second choice on the Features tab, Blessed Warrior: two Cleric cantrips (Guidance, Light, Mending, Resistance, Sacred Flame, Spare the Dying, Thaumaturgy), cast with Charisma. It is offered beside the Fighting Style feat, not in place of it.
 - 2026-12-05 · CONT-97 · The roll dialog of an ability check, a skill check or an initiative roll offers a Fighter's Tactical Mind (SRD 5.2.1) as a switch, "...: 1d10 on the roll", and adds the d10 to the d20 when it is on.
 - 2026-12-05 · CONT-148 · A short rest of a character with Song of Rest (SRD 5.1 Bard) asks for the extra roll once a hit die is spent: "Roll the extra d6" (or type it with "I roll myself"), shown as "Extra d6 rolled N" with "Take back", and listed under what comes back.
