@@ -185,6 +185,8 @@ export function computeStats<E extends GatherableEntity>(
 
   // What the `abilityScore` grants give: fixed values, or a made distribution's pattern.
   const increases = new Map<string, BreakdownStep[]>();
+  // CONT-106: the highest maximum a distribution raised each stat's to (`raisesMaxTo`).
+  const raisedMax = new Map<string, Extract<BreakdownStep, { kind: 'grant' }> & { to: number }>();
   for (const { part, source, grant, chosen } of gathered.grants) {
     if (!isCoreKind(grant, 'abilityScore')) continue;
     let given: [string, number][] = [];
@@ -206,6 +208,12 @@ export function computeStats<E extends GatherableEntity>(
       const steps = increases.get(key) ?? [];
       increases.set(key, steps);
       steps.push({ kind: 'grant', part, source, label, value, change: value });
+      if (grant.mode === 'distribute' && grant.raisesMaxTo !== undefined) {
+        const to = grant.raisesMaxTo;
+        if (to > (raisedMax.get(key)?.to ?? 0)) {
+          raisedMax.set(key, { kind: 'grant', part, source, label, value: to, change: 0, to });
+        }
+      }
     }
   }
 
@@ -236,6 +244,12 @@ export function computeStats<E extends GatherableEntity>(
   const breakdown: Record<string, BreakdownStep[]> = {};
   for (const [key, stat] of stats) {
     const maxSteps: BreakdownStep[] = [maxStepOf(stat, base)];
+    const raise = raisedMax.get(key);
+    const before = maxSteps[0]?.change ?? 0;
+    if (raise !== undefined && raise.to > before) {
+      const { to: _to, ...step } = raise;
+      maxSteps.push({ ...step, change: raise.to - before });
+    }
     const max = withEffects(maxSteps, key, 'max');
 
     const baseScore = baseScores[key] ?? 0;

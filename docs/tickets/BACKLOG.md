@@ -438,7 +438,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-103 | A trait can give a sense, a Fly Speed and a larger carrying capacity | M | ✅ 2026-12-04 |
 | CONT-104 | A cantrip a trait gives can be replaced after a long rest | S | 🔲 |
 | CONT-105 | A Monk with only a shield gets Armor Class from it, or the reason is written | XS | 🔲 |
-| CONT-106 | The epic boons have mechanics | S | 🔲 |
+| CONT-106 | The epic boons have mechanics | S | ✅ 2026-12-05 |
 | CONT-107 | A feat's choice keeps to one list and its uses count per take | S | 🔲 |
 | CONT-108 | A trait's tool proficiency that the source lists becomes a grant (the Rock Gnome's Tinker) | XS | 🔲 |
 | CONT-109 | A check about one thing can add double the proficiency bonus (Stonecunning, Artificer's Lore) | S | ✅ 2026-12-04 |
@@ -588,12 +588,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   - **CONT-104** — found by CONT-35: SRD 5.2.1's High Elf knows Prestidigitation and may swap it for
     another Wizard cantrip after each long rest; the grant is fixed. The row decides how a grant is
     changed after a rest.
-  - **CONT-106** — found by CONT-37: each SRD 5.2.1 epic boon (Combat Prowess, Dimensional Travel, Fate,
-    Irresistible Offense, Spell Recall, the Night Spirit, Truesight) raises one score by 1 "to a
-    maximum of 30". The distribution grant exists, but the cap is `abilities.<key>.max`, an effect
-    that cannot depend on the stat picked, so a file would raise all six caps or none. Truesight
-    has no sense target for a character until CONT-103. CONT-37 left all seven manual. The row decides how a
-    pick raises its own stat's cap, adds the sense target, and writes the files.
   - **CONT-107** — found by CONT-37: Magic Initiate (SRD 5.2.1) offers the 24 cantrips and 48 level 1
     spells of the Cleric, Druid and Wizard lists together, where the words say one list for both;
     no filter says "of this class's list at this level" (CONT-95 meets the same gap). Skilled

@@ -78,7 +78,7 @@ function computed(
 }
 
 describe('CONT-37 the build', () => {
-  it('has no problem, and mechanizes exactly these seven feats of SRD 5.2.1', () => {
+  it('has no problem, and mechanizes exactly these fourteen feats of SRD 5.2.1 (CONT-106 added the seven boons)', () => {
     expect(built2024.problems).toEqual([]);
     const feats = built2024.mechanized.filter((id) => id.startsWith(`${P}/`)).sort();
     expect(feats).toEqual(
@@ -86,6 +86,13 @@ describe('CONT-37 the build', () => {
         'ability-score-improvement',
         'alert',
         'archery',
+        'boon-of-combat-prowess',
+        'boon-of-dimensional-travel',
+        'boon-of-fate',
+        'boon-of-irresistible-offense',
+        'boon-of-spell-recall',
+        'boon-of-the-night-spirit',
+        'boon-of-truesight',
         'defense',
         'grappler',
         'magic-initiate',
@@ -102,10 +109,9 @@ describe('CONT-37 the build', () => {
         `${P}/savage-attacker`,
         `${P}/great-weapon-fighting`,
         `${P}/two-weapon-fighting`,
-        `${P}/boon-of-truesight`,
       ]),
     );
-    expect(manual(built2024.entities)).toHaveLength(17 - 7);
+    expect(manual(built2024.entities)).toHaveLength(17 - 14);
     expect(built2014.problems).toEqual([]);
     expect(manual(built2014.entities).map((entity) => entity.id)).toEqual([
       'srd-2014:feat/grappler',

@@ -143,6 +143,11 @@ const abilityScoreGrantSchema = z.discriminatedUnion('mode', [
       mode: z.literal('distribute'),
       from: uniqueList(entityKeySchema),
       patterns: z.array(z.array(z.int().positive()).min(1)).min(1),
+      /**
+       * CONT-106: "to a maximum of N". Each stat the pick names has its maximum raised to at
+       * least this number, and no other stat's does. Left out, no maximum changes.
+       */
+      raisesMaxTo: z.int().positive().optional(),
     })
     .refine((grant) => grant.patterns.every((pattern) => pattern.length <= grant.from.length), {
       message: 'A pattern has more numbers than `from` has stats.',

@@ -373,6 +373,10 @@ describe('ENG-04 effects, grants, prerequisites', () => {
     };
     expect(issuePaths(grantSchema, { ...fixed, values: { grit: 2, san: -1 } })).toEqual([]);
     expect(issuePaths(grantSchema, { ...distribute, patterns: [[2], [1, 1]] })).toEqual([]);
+    // CONT-106: a distribution may raise the maximum of the stats it names.
+    expect(issuePaths(grantSchema, { ...distribute, patterns: [[1]], raisesMaxTo: 30 })).toEqual(
+      [],
+    );
     for (const [grant, path] of [
       [{ ...fixed, values: {} }, 'values'],
       [{ ...fixed, values: { grit: 0 } }, 'values.grit'],
@@ -385,6 +389,8 @@ describe('ENG-04 effects, grants, prerequisites', () => {
       [{ ...distribute, patterns: [[]] }, 'patterns.0'],
       [{ ...distribute, patterns: [[0]] }, 'patterns.0.0'],
       [{ ...distribute, patterns: [[1, 1, 1]] }, 'patterns'],
+      [{ ...distribute, patterns: [[1]], raisesMaxTo: 0 }, 'raisesMaxTo'],
+      [{ ...distribute, patterns: [[1]], raisesMaxTo: 30.5 }, 'raisesMaxTo'],
       [{ ...fixed, mode: 'split', values: { grit: 1 } }, 'mode'],
     ] as const) {
       expect(issuePaths(grantSchema, grant)[0], JSON.stringify(grant)).toBe(path);

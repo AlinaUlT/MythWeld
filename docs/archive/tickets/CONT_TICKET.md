@@ -7981,3 +7981,97 @@ Prone's distance switch (CONT-146). A skill is not tied to a sense by the module
 **Found, not fixed:** CONT-147 (the e2e race above).
 
 **Changelog:** one line.
+
+### CONT-106 The epic boons have mechanics
+
+**Hat:** A distribution grant can raise the maximum of the stat it was put on
+**Depends on:** CONT-37, CONT-103
+**Size:** S
+**Screen:** No
+**SPEC:** §5.5 (grants), §6.1 step 4 (the base phase), §6.2 (breakdown)
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/schema/src/grant.ts` — changes: the `distribute` grant gets `raisesMaxTo`.
+`packages/engine/src/stats.ts` — changes: a stat's maximum takes the raise.
+`packages/content/mechanics/srd-2024/feat/boon-of-*.json` — seven new files.
+`apps/web/public/schema/5e/pack.schema.json` — regenerated.
+
+#### 2. What is missing now
+
+The seven epic boons of SRD 5.2.1 are `meta.manual` entities. Each one says "Increase one ability
+score of your choice by 1, to a maximum of 30". The maximum is `abilities.<key>.max`. An effect on
+it cannot depend on which stat the person picked, and formulas read levels and class levels, not a
+grant's pick. A file would raise all six maximums or none. Truesight had no sense target before
+CONT-103; it has one now (`senses.truesight`).
+
+#### 3. What it should look like when done
+
+1. `{ kind: 'abilityScore', mode: 'distribute', …, raisesMaxTo: 30 }` raises the maximum of each stat
+   the pick names to at least 30, and no other stat's. A maximum already higher stays.
+2. The maximum's breakdown has a `grant` step naming the boon, with the change that reaches 30.
+3. Each of the seven boons offers the six stats, one pick, `+1` and `raisesMaxTo: 30`.
+4. Boon of Truesight also gives `senses.truesight` 60.
+5. With golden B and a base STR of 19: no pick gives STR 20 (cut), maximums all 20. A pick of STR
+   gives STR 22, maximum 30, the other five maximums 20.
+
+#### 4. How to do it
+
+`stats.ts` collects, per picked stat, the highest `raisesMaxTo` among the distributions that gave
+it, and adds one `grant` step to the maximum before the effects on the maximum apply. The seven
+files are the Ability Score Improvement shape with one pattern `[[1]]`.
+
+#### 5. Stored data
+
+Nothing stored on a character changes. The pack schema gains one optional field, so every pack
+that exists stays valid: no `schemaVersion` bump and no migration.
+
+#### 6. What a person will see
+
+Not a screen.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-106.test.ts` — the build, the pick, the cap per stat, the
+  breakdown, all seven boons, Truesight, two boons on two stats.
+- `packages/schema/test/mechanics.test.ts` — `raisesMaxTo` accepts 30, refuses 0 and 30.5.
+- Control numbers from: SRD 5.2.1 Epic Boons text (5e-database 2024 `5e-SRD-Feats.json`), golden B
+  (STR 15, background +2 on STR).
+
+#### 8. Checked against the source
+
+5e-database 2024 `5e-SRD-Feats.json`, the seven `epic-boon` entries, all with "Increase one ability
+score of your choice by 1, to a maximum of 30" and `minimum_level: 19`. Boon of Truesight: "You have
+Truesight with a range of 60 feet."
+
+#### 9. Not in this ticket
+
+- The boons' other benefits (Peerless Aim, Blink Steps, Improve Fate, Overcome Defenses,
+  Overwhelming Strike, Free Casting, Merge with Shadows, Shadowy form) stay in the feat's words.
+- Giving a boon to a class at level 19: the class rows.
+
+#### 10. Rake check
+
+- Everything is data: the field takes any stat key, `san` as well as `str`.
+- A pick that is not a stat the character has warns (`noStat`) and raises nothing.
+- Breakdown: the raised maximum has its own step. Manual overrides still win after it.
+- No rules text added: the files hold numbers and keys.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` 989 files, no fixes; `pnpm typecheck` clean; `pnpm test` 242 files, 2924 passed, 0 failed, 56.6 s; `pnpm e2e` 160 passed, 0 failed, 2.1 min.
+
+**Decisions (ADR 002):** the field is on the grant, not an effect, because the pick lives on the
+grant. It is a target number ("to at least"), not "+10", so a stat with a higher own maximum keeps it.
+Only `distribute` has it. `fixed` has no use for it yet.
+
+**Differences from the row:** CONT-37's test that listed the manual feats (`boon-of-truesight` among
+them, 17 − 7) now says 17 − 14. No golden value changed.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** nothing a person can see changes.
+
+---
