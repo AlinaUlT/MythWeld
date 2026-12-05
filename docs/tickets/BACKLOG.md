@@ -440,7 +440,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-105 | A Monk with only a shield gets Armor Class from it, or the reason is written | XS | ✅ 2026-12-05 |
 | CONT-106 | The epic boons have mechanics | S | ✅ 2026-12-05 |
 | CONT-107 | A feat's choice keeps to one list and its uses count per take | S | ✅ 2026-12-05 |
-| CONT-108 | A trait's tool proficiency that the source lists becomes a grant (the Rock Gnome's Tinker) | XS | 🔲 |
+| CONT-108 | A trait's tool proficiency that the source lists becomes a grant (the Rock Gnome's Tinker) | XS | ✅ 2026-12-05 |
 | CONT-109 | A check about one thing can add double the proficiency bonus (Stonecunning, Artificer's Lore) | S | ✅ 2026-12-04 |
 | CONT-110 | A feature's extra damage dice have a path: Sneak Attack and Cunning Strike | M | ✅ 2026-12-05 |
 | CONT-111 | A proficiency choice can offer a skill or a tool, and SRD 5.1 has Thieves' Cant | S | 🔲 |
@@ -560,9 +560,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   - **CONT-104** — found by CONT-35: SRD 5.2.1's High Elf knows Prestidigitation and may swap it for
     another Wizard cantrip after each long rest; the grant is fixed. The row decides how a grant is
     changed after a rest.
-  - **CONT-108** — found by CONT-34: SRD 5.1's Tinker lists `tinkers-tools` among its
-    `proficiencies` and the import makes no grant of it (its feature has none). The row decides
-    whether the import or the mechanics file gives it, and writes it.
   - **CONT-111** — found by CONT-30: SRD 5.1's Expertise offers "two skill proficiencies, or one
     skill and Thieves' Tools", and a choice's filter has one `type`, so CONT-30's file offers
     skills only. SRD 5.1 has no Thieves' Cant language (SRD 5.2.1 does, as `thievesCant`), so SRD

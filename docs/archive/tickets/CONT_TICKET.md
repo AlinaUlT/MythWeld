@@ -9513,3 +9513,67 @@ SRD 5.2.1, Magic Initiate, read from `5e-SRD-Feats.json` (5e-database e6edf9a): 
 **Changelog:** one line.
 
 ---
+
+---
+
+### CONT-108 A trait's tool proficiency that the source lists becomes a grant (the Rock Gnome's Tinker)
+
+**Hat:** The Tinker of SRD 5.1 gives its tools proficiency as a grant on the built pack
+**Depends on:** CONT-09 (the traits as features), CONT-34 (the races' mechanics)
+**Size:** XS
+**Screen:** No
+**SPEC:** §6.8 (mechanics), §5.5 (grants); ADR 002, ADR 003
+
+---
+
+#### 1. Where the code lives
+
+- `packages/content/test/engine-cont-108.test.ts` — new: the built Tinker and a computed gnome.
+- No source file changes.
+
+#### 2. What is missing now
+
+The row's note (found by CONT-34) said the import makes no grant of Tinker's Tools. Measured on `f102b9e`: it does. `buildEntities('2014')` gives `srd-2014:feature/tinker` the grant `{ id: 'tools', kind: 'proficiency', category: 'tool', fixed: ['tinkersTools'] }`, and `packages/content/test/import-species.test.ts` already asserts it. The import (CONT-09) turns a trait's listed proficiencies into grants; CONT-34 had looked at the mini-pack's feature, which has none.
+
+#### 3. What it should look like when done
+
+1. The built Tinker holds the grant for `tinkersTools`.
+2. A computed Rock Gnome has the tool proficiency `tinkersTools`; a Forest Gnome does not.
+
+#### 4. How to do it
+
+Nothing to build. A regression test holds the two facts on the real built pack (after the merge with `mechanics/`).
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a new screen. The Rock Gnome's proficiencies already list Tinker's Tools.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-108.test.ts` — 2: the built grant; the computed Rock Gnome has it and the Forest Gnome has not.
+
+#### 8. Checked against the source
+
+The grant comes from the source's trait `proficiencies` at the pinned `e6edf9a`; the import test (CONT-09) holds the key. `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- The Tinker's device-making rules (words only, `meta.manual`).
+
+#### 10. Rake check
+
+No golden value, engine code, schema or pack source changed. Only open content is involved.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` 1062 files, no fixes; `pnpm typecheck` clean; `pnpm test` 266 files, 3115 passed, 0 failed, 57.9 s (2 new). No `pnpm e2e`: `apps/web` is not touched.
+
+**Differences from §3:** none, but the row's premise was wrong: the grant existed since CONT-09. The mechanics file the note suggested is not needed; Tinker stays `meta.manual: true` for its words.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** none; nobody sees a change.
