@@ -1,0 +1,12 @@
+{
+  "effects": [
+    {
+      "id": "disease-immunity",
+      "target": "defenses.conditionImmune",
+      "op": "note",
+      "value": {
+        "en": "Immune to disease"
+      }
+    }
+  ]
+}

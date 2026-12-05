@@ -428,7 +428,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-93 | A spell save DC or attack effect can name one class's spells | S | ✅ 2026-12-04 |
 | CONT-94 | A feature adds to the attack or damage of one chosen weapon, or of a hit that spends a slot | M | ✅ 2026-12-05 |
 | CONT-95 | A choice of spells can name another class's list (SRD 5.2.1's Blessed Warrior) | S | ✅ 2026-12-05 |
-| CONT-96 | A feature can make the character immune to a disease (SRD 5.1's Divine Health) | S | 🔲 |
+| CONT-96 | A feature can make the character immune to a disease (SRD 5.1's Divine Health) | S | ✅ 2026-12-05 |
 | CONT-97 | A check's one-off die has a path: Tactical Mind's 1d10 is a switch in the roll dialog (the heal and the move are CONT-155 and CONT-156) | M | ✅ 2026-12-05 |
 | CONT-98 | A feature's skill choice and a rage's Strength check have a path (SRD 5.2.1's Primal Knowledge) | S | ✅ 2026-12-05 |
 | CONT-99 | An effect can be limited to Strength attacks, and a feature can give advantage against the character | M | ✅ 2026-12-04 |
@@ -495,6 +495,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-171 | The sheet rolls a staff's dawn recovery, shows its roll, and rolls the d20 when the last charge goes | M | 🔲 |
 | CONT-172 | The Druid's Primal Order (SRD 5.2.1) is a choice between two bundles | S | 🔲 |
 | CONT-173 | A pick that a long rest made swappable has a button to swap it, and a High Elf can start with Prestidigitation | S | 🔲 |
+| CONT-174 | The Druid's Nature's Ward and the Monk's Purity of Body (SRD 5.1) give their immunities: disease as a note, poison as a damage and a condition immunity | S | 🔲 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
@@ -551,10 +552,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     table's invocation count (2 at level 2, 3 at level 5) has no consumer; SRD 5.2.1's import has no
     invocation entities at all. The row decides how a pack lists a pick of features by a tag, and
     reads the count from the table.
-  - **CONT-96** — found by CONT-28: SRD 5.1's Divine Health makes the Paladin immune to disease.
-    `defenses.conditionImmune` names a condition and the SRD 5.1 has no disease among its 15; a
-    disease is no entity. The row decides where it is said (a condition, or a rule note) and
-    writes the file.
+  - **CONT-174** — found by CONT-96: SRD 5.1's Nature's Ward (Druid 10: immune to poison and disease, and not charmed or frightened by elementals or fey) and Purity of Body (Monk 10: immune to disease and poison) have no mechanics file. Disease is a note on `defenses.conditionImmune` as in Divine Health; poison is `defenses.immune.poison` and `defenses.conditionImmune.poisoned`, as the Periapt of Proof against Poison has them (CONT-39).
   - **CONT-111** — found by CONT-30: SRD 5.1's Expertise offers "two skill proficiencies, or one
     skill and Thieves' Tools", and a choice's filter has one `type`, so CONT-30's file offers
     skills only. SRD 5.1 has no Thieves' Cant language (SRD 5.2.1 does, as `thievesCant`), so SRD

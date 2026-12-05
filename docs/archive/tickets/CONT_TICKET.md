@@ -9843,3 +9843,70 @@ The High Elf of SRD 5.2.1 gets a choice on the Features tab: one Wizard cantrip 
 **Found, not fixed:** the button and the Features tab line for a swappable pick; filed as CONT-173.
 
 **Changelog:** one line.
+
+### CONT-96 A feature can make the character immune to a disease
+
+**Hat:** Say a feature's immunity to disease as a note on the condition immunities
+**Depends on:** CONT-28 (found it), CONT-39 (the immunity lists)
+**Size:** S
+**Screen:** No
+**SPEC:** §5.4, §8.2
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/content/mechanics/srd-2014/feature/divine-health.json` — new. `packages/content/test/engine-cont-96.test.ts` — new.
+
+#### 2. What is missing now
+
+SRD 5.1's Divine Health (Paladin 3) says "makes you immune to disease". `defenses.conditionImmune` appends the key of a condition. SRD 5.1 has no disease among its conditions, and a disease is no entity: the imported rules text "Diseases" is a rule (`rules.ts`, topic `conditionsAndDiseases`). So the feature had no mechanics file.
+
+#### 3. What it should look like when done
+
+1. Divine Health has one effect: op `note`, target `defenses.conditionImmune`, text "Immune to disease".
+2. The note appends no key, so no `defenses.conditionImmune.<key>` path exists and no `defenseMissing` warning appears.
+3. The Paladin has the feature from level 3, not at level 2.
+
+#### 4. How to do it
+
+The row's choice, "a condition or a rule note", is a rule note. A condition named "disease" would be an entity the SRD does not have, and it would need a source and a schema decision. The `note` op is already in the effect schema and the defenses code already lets a note on a defense list through (`defenseWarnings`). No schema change.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Nothing new: no screen reads a `note` effect yet.
+
+#### 7. Tests
+
+- `engine-cont-96.test.ts` — 6 on the real built SRD 5.1 pack: the pack builds with no problem; the file's effect is the note; levels 2, 3 and 5 of the Paladin give no warning and no `defenses.conditionImmune.*` path; the feature is given at level 3 and not at level 2.
+- Control value: the SRD text (§8).
+
+#### 8. Checked against the source
+
+5e-database e6edf9a, `5e-SRD-Features.json`, `divine-health`, Paladin level 3: "By 3rd level, the divine magic flowing through you makes you immune to disease."
+
+#### 9. Not in this ticket
+
+- Nature's Ward and Purity of Body, which say the same about disease and also about poison (CONT-174).
+- A screen that shows a note.
+
+#### 10. Rake check
+
+- **Everything is data:** one JSON file; no code changed.
+- **Content and licensing:** SRD 5.1 (CC-BY-4.0); the note is four words.
+- **Missing is not broken:** no key is appended, so nothing refers to a missing entity.
+- **Manual overrides win:** nothing computed is added.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` clean (1074 files); `pnpm typecheck` clean; `pnpm test` 270 files, 3153 passed, 0 failed, 71.8 s (and the speed run, 2 passed). `pnpm e2e` not run: `apps/web` is untouched.
+
+**Differences from the row:** none.
+
+**Found, not fixed:** SRD 5.1's Nature's Ward (Druid 10) and Purity of Body (Monk 10) have no mechanics file and say the same about disease and poison; filed as CONT-174. No screen reads a `note` effect (the engine carries it as data).
+
+**Changelog:** no line, a person sees nothing yet.
