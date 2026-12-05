@@ -437,7 +437,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-102 | The library's search field shows one clear button, not two | XS | ✅ 2026-12-04 |
 | CONT-103 | A trait can give a sense, a Fly Speed and a larger carrying capacity | M | ✅ 2026-12-04 |
 | CONT-104 | A cantrip a trait gives can be replaced after a long rest | S | 🔲 |
-| CONT-105 | A Monk with only a shield gets Armor Class from it, or the reason is written | XS | 🔲 |
+| CONT-105 | A Monk with only a shield gets Armor Class from it, or the reason is written | XS | ✅ 2026-12-05 |
 | CONT-106 | The epic boons have mechanics | S | ✅ 2026-12-05 |
 | CONT-107 | A feat's choice keeps to one list and its uses count per take | S | 🔲 |
 | CONT-108 | A trait's tool proficiency that the source lists becomes a grant (the Rock Gnome's Tinker) | XS | 🔲 |

@@ -9089,3 +9089,19 @@ The spell's window at 360×800, under the spell's text, the list "Who can cast i
 **Changelog:** one line.
 
 ---
+
+### CONT-105 A Monk with only a shield gets Armor Class from it, or the reason is written · XS
+
+**Hat:** Check why a Monk with only a shield gains no Armor Class, and pin the answer in a test
+**Where:** `packages/content/test/engine-cont-27.test.ts`
+**Depends on:** CONT-27
+**Screen:** No
+
+**What it should look like when done:**
+1. SRD 5.1 Monk, Dex 14, shield only: Armor Class 14 (base 12, shield +2).
+2. SRD 5.2.1 Monk, same: Armor Class 12, and the breakdown of `ac.bonus` holds the rule step `untrainedShield`.
+
+**Tests:** `engine-cont-27.test.ts`, the Unarmored Defense case — exact totals and the rule step. Control numbers from: SRD 5.1 Armor table (a shield adds +2), SRD 5.2.1 Armor Training ("You gain the Armor Class benefit of a Shield only if you have training with it"); the Monk of SRD 5.2.1 has no shield training.
+**What came out of it:** Not a bug. Measured on `main`: SRD 5.1 gives `ac.total` 14 (`ac.base` 12, `ac.bonus` +2 from `srd-2014:item/shield`); SRD 5.2.1 gives 12 (`ac.bonus` 0, one rule step `untrainedShield`, from ENG-46's `rulesets/2024.ts` `untrained.shield: ['noArmorClass']`). The SRD 5.2.1 text settles it, so no code changed. CONT-27's loose bounds (`>= 12`, `< 15`) became exact values per edition. Gate, 2026-12-05: lint 1032 files clean; typecheck clean; test 257 files, 3064 passed, 0 failed (unit) and 2 passed (speed), 70.9 s; e2e not run (`apps/web` untouched). Found, not fixed: none. Changelog: nothing.
+
+---

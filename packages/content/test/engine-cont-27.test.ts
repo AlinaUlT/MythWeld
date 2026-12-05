@@ -145,11 +145,17 @@ describe.each([
           (step) => 'part' in step && step.part === `${defenseId}#armor-class`,
         ),
       ).toBe(true);
-      // Shield only: the formula is off, so the base is 10 + Dex 2 = 12 (the shield's +2 depends on
-      // proficiency, which is not this row's), below the 15 the formula gives.
+      // Shield only: the formula is off, so the base is 10 + Dex 2 = 12. SRD 5.1 adds the shield's
+      // +2 (14). SRD 5.2.1 gives a Shield's Armor Class only with training, which the Monk lacks, so
+      // it stays 12 and the breakdown of `ac.bonus` says `untrainedShield` (CONT-105).
       const shield = run(make(1, { gear: 'shield' }), edition.index);
-      expect(shield.values['ac.total']).toBeLessThan(15);
-      expect(shield.values['ac.total']).toBeGreaterThanOrEqual(12);
+      expect(shield.values['ac.base']).toBe(12);
+      expect(shield.values['ac.total']).toBe(_ruleset === '2014' ? 14 : 12);
+      expect(
+        shield.breakdown['ac.bonus']?.some(
+          (step) => 'rule' in step && step.rule === 'untrainedShield',
+        ),
+      ).toBe(_ruleset === '2024');
       expect(
         shield.breakdown['ac.base']?.some(
           (step) => 'part' in step && step.part === `${defenseId}#armor-class`,
