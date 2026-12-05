@@ -1,0 +1,9 @@
+{
+  "key": "oathbow",
+  "magic": {
+    "base": {
+      "category": "weapon",
+      "of": ["longbow", "shortbow"]
+    }
+  }
+}

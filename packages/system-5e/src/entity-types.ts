@@ -590,6 +590,24 @@ const toolSchema = z.strictObject({
     .optional(),
 });
 
+/**
+ * CONT-121: a magic weapon or armor whose base item the person picks ("any sword"). It is an item of
+ * the category `gear` until its inventory row names a `base` that fits: an item of `category`, with
+ * one of the keys in `of` when it lists any, and of `kind` when it names one (weapons). The picked
+ * item's block is the magic item's own block, and its `key` the base of the attack's key.
+ */
+const magicBaseSchema = z
+  .strictObject({
+    category: z.enum(['weapon', 'armor']),
+    of: uniqueList(entityKeySchema).optional(),
+    kind: z.enum(['melee', 'ranged']).optional(),
+  })
+  .refine((base) => base.kind === undefined || base.category === 'weapon', {
+    message: 'Only a weapon has a `kind`.',
+    path: ['kind'],
+  });
+export type MagicBase = z.infer<typeof magicBaseSchema>;
+
 /** Which block each category needs; no other category has it. */
 const ITEM_BLOCKS = [
   {
@@ -639,10 +657,18 @@ export const itemDefSchema = base
         rarity: entityKeySchema,
         attunement: z.union([z.boolean(), l10nSchema]).optional(),
         bonus: z.int().optional(),
+        base: magicBaseSchema.optional(),
       })
       .optional(),
   })
   .superRefine((item, ctx) => {
+    if (item.magic?.base !== undefined && item.category !== 'gear') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['magic', 'base'],
+        message: 'An item whose base is picked is `gear`; the picked base gives its category.',
+      });
+    }
     for (const { block, category, needs } of ITEM_BLOCKS) {
       const has = item[block] !== undefined;
       if (has === (item.category === category)) continue;

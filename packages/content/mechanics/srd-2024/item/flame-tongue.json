@@ -1,0 +1,9 @@
+{
+  "key": "flameTongue",
+  "magic": {
+    "base": {
+      "category": "weapon",
+      "kind": "melee"
+    }
+  }
+}

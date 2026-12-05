@@ -20,7 +20,7 @@
     },
     "systemSchemaVersion": {
       "type": "number",
-      "const": 26
+      "const": 27
     },
     "title": {
       "$ref": "#/$defs/__schema2"
@@ -1997,7 +1997,7 @@
               "minItems": 1,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema191"
+                "$ref": "#/$defs/__schema194"
               }
             },
             "hitPoints": {
@@ -2030,7 +2030,7 @@
                 "$ref": "#/$defs/__schema10"
               },
               "additionalProperties": {
-                "$ref": "#/$defs/__schema192"
+                "$ref": "#/$defs/__schema195"
               },
               "minProperties": 1
             },
@@ -2124,25 +2124,25 @@
               "maximum": 9007199254740991
             },
             "traits": {
-              "$ref": "#/$defs/__schema193"
+              "$ref": "#/$defs/__schema196"
             },
             "actions": {
-              "$ref": "#/$defs/__schema193"
+              "$ref": "#/$defs/__schema196"
             },
             "bonusActions": {
-              "$ref": "#/$defs/__schema193"
+              "$ref": "#/$defs/__schema196"
             },
             "reactions": {
-              "$ref": "#/$defs/__schema193"
+              "$ref": "#/$defs/__schema196"
             },
             "legendaryActions": {
-              "$ref": "#/$defs/__schema193"
+              "$ref": "#/$defs/__schema196"
             },
             "gear": {
               "minItems": 1,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema196"
+                "$ref": "#/$defs/__schema199"
               }
             },
             "forms": {
@@ -5148,6 +5148,24 @@
           "type": "integer",
           "minimum": -9007199254740991,
           "maximum": 9007199254740991
+        },
+        "base": {
+          "type": "object",
+          "properties": {
+            "category": {
+              "$ref": "#/$defs/__schema191"
+            },
+            "of": {
+              "$ref": "#/$defs/__schema192"
+            },
+            "kind": {
+              "$ref": "#/$defs/__schema193"
+            }
+          },
+          "required": [
+            "category"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -5156,6 +5174,28 @@
       "additionalProperties": false
     },
     "__schema191": {
+      "type": "string",
+      "enum": [
+        "weapon",
+        "armor"
+      ]
+    },
+    "__schema192": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema10"
+      },
+      "uniqueItems": true
+    },
+    "__schema193": {
+      "type": "string",
+      "enum": [
+        "melee",
+        "ranged"
+      ]
+    },
+    "__schema194": {
       "type": "object",
       "properties": {
         "value": {
@@ -5175,19 +5215,19 @@
       ],
       "additionalProperties": false
     },
-    "__schema192": {
+    "__schema195": {
       "type": "integer",
       "minimum": 0,
       "maximum": 9007199254740991
     },
-    "__schema193": {
+    "__schema196": {
       "minItems": 1,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema194"
+        "$ref": "#/$defs/__schema197"
       }
     },
-    "__schema194": {
+    "__schema197": {
       "type": "object",
       "properties": {
         "name": {
@@ -5346,7 +5386,7 @@
               "minItems": 1,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema195"
+                "$ref": "#/$defs/__schema198"
               }
             }
           },
@@ -5363,7 +5403,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema195": {
+    "__schema198": {
       "type": "object",
       "properties": {
         "spell": {
@@ -5420,7 +5460,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema196": {
+    "__schema199": {
       "type": "object",
       "properties": {
         "name": {

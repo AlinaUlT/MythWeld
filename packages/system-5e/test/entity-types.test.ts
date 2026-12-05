@@ -613,3 +613,46 @@ describe("ENG-53 a spell's healing", () => {
     ]);
   });
 });
+
+describe('CONT-121 an item may leave its base to the person who has it', () => {
+  const magic = { rarity: 'rare' };
+  const pick = (base: unknown) => ({ ...gear, category: 'gear', magic: { ...magic, base } });
+
+  it('holds the category, the keys it may be, and the kind of weapon', () => {
+    for (const base of [
+      { category: 'weapon' },
+      { category: 'armor' },
+      { category: 'weapon', of: ['glaive', 'longsword'] },
+      { category: 'weapon', kind: 'melee' },
+      { category: 'armor', of: ['chainMail'] },
+    ]) {
+      expect(issuePaths(fifthEditionEntitySchema, pick(base)), JSON.stringify(base)).toEqual([]);
+    }
+  });
+
+  it('refuses a base that contradicts itself', () => {
+    const refusals: [unknown, string][] = [
+      [{ category: 'gear' }, 'magic.base.category'],
+      [{ category: 'armor', kind: 'melee' }, 'magic.base.kind'],
+      [{ category: 'weapon', kind: 'thrown' }, 'magic.base.kind'],
+      [{ category: 'weapon', of: [] }, 'magic.base.of'],
+      [{ category: 'weapon', of: ['glaive', 'glaive'] }, 'magic.base.of'],
+      [{ category: 'weapon', of: ['not a key'] }, 'magic.base.of.0'],
+      [{ category: 'weapon', also: 1 }, 'magic.base'],
+    ];
+    for (const [base, path] of refusals) {
+      expect(issuePaths(fifthEditionEntitySchema, pick(base)), JSON.stringify(base)).toEqual([
+        path,
+      ]);
+    }
+  });
+
+  it('is gear until a base is picked: an item with a block of its own is refused', () => {
+    expect(
+      issuePaths(fifthEditionEntitySchema, {
+        ...weapon,
+        magic: { ...magic, base: { category: 'weapon' } },
+      }),
+    ).toEqual(['magic.base']);
+  });
+});

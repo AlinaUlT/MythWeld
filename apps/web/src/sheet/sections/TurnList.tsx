@@ -160,8 +160,8 @@ function FeatureLine({ row }: { row: TurnGroup['rows'][number] }) {
 
 export function TurnList() {
   const { t } = useTranslation('turn');
-  const { character, computed, system } = useSheet();
-  const attacks = system.attacks(computed);
+  const { character, content, computed, system } = useSheet();
+  const attacks = system.attacks(computed, character, finderOf(character, content.index));
   const found = system.turn(character, computed);
   // The attacks open the "Action" group, which exists for them when no feature is an action.
   const groups: TurnGroup[] =

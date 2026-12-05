@@ -1,7 +1,9 @@
-import type { Computed } from '@grimoire/engine';
+import type { Computed, EntityFinder } from '@grimoire/engine';
 import type { EntityId } from '@grimoire/schema';
 import { attackPath, type WeaponKind, weaponDamageDice } from './attacks';
+import type { FifthEditionCharacter } from './character';
 import type { FifthEditionEntity } from './entity-types';
+import { equipmentOf } from './equipment';
 
 // SHEET-44: what the Combat tab's attacks name for a fifth-edition character (SPEC §7.2, board
 // V3-Sheet, ENG-16): each equipped weapon that has an attack, in the order `compute()` has them:
@@ -24,12 +26,19 @@ export interface AttackShown {
   mastery?: { key: string; uses: boolean };
 }
 
-/** The attacks of the equipped weapons, each weapon once, by its key. */
-export function fifthEditionAttacks(computed: Computed<FifthEditionEntity>): AttackShown[] {
+/**
+ * The attacks of the equipped weapons, each weapon once, by its key. CONT-121: a magic weapon on
+ * the base its row names is read as `equipmentOf` reads it, with the base's numbers.
+ */
+export function fifthEditionAttacks(
+  computed: Computed<FifthEditionEntity>,
+  character: FifthEditionCharacter,
+  find: EntityFinder<FifthEditionEntity>,
+): AttackShown[] {
   const shown: AttackShown[] = [];
   const taken = new Set<string>();
-  for (const { entity } of computed.entities) {
-    if (entity.type !== 'item' || entity.weapon === undefined || entity.key === undefined) continue;
+  for (const { item: entity } of equipmentOf(character, find).weapons) {
+    if (entity.weapon === undefined || entity.key === undefined) continue;
     const { key } = entity;
     const path = attackPath(key);
     if (taken.has(key) || !Object.hasOwn(computed.values, `${path}.hit`)) continue;

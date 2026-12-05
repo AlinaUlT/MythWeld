@@ -1,0 +1,10 @@
+{
+  "key": "vorpalSword",
+  "magic": {
+    "bonus": 3,
+    "base": {
+      "category": "weapon",
+      "of": ["glaive", "greatsword", "longsword", "scimitar"]
+    }
+  }
+}

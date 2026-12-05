@@ -19,11 +19,14 @@
   "more": "One more {{name}}",
   "keptIn": "Kept in",
   "noContainer": "Not in anything",
+  "base": "Base item",
+  "noBase": "Pick one",
   "edit": "Edit {{name}}",
   "remove": "Remove {{name}}",
   "warn": {
     "attunementLimit": "Attuned to {{attuned}} magic items: no more than {{limit}} at a time.",
     "attunementCopies": "Attuned to {{attuned}} copies of one item: no more than one copy.",
-    "oneAtATime": "Only one armor and one shield count at a time: another is worn and counts for nothing."
+    "oneAtATime": "Only one armor and one shield count at a time: another is worn and counts for nothing.",
+    "baseNeeded": "This magic item has no base yet: pick the weapon or armor it is, and until then it has no attack or armor class."
   }
 }

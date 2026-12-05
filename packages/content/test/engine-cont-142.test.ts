@@ -1,5 +1,6 @@
-import { type Computed, compute } from '@grimoire/engine';
+import { type Computed, compute, finderOf } from '@grimoire/engine';
 import {
+  type FifthEditionCharacter,
   type FifthEditionEntity,
   fifthEditionAttacks,
   fifthEditionModule,
@@ -32,6 +33,9 @@ const indexes = Object.fromEntries(
 const golden = { '2014': goldenA, '2024': goldenB } as const;
 const CLASS = { '2014': 'srd-2014:class/cleric', '2024': 'srd-2024:class/fighter' } as const;
 
+/** What each computed sheet was made from, for the attack list that reads the equipped items. */
+const madeFrom = new WeakMap<object, { ruleset: Ruleset; character: FifthEditionCharacter }>();
+
 function sheet(ruleset: Ruleset, on: boolean, level = 1): Computed<FifthEditionEntity> {
   const character = golden[ruleset];
   const id = `srd-${ruleset}:spell/shillelagh`;
@@ -58,11 +62,17 @@ function sheet(ruleset: Ruleset, on: boolean, level = 1): Computed<FifthEditionE
     },
   });
   if (!opened.ok) throw new Error(opened.message);
-  return compute(opened.value, indexes[ruleset] as never, fifthEditionModule);
+  const computed = compute(opened.value, indexes[ruleset] as never, fifthEditionModule);
+  madeFrom.set(computed, { ruleset, character: opened.value });
+  return computed;
 }
 
-const attack = (computed: Computed<FifthEditionEntity>, key: string) =>
-  fifthEditionAttacks(computed).find((each) => each.key === key);
+const attack = (computed: Computed<FifthEditionEntity>, key: string) => {
+  const from = madeFrom.get(computed);
+  if (from === undefined) throw new Error('not made by sheet()');
+  const find = finderOf(from.character, indexes[from.ruleset] as never);
+  return fifthEditionAttacks(computed, from.character, find).find((each) => each.key === key);
+};
 
 describe('CONT-142 Shillelagh', () => {
   it('builds with no problem', () => {

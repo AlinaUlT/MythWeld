@@ -36,7 +36,12 @@ export interface GearRow {
 }
 
 /** The rules of the equipment the screen words. */
-export const GEAR_RULES = ['attunementLimit', 'attunementCopies', 'oneAtATime'] as const;
+export const GEAR_RULES = [
+  'attunementLimit',
+  'attunementCopies',
+  'oneAtATime',
+  'baseNeeded',
+] as const;
 export type GearRule = (typeof GEAR_RULES)[number];
 
 /** A rule the equipment breaks, with the data its warning carries. */

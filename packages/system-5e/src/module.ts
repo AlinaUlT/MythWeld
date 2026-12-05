@@ -23,7 +23,7 @@ import {
   immuneConditionWarnings,
 } from './defenses';
 import type { FifthEditionEntity } from './entity-types';
-import { equipmentOf } from './equipment';
+import { baseWarnings, equipmentOf } from './equipment';
 import { hitDiceSteps } from './hit-dice';
 import { inspirationSteps } from './inspiration';
 import {
@@ -253,6 +253,7 @@ export const fifthEditionModule: SystemModule<FifthEditionCharacter, FifthEditio
     ...unconsciousWarnings(input),
     ...defenseWarnings(input),
     ...attunementWarnings(input),
+    ...baseWarnings(input),
     ...immuneConditionWarnings(input),
   ],
 

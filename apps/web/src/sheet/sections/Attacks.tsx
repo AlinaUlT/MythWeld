@@ -17,8 +17,8 @@ import { wordsOf } from './AboutList';
 export function Attacks() {
   const { t } = useTranslation('attacks');
   const { character, content, computed, system } = useSheet();
-  const attacks = system.attacks(computed);
   const find = finderOf(character, content.index);
+  const attacks = system.attacks(computed, character, find);
   const count = numberAt(computed, system.attackCountPath);
   return (
     <Part

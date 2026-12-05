@@ -10231,3 +10231,108 @@ SRD 5.1 Paladin table and Divine Smite, as CONT-94 §8 read them. Nothing new.
 **Changelog:** one line.
 
 ---
+
+### CONT-121 A magic weapon or armor of "any" base, or of one of two, takes the base the person picks
+
+**Hat:** A magic weapon or armor takes the base item the person picks
+**Depends on:** CONT-39 (the magic items' mechanics), CONT-05 (`baseKey`), CONT-67 (`baseKey` read), CONT-151 (the schema slot)
+**Size:** M
+**Screen:** Yes — the Gear tab's rows (SHEET-50, board V3-Sheet). No board draws the pick; it is one more row of the same kind as "Kept in", built from the same parts.
+**SPEC:** §5.3 (item), §5.8 (migrations), §6.8 (mechanics), §8.2 (missing is not broken); ADR 002, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/equipment.ts` — changes: `equipmentOf` gives an equipped magic item the block of the base its row names (`fitsBase`, `withBase`), and `baseWarnings`.
+- `packages/system-5e/src/entity-types.ts` — `magic.base` (`category`, `of`, `kind`); `packages/system-5e/src/character.ts` — an inventory row's `base`; `system.ts`, `character.ts`, `pack.ts` — the version and the two no-op steps.
+- `packages/system-5e/src/inventory.ts` — `setRowBase`; `sheet-gear.ts`, `module.ts` — the warning's place.
+- `packages/content/mechanics/srd-2014/item/` (9 new: Weapon +1 to +3, Armor +1 to +3, Flame Tongue, Frost Brand, Vorpal Sword) and `srd-2024/item/` (15 new: the same nine, Elven Chain, Dwarven Plate, Oathbow, Hammer of Thunderbolts, and Flame Tongue by kind).
+- `apps/web/src/sheet/sections/Items.tsx`, `systems.ts`, `locales/en/gear.json` — the "Base item" pick.
+- `apps/web/public/schema/5e/pack.schema.json` — regenerated.
+
+#### 2. What is missing now
+
+Measured on `3459c32` after `pnpm fetch-source`:
+- In both SRDs the Weapon +1, +2, +3, Armor +1, +2, +3, Flame Tongue, Frost Brand and Vorpal Sword are `gear` with `meta.manual: true`: a character wearing a Weapon +1 has no attack for it, and an Armor +2 changes no armor class. SRD 5.2.1's Elven Chain, Dwarven Plate, Oathbow and Hammer of Thunderbolts are `gear` too (SRD 5.1's four have one base each and were done by CONT-39).
+- Nothing in the item schema says "the base is the person's pick", and an inventory row has no place to store one.
+
+#### 3. What it should look like when done
+
+1. An item may say `magic.base`: its `category` (`weapon` or `armor`), the keys it may be (`of`), and for a weapon its `kind` (`melee`). It is `gear` until a base fits.
+2. An inventory row may name a `base`, an item id. `compute()` reads an equipped magic item with the base's block: the weapon's group, damage, properties, range and mastery, or the armor's base AC, cap, Strength requirement and stealth. The magic item's own bonus, effects, grants and attunement stay its own.
+3. A weapon's key is the magic item's key followed by the base's (`weaponPlusOneLongsword`), and its `baseKey` is the base's, so a proficiency or a mastery by the base's key finds it; two rows of one item on two bases have two attacks. An armor keeps the item's own key, which its training is named by.
+4. A row with no base, a base no pack holds, or a base the item may not be, counts as `gear` and warns `baseNeeded` (`unpicked`, `missing`, `notAFit`), shown in amber on the Gear tab. Never an error.
+5. Weapon +1 to +3 and Armor +1 to +3 take any weapon or any armor of their edition. SRD 5.1 Flame Tongue and Frost Brand take the five swords, Vorpal Sword the three that deal slashing damage. SRD 5.2.1 Flame Tongue takes any melee weapon, Frost Brand the six and Vorpal Sword the four of its words; Elven Chain takes chain mail or chain shirt, Dwarven Plate half plate or plate, Oathbow the longbow or shortbow, the Hammer of Thunderbolts the maul or warhammer. Vorpal Sword gives +3, Elven Chain +1 and its training, Dwarven Plate +2, the Hammer +1; Frost Brand gives resistance to fire while attuned.
+6. The Gear tab has a "Base item" pick on the row of such an item, offering only the items it may be, of its edition, and "Pick one" to take the pick away; a pick that is not an item of any pack shows "Missing: <id>".
+7. The module version is 27, with a no-op step for a character and for a pack, each with its test; the published JSON Schema is regenerated (128,844 bytes, under the 150,000 limit).
+8. The quality gate is green.
+
+#### 4. How to do it
+
+1. Schema: `magicBaseSchema` (strict; `kind` only for a weapon), refused on an item that is not `gear`; `base: entityIdSchema.optional()` on the row.
+2. `equipmentOf` looks the row's `base` up with the finder; `fitsBase` checks category, `of`, `kind`, and that the base is not magic itself; `withBase` returns the item with its category and the base's block. Weapons are one for each item and base, not one for each item.
+3. `baseWarnings` read `Equipment.baseNeeded`. `setRowBase` is one change with its Undo, as the other row actions; it does not check the fit, `compute()` warns.
+4. The files give each item its key, its bonus and its `magic.base`; the weapon and armor families that need nothing else are the nine; the rest wait (CONT-182).
+
+**Technical choices (ADR 002):**
+- **The base is stored on the row, not on the item or in `choices`.** Two rows of one item can have two bases, and `choices` is keyed by entity, not by row.
+- **The words of the SRD are the lists.** Each `of` list is the words' own list, read from `5e-SRD-Magic-Items.json`; "any sword" of SRD 5.1 is the five swords of its equipment, and a sword "that deals slashing damage" the three that do.
+- **A base is never a magic item.** A Sun Blade is not a base for a Weapon +1.
+- **The attack key follows the base; the armor key does not.** Two weapons on two bases need two keys; an armor is worn one at a time and its training grant names the item.
+
+#### 5. Stored data
+
+An inventory row gets the optional `base`; an item gets the optional `magic.base`. Module version 26 → 27; step `26 → 27` in both lists is a copy. Tests: `character.test.ts`, "CONT-121", for each list, with a frozen input.
+
+#### 6. What a person will see
+
+The Gear tab of a character who carries one of these items, at 360×800: under the item's Worn switch, a row "Base item" with a pick that holds "Pick one" and the items it may be. Until one is picked an amber line reads "This magic item has no base yet: pick the weapon or armor it is, and until then it has no attack or armor class." New keys in `gear.json`: `base`, `noBase`, `warn.baseNeeded`.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-121.test.ts` — 15, on the real built entities of both rulesets: the build (no problem; the files merged; the lists of the SRD's words); a Weapon +N on three bases (golden B), on a base the character is not trained with and one it is (golden A); two bases of one item; no attack and a warning for each of the four reasons; Armor +N on five bases in both goldens; the named swords in SRD 5.1 and 5.2.1; Frost Brand's fire resistance only when attuned; Elven Chain and Dwarven Plate on their two bases, the Elven Chain's training for a wizard; the Oathbow and the Hammer.
+- Mutation: with `equipmentOf` not applying the base, 9 of the 15 fail.
+- `packages/system-5e/test/entity-types.test.ts` — 3: what `magic.base` holds, what it refuses (with paths), and that it is `gear`.
+- `packages/system-5e/test/character.test.ts` — 3: the row's `base`; the step in each list.
+- `packages/system-5e/test/inventory.test.ts` — 3: `setRowBase` names, changes, takes away, is undone as one entry, changes nothing, refuses a row that is not there.
+- `apps/web/test/cont-121-base-picker.test.tsx` — 4: the pick offers only the items it may be; a pick shown and a missing one; the amber line until a base fits; no pick on another item.
+- `apps/web/e2e/cont-121-base-picker.spec.ts` — 1, at 360×800: the warning, the pick, the attack on the Combat tab (+6), no sideways scroll.
+- Changed: `equipment.test.ts` (the new `baseNeeded: []`), `cont-151.test.ts` (it asserted version 26), the version stamps of the tests and golden character files 26 → 27 (a stamp, never an expected value).
+- Control numbers worked out by hand: golden B STR +3, DEX +1, proficiency +2, Defense +1 in armor; golden A STR +1, DEX +0, proficiency +2, not trained with the longsword.
+
+#### 8. Checked against the source
+
+`5e-SRD-Magic-Items.json` of both rulesets, at the pinned commit `e6edf9a`:
+- SRD 5.1: Weapon +N "Weapon (any)", Armor +N "Armor (light, medium, or heavy)", Flame Tongue and Frost Brand "(any sword)", Vorpal Sword "(any sword that deals slashing damage)", "+3 bonus to attack and damage rolls".
+- SRD 5.2.1: Weapon +N "Any Simple or Martial", Armor +N "Any Light, Medium, or Heavy", Flame Tongue "Any Melee Weapon", Frost Brand "Glaive, Greatsword, Longsword, Rapier, Scimitar, or Shortsword", Vorpal Sword "Glaive, Greatsword, Longsword, or Scimitar", Elven Chain "Chain Mail or Chain Shirt" ("+1 bonus to Armor Class", "trained with this armor even if you lack training with Medium or Heavy armor"), Dwarven Plate "Half Plate Armor or Plate Armor" ("+2"), Oathbow "Longbow or Shortbow", Hammer of Thunderbolts "Maul or Warhammer" ("+1").
+- Frost Brand: "while you hold the sword, you have resistance to fire damage".
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- The other items that name a base the same way, and the rows of Shield +N and Ammunition +N: CONT-182.
+- The extra damage of Flame Tongue (2d6 fire), Frost Brand (1d6 cold) and Vorpal Sword's beheading, the Oathbow's sworn enemy and the Hammer's charges and Giant's Bane: no effect written, as CONT-39 §9 left conditional damage.
+- A pick from other editions' items: the pick lists the items of the magic item's own edition.
+
+#### 10. Rake check
+
+- **Everything is data:** the lists are in the files; no item key appears in code. The category, kind and key lists are the schema's.
+- **Missing is not broken:** an unpicked, missing or wrong base warns and the item counts as `gear`; nothing throws.
+- **A stored-shape change has a migration and its test:** yes, §5.
+- **Overrides and breakdown:** the base's numbers are read from the resolved item; the magic bonus stays an `ac` or attack step with the item as its source.
+- **No look in a component, no string literal:** token classes and `gear` keys only.
+- **Golden values:** no expected value changed; only version stamps.
+- **The core names no game:** every change is in `system-5e` and `content`.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` 1142 files, no fixes; `pnpm typecheck` clean; `pnpm test` 277 files, 3232 passed, 0 failed, 86.0 s, plus the speed project 2 passed, 0 failed; `pnpm e2e` 165 passed, 0 failed, 2.5 min. 360×800 screenshots sent in the chat.
+
+**Differences from §3:** none. One thing the first e2e run showed: the Combat tab's attack list read the gathered entity, not the item with its base, so a weapon on a base had its numbers in `compute()` and no line on the tab. `fifthEditionAttacks` now takes the character and the finder and reads `equipmentOf`; its callers, `sheet-attacks.test.ts` and CONT-142's test changed with it, and one test of CONT-121 holds the list.
+
+**Found, not fixed:** the other magic items that name a base (CONT-182). Two older tests changed with the version: `cont-151.test.ts` asserted version 26 and now asks for 26 or more.
+
+**Changelog:** one line.
+
+---

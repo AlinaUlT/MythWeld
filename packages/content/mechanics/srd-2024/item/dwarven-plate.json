@@ -1,0 +1,10 @@
+{
+  "key": "dwarvenPlate",
+  "magic": {
+    "bonus": 2,
+    "base": {
+      "category": "armor",
+      "of": ["halfPlateArmor", "plateArmor"]
+    }
+  }
+}

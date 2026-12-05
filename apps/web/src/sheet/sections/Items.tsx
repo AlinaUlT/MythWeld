@@ -6,7 +6,8 @@
 // its "Undo" toast. Adding an item from the packs is the creation form's (SHEET-28) and, later, the
 // library's; a free-text item is SHEET-52's (the "+" in edit mode), and its words show under its name.
 import { finderOf } from '@grimoire/engine';
-import { CARRYING_CAPACITY_PATH } from '@grimoire/system-5e';
+import type { EntityId } from '@grimoire/schema';
+import { CARRYING_CAPACITY_PATH, type FifthEditionEntity, fitsBase } from '@grimoire/system-5e';
 import { Minus, Pencil, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -57,6 +58,14 @@ export function Items() {
     }
     return gear.rows.filter((row) => !held.has(row.uid));
   };
+  /** CONT-121: the items a magic weapon or armor of `row` may be, of its own edition. */
+  const basesFor = (item: FifthEditionEntity | undefined) =>
+    item?.type !== 'item' || item.magic?.base === undefined
+      ? undefined
+      : [...content.index.entities, ...character.localEntities].filter(
+          (other) =>
+            other.type === 'item' && other.ruleset === item.ruleset && fitsBase(item, other),
+        );
   const run = (action: Parameters<typeof perform>[1]) =>
     perform(character, action).catch((error: unknown) => console.error(error));
 
@@ -107,6 +116,8 @@ export function Items() {
           const name = nameOf(row);
           const found = row.itemId === undefined ? undefined : find(row.itemId);
           const label = { en: name };
+          const bases = basesFor(found);
+          const picked = character.systemData.inventory.find((own) => own.uid === row.uid)?.base;
           const each = row.weight;
           const line = [
             t('qty', { qty: row.qty }),
@@ -202,6 +213,43 @@ export function Items() {
                     <Plus aria-hidden className="size-5" />
                   </Part>
                 </div>
+                {bases !== undefined && (
+                  <div className="flex items-center gap-2">
+                    <label htmlFor={`base-${row.uid}`} className="text-14">
+                      {t('base')}
+                    </label>
+                    <Part
+                      as="select"
+                      id={`base-${row.uid}`}
+                      name="field"
+                      className="h-control min-w-0 grow bg-surface px-3 text-15 text-text"
+                      value={picked ?? ''}
+                      onChange={(event: { target: { value: string } }) =>
+                        run((stamp) =>
+                          system.setRowBase(
+                            character,
+                            {
+                              uid: row.uid,
+                              base: (event.target.value || undefined) as EntityId | undefined,
+                              label,
+                            },
+                            stamp,
+                          ),
+                        )
+                      }
+                    >
+                      <option value="">{t('noBase')}</option>
+                      {picked !== undefined && !bases.some((other) => other.id === picked) && (
+                        <option value={picked}>{t('missing', { id: picked })}</option>
+                      )}
+                      {bases.map((other) => (
+                        <option key={other.id} value={other.id}>
+                          {nameIn(other.name)}
+                        </option>
+                      ))}
+                    </Part>
+                  </div>
+                )}
                 <div className="flex items-center gap-2">
                   <label htmlFor={`in-${row.uid}`} className="text-14">
                     {t('keptIn')}

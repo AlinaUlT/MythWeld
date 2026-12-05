@@ -453,7 +453,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-118 | Quick rules' rules get icons by key | S | ✅ 2026-12-04 |
 | CONT-119 | A resource's recovery can be a roll, and a spell can cost several charges (the staffs and wands) | M | ✅ 2026-12-05 |
 | CONT-120 | An item can make a speed at least a value, and the Goggles of Night give a sense | S | ✅ 2026-12-04 |
-| CONT-121 | A magic weapon or armor of "any" base, or of one of two, takes the base the person picks | M | 🔲 |
+| CONT-121 | A magic weapon or armor of "any" base, or of one of two, takes the base the person picks | M | ✅ 2026-12-05 |
 | CONT-122 | The 2024 magic items that are one entity with a table, and the 2014 Dragon Scale Mail colors, have mechanics | M | ✅ 2026-12-05 |
 | CONT-123 | A spell's effects count while its switch is on | M | ✅ 2026-12-04 |
 | CONT-124 | Casting a spell turns its switch on, and a rest or the end of concentration turns it off | M | ✅ 2026-12-04 |
@@ -503,6 +503,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-179 | The kinds of SRD 5.2.1's Potion of Giant Strength and Potion of Resistance are items, and a drunk potion's effect lasts its hour | M | 🔲 |
 | CONT-180 | A Pact slot can pay a hit's added dice (Divine Smite of a Paladin who is also a Warlock) | S | 🔲 |
 | CONT-181 | The damage result lists the dice of a hit by damage type | S | 🔲 |
+| CONT-182 | The other magic weapons and armors that name a base item take the base the person picks | S | 🔲 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
@@ -525,14 +526,11 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   first, and the hit point header does not say the maximum is raised. The row adds the button with
   the raised amount on it, and an e2e test that raises the maximum from the cast panel.
 - **CONT-131** — found by CONT-120: the Boots of Striding and Springing also let the wearer jump three times as far (2014) or 30 feet for 10 feet of movement (2024), and their speed is not reduced by an encumbered load. No path computes a jump, and the app counts no carried weight against a speed. The row adds the paths the Boots, the Jump spell and Longstrider-like rules can write to.
-- **CONT-121** — found by CONT-39: the Weapon +N, Armor +N, Flame Tongue, Frost Brand and Vorpal
-  Sword say "any sword" or "any armor", and SRD 5.2.1's Elven Chain, Dwarven Plate, Oathbow and
-  Hammer of Thunderbolts name two base items. A magic item cannot have a block until the base is
-  chosen.
 - **CONT-178** — found by CONT-122: the Ioun Stone of Awareness (advantage on Initiative rolls and Wisdom (Perception) checks) and of Mastery (the Proficiency Bonus rises by 1) have no effect, in SRD 5.1 or SRD 5.2.1. Awareness has the `roll.init` and `roll.skill.perception` paths; Mastery needs a path for the Proficiency Bonus, which the row looks for before it writes.
 - **CONT-179** — found by CONT-122: SRD 5.2.1's Potion of Giant Strength (a table of six giants) and Potion of Resistance (a table of ten damage types) are one entity each, and no potion of either ruleset has mechanics, because its effect lasts one hour and no path says an item's effect ends. The row makes an item of each kind, as CONT-122 did for the belts, and decides how a drunk potion's effect ends (a duration, a rest).
 - **CONT-180** — found by CONT-151: a hit's chip that names a slot level lists only the ordinary slots (`spendsSlot` is a level 1 to 9), so a Paladin who is also a Warlock cannot pay Divine Smite with a Pact slot. The row decides how an effect names a Pact slot and edits CONT-151's files.
 - **CONT-181** — found by CONT-151: a damage roll with added radiant dice is one formula and one total, so the result and the roll log do not say how much of it is radiant. The row decides whether the dice are rolled and listed by type, and edits CONT-151's files.
+- **CONT-182** — found by CONT-121: `magic.base` and the row's `base` are built and used by Weapon +N, Armor +N, Flame Tongue, Frost Brand, Vorpal Sword and the 2024 Elven Chain, Dwarven Plate, Oathbow and Hammer of Thunderbolts. The magic items that name a base in the same way stay manual: Dancing Sword, Defender, Dragon Slayer, Giant Slayer, Holy Avenger, Luck Blade, Nine Lives Stealer, the Swords of Life Stealing, Sharpness and Wounding, Berserker Axe, Vicious Weapon, Weapon of Warning, Adamantine and Mithral Armor, Armor of Resistance, Armor of Vulnerability, Demon Armor, Plate Armor of Etherealness, Armor of Invulnerability, the "varies" rows of Weapon and Armor, and Shield +N and Ammunition +N. Each needs a file; no schema change. The rows whose number needs an effect (Holy Avenger, Dragon Slayer) say which part is left.
 - **CONT-139** — found by CONT-114: the About screen's Support section draws a link for each URL in `apps/web/src/config/support.ts` (`patreon`, `tips`), both empty because the owner has no Patreon yet. The row sets the URLs the owner gives (a stop for them) and adds a test that each set URL opens in a new tab. Until then nothing shows.
 - **CONT-128** — found by CONT-115: `main.tsx` calls `syncEntityIndex` with every installed pack, so the `entityIndex` rows of a book switched off on Sources are kept, and a switch changing later does not resync them. Pass the packs in use and resync when a switch changes. Nothing reads the rows yet.
 - **CONT-60** — a check over the build (SPEC §6.8, gate): each feature has effects or `meta.manual:

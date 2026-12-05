@@ -1,0 +1,8 @@
+{
+  "key": "weaponPlusTwo",
+  "magic": {
+    "base": {
+      "category": "weapon"
+    }
+  }
+}

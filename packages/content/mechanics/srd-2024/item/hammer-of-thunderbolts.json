@@ -1,0 +1,10 @@
+{
+  "key": "hammerOfThunderbolts",
+  "magic": {
+    "bonus": 1,
+    "base": {
+      "category": "weapon",
+      "of": ["maul", "warhammer"]
+    }
+  }
+}

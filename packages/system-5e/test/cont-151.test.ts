@@ -34,8 +34,9 @@ describe('CONT-151 the effect fields and the migration', () => {
     expect(effectSchema.safeParse({ ...dice, spendsSlot: 10 }).success).toBe(false);
   });
 
-  it('is version 26, and the step from 25 keeps the file as it is', () => {
-    expect(FIFTH_EDITION_SCHEMA_VERSION).toBe(26);
+  it('has the step from 25 to 26, and it keeps the file as it is', () => {
+    // The module's version moved on to 27 (CONT-121); the step 25 → 26 is the same.
+    expect(FIFTH_EDITION_SCHEMA_VERSION).toBeGreaterThanOrEqual(26);
     const step = FIFTH_EDITION_CHARACTER_MIGRATIONS[25 - 1];
     const old = Object.freeze({ ...goldenA, systemSchemaVersion: 25 });
     expect(step?.(old)).toEqual(old);

@@ -120,6 +120,7 @@ import {
   type SpellsShown,
   setConditionLevel,
   setRowAttuned,
+  setRowBase,
   setRowContainer,
   setRowEquipped,
   setRowQuantity,
@@ -352,6 +353,7 @@ export interface SheetSystem {
   ): GearShown;
   setRowEquipped: typeof setRowEquipped;
   setRowAttuned: typeof setRowAttuned;
+  setRowBase: typeof setRowBase;
   setRowQuantity: typeof setRowQuantity;
   setRowContainer: typeof setRowContainer;
   removeRow: typeof removeRow;
@@ -378,7 +380,11 @@ export interface SheetSystem {
   /** The features grouped by when they are used: the Turn tab's lists (SHEET-49). */
   turn: typeof fifthEditionTurn;
   /** The attacks of the equipped weapons: bonus paths, dice, type and mastery (SHEET-44). */
-  attacks(computed: AppComputed): AttackShown[];
+  attacks(
+    computed: AppComputed,
+    character: AppCharacter,
+    find: (id: string) => FifthEditionEntity | undefined,
+  ): AttackShown[];
   /** CONT-89: the path of how many attacks the Attack action makes. */
   attackCountPath: string;
   /** The conditions the character has, stored or given, and the ones it cannot find (SHEET-42). */
@@ -475,6 +481,7 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     endConcentration,
     setRowEquipped,
     setRowAttuned,
+    setRowBase,
     setRowQuantity,
     setRowContainer,
     removeRow,

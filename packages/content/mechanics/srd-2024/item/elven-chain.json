@@ -1,0 +1,18 @@
+{
+  "key": "elvenChain",
+  "magic": {
+    "bonus": 1,
+    "base": {
+      "category": "armor",
+      "of": ["chainMail", "chainShirt"]
+    }
+  },
+  "grants": [
+    {
+      "id": "training",
+      "kind": "proficiency",
+      "category": "armor",
+      "fixed": ["elvenChain"]
+    }
+  ]
+}

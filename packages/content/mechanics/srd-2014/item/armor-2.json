@@ -1,0 +1,8 @@
+{
+  "key": "armorPlusTwo",
+  "magic": {
+    "base": {
+      "category": "armor"
+    }
+  }
+}

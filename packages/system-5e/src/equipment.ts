@@ -1,4 +1,4 @@
-import type { EntityFinder, NamedEntity } from '@grimoire/engine';
+import type { DeriveInput, EntityFinder, NamedEntity, RuleWarning } from '@grimoire/engine';
 import type { FifthEditionCharacter } from './character';
 import type { FifthEditionEntity, ItemDef } from './entity-types';
 
@@ -28,6 +28,18 @@ export interface ExtraItem {
   readonly worn: ItemDef;
 }
 
+/**
+ * CONT-121: an equipped magic weapon or armor whose base the person picks, and no base fits yet:
+ * none is named (`unpicked`), the item the row names is not in any pack (`missing`), or it is not
+ * an item of what the magic item allows (`notAFit`).
+ */
+export interface BaseNeeded {
+  readonly item: ItemDef;
+  readonly reason: 'unpicked' | 'missing' | 'notAFit';
+  /** The id the row names, when it names one. */
+  readonly base?: string;
+}
+
 /** What the equipped items count as. */
 export interface Equipment {
   /** Each equipped item that counts, in inventory order, with its own paths; dormant or not. */
@@ -38,6 +50,47 @@ export interface Equipment {
   readonly extra: { readonly armor: readonly ExtraItem[]; readonly shield: readonly ExtraItem[] };
   /** Each equipped weapon, once, in inventory order: the first row of it decides its magic. */
   readonly weapons: readonly WornItem[];
+  /** Each equipped item that waits for a base, in inventory order; it counts as `gear`. */
+  readonly baseNeeded: readonly BaseNeeded[];
+}
+
+/** `key` with its first letter in capitals: the part a base adds to a magic weapon's key. */
+function capitalized(key: string): string {
+  return `${key.slice(0, 1).toUpperCase()}${key.slice(1)}`;
+}
+
+/** The item `base` is a base for `item`: of its category, one of its keys and its kind, not magic. */
+export function fitsBase(item: ItemDef, base: ItemDef): boolean {
+  const wanted = item.magic?.base;
+  if (wanted === undefined || base.category !== wanted.category || base.magic !== undefined) {
+    return false;
+  }
+  if (wanted.of !== undefined && (base.key === undefined || !wanted.of.includes(base.key))) {
+    return false;
+  }
+  return wanted.kind === undefined || base.weapon?.kind === wanted.kind;
+}
+
+/**
+ * CONT-121: `item` with the block of the base the person picked: its category, and a weapon's
+ * numbers with the base's key as its `baseKey` (a proficiency or a mastery by that key finds it),
+ * its own key followed by the base's, so two of one magic weapon on different bases have two
+ * attacks. The armor keeps the item's own key, which its training is named by.
+ */
+function withBase(item: ItemDef, base: ItemDef): ItemDef {
+  const category = item.magic?.base?.category;
+  if (category === undefined) return item;
+  const { key } = item;
+  const weaponKey = key === undefined || base.key === undefined ? key : key + capitalized(base.key);
+  return {
+    ...item,
+    category,
+    ...(base.weapon !== undefined && {
+      ...(weaponKey !== undefined && { key: weaponKey }),
+      weapon: { ...base.weapon, ...(base.key !== undefined && { baseKey: base.key }) },
+    }),
+    ...(base.armor !== undefined && { armor: base.armor }),
+  };
 }
 
 /** The item needs attunement: its `magic.attunement` is `true` or says who may attune (§5.3). */
@@ -58,13 +111,27 @@ export function equipmentOf(
   const worn: { armor?: WornItem; shield?: WornItem } = {};
   const extra: { armor: ExtraItem[]; shield: ExtraItem[] } = { armor: [], shield: [] };
   const weapons = new Map<string, WornItem>();
-  for (const { itemId, equipped, attuned } of character.systemData.inventory) {
+  const baseNeeded: BaseNeeded[] = [];
+  for (const { itemId, equipped, attuned, base } of character.systemData.inventory) {
     if (!equipped || itemId === undefined) continue;
     const paths = { [EQUIPPED_PATH]: 1, [ATTUNED_PATH]: attuned ? 1 : 0 };
-    const entity = find(itemId);
-    if (entity?.type !== 'item') {
+    const found = find(itemId);
+    if (found?.type !== 'item') {
       named.push({ id: itemId, paths });
       continue;
+    }
+    let entity: ItemDef = found;
+    if (found.magic?.base !== undefined) {
+      const picked = base === undefined ? undefined : find(base);
+      if (picked?.type === 'item' && fitsBase(found, picked)) {
+        entity = withBase(found, picked);
+      } else {
+        baseNeeded.push({
+          item: found,
+          reason: base === undefined ? 'unpicked' : picked?.type === 'item' ? 'notAFit' : 'missing',
+          ...(base !== undefined && { base }),
+        });
+      }
     }
     const magic = attuned || !needsAttunement(entity);
     const { category } = entity;
@@ -76,8 +143,26 @@ export function equipmentOf(
       }
       worn[category] = { item: entity, magic };
     }
-    if (category === 'weapon' && !weapons.has(itemId)) weapons.set(itemId, { item: entity, magic });
+    // A magic weapon on a picked base is one weapon for each base (CONT-121).
+    const weaponId = base === undefined ? itemId : `${itemId}|${base}`;
+    if (category === 'weapon' && !weapons.has(weaponId)) {
+      weapons.set(weaponId, { item: entity, magic });
+    }
     named.push({ id: itemId, paths, ...(!magic && { dormant: true }) });
   }
-  return { named, ...worn, extra, weapons: [...weapons.values()] };
+  return { named, ...worn, extra, weapons: [...weapons.values()], baseNeeded };
+}
+
+/** CONT-121: a warning for each equipped magic item that waits for a base, or has one that does not fit. */
+export function baseWarnings(
+  input: DeriveInput<FifthEditionCharacter, FifthEditionEntity>,
+): RuleWarning[] {
+  return equipmentOf(input.character, input.find).baseNeeded.map(({ item, reason, base }) => ({
+    rule: 'baseNeeded',
+    data: { item: item.id, reason, ...(base !== undefined && { base }) },
+    message:
+      reason === 'unpicked'
+        ? `"${item.id}" has no base item picked, so it has no weapon or armor numbers.`
+        : `"${item.id}" names the base "${base}", which ${reason === 'missing' ? 'is not an item of any pack' : 'is not one it may be'}.`,
+  }));
 }

@@ -335,6 +335,8 @@ describe('ENG-44 equipped items', () => {
       extra: { armor: [], shield: [] },
       // ENG-16: no weapon is equipped.
       weapons: [],
+      // CONT-121: no item waits for a base.
+      baseNeeded: [],
     });
   });
 

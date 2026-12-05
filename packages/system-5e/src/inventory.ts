@@ -54,6 +54,12 @@ function insideOf(row: Row, container: string | undefined): Row {
   return container === undefined ? rest : { ...rest, container };
 }
 
+/** `row` with `base` set, or the field left out when there is none. */
+function basedOn(row: Row, base: Row['base']): Row {
+  const { base: _, ...rest } = row;
+  return base === undefined ? rest : { ...rest, base };
+}
+
 /** The character's inventory as the one change of an entry of `action`. */
 function written(
   character: FifthEditionCharacter,
@@ -130,6 +136,24 @@ export function setRowQuantity(
     each.uid === ask.uid ? { ...each, qty: ask.qty } : each,
   );
   return written(character, stamp, 'setQuantity', row, ask.label, rows);
+}
+
+/**
+ * CONT-121: the item a magic weapon or armor of the row is (its `base`), or none to take the pick
+ * away. Whether the item fits is not checked here: `compute()` warns of a base that does not fit
+ * (`baseNeeded`) and the item counts as `gear` until one does.
+ */
+export function setRowBase(
+  character: FifthEditionCharacter,
+  ask: RowAsk & { readonly base: Row['base'] },
+  stamp: LogStamp,
+): Result {
+  const row = rowOf(character, ask.uid);
+  if ('code' in row) return { ok: false, ...row };
+  const rows = character.systemData.inventory.map((each) =>
+    each.uid === ask.uid ? basedOn(each, ask.base) : each,
+  );
+  return written(character, stamp, 'setBase', row, ask.label, rows);
 }
 
 /**

@@ -6,6 +6,7 @@ import {
   fifthEditionModule,
   removeRow,
   setRowAttuned,
+  setRowBase,
   setRowContainer,
   setRowEquipped,
   setRowQuantity,
@@ -275,5 +276,37 @@ describe('SHEET-50 taking a row away', () => {
       ['e1000000-0000-4000-8000-000000000009', CHAIN],
     ]);
     expect(removeRow(nested, index, { uid: 'nope' }, stamp)).toMatchObject({ code: 'noRow' });
+  });
+});
+
+describe('CONT-121 the base of a magic weapon or armor', () => {
+  const longsword = 'srd-2024:item/longsword';
+
+  it('names the base, changes it, and takes it away', () => {
+    const named = ok(setRowBase(b, { uid: SWORD, base: longsword }, stamp)).character;
+    expect(named.systemData.inventory[1]?.base).toBe(longsword);
+    expect(named.systemData.inventory[0]).toEqual(b.systemData.inventory[0]);
+    const other = ok(setRowBase(named, { uid: SWORD, base: 'srd-2024:item/dagger' }, stamp));
+    expect(other.character.systemData.inventory[1]?.base).toBe('srd-2024:item/dagger');
+    const away = ok(setRowBase(named, { uid: SWORD, base: undefined }, stamp)).character;
+    expect(away.systemData.inventory[1]).toEqual(b.systemData.inventory[1]);
+    expect('base' in (away.systemData.inventory[1] ?? {})).toBe(false);
+  });
+
+  it('is undone as one entry', () => {
+    const done = ok(setRowBase(b, { uid: SWORD, base: longsword }, stamp));
+    const undone = reverseEntry(done.character, done.entry);
+    expect(undone.ok && undone.character.systemData.inventory).toEqual(b.systemData.inventory);
+  });
+
+  it('changes nothing for the base a row has, and refuses a row that is not there', () => {
+    const named = ok(setRowBase(b, { uid: SWORD, base: longsword }, stamp)).character;
+    expect(setRowBase(named, { uid: SWORD, base: longsword }, stamp)).toMatchObject({
+      code: 'unchanged',
+    });
+    expect(setRowBase(b, { uid: 'nope', base: longsword }, stamp)).toMatchObject({
+      ok: false,
+      code: 'noRow',
+    });
   });
 });

@@ -124,6 +124,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 25 → 26 (CONT-151): a situational effect's `damageType` and `spendsSlot` are new and optional,
   // in a character's own entities; a file of version 25 has neither, so it is kept as it is.
   (file) => ({ ...file }),
+  // 26 → 27 (CONT-121): an inventory row's `base` is new and optional; a file of version 26 has no
+  // picked base, so it is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */
@@ -250,6 +253,11 @@ const inventoryRowSchema = z
     attuned: z.boolean(),
     /** The `uid` of the row this one is inside. */
     container: uuidSchema.optional(),
+    /**
+     * CONT-121: the item picked as the base of a magic weapon or armor whose `magic.base` leaves
+     * it to the person ("any sword", "Chain Mail or Chain Shirt"): an item id of its category.
+     */
+    base: entityIdSchema.optional(),
     note: visibleTextSchema.optional(),
   })
   .refine(

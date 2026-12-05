@@ -1,4 +1,4 @@
-import { compute, loadContentIndex } from '@grimoire/engine';
+import { compute, finderOf, loadContentIndex } from '@grimoire/engine';
 import { describe, expect, it } from 'vitest';
 import {
   FIFTH_EDITION_SYSTEM,
@@ -21,7 +21,7 @@ function attacksOf(golden: typeof goldenA | typeof goldenB) {
   const character = opened(openFifthEditionCharacter(golden));
   const index = (golden.ruleset === '2014' ? index2014 : index2024).index;
   const computed = compute(character, index, fifthEditionModule);
-  return { computed, shown: fifthEditionAttacks(computed) };
+  return { computed, shown: fifthEditionAttacks(computed, character, finderOf(character, index)) };
 }
 
 describe('SHEET-44 the attacks of the Combat tab', () => {
@@ -74,7 +74,9 @@ describe('SHEET-44 the attacks of the Combat tab', () => {
   it('reads the numbers of a higher level: golden B4 is +6 to hit and +4 to damage', () => {
     const character = opened(openFifthEditionCharacter(goldenB4));
     const computed = compute(character, index2024.index, fifthEditionModule);
-    expect(fifthEditionAttacks(computed)[0]?.hit).toBe('attacks.greatsword.hit');
+    expect(
+      fifthEditionAttacks(computed, character, finderOf(character, index2024.index))[0]?.hit,
+    ).toBe('attacks.greatsword.hit');
     expect(computed.values['attacks.greatsword.hit']).toBe(6);
     expect(computed.values['attacks.greatsword.damage']).toBe(4);
   });

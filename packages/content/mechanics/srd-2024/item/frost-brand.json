@@ -1,0 +1,17 @@
+{
+  "key": "frostBrand",
+  "magic": {
+    "base": {
+      "category": "weapon",
+      "of": ["glaive", "greatsword", "longsword", "rapier", "scimitar", "shortsword"]
+    }
+  },
+  "effects": [
+    {
+      "id": "fire-resistance",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "fire"
+    }
+  ]
+}
