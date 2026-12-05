@@ -9577,3 +9577,96 @@ No golden value, engine code, schema or pack source changed. Only open content i
 **Found, not fixed:** nothing.
 
 **Changelog:** none; nobody sees a change.
+
+---
+
+### CONT-119 A spell can cost several charges, and a resource's recovery can be a roll
+
+**Hat:** A spell grant's cost in uses, a roll as a recovery amount, and the three staffs that use them
+**Depends on:** CONT-39 (found it), ENG-57 (a spell cast through its grant's own uses), ENG-51 (the casting stat pick), CONT-107 (the schema slot, closed)
+**Size:** M
+**Screen:** No
+**SPEC:** §5.5 (grants), §5.8 (migrations), §6.4 (rests); ADR 002, ADR 004, ADR 014 item 7
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/casting.ts` — changes: a cast spends the grant's `cost`.
+- `packages/system-5e/src/system.ts` — the spell grant's `cost`; module version 22 to 23; `character.ts`, `pack.ts` — the two no-op steps.
+- `packages/engine/src/{formula,derived,trackers}.ts` — `rollsDice`; a roll recovery is its average in `compute()`; `recoveryOf` names the roll; `recoveredOn` leaves a roll to the person; `regainByRoll`.
+- `packages/content/mechanics/srd-2014/item/staff-of-{fire,healing,power}.json` and `srd-2024/item/…` — the grants (the two Power files already held the weapon block).
+- `apps/web/public/schema/5e/pack.schema.json` — regenerated.
+
+#### 2. What is missing now
+
+Measured on `56ef406`: `spellGrantSchema` has no field for a cost, and `castSpell` spends exactly one use (`spent + 1`). A recovery `amount` is a formula read by `evaluateNumber`, which refuses a dice term: "1d6 + 4" would be 0 with a `recoveryFormula` warning. The Staffs of Fire, Healing and Power are `meta.manual` in both rulesets: no charges, no spells.
+
+#### 3. What it should look like when done
+
+1. A spell grant may say `cost`, a whole number above 0, only with `uses`. A cast through its uses spends `cost` uses (1 when it names none), and is refused as `noUseLeft` (now with `cost`) when fewer are left.
+2. A recovery `amount` may be a roll such as "1d6 + 4". `compute()` gives it as its average (`resources.<key>.recovery.<event>` = 7.5, the breakdown showing the formula), with no warning. `recoveryOf` gives `roll: "1d6 + 4"` beside the count 7.
+3. A rest never gives back a roll (`recoveredOn` skips it); `regainByRoll(character, computed, { key, on, roll }, stamp)` gives back the total the person rolled, which must lie where the dice can put it (5 to 10 for 1d6 + 4; 6 to 20 for 2d8 + 4), never below 0 spent. Refused as `notARoll`, `badRoll` (with `min` and `max`) and `unchanged`.
+4. Staff of Fire (10 charges, 1d6 + 4 at dawn): burning hands 1, fireball 3, wall of fire 4; and resistance to fire. Staff of Healing (10, 1d6 + 4): cure wounds 1, lesser restoration 2, mass cure wounds 5. Staff of Power (20, 2d8 + 4): magic missile and ray of enfeeblement 1, levitate 2, cone of cold, fireball, hold monster, lightning bolt and wall of force 5, globe of invulnerability 6. Both rulesets, each staff a resource of its own (`staffOfFire`, `staffOfHealing`, `staffOfPower`). Nothing of it while the staff is not attuned.
+5. The module version is 23 with a no-op step for characters and for packs, each tested; the published JSON Schema is regenerated.
+
+#### 4. How to do it
+
+`cost` beside `cast` in the grant (refined to need `uses`, and its JSON Schema `dependentRequired`); `spendingUse` reads it. `rollsDice` (parse as a roll, at least one dice term) is the one test of "this amount is a roll"; `derived.ts` uses `averageOf` for such a recovery; `recoveryOf` and `recoveredOn` read the same test. `regainByRoll` takes the bounds from `rollFormula` with every die at 1 and at its faces. One grant for each cost, all with the staff's key, so the key is one resource (ENG-29).
+
+**Technical choices (ADR 002):**
+- **A roll is the person's, not a rest's.** A rest has no dice; the staffs' event is `dawn`, which no rest triggers today, so nothing is lost. The person rolls and enters the total, as with a hit die.
+- **The average is the computed value,** so the breakdown shows the formula and `compute()` stays deterministic (§6.1).
+- **`cost` is a field of the spell grant of `system-5e`,** not of the core resource: it is the cast that spends it.
+- **The casting stat is a pick** (`abilityFrom`): Fire from Intelligence, Wisdom, Charisma (druid, sorcerer, warlock, wizard); Healing from Wisdom, Charisma (bard, cleric, druid); Power from Intelligence, Charisma (sorcerer, warlock, wizard).
+
+#### 5. Stored data
+
+A new optional grant field only; no stored field of a character changes. Module version 22 to 23; step `22 → 23` in both lists is a copy. Tests: `character.test.ts`, "CONT-119", for each list, with a frozen input.
+
+#### 6. What a person will see
+
+Not a screen. The built-in packs are still the mini-packs until CONT-61. The cast panel already shows a refusal for `noUseLeft`; no new string.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-119.test.ts` — 14, on the real built entities: no build problem and the staffs are not manual; maximum, dawn average and `roll` for all three staffs in both rulesets; nothing unattuned; no rest gives the roll back; casts of cost 1, 3 and 4 (8 spent in all); a cast refused with 3 left for a cost of 4, and the cost 3 one allowed; Power's 1, 2, 5, 6 and Healing's 1, 2, 5 in both rulesets; `regainByRoll` in range, to 0, out of range (4, 11, 6.5), the bounds of 2d8 + 4, no roll, no resource, nothing spent; fire resistance.
+- `packages/system-5e/test/entity-types.test.ts` — `cost` needs `uses` and is a whole number above 0; `character.test.ts` — the two steps.
+- Mutation: with the cost fixed at 1 in `casting.ts`, 4 of the 14 fail.
+- Control numbers worked out by hand: 1d6 + 4 is 5 to 10, average 3.5 + 4 = 7.5; 2d8 + 4 is 6 to 20, average 9 + 4 = 13; Fire 7 spent leaves 3, so fireball (3) passes and wall of fire (4) does not.
+
+#### 8. Checked against the source
+
+Read from 5e-database `e6edf9a` (`5e-SRD-Magic-Items.json`, both rulesets):
+- Staff of Fire: "10 charges … burning hands (1 charge), fireball (3 charges), or wall of fire (4 charges) … regains 1d6 + 4 expended charges daily at dawn"; "resistance to fire damage while you hold this staff".
+- Staff of Healing: "10 charges … cure wounds (1 charge per spell level, up to 4th), lesser restoration (2 charges), or mass cure wounds (5 charges) … 1d6 + 4 … at dawn".
+- Staff of Power: "20 charges … 2d8 + 4 … at dawn … cone of cold (5), fireball (5th-level version, 5), globe of invulnerability (6), hold monster (5), levitate (2), lightning bolt (5th-level version, 5), magic missile (1), ray of enfeeblement (1), wall of force (5)". SRD 5.2.1's tables give the same costs.
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- A cost that grows with the level cast (Cure Wounds' "1 charge per spell level", the 5th-level Fireball and Lightning Bolt): the grants give cure wounds at 1, and fireball and lightning bolt at 5 as the item says; the engine casts them at their own level (CONT-170).
+- A button on the sheet to roll the dawn recovery and enter it, and the roll shown as "1d6 + 4" instead of its average; the roll of a d20 when the last charge goes (CONT-171).
+- Power Strike, Retributive Strike, and the other staffs and wands (charm, wonder, and so on).
+
+#### 10. Rake check
+
+- **Golden tests are the truth:** no expected value changed; the fixtures' version number went 22 to 23, and three refusals of `noUseLeft` gained `cost: 1`.
+- **Everything is data:** the costs and rolls are in the pack files; no item is named in code.
+- **`compute()` is pure:** a roll is read as its average; the roll itself is an action with the total given.
+- **Missing is not broken:** an unattuned staff is dormant; an unpicked casting stat is a pending choice, as before.
+- **A stored-shape change has a migration and its test:** §5.
+- **No ruleset checks scattered:** the two rulesets have their own files.
+- **Only open content:** the files hold ids, numbers and keys, never the SRD's words.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-05:** `pnpm lint` 1067 files, no fixes; `pnpm typecheck` clean; `pnpm test` 267 files, 3132 passed, 0 failed, 64.2 s (plus 2 passed in the second suite); `pnpm e2e` 164 passed, 0 failed, 2.0 min. New tests: 14 in `engine-cont-119.test.ts`, 1 in `entity-types.test.ts`, 2 migration tests; three `noUseLeft` expectations in `spell-uses.test.ts` gained `cost: 1`, and the version numbers of the fixtures and of the newer-file tests went up by one. `pack.schema.json` 126,894 bytes, under the 150,000 limit.
+
+**Differences from §3:** none. `recovery.amount` is plain text in the schema, so a roll there needed no schema change; only `cost` did.
+
+**Found, not fixed:**
+- A cost that grows with the level cast (new row CONT-170).
+- The sheet's way to roll a dawn recovery, the roll's text, and the last-charge d20 (new row CONT-171).
+
+**Changelog:** nothing; the built-in packs do not carry the mechanics until CONT-61.

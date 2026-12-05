@@ -581,6 +581,12 @@ export function diceOf(roll: ParsedRoll): DiceNode[] {
   return partsOf(roll.root).filter((node): node is DiceNode => node.kind === 'dice');
 }
 
+/** CONT-119: whether `text` parses as a roll formula that has at least one dice term. */
+export function rollsDice(text: string): boolean {
+  const parsed = parseRoll(text);
+  return parsed.ok && diceOf(parsed.formula).length > 0;
+}
+
 /**
  * ENG-53: the roll formula `formula` with each path that `rename` gives a new name written as that
  * name, in its place (`@mod` as `@stats.grit.mod`); a path it gives none, the dice and the

@@ -112,6 +112,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 21 → 22 (CONT-107): a choice filter may say `classListFrom`; a character's own data holds no
   // grant that changes, so a version 21 file is kept as it is.
   (file) => ({ ...file }),
+  // 22 → 23 (CONT-119): a spell grant may say `cost`; a character's own data holds no grant that
+  // changes, so a version 22 file is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */

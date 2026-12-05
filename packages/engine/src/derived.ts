@@ -1,6 +1,6 @@
 import type { EntityId, EntityPartId } from '@grimoire/schema';
 import { type EffectWarning, STAT_FIELDS } from './effects';
-import { evaluateNumber, type FormulaWarning } from './formula';
+import { averageOf, evaluateNumber, type FormulaWarning, rollsDice } from './formula';
 import {
   type EntityFinder,
   type GatherableEntity,
@@ -300,11 +300,19 @@ export function computeDerived<E extends GatherableEntity>(input: {
   const names = new Map(gathered.entities.map(({ entity }) => [entity.id, entity.name]));
   type Given = { part: EntityPartId; source: EntityId; formula: string };
   const highest =
-    (given: readonly Given[], warn: (part: EntityPartId, warning: FormulaWarning) => void) =>
+    (
+      given: readonly Given[],
+      warn: (part: EntityPartId, warning: FormulaWarning) => void,
+      rolls = false,
+    ) =>
     (_: ValueReader, readBy: PartReader): Derived => {
       let max: number | undefined;
       const parts = given.map(({ part, source, formula }): BreakdownStep => {
-        const result = evaluateNumber(formula, readBy(part));
+        // CONT-119: a recovery that is a roll ("1d6 + 4") is its average here; the person rolls it.
+        const result =
+          rolls && rollsDice(formula)
+            ? averageOf(formula, readBy(part))
+            : evaluateNumber(formula, readBy(part));
         for (const warning of result.warnings) warn(part, warning);
         const value = result.value;
         const change = max === undefined ? value : Math.max(value - max, 0);
@@ -348,16 +356,20 @@ export function computeDerived<E extends GatherableEntity>(input: {
       const at = recoveryPath(key, on);
       steps.set(
         at,
-        highest(given, (part, warning) => {
-          warnings.push({
-            code: 'recoveryFormula',
-            key,
-            on,
-            part,
-            warning,
-            message: `${warning.message} (the uses of "${key}" ${part} gives back on "${on}").`,
-          });
-        }),
+        highest(
+          given,
+          (part, warning) => {
+            warnings.push({
+              code: 'recoveryFormula',
+              key,
+              on,
+              part,
+              warning,
+              message: `${warning.message} (the uses of "${key}" ${part} gives back on "${on}").`,
+            });
+          },
+          true,
+        ),
       );
       order.push(at);
     }

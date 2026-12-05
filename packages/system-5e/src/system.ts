@@ -23,7 +23,7 @@ export const FIFTH_EDITION_SYSTEM = '5e';
  * The stored shape of the module's part of a file: a pack's entities, a character's own entities
  * and its `systemData` (ENG-39). A change to it needs a step in each list of migrations.
  */
-export const FIFTH_EDITION_SCHEMA_VERSION = 22;
+export const FIFTH_EDITION_SCHEMA_VERSION = 23;
 
 /** The highest level a class or a character reaches, in both editions. */
 export const MAX_LEVEL = 20;
@@ -96,8 +96,14 @@ export const spellGrantSchema = withFixedOrChoose(
     // Armor of Shadows). `pactSlot`: one Pact slot and one of the grant's own uses (SRD 5.1's
     // Thief of Five Fates). With neither, the cast spends the grant's uses, or a slot.
     cast: z.enum(['atWill', 'pactSlot']).optional(),
+    // CONT-119: how many of the grant's uses one cast spends (a staff's charges); 1 when left out.
+    cost: z.int().positive().optional(),
   }),
 )
+  .refine((grant) => grant.cost === undefined || grant.uses !== undefined, {
+    message: 'Needs `uses` with `cost`.',
+    path: ['uses'],
+  })
   .refine((grant) => grant.uses === undefined || grant.key !== undefined, {
     message: 'Needs `key` with `uses`.',
     path: ['key'],
@@ -119,7 +125,7 @@ export const spellGrantSchema = withFixedOrChoose(
     path: ['abilityFrom'],
   })
   .meta({
-    dependentRequired: { uses: ['key'], key: ['uses'] },
+    dependentRequired: { uses: ['key'], key: ['uses'], cost: ['uses'] },
     not: { required: ['ability', 'abilityFrom'] },
     allOf: [
       {

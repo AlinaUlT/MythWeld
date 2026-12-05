@@ -73,7 +73,7 @@ export type SlotRefusal = { message: string } & (
   | { code: 'slotAndGrant'; slot: SlotAsk; grant: string }
   | { code: 'noSpellUses'; grant: string }
   | { code: 'notGiven'; grant: string; id: string }
-  | { code: 'noUseLeft'; grant: string; key: string; max: number; spent: number }
+  | { code: 'noUseLeft'; grant: string; key: string; max: number; spent: number; cost: number }
 );
 
 /** What a slot or a cast gives: the changed character and its entry, or why nothing changed. */
@@ -212,11 +212,13 @@ function spendingUse(
   }
   if (free || key === undefined || uses === undefined) return { ok: true, changes: [] };
   const { max, spent, left } = uses;
-  if (left < 1) {
-    const message = `"${grant}" has ${max} uses of "${key}", ${spent} spent.`;
-    return { ok: false, code: 'noUseLeft', grant, key, max, spent, message };
+  // CONT-119: a cast spends the grant's `cost` uses (a staff's charges), 1 when it names none.
+  const cost = given.cost ?? 1;
+  if (left < cost) {
+    const message = `"${grant}" has ${max} uses of "${key}", ${spent} spent, and a cast costs ${cost}.`;
+    return { ok: false, code: 'noUseLeft', grant, key, max, spent, cost, message };
   }
-  const changes = [changeTo(character, resourceSpentPath(key), spent + 1)];
+  const changes = [changeTo(character, resourceSpentPath(key), spent + cost)];
   if (given.cast !== 'pactSlot') return { ok: true, changes };
   const pact = spending(character, index, 'pact');
   if (!pact.ok) return pact;

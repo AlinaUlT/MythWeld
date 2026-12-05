@@ -1,0 +1,55 @@
+{
+  "grants": [
+    {
+      "id": "cost-1",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/cure-wounds"],
+      "abilityFrom": ["wis", "cha"],
+      "key": "staffOfHealing",
+      "cost": 1,
+      "uses": {
+        "max": "10",
+        "recovery": [
+          {
+            "on": "dawn",
+            "amount": "1d6 + 4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cost-2",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/lesser-restoration"],
+      "abilityFrom": ["wis", "cha"],
+      "key": "staffOfHealing",
+      "cost": 2,
+      "uses": {
+        "max": "10",
+        "recovery": [
+          {
+            "on": "dawn",
+            "amount": "1d6 + 4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cost-5",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/mass-cure-wounds"],
+      "abilityFrom": ["wis", "cha"],
+      "key": "staffOfHealing",
+      "cost": 5,
+      "uses": {
+        "max": "10",
+        "recovery": [
+          {
+            "on": "dawn",
+            "amount": "1d6 + 4"
+          }
+        ]
+      }
+    }
+  ]
+}

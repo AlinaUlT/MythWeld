@@ -2,7 +2,13 @@ import type { EntityId, L10n, LogChange, LogEntry, Roller, UsesDef } from '@grim
 import { type Computed, compute, type StoredPart, type SystemModule } from './compute';
 import type { ContentIndex, Lookup } from './content-index';
 import { recoveryPath } from './derived';
-import { evaluateNumber, type FormulaReader, type FormulaWarning } from './formula';
+import {
+  evaluateNumber,
+  type FormulaReader,
+  type FormulaWarning,
+  rollFormula,
+  rollsDice,
+} from './formula';
 import { type CharacterCore, CONDITION_TYPE, type GatherableEntity, maxLevelOf } from './gather';
 import {
   type Applied,
@@ -51,6 +57,8 @@ export type TrackerRefusal = { message: string } & (
   | { code: 'badCount'; count: number }
   | { code: 'noResource'; key: string }
   | { code: 'notEnough'; key: string; left: number; count: number }
+  | { code: 'notARoll'; key: string; on: string }
+  | { code: 'badRoll'; key: string; roll: number; min: number; max: number }
   | { code: 'missing'; id: string }
   | { code: 'notACondition'; id: string; type: string }
   | { code: 'badLevel'; id: string; level: number; max: number }
@@ -288,6 +296,49 @@ export function regainResource<C extends TrackedCharacter<E>, E extends Gatherab
   });
 }
 
+/**
+ * CONT-119: gives back the uses a person rolled for a recovery that is a roll (a staff's "1d6 + 4
+ * charges at dawn"): `ask.roll` is the total of the roll the resource's grant gives on `ask.on`,
+ * which must lie where the formula's dice can put it. The uses spent go down by it, never below 0.
+ * Refused as `notARoll` when no grant gives the resource a rolled amount on that event, as
+ * `badRoll` for a total the dice cannot make, and as `unchanged` when no use is spent.
+ */
+export function regainByRoll<C extends TrackedCharacter<E>, E extends GatherableEntity>(
+  character: C,
+  computed: Pick<Computed<E>, 'values' | 'resources'>,
+  ask: { key: string; on: string; roll: number },
+  stamp: LogStamp,
+): ActionResult<C> {
+  const { key, on, roll } = ask;
+  const formulas = computed.resources
+    .filter((resource) => resource.key === key)
+    .flatMap((resource) => resource.uses.recovery)
+    .filter((each) => each.on === on && each.amount !== 'all' && rollsDice(each.amount))
+    .map((each) => each.amount);
+  const formula = formulas[0];
+  if (formula === undefined || formula === 'all') {
+    return { ok: false, code: 'notARoll', key, on, message: `"${key}" has no roll on "${on}".` };
+  }
+  const read = readerOf(computed.values);
+  const min = rollFormula(formula, read, () => 1).value;
+  const max = rollFormula(formula, read, (faces) => faces).value;
+  if (!Number.isInteger(roll) || roll < min || roll > max) {
+    const message = `${roll} is not a total of "${formula}", which is from ${min} to ${max}.`;
+    return { ok: false, code: 'badRoll', key, roll, min, max, message };
+  }
+  const spent = spentOf(character, key);
+  const after = Math.max(0, spent - roll);
+  if (after === spent) {
+    return { ok: false, code: 'unchanged', message: `No use of "${key}" is spent.` };
+  }
+  return done(character, stamp, {
+    action: 'regainByRoll',
+    subject: key,
+    label: resourceLabel(computed, key),
+    changes: [changeTo(character, resourceSpentPath(key), after)],
+  });
+}
+
 /** The changes to the uses spent that `recoveredOn` gives. */
 export interface Recovered {
   changes: LogChange[];
@@ -299,7 +350,14 @@ export interface Recovered {
  */
 export type ResourceRecovery =
   | { readonly on: string; readonly amount: 'all' }
-  | { readonly on: string; readonly amount: number; readonly path: string };
+  | {
+      readonly on: string;
+      /** The count; for a roll (CONT-119) its average, rounded down. */
+      readonly amount: number;
+      readonly path: string;
+      /** CONT-119: the roll formula ("1d6 + 4") when the amount is rolled, not counted. */
+      readonly roll?: string;
+    };
 
 /** A condition's recovery amount met something: it took away what its number says (ENG-61). */
 export interface ConditionRecoveryWarning {
@@ -357,18 +415,25 @@ export function recoveryOf<E extends GatherableEntity>(
   computed: Pick<Computed<E>, 'values' | 'resources'>,
   key: string,
 ): ResourceRecovery[] {
-  const amounts = new Map<string, 'all' | 'count'>();
+  const amounts = new Map<string, { all: boolean; roll?: string }>();
   for (const resource of computed.resources) {
     if (resource.key !== key) continue;
     for (const { on, amount } of resource.uses.recovery) {
-      if (amount === 'all') amounts.set(on, 'all');
-      else if (!amounts.has(on)) amounts.set(on, 'count');
+      const held = amounts.get(on) ?? { all: false };
+      amounts.set(on, held);
+      if (amount === 'all') held.all = true;
+      else if (held.roll === undefined && rollsDice(amount)) held.roll = amount;
     }
   }
-  return [...amounts].map(([on, amount]) => {
-    if (amount === 'all') return { on, amount };
+  return [...amounts].map(([on, { all, roll }]): ResourceRecovery => {
+    if (all) return { on, amount: 'all' };
     const path = recoveryPath(key, on);
-    return { on, amount: countAt(computed.values, path), path };
+    return {
+      on,
+      amount: countAt(computed.values, path),
+      path,
+      ...(roll !== undefined && { roll }),
+    };
   });
 }
 
@@ -394,6 +459,8 @@ export function recoveredOn<E extends GatherableEntity>(
   for (const { key, uses } of computed.resources) {
     const recovery = firstRecovery(uses.recovery, events);
     if (recovery === undefined) continue;
+    // CONT-119: a roll is the person's to make (`regainByRoll`), not a rest's.
+    if (recovery.amount !== 'all' && rollsDice(recovery.amount)) continue;
     const count =
       recovery.amount === 'all'
         ? Number.POSITIVE_INFINITY

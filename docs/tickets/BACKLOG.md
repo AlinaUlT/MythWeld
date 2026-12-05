@@ -451,7 +451,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-116 | A monster keeps its gear and the spells its spellcasting names | S | ✅ 2026-12-05 |
 | CONT-117 | The golden characters' Versatile pick uses the real import's part name | XS | 🔲 |
 | CONT-118 | Quick rules' rules get icons by key | S | ✅ 2026-12-04 |
-| CONT-119 | A resource's recovery can be a roll, and a spell can cost several charges (the staffs and wands) | M | 🔲 |
+| CONT-119 | A resource's recovery can be a roll, and a spell can cost several charges (the staffs and wands) | M | ✅ 2026-12-05 |
 | CONT-120 | An item can make a speed at least a value, and the Goggles of Night give a sense | S | ✅ 2026-12-04 |
 | CONT-121 | A magic weapon or armor of "any" base, or of one of two, takes the base the person picks | M | 🔲 |
 | CONT-122 | The 2024 magic items that are one entity with a table, and the 2014 Dragon Scale Mail colors, have mechanics | M | 🔲 |
@@ -491,12 +491,11 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-165 | A roll record keeps the faces a reroll replaced, and a switch is offered only for a weapon with the property it names | M | 🔲 |
 | CONT-166 | Magic Initiate's two cantrips come from one list, and a second take names a different list | S | 🔲 |
 | CONT-167 | A feat's choice can be a skill or a tool proficiency (SRD 5.2.1's Skilled) | S | 🔲 |
+| CONT-170 | A staff's charge cost can grow with the level a spell is cast at (Cure Wounds, the upcast Fireball) | S | 🔲 |
+| CONT-171 | The sheet rolls a staff's dawn recovery, shows its roll, and rolls the d20 when the last charge goes | M | 🔲 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
-- **CONT-119** — found by CONT-39: Staff of Fire, Healing and Power regain "1d6 + 4" or "2d8 + 4"
-  charges at dawn, a roll that a `recovery` amount (a formula) cannot write, and each spell costs
-  1 to 6 charges. ENG-51's pick of the casting stat is already there (`abilityFrom`).
 - **CONT-162** — found by CONT-142: Shillelagh (SRD 5.1) also makes the weapon magical, and (SRD 5.2.1) lets its damage be Force. While it is on, the weapon's roll mode and Rage's bonus still read Strength. The row adds the paths those need.
 - **CONT-163** — found by CONT-87: the cast panel's switch hint for a granted spell reads "to spend one use of the feature that gives this spell" (`cast.json`, `noSlotHintGrant`). It is wrong for an at-will spell (spends nothing) and incomplete for a Pact one (a use and a Pact slot). The row tells the panel the grant's `cast` and words the hint for each.
 - **CONT-149** — found by CONT-79: Song of Rest helps every friendly creature that hears the Bard, but the extra roll is offered only to a character whose own sheet holds the feature. A character with no Bard of their own gets `noBonusDie`. The row decides how a sheet records the party Bard's die (a per-rest field, or a feature on the sheet) and lets the rest take it. How the table link carries it is for the owner to say if it needs one.
@@ -507,6 +506,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   row decides where the list is chosen once.
 - **CONT-167** — found by CONT-107: Skilled (SRD 5.2.1) gives "proficiency in any combination of three skills or tools"; its grant is one category, `skill`,
   so tools cannot be picked. The row decides how a choice spans two categories.
+- **CONT-170** — found by CONT-119: the Staff of Healing's Cure Wounds costs "1 charge per spell level, up to 4th", and the Staff of Power's Fireball and Lightning Bolt are "the 5th-level version" that may go higher for one more charge each. The staffs' grants hold one cost for each spell (Cure Wounds 1, Fireball and Lightning Bolt 5), and the cast has no level to scale it by. The row decides how a cost follows the level cast.
+- **CONT-171** — found by CONT-119: a staff's recovery is a roll ("1d6 + 4" at dawn). The engine has `regainByRoll` (the person enters the total) and shows the roll's average; no button on the sheet rolls it or takes a typed total, the Features tab and the spell list show the average instead of "1d6 + 4" (`recoveryOf` gives `roll`), and nothing asks for the d20 that destroys a staff when its last charge goes (1 on the d20, or a 1 on the Staff of Power's, 20 for 1d8 + 2 charges).
 - **CONT-131** — found by CONT-120: the Boots of Striding and Springing also let the wearer jump three times as far (2014) or 30 feet for 10 feet of movement (2024), and their speed is not reduced by an encumbered load. No path computes a jump, and the app counts no carried weight against a speed. The row adds the paths the Boots, the Jump spell and Longstrider-like rules can write to.
 - **CONT-121** — found by CONT-39: the Weapon +N, Armor +N, Flame Tongue, Frost Brand and Vorpal
   Sword say "any sword" or "any armor", and SRD 5.2.1's Elven Chain, Dwarven Plate, Oathbow and

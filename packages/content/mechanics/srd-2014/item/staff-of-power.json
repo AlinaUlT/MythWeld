@@ -1,4 +1,80 @@
 {
+  "grants": [
+    {
+      "id": "cost-1",
+      "kind": "spell",
+      "fixed": ["srd-2014:spell/magic-missile", "srd-2014:spell/ray-of-enfeeblement"],
+      "abilityFrom": ["int", "cha"],
+      "key": "staffOfPower",
+      "cost": 1,
+      "uses": {
+        "max": "20",
+        "recovery": [
+          {
+            "on": "dawn",
+            "amount": "2d8 + 4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cost-2",
+      "kind": "spell",
+      "fixed": ["srd-2014:spell/levitate"],
+      "abilityFrom": ["int", "cha"],
+      "key": "staffOfPower",
+      "cost": 2,
+      "uses": {
+        "max": "20",
+        "recovery": [
+          {
+            "on": "dawn",
+            "amount": "2d8 + 4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cost-5",
+      "kind": "spell",
+      "fixed": [
+        "srd-2014:spell/cone-of-cold",
+        "srd-2014:spell/fireball",
+        "srd-2014:spell/hold-monster",
+        "srd-2014:spell/lightning-bolt",
+        "srd-2014:spell/wall-of-force"
+      ],
+      "abilityFrom": ["int", "cha"],
+      "key": "staffOfPower",
+      "cost": 5,
+      "uses": {
+        "max": "20",
+        "recovery": [
+          {
+            "on": "dawn",
+            "amount": "2d8 + 4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cost-6",
+      "kind": "spell",
+      "fixed": ["srd-2014:spell/globe-of-invulnerability"],
+      "abilityFrom": ["int", "cha"],
+      "key": "staffOfPower",
+      "cost": 6,
+      "uses": {
+        "max": "20",
+        "recovery": [
+          {
+            "on": "dawn",
+            "amount": "2d8 + 4"
+          }
+        ]
+      }
+    }
+  ],
   "key": "staffOfPower",
   "category": "weapon",
   "weapon": {

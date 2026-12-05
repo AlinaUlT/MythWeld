@@ -1,0 +1,63 @@
+{
+  "grants": [
+    {
+      "id": "cost-1",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/burning-hands"],
+      "abilityFrom": ["int", "wis", "cha"],
+      "key": "staffOfFire",
+      "cost": 1,
+      "uses": {
+        "max": "10",
+        "recovery": [
+          {
+            "on": "dawn",
+            "amount": "1d6 + 4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cost-3",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/fireball"],
+      "abilityFrom": ["int", "wis", "cha"],
+      "key": "staffOfFire",
+      "cost": 3,
+      "uses": {
+        "max": "10",
+        "recovery": [
+          {
+            "on": "dawn",
+            "amount": "1d6 + 4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cost-4",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/wall-of-fire"],
+      "abilityFrom": ["int", "wis", "cha"],
+      "key": "staffOfFire",
+      "cost": 4,
+      "uses": {
+        "max": "10",
+        "recovery": [
+          {
+            "on": "dawn",
+            "amount": "1d6 + 4"
+          }
+        ]
+      }
+    }
+  ],
+  "effects": [
+    {
+      "id": "fire-resistance",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "fire"
+    }
+  ]
+}

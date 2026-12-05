@@ -211,6 +211,17 @@ describe('ENG-32 fifth-edition entity types', () => {
     expect(issuePaths(spellGrantSchema, { ...plain, cast: 'always' })).toEqual(['cast']);
   });
 
+  // CONT-119: a spell grant may say how many uses one cast spends.
+  it('takes `cost`: a whole number above 0, only with uses', () => {
+    const grant = feat.grants[0];
+    const costly = { ...grant, cost: 3 };
+    expect(spellGrantSchema.parse(costly)).toEqual(costly);
+    const { key: _, uses: __, ...plain } = { ...grant };
+    expect(issuePaths(spellGrantSchema, { ...plain, cost: 3 })).toEqual(['uses']);
+    expect(issuePaths(spellGrantSchema, { ...grant, cost: 0 })).toEqual(['cost']);
+    expect(issuePaths(spellGrantSchema, { ...grant, cost: 1.5 })).toEqual(['cost']);
+  });
+
   it('gives items by list, with how many, or by choice', () => {
     const grant = background.grants[2];
     expect(itemGrantSchema.parse(grant)).toEqual(grant);

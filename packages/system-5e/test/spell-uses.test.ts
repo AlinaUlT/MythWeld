@@ -169,6 +169,7 @@ describe("ENG-57 a spell cast through its grant's uses", () => {
       key: 'giftedSpark',
       max: 1,
       spent: 1,
+      cost: 1,
     });
     const slotted = done(
       first.character,
@@ -187,6 +188,7 @@ describe("ENG-57 a spell cast through its grant's uses", () => {
       key: 'giftedSpark',
       max: 2,
       spent: 2,
+      cost: 1,
     });
   });
 
@@ -204,6 +206,7 @@ describe("ENG-57 a spell cast through its grant's uses", () => {
       key: 'giftedGlimmer',
       max: 3,
       spent: 3,
+      cost: 1,
     });
   });
 
