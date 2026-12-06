@@ -1,1 +1,29 @@
-{ "activation": "oncePerTurn" }
+{
+  "activation": "oncePerTurn",
+  "effects": [
+    {
+      "id": "dice-melee",
+      "target": "damage.weapon.melee.dice",
+      "op": "add",
+      "value": "1d8",
+      "label": {
+        "en": "Colossus Slayer"
+      },
+      "situational": {
+        "en": "On a weapon hit against a creature below its hit point maximum"
+      }
+    },
+    {
+      "id": "dice-ranged",
+      "target": "damage.weapon.ranged.dice",
+      "op": "add",
+      "value": "1d8",
+      "label": {
+        "en": "Colossus Slayer"
+      },
+      "situational": {
+        "en": "On a weapon hit against a creature below its hit point maximum"
+      }
+    }
+  ]
+}

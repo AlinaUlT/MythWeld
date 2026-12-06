@@ -11271,3 +11271,68 @@ Test only. No golden value changed. No rules text copied into a test beyond shor
 **Changelog:** none (no visible change).
 
 ---
+
+### CONT-188 Colossus Slayer adds 1d8 to a hit on a creature below its hit point maximum, once a turn
+
+**Hat:** Colossus Slayer gives a weapon hit its extra 1d8 chip
+**Depends on:** CONT-151, CONT-60 (found it)
+**Size:** S
+**Screen:** No — the chip is the existing Situational chip of the roll dialog (CONT-144's board); no component changes.
+**SPEC:** §5.4 (effects, `situational`)
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/content/mechanics/srd-2014/feature/hunters-prey-colossus-slayer.json`, `packages/content/test/engine-cont-188.test.ts`, `packages/content/test/cont-60-check.test.ts`.
+
+#### 2. What is missing now
+
+Colossus Slayer carried only its use label (`oncePerTurn`), so a Hunter's damage roll offered no chip.
+
+#### 3. What it must do
+
+1. A Hunter of SRD 5.1 who picked Colossus Slayer is offered "Colossus Slayer", 1d8, on a melee and on a ranged weapon damage roll.
+2. The chip's line says when it applies: on a weapon hit against a creature below its hit point maximum.
+3. A Hunter who picked another Hunter's Prey option is offered nothing.
+
+#### 4. How to do it
+
+Two situational `add` effects on `damage.weapon.melee.dice` and `damage.weapon.ranged.dice`, the same shape as Sneak Attack's (CONT-110). The sheet has no target creature, so the condition is words in the chip's line, as CONT-152 does for Sneak Attack's advantage. The once-a-turn limit stays the use label. No code, no schema change.
+
+#### 5. Stored data
+
+No change.
+
+#### 6. What a person will see
+
+The roll dialog of a weapon's damage lists a Colossus Slayer switch with 1d8.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-188.test.ts` — 4, on the real built pack: builds with no problem; melee and ranged each offer 1d8 with the line; no chip when the pick is not Colossus Slayer.
+- `cont-60-check.test.ts` lost the CONT-188 entry of `LABEL_ONLY`.
+
+#### 8. Checked against the source
+
+5e-database `e6edf9a`, Hunter's Prey: Colossus Slayer: "the creature takes an extra 1d8 damage if it's below its hit point maximum. You can deal this extra damage only once per turn."
+
+#### 9. Not in this ticket
+
+- Checking the target's hit points: the sheet has no target.
+
+#### 10. Rake check
+
+Everything is data; no string literal in a component (no component touched); no look written; golden values untouched; short paraphrase of the SRD.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` 1162 files, clean; `pnpm typecheck` clean; `pnpm test` 292 files, 3354 passed, 0 failed, 84.5 s. `pnpm e2e` 170 passed, 0 failed, 2.0 min (the built pack file changed).
+
+**What differs from §3:** nothing.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.
+
+---

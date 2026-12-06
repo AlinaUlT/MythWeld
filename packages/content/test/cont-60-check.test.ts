@@ -28,7 +28,6 @@ const LABEL_ONLY: Readonly<Record<string, string>> = {
   'srd-2024:feature/monk-slow-fall': 'CONT-186',
   'srd-2014:feature/channel-divinity-preserve-life': 'CONT-187',
   'srd-2024:feature/life-preserve-life': 'CONT-187',
-  'srd-2014:feature/hunters-prey-colossus-slayer': 'CONT-188',
 };
 
 /** A mechanized entity no test names (by id, slug, name or family), and the row that tests it. */

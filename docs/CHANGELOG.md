@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-06 · CONT-188 · A Hunter of SRD 5.1 who picked Colossus Slayer is offered a switch in the roll dialog of a weapon's damage: 1d8 on a hit against a creature below its hit point maximum.
 - 2026-12-06 · CONT-153 · A Ranger of SRD 5.2.1 at level 2 has a second choice on the Features tab, Druidic Warrior: two Druid cantrips, cast with Wisdom. It is offered beside the Fighting Style feat, not in place of it.
 - 2026-12-06 · CONT-174 · A Land Druid of SRD 5.1 at level 10 (Nature's Ward) and a Monk at level 10 (Purity of Body) are immune to poison damage and to the poisoned condition, and their condition immunities note disease (and, for the Druid, elementals and fey).
 - 2026-12-06 · CONT-152 · A Rogue's Cunning Strike effects of SRD 5.2.1 now say what the hit does: switch on Poison or Trip in the roll dialog and an "On a hit" line gives the saving throw and its DC (8 + Dexterity modifier + proficiency bonus) and the condition a failed save gives. Uncanny Dodge adds a switch to the hit points pad that halves the hit, rounded down. Steady Aim's switch also sets the Speed to 0. Sneak Attack's melee dice are offered for a finesse weapon only.
