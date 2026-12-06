@@ -1,6 +1,7 @@
 import { compute, loadContentIndex } from '@grimoire/engine';
 import {
   damageDicePath,
+  damagePropertyDicePath,
   FIFTH_EDITION_SYSTEM,
   type FifthEditionCharacter,
   fifthEditionModule,
@@ -16,7 +17,7 @@ import { srd2014, srd2024 } from '../src/index.ts';
 // (both SRDs) adds 1d6 at levels 1 and 2, 2d6 at 3 and 4, 3d6 at 5 (the Rogue table's column, read
 // from the import); SRD 5.2.1's Cunning Strike spends one of those dice for an effect (Poison, Trip,
 // Withdraw: cost 1d6 each), so it takes 1d6 away. Both are situational effects on the dice target
-// CONT-94 made.
+// CONT-94 made (CONT-152: the melee ones on the finesse weapon's path).
 
 function indexOf(ruleset: '2014' | '2024') {
   const built = buildEntities(ruleset);
@@ -44,7 +45,9 @@ function rogue(ruleset: '2014' | '2024', level: number): FifthEditionCharacter {
 
 function offered(ruleset: '2014' | '2024', level: number, kind: 'melee' | 'ranged') {
   const computed = compute(rogue(ruleset, level), indexes[ruleset], fifthEditionModule);
-  return fifthEditionSituational(computed, [], [], [damageDicePath(kind)]).map((each) => ({
+  // CONT-152: a melee hit's dice are for a finesse weapon: the weapon's own path says so.
+  const path = kind === 'melee' ? damagePropertyDicePath('finesse') : damageDicePath(kind);
+  return fifthEditionSituational(computed, [], [], [path]).map((each) => ({
     label: each.label?.en ?? '',
     dice: 'dice' in each ? each.dice : undefined,
   }));
@@ -71,13 +74,15 @@ describe('CONT-110 Sneak Attack', () => {
   it('is once per turn, and changes no number of the sheet', () => {
     for (const ruleset of ['2014', '2024'] as const) {
       const computed = compute(rogue(ruleset, 5), indexes[ruleset], fifthEditionModule);
-      expect(computed.values[damageDicePath('melee')]).toBeUndefined();
+      expect(computed.values[damagePropertyDicePath('finesse')]).toBeUndefined();
     }
   });
 
   it('is not offered to a Fighter', () => {
     const computed = compute(goldenB, indexes['2024'], fifthEditionModule);
-    expect(fifthEditionSituational(computed, [], [], [damageDicePath('melee')])).toEqual([]);
+    expect(fifthEditionSituational(computed, [], [], [damagePropertyDicePath('finesse')])).toEqual(
+      [],
+    );
   });
 });
 

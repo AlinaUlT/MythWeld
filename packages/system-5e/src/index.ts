@@ -29,6 +29,7 @@ export * from './exhaustion';
 export * from './expanded-spells';
 export * from './hit-dice';
 export * from './hit-points';
+export * from './hit-rider';
 export * from './inspiration';
 export * from './inventory';
 export * from './knock-out';

@@ -84,6 +84,8 @@ import {
   type HeaderCasting,
   type HeaderHitPoints,
   type HeaderNumber,
+  type HitRider,
+  halveOffered,
   type InspirationShown,
   knockOutOffered,
   type ListLinePart,
@@ -239,6 +241,7 @@ export type {
   DeathSavesShown,
   FeatureGroup,
   GearShown,
+  HitRider,
   MadeByHand,
   ManualCharacterAsk,
   PathPart,
@@ -328,6 +331,8 @@ export interface SheetSystem {
   revive: typeof revive;
   /** The knock-out the pad offers for this much damage: the edition has it and it would drop to 0. */
   knockOutOffered: typeof knockOutOffered;
+  /** CONT-152: the reaction that halves one hit taken (Uncanny Dodge), when the character has it. */
+  halveOffered: typeof halveOffered;
   /** The path of the saving throw that keeps concentration after damage, or none. */
   concentrationSave: typeof concentrationSavePath;
   /** CONT-124: the spells with a switch on, each with its switches that are on (ADR 021). */
@@ -475,6 +480,7 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     raiseMaxHp,
     endMaxRaise,
     knockOutOffered,
+    halveOffered,
     concentrationSave: concentrationSavePath,
     activeSpells,
     concentration: concentrationOf,

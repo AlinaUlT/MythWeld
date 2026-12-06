@@ -3,7 +3,7 @@
   "effects": [
     {
       "id": "dice-melee",
-      "target": "damage.weapon.melee.dice",
+      "target": "damage.weapon.finesse.dice",
       "op": "add",
       "value": "{@classes.rogue.table.sneakAttackDiceCount}d{@classes.rogue.table.sneakAttackDiceValue}",
       "label": {

@@ -5,14 +5,16 @@ import {
   evaluateNumber,
   parseRoll,
 } from '@grimoire/engine';
-import type { L10n } from '@grimoire/schema';
+import type { Effect, L10n } from '@grimoire/schema';
 import {
   attackBonusPath,
   CRIT_RANGE_PATH,
   damageBonusPath,
   damageDicePath,
+  damagePropertyDicePath,
   damageRerollPath,
   damageStatBonusPath,
+  FINESSE,
   isRerollPath,
   statOf,
   type WeaponKind,
@@ -232,6 +234,9 @@ export function fifthEditionRollTest(
               damageStatBonusPath(stat),
               damageDicePath(kind),
               damageRerollPath(kind),
+              ...(weapon.weapon.properties ?? [])
+                .filter((property) => property === FINESSE)
+                .map(damagePropertyDicePath),
             ],
           },
         }),
@@ -264,11 +269,24 @@ export interface SituationalBonus extends SituationalBase {
 }
 
 /**
+ * CONT-152: what a hit does to its target besides the damage: the saving throw it forces (the
+ * ability's key, the DC and the path whose breakdown names it), the condition a failed save gives
+ * and the effect's own words.
+ */
+export interface HitRider {
+  save?: { ability: string; dc: number; path: string };
+  condition?: string;
+  text?: L10n;
+}
+
+/**
  * CONT-94: a situational `add` whose value has dice: the dice the hit adds to the damage roll when
  * switched on, as the effect writes them (`2d8`). A critical hit rolls them twice with the rest.
  */
 export interface SituationalDice extends SituationalBase {
   dice: string;
+  /** CONT-152: what the hit does to its target besides the damage, with the DC read from the sheet. */
+  onHit?: HitRider;
   /** CONT-151: the key of the damage type the dice deal (`radiant`), when the effect names one. */
   damageType?: string;
   /** CONT-151: the level of the slot the roll spends when the switch is on (Divine Smite). */
@@ -303,6 +321,19 @@ function withTableNumbers(text: string, computed: Computed<FifthEditionEntity>):
   return text.replace(/\{([^{}]+)\}/g, (_, formula: string) =>
     String(Math.trunc(evaluateNumber(formula, (at) => computed.values[at]).value)),
   );
+}
+
+/** CONT-152: an effect's `onHit` with its DC read from the sheet as it stands. */
+function riderOf(onHit: Effect['onHit'], computed: Computed<FifthEditionEntity>): HitRider {
+  if (onHit === undefined) return {};
+  const { save, condition, text } = onHit;
+  return {
+    ...(save !== undefined && {
+      save: { ability: save.ability, dc: numberAt(computed, save.dc), path: save.dc },
+    }),
+    ...(condition !== undefined && { condition }),
+    ...(text !== undefined && { text }),
+  };
 }
 
 /**
@@ -362,6 +393,7 @@ export function fifthEditionSituational(
           to,
           ...(effect.damageType !== undefined && { damageType: effect.damageType }),
           ...(effect.spendsSlot !== undefined && { spendsSlot: effect.spendsSlot }),
+          ...(effect.onHit !== undefined && { onHit: riderOf(effect.onHit, computed) }),
         });
         continue;
       }

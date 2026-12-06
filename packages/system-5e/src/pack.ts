@@ -84,6 +84,9 @@ export const FIFTH_EDITION_PACK_MIGRATIONS: readonly Migration[] = [
   // 28 → 29 (CONT-129): an item of a starting-equipment option may say `note`; it is optional, so a
   // version 28 file is kept as it is.
   (file) => ({ ...file }),
+  // 29 → 30 (CONT-152): an effect may say `with` and `onHit`; both are optional, so a version 29 file
+  // is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** A fifth-edition content pack: its entities are fifth edition's union (ENG-32). */

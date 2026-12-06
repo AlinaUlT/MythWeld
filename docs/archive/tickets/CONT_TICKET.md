@@ -11030,3 +11030,83 @@ Both features work as in §3. The new test passes with 7 tests.
 **Changelog:** one line.
 
 ---
+
+### CONT-152 A hit's effect has a path: Cunning Strike's save and condition, Uncanny Dodge's halving, Steady Aim's Speed 0
+
+**Hat:** A feature's effect on a hit, or on a hit taken, has a path the sheet reads
+**Depends on:** CONT-110 (found it), CONT-151, CONT-146 (`unless`)
+**Size:** M
+**Screen:** Yes — the Roll dialog's Situational chips (CONT-144's board) and the hit points pad (SHEET-40); BRIEF Part 5, P5, sheet 1; one new line each
+**SPEC:** §5.4 (effects, `situational`), §6.1, §6.5
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/schema/src/effect.ts` (`with`, `onHit`), `packages/engine/src/effects.ts` (`with` in `activeEffects`), `packages/system-5e/src/hit-rider.ts` (new: `hit.dc.*`, `damage.taken.halve`, `halvedDamage`), `packages/system-5e/src/{attacks,sheet-roll,hit-points,sheet-hit-points,module,system,character,pack}.ts`, `apps/web/src/shared/RollDialog.tsx`, `apps/web/src/sheet/{roll.ts,panels/NumberPad.tsx}`, `apps/web/src/systems.ts`, locale keys in `roll.json` and `numberPad.json`. Mechanics: `srd-2024/feature/rogue-cunning-strike.json`, `rogue-steady-aim.json`, `rogue-uncanny-dodge.json`, `rogue-sneak-attack.json`, `srd-2014/feature/uncanny-dodge.json`, `sneak-attack.json`.
+
+#### 2. What is missing now
+
+CONT-110 gave Sneak Attack's dice and Cunning Strike's die cost a path. Cunning Strike's save and condition, Uncanny Dodge's halving and Steady Aim's Speed 0 had none: the two Uncanny Dodge files held `{ "activation": "reaction" }` (CONT-60's `LABEL_ONLY`), and Steady Aim's switch gave advantage only. Sneak Attack's melee chip targeted `damage.weapon.melee.dice`, so a longsword was offered it.
+
+#### 3. What it should look like when done
+
+1. Cunning Strike's Poison and Trip chips, switched on, add an "On a hit" line to the roll dialog: "Constitution saving throw, DC 12. A failed save: Poisoned." (Trip: Dexterity, Prone). Withdraw names its move in words. DC = 8 + Dexterity modifier + proficiency bonus, a number `hit.dc.cunningStrike` with a breakdown.
+2. Uncanny Dodge (both SRDs, level 5) gives `damage.taken.halve` = 1; the hit points pad offers "Uncanny Dodge: halve this hit (reaction)"; on, 9 damage is 4 taken. Without the feature the switch is not offered and the request is ignored.
+3. Steady Aim's one switch also makes `speed.all.mul` 0: Speed 0 with the switch on, the Speed back with it off, the breakdown naming Steady Aim.
+4. Sneak Attack's melee dice are offered for a weapon with Finesse only (`damage.weapon.finesse.dice`); ranged unchanged.
+
+#### 4. How to do it
+
+Technical choices (ADR 002):
+- **`with`**: the opposite of `unless`: an effect applies while another effect's switch is on. One switch then turns advantage and Speed 0 on together.
+- **`onHit`** on a situational effect: `save` (ability key and the path of the DC), `condition` (key) and `text`. The DC is a number path, so it has a breakdown; `hitRiderSteps` gives each `hit.dc.<name>` an effect names a step, as `aimedBonusSteps` does.
+- **Halving is the module's** (`applyDamage` with `halve`), before the defenses: the attack's damage is halved, then resistance applies. A hit of 1 halves to 0 and is refused (`halvedAway`).
+- **A weapon property is a path of its own**: a weapon with Finesse offers `damage.weapon.finesse.dice` (`damagePropertyDicePath`), so no chip has to name a property in words. This also closes the gap CONT-165 records for Sneak Attack's Finesse; the reroll chip of Great Weapon Fighting is not changed.
+- The condition and the move of a failed save are shown as words. No condition is applied to anyone: the sheet has no creature to apply it to.
+
+#### 5. Stored data
+
+`FIFTH_EDITION_SCHEMA_VERSION` 29 → 30. `with` and `onHit` are optional, so the characters' and the packs' steps return the file as it is. Tests: `packages/system-5e/test/character.test.ts` (both steps, the version, the "newer" refusals at 31). The pack JSON Schema is regenerated; golden characters changed only in `systemSchemaVersion`.
+
+#### 6. What a person will see
+
+The roll dialog, with a Cunning Strike chip on: a section "On a hit" under the chips, 360 wide. The hit points pad, in Damage mode: a switch "Uncanny Dodge: halve this hit (reaction)" and, with a number typed, "Halved, rounded down: 9 becomes 4." New keys: `roll` `onHit`, `riderSave`, `riderFail`; `numberPad` `halve`, `halved`. Screenshots from `roll-rider.spec.ts` sent in the chat.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-152.test.ts` — 13, on the real built packs: the DC 12 (golden B: Dexterity 13 is +1, proficiency +3 at level 5 → 8 + 1 + 3), the riders of Poison, Trip and Withdraw, no DC at level 4 or in SRD 5.1; `damage.taken.halve` 1 at level 5 and 0 at level 4 in both SRDs; 9 damage takes 4 and the switch off takes 9; the pad's offer; the refusal at 1; Steady Aim's Speed; Sneak Attack on the finesse path and not on melee.
+- `packages/schema/test/mechanics.test.ts` — `with` and `onHit` and their refusals.
+- `packages/system-5e/test/character.test.ts` — the two version steps.
+- `apps/web/test/roll.test.tsx` — `hitRiders` lists switched-on riders only.
+- `apps/web/e2e/roll-rider.spec.ts` — 1: the dialog line "Constitution saving throw, DC 13" (golden B: Strength +3, proficiency +2) and the pad's 12 → 8 hit points, page 360 wide.
+- `engine-cont-110.test.ts` moved to the finesse path; `cont-60-check.test.ts` lost the two Uncanny Dodge entries.
+
+#### 8. Checked against the source
+
+5e-database `e6edf9a`. SRD 5.2.1 Cunning Strike: "the DC equals 8 plus your Dexterity modifier and Proficiency Bonus"; Poison: Constitution save, Poisoned for 1 minute, a Poisoner's Kit; Trip: Dexterity save, Prone if Large or smaller; Withdraw: move up to half the Speed without Opportunity Attacks; each costs 1d6. Steady Aim: "your Speed is 0 until the end of the current turn" and "only if you haven't moved". Uncanny Dodge, both SRDs: halve the attack's damage (SRD 5.2.1: round down). Sneak Attack: a Finesse or a Ranged weapon.
+
+#### 9. Not in this ticket
+
+- Applying Poisoned or Prone to a creature, and Withdraw's move: the sheet has no target (CONT-156 owns the move).
+- Steady Aim's "you did not move" check, and Improved Cunning Strike's second effect (level 11).
+- Opening the DC's breakdown from the dialog: CONT-190.
+- Deflect Missiles' and Slow Fall's reductions by a roll: CONT-186.
+
+#### 10. Rake check
+
+- Everything is data: the code names no feature; `hit.dc.*` and the halving are paths. Manual overrides win: the DC and the Speed are ordinary numbers an override replaces.
+- No string literal in a component: five keys. No look in a component: existing `Switch`, `SwitchRow` and text styles.
+- A stored-shape change has a migration: version 30 with tests. Golden values: untouched. Content: labels and numbers, short paraphrase, no SRD text copied.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` 1161 files, no fixes; `pnpm typecheck` clean; `pnpm test` 288 files, 3305 passed, 0 failed, 59.2 s; `pnpm e2e` 166 passed, 0 failed, 1.9 min. No golden value changed (only their `systemSchemaVersion` field, 29 → 30). The checkout was a detached HEAD naming no development branch, so the push goes to `main` only.
+
+**What differs from §3:** nothing in the behaviour. The built-in packs are not yet the full SRDs, so the e2e uses a made-up feat with the effects of the files.
+
+**Found, not fixed:** CONT-190 (the DC in the dialog cannot open its breakdown). SRD 5.1's Hunter feature Superior Hunter's Defense (level 15) repeats Uncanny Dodge's text; it is beyond the mechanics' level 5 and has no row yet.
+
+**Changelog:** one line.
+
+---

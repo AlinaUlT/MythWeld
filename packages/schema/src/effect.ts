@@ -1,6 +1,12 @@
 import { z } from 'zod';
 import { formulaSchema } from './formula';
-import { effectTargetSchema, isWildcardTarget, slugSchema } from './ids';
+import {
+  computedPathSchema,
+  effectTargetSchema,
+  entityKeySchema,
+  isWildcardTarget,
+  slugSchema,
+} from './ids';
 import { l10nSchema, visibleTextSchema } from './text';
 
 /** When an effect applies (SPEC §6.1): with stat scores, with derived values, or last. */
@@ -37,6 +43,23 @@ const effectFields = {
    * switch is off (CONT-146). One switch then turns one effect on and another off.
    */
   unless: slugSchema.optional(),
+  /**
+   * CONT-152: the id of another effect of the same entity that has a `toggle`: this effect applies
+   * while that switch is on (Steady Aim's Speed 0 follows its advantage). The opposite of `unless`.
+   */
+  with: slugSchema.optional(),
+  /**
+   * CONT-152: of a situational effect that adds dice to a hit, what the hit does to its target
+   * besides the damage (Cunning Strike): a saving throw the target makes against a DC the sheet
+   * computes, the condition a failed save gives, and the effect's own words.
+   */
+  onHit: z
+    .strictObject({
+      save: z.strictObject({ ability: entityKeySchema, dc: computedPathSchema }).optional(),
+      condition: entityKeySchema.optional(),
+      text: l10nSchema.optional(),
+    })
+    .optional(),
   label: l10nSchema.optional(),
   /**
    * CONT-151: of a situational effect that adds dice to a hit, the key of the damage type the dice
@@ -88,9 +111,21 @@ export const effectSchema = z
       path: ['situational'],
     },
   )
-  .refine(({ toggle, unless }) => toggle === undefined || unless === undefined, {
-    message:
-      'An effect has its own switch (toggle) or follows another one inverted (unless), not both.',
-    path: ['unless'],
+  .refine(
+    ({ toggle, unless, with: along }) =>
+      toggle === undefined || (unless === undefined && along === undefined),
+    {
+      message:
+        'An effect has its own switch (toggle) or follows another one (unless, with), not both.',
+      path: ['unless'],
+    },
+  )
+  .refine(({ unless, with: along }) => unless === undefined || along === undefined, {
+    message: 'An effect follows another switch inverted (unless) or as it is (with), not both.',
+    path: ['with'],
+  })
+  .refine(({ situational, onHit }) => situational !== undefined || onHit === undefined, {
+    message: 'What a hit does (onHit) belongs to a situational effect.',
+    path: ['onHit'],
   });
 export type Effect = z.infer<typeof effectSchema>;

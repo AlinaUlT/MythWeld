@@ -15,6 +15,7 @@ import {
   damageFormula,
   damageText,
   firstDice,
+  hitRiders,
   joinDice,
   keptFace,
   NO_SWITCHES,
@@ -531,5 +532,31 @@ describe('CONT-151 the dice of a hit that spend a slot', () => {
       part: 's#slot-2',
       level: 2,
     });
+  });
+});
+
+describe('CONT-152 what a hit does besides its damage', () => {
+  const poison = {
+    part: 'a#poison',
+    label: { en: 'Cunning Strike: Poison' },
+    situation: { en: 'x' },
+    dice: '-1d6',
+    to: 'damage' as const,
+    onHit: {
+      save: { ability: 'con', dc: 12, path: 'hit.dc.cunningStrike' },
+      condition: 'poisoned',
+    },
+  };
+  const plain = { ...poison, part: 'b#plain', onHit: undefined };
+
+  it('lists the riders of the switched-on effects only', () => {
+    const offered = [poison, plain];
+    expect(hitRiders(offered, NO_SWITCHES)).toEqual([]);
+    expect(hitRiders(offered, { ...NO_SWITCHES, situational: ['b#plain'] })).toEqual([]);
+    expect(
+      hitRiders(offered, { ...NO_SWITCHES, situational: ['a#poison', 'b#plain'] }).map(
+        (each) => each.onHit.save?.dc,
+      ),
+    ).toEqual([12]);
   });
 });

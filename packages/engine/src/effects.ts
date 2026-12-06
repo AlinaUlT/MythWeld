@@ -114,6 +114,8 @@ export function activeEffects<E extends GatherableEntity>(
       if (suppressed?.includes(effect.id) === true) continue;
       if (effect.toggle !== undefined && !(toggles[part] ?? effect.toggle.default)) continue;
       if (effect.unless !== undefined && switchedOn(entity, effect.unless, toggles)) continue;
+      // CONT-152: an effect that goes `with` another's switch applies only while that switch is on.
+      if (effect.with !== undefined && !switchedOn(entity, effect.with, toggles)) continue;
       const label = effect.label ?? entity.name;
       active.push({ effect, part, source: entity.id, label, ...(paths && { paths }) });
     }

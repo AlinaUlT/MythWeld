@@ -1,8 +1,17 @@
 {
   "effects": [
     {
+      "id": "dc",
+      "target": "hit.dc.cunningStrike",
+      "op": "add",
+      "value": "8 + @abilities.dex.mod + @prof",
+      "label": {
+        "en": "Cunning Strike save DC"
+      }
+    },
+    {
       "id": "poison-melee",
-      "target": "damage.weapon.melee.dice",
+      "target": "damage.weapon.finesse.dice",
       "op": "add",
       "value": "-1d6",
       "label": {
@@ -10,11 +19,21 @@
       },
       "situational": {
         "en": "Adding the Poison effect to a Sneak Attack costs 1d6"
+      },
+      "onHit": {
+        "save": {
+          "ability": "con",
+          "dc": "hit.dc.cunningStrike"
+        },
+        "condition": "poisoned",
+        "text": {
+          "en": "The target makes the save or is Poisoned for 1 minute, repeating it at the end of each of its turns; you need a Poisoner's Kit"
+        }
       }
     },
     {
       "id": "trip-melee",
-      "target": "damage.weapon.melee.dice",
+      "target": "damage.weapon.finesse.dice",
       "op": "add",
       "value": "-1d6",
       "label": {
@@ -22,11 +41,21 @@
       },
       "situational": {
         "en": "Adding the Trip effect to a Sneak Attack costs 1d6"
+      },
+      "onHit": {
+        "save": {
+          "ability": "dex",
+          "dc": "hit.dc.cunningStrike"
+        },
+        "condition": "prone",
+        "text": {
+          "en": "If the target is Large or smaller, it makes the save or is knocked Prone"
+        }
       }
     },
     {
       "id": "withdraw-melee",
-      "target": "damage.weapon.melee.dice",
+      "target": "damage.weapon.finesse.dice",
       "op": "add",
       "value": "-1d6",
       "label": {
@@ -34,6 +63,11 @@
       },
       "situational": {
         "en": "Adding the Withdraw effect to a Sneak Attack costs 1d6"
+      },
+      "onHit": {
+        "text": {
+          "en": "Right after the attack, you move up to half your Speed without provoking Opportunity Attacks"
+        }
       }
     },
     {
@@ -46,6 +80,16 @@
       },
       "situational": {
         "en": "Adding the Poison effect to a Sneak Attack costs 1d6"
+      },
+      "onHit": {
+        "save": {
+          "ability": "con",
+          "dc": "hit.dc.cunningStrike"
+        },
+        "condition": "poisoned",
+        "text": {
+          "en": "The target makes the save or is Poisoned for 1 minute, repeating it at the end of each of its turns; you need a Poisoner's Kit"
+        }
       }
     },
     {
@@ -58,6 +102,16 @@
       },
       "situational": {
         "en": "Adding the Trip effect to a Sneak Attack costs 1d6"
+      },
+      "onHit": {
+        "save": {
+          "ability": "dex",
+          "dc": "hit.dc.cunningStrike"
+        },
+        "condition": "prone",
+        "text": {
+          "en": "If the target is Large or smaller, it makes the save or is knocked Prone"
+        }
       }
     },
     {
@@ -70,6 +124,11 @@
       },
       "situational": {
         "en": "Adding the Withdraw effect to a Sneak Attack costs 1d6"
+      },
+      "onHit": {
+        "text": {
+          "en": "Right after the attack, you move up to half your Speed without provoking Opportunity Attacks"
+        }
       }
     }
   ]

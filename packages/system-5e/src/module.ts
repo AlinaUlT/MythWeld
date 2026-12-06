@@ -25,6 +25,7 @@ import {
 import type { FifthEditionEntity } from './entity-types';
 import { baseWarnings, equipmentOf } from './equipment';
 import { hitDiceSteps } from './hit-dice';
+import { hitRiderSteps } from './hit-rider';
 import { inspirationSteps } from './inspiration';
 import {
   isLanguageGrant,
@@ -245,6 +246,7 @@ export const fifthEditionModule: SystemModule<FifthEditionCharacter, FifthEditio
     ...inspirationSteps(),
     ...shortRestBonusSteps(),
     ...defenseSteps(input),
+    ...hitRiderSteps(input),
   }),
 
   // Each skill's stat, which an effect may set; the character's size.

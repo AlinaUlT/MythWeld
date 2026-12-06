@@ -24,6 +24,8 @@
     "resist": "Resistant to {{type}}: {{from}} becomes {{to}}.",
     "vuln": "Vulnerable to {{type}}: {{from}} becomes {{to}}."
   },
+  "halve": "{{name}}: halve this hit (reaction)",
+  "halved": "Halved, rounded down: {{from}} becomes {{to}}.",
   "critical": "Critical hit: two death save failures",
   "knockOut": "Knock out instead: leaves 1 hit point",
   "replace": "Replace my {{temp}} temporary HP",

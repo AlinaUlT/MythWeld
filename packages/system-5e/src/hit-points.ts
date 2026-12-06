@@ -32,6 +32,7 @@ import { applyingFinderOf } from './dead';
 import { DAMAGE_TYPE, type DefendedDamage, defendedDamage, defensesOf } from './defenses';
 import type { FifthEditionEntity } from './entity-types';
 import { fatalExhaustion } from './exhaustion';
+import { HALVE_DAMAGE_PATH, halvedDamage } from './hit-rider';
 import { fifthEditionModule } from './module';
 import { rulesOf } from './rulesets';
 import { isDead } from './unconscious';
@@ -64,6 +65,7 @@ export type HitPointRefusal = { message: string } & (
   | { code: 'badAmount'; amount: number }
   | { code: 'badType'; type: string }
   | { code: 'noDamage'; defended: TypedDamage }
+  | { code: 'halvedAway'; amount: number }
   | { code: 'dead' }
   | { code: 'notDead' }
   | { code: 'noKnockOut' }
@@ -110,6 +112,11 @@ export interface DamageAsk {
    * it to 0 hit points leaves it at 1, knocked out, where the edition says so (`knockOutToOneHp`).
    */
   readonly knockOut?: boolean;
+  /**
+   * CONT-152: the character uses a reaction that halves this hit (Uncanny Dodge), rounded down,
+   * before the defenses. Counted only for a character whose `damage.taken.halve` is above 0.
+   */
+  readonly halve?: boolean;
 }
 
 /** What damage did, beside its changes: what the screen tells or asks next. */
@@ -131,6 +138,8 @@ export interface DamageOutcome {
   concentrationEnded?: string;
   /** SHEET-16: what the defenses made of the damage, when the ask names its type. */
   defended?: TypedDamage;
+  /** CONT-152: the damage before and after the reaction that halved it. */
+  halved?: { from: number; to: number };
 }
 
 /** What damage gives: the changed character, its entry and the outcome, or why nothing changed. */
@@ -149,6 +158,12 @@ export function concentrationDc(
   const dc = Math.max(CONCENTRATION_DC_MIN, Math.floor(damage / 2));
   const max = rulesOf(character).concentrationDcMax;
   return max === null ? dc : Math.min(max, dc);
+}
+
+/** The number computed at `path`; 0 when it is not a number. */
+function numberOf(computed: Computed<FifthEditionEntity>, path: string): number {
+  const value = computed.values[path];
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
 }
 
 /** The hit point maximum computed, rounded down; 0 when it is not a number. */
@@ -250,10 +265,16 @@ export function applyDamage(
     return { ok: false, code: 'badType', type, message: `"${type}" is not a damage type's key.` };
   }
   const computed = compute(character, index, fifthEditionModule);
+  const halving = ask.halve === true && numberOf(computed, HALVE_DAMAGE_PATH) > 0;
+  const dealt = halving ? halvedDamage(ask.amount) : ask.amount;
+  if (dealt === 0) {
+    const message = `Half of ${ask.amount} damage, rounded down, is 0: the character takes none.`;
+    return { ok: false, code: 'halvedAway', amount: ask.amount, message };
+  }
   const defended =
-    type === undefined ? undefined : typedDamage(character, index, computed, ask.amount, type);
+    type === undefined ? undefined : typedDamage(character, index, computed, dealt, type);
   if (defended !== undefined && 'ok' in defended) return defended;
-  const amount = defended?.amount ?? ask.amount;
+  const amount = defended?.amount ?? dealt;
   const { hp, deathSaves, concentration, knockedOut } = character.systemData.state;
   const temp = Math.min(hp.temp, amount);
   const through = amount - temp;
@@ -301,6 +322,7 @@ export function applyDamage(
       !ends && { concentrationDc: concentrationDc(character, amount) }),
     ...(ends && { concentrationEnded: concentration }),
     ...(defended !== undefined && { defended }),
+    ...(halving && { halved: { from: ask.amount, to: dealt } }),
   };
   return { ...result, outcome };
 }

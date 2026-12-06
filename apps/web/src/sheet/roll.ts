@@ -12,7 +12,7 @@ import {
 } from '@grimoire/engine';
 import type { RollRecord } from '@grimoire/schema';
 import { type Roller, readNothing, rollWith } from '../shared/dice';
-import type { AppComputed, RollTest, SheetSystem, Situational } from '../systems';
+import type { AppComputed, HitRider, RollTest, SheetSystem, Situational } from '../systems';
 import { stepsAt } from './breakdown';
 import { numberAt } from './SheetNumber';
 
@@ -194,6 +194,18 @@ export function joinDice(parts: readonly string[]): string {
     if (at === 0) return part;
     return part.startsWith('-') ? `${text} - ${part.slice(1).trim()}` : `${text} + ${part}`;
   }, '');
+}
+
+/** CONT-152: the situational effects switched on that say what their hit does besides the damage. */
+export function hitRiders(
+  offered: readonly Situational[],
+  on: RollSwitches,
+): (Situational & { onHit: HitRider })[] {
+  return offered.flatMap((each) =>
+    'onHit' in each && each.onHit !== undefined && on.situational.includes(each.part)
+      ? [{ ...each, onHit: each.onHit }]
+      : [],
+  );
 }
 
 /** CONT-110: a dice text with its sign shown, `+2d8` or `-1d6`. */

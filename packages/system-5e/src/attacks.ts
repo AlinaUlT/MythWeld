@@ -119,6 +119,15 @@ export function damageDicePath(kind: WeaponKind): string {
 }
 
 /**
+ * CONT-152: what a hit with a weapon that has `property` adds in dice, `damage.weapon.<property>.dice`
+ * (Sneak Attack's melee dice are for a finesse weapon). The same kind of path as `damageDicePath`:
+ * only a situational effect names it, and a weapon's damage offers it when the weapon has the property.
+ */
+export function damagePropertyDicePath(property: string): string {
+  return `damage.weapon.${property}.dice`;
+}
+
+/**
  * CONT-150: the path a situational effect names to reroll low damage dice of one kind of weapon
  * (Great Weapon Fighting). Its value is the highest face that is rolled again: `2` rerolls a 1 or a
  * 2, once, and the new face stands. No sheet number reads it; only a situational `max` can sit on

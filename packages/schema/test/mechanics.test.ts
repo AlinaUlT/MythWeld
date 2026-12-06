@@ -248,6 +248,33 @@ describe('ENG-04 effects, grants, prerequisites', () => {
     }
   });
 
+  it('CONT-152 an effect goes with a switch, or says what its hit does, and not by its own switch', () => {
+    const base = { ...anEffect, op: 'mul', value: 0 };
+    expect(issuePaths(effectSchema, { ...base, with: 'attack' })).toEqual([]);
+    expect(issuePaths(effectSchema, { ...base, with: 'Attack' })[0]).toMatch(/^with/);
+    expect(issuePaths(effectSchema, { ...base, with: 'attack', unless: 'near' })).toContain('with');
+    expect(
+      issuePaths(effectSchema, {
+        ...base,
+        with: 'attack',
+        toggle: { label: { en: 'On' }, default: false },
+      }),
+    ).toContain('unless');
+    const hit = {
+      ...anEffect,
+      op: 'add',
+      value: '-1d6',
+      situational: { en: 'Costs 1d6' },
+      onHit: { save: { ability: 'con', dc: 'hit.dc.cunningStrike' }, condition: 'poisoned' },
+    };
+    expect(issuePaths(effectSchema, hit)).toEqual([]);
+    const { situational: _, ...plain } = hit;
+    expect(issuePaths(effectSchema, plain)).toContain('onHit');
+    expect(
+      issuePaths(effectSchema, { ...hit, onHit: { save: { ability: 'con', dc: 'Bad Path' } } })[0],
+    ).toMatch(/^onHit\.save\.dc/);
+  });
+
   it("CONT-146 an effect follows another effect's switch inverted, or has its own, not both", () => {
     const base = { ...anEffect, op: 'disadvantage', value: true };
     expect(issuePaths(effectSchema, { ...base, unless: 'near' })).toEqual([]);

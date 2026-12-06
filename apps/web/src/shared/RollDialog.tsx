@@ -20,6 +20,7 @@ import {
   damageText,
   failsOf,
   firstDice,
+  hitRiders,
   joinDice,
   modeSources,
   NO_SWITCHES,
@@ -154,6 +155,12 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
   const typeName = (key: string) => {
     const entry = computed.byKey.damageType?.[key];
     return entry === undefined ? wordsOf(key).toLowerCase() : nameIn(entry.name);
+  };
+  const riders = hitRiders(offered, on);
+  /** CONT-152: the name of an ability or a condition: its entity's, else its key in words. */
+  const keyName = (type: 'ability' | 'condition', key: string) => {
+    const entry = computed.byKey[type]?.[key];
+    return entry === undefined ? wordsOf(key) : nameIn(entry.name);
   };
   const extraD20 = situationalBonus(offered, on, 'd20');
   const extraDamage = situationalBonus(offered, on, 'damage');
@@ -411,6 +418,34 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
                 />
               ))}
             </div>
+          </section>
+        )}
+
+        {riders.length > 0 && (
+          <section className="flex flex-col gap-1.5" aria-label={t('onHit')}>
+            <h3 className="text-12 font-semibold tracking-wide text-muted uppercase">
+              {t('onHit')}
+            </h3>
+            <ul className="m-0 flex list-none flex-col gap-1 p-0 text-13" data-testid="roll-on-hit">
+              {riders.map(({ part, label, onHit }) => (
+                <li key={part}>
+                  <span className="font-semibold">{nameIn(label)}</span>
+                  {onHit.save !== undefined && (
+                    <>
+                      {' '}
+                      {t('riderSave', {
+                        ability: keyName('ability', onHit.save.ability),
+                        dc: onHit.save.dc,
+                      })}
+                    </>
+                  )}
+                  {onHit.condition !== undefined && (
+                    <> {t('riderFail', { condition: keyName('condition', onHit.condition) })}</>
+                  )}
+                  {onHit.text !== undefined && <> {nameIn(onHit.text)}</>}
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 

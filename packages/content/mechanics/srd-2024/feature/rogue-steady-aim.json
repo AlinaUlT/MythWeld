@@ -7,8 +7,20 @@
       "op": "advantage",
       "value": true,
       "toggle": {
-        "label": { "en": "Steady Aim on the next attack" },
+        "label": {
+          "en": "Steady Aim: advantage on the next attack, Speed 0 until the end of the turn"
+        },
         "default": false
+      }
+    },
+    {
+      "id": "speed",
+      "target": "speed.all.mul",
+      "op": "mul",
+      "value": 0,
+      "with": "attack",
+      "label": {
+        "en": "Steady Aim"
       }
     }
   ]

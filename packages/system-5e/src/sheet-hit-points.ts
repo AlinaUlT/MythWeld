@@ -1,6 +1,8 @@
 import type { Computed } from '@grimoire/engine';
+import type { L10n } from '@grimoire/schema';
 import type { FifthEditionCharacter } from './character';
 import type { FifthEditionEntity } from './entity-types';
+import { HALVE_DAMAGE_PATH } from './hit-rider';
 import { rulesOf } from './rulesets';
 
 // SHEET-40: what the number pad asks of a fifth-edition character (SPEC §7.2, ADR 010 item 6,
@@ -33,4 +35,19 @@ export function knockOutOffered(
   if (!rulesOf(character).knockOutToOneHp) return false;
   const { current, temp } = character.systemData.state.hp;
   return current > 0 && amount - Math.min(temp, amount) >= current;
+}
+
+/**
+ * CONT-152: the reaction that halves one hit the character takes (Uncanny Dodge), when it has one:
+ * `damage.taken.halve` is above 0 and its breakdown names the effect, whose label the pad shows.
+ */
+export function halveOffered(
+  computed: Pick<Computed<FifthEditionEntity>, 'values' | 'breakdown'>,
+): { label: L10n } | undefined {
+  const value = computed.values[HALVE_DAMAGE_PATH];
+  if (typeof value !== 'number' || value <= 0) return undefined;
+  for (const step of computed.breakdown[HALVE_DAMAGE_PATH] ?? []) {
+    if (step.kind === 'effect') return { label: step.label };
+  }
+  return undefined;
 }

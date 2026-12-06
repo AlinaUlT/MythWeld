@@ -56,6 +56,7 @@ export function NumberPad({ mode: first, onClose }: NumberPadProps) {
   const [rolling, setRolling] = useState(false);
   const [type, setType] = useState<string | undefined>(undefined);
   const [critical, setCritical] = useState(false);
+  const [halve, setHalve] = useState(false);
 
   const amount = digits === '' ? 0 : Number(digits);
   const { current, temp, maxPath } = system.hitPoints(character);
@@ -68,6 +69,9 @@ export function NumberPad({ mode: first, onClose }: NumberPadProps) {
     const entity = computed.byKey.damageType?.[key];
     return entity === undefined ? key : nameIn(entity.name);
   };
+  // CONT-152: a reaction that halves one hit (Uncanny Dodge) is offered when the character has one.
+  const halving = mode === 'damage' ? system.halveOffered(computed) : undefined;
+  const halved = halving !== undefined && halve;
   const knocking = offered && knockOut;
   const replacing = mode === 'temp' && temp > 0 && amount > 0 && amount < temp && replace;
 
@@ -81,6 +85,7 @@ export function NumberPad({ mode: first, onClose }: NumberPadProps) {
         knockOut: knocking,
         ...(type !== undefined && { type }),
         ...(criticalOffered && critical && { critical: true }),
+        ...(halved && { halve: true }),
       },
       stamp,
     );
@@ -291,6 +296,18 @@ export function NumberPad({ mode: first, onClose }: NumberPadProps) {
               </li>
             ))}
           </ul>
+        )}
+        {halving !== undefined && (
+          <SwitchRow
+            label={t('halve', { name: nameIn(halving.label) })}
+            on={halve}
+            onChange={setHalve}
+          />
+        )}
+        {halved && damaged?.ok && damaged.outcome.halved !== undefined && (
+          <p className="m-0 text-13" data-testid="pad-halved">
+            {t('halved', damaged.outcome.halved)}
+          </p>
         )}
         {offered && <SwitchRow label={t('knockOut')} on={knockOut} onChange={setKnockOut} />}
         {criticalOffered && (
