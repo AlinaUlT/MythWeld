@@ -449,7 +449,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-114 | Settings opens the About screen, with thanks to ITS Theme and the support links | S | ✅ 2026-12-04 |
 | CONT-115 | The library, search and Quick rules leave out the books switched off on Sources | S | ✅ 2026-12-04 |
 | CONT-116 | A monster keeps its gear and the spells its spellcasting names | S | ✅ 2026-12-05 |
-| CONT-117 | The golden characters' Versatile pick uses the real import's part name | XS | 🔲 |
+| CONT-117 | The golden characters' Versatile pick uses the real import's part name | XS | ✅ 2026-12-06 (covered by CONT-61, 70ec1cf) |
 | CONT-118 | Quick rules' rules get icons by key | S | ✅ 2026-12-04 |
 | CONT-119 | A resource's recovery can be a roll, and a spell can cost several charges (the staffs and wands) | M | ✅ 2026-12-05 |
 | CONT-120 | An item can make a speed at least a value, and the Goggles of Night give a sense | S | ✅ 2026-12-04 |
@@ -562,11 +562,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     3 mechanics reach level 5). The SRD's tables go on to levels 7 (Blight, Freedom of Movement, Ice
     Storm, Polymorph) and 9 (Cone of Cold, Insect Plague, Tree Stride, Wall of Stone); and Natural
     Recovery (level 6) casts one of the prepared circle spells without a slot. The row adds both.
-  - **CONT-117** — found by CONT-36: golden B stores the human's feat pick under
-    `srd-2024:feature/versatile#feat`, the mini-pack's part name; the real import names it
-    `#origin-feat`, so golden B on the built entities has that one choice pending. CONT-61 swaps
-    the packs; the row renames the key in the golden characters' choices (a key, never an expected
-    value) and checks golden B computes with no pending choice on the full pack.
   - **CONT-154** — found by CONT-95: Blessed Warrior is "instead of" the Fighting Style feat, and the
     Paladin file gives two grants, so a Paladin of level 2 has both choices pending and may fill both.
     The row decides how a feature says "one of these two grants" (also Druidic Warrior).

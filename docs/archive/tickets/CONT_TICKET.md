@@ -11336,3 +11336,29 @@ Everything is data; no string literal in a component (no component touched); no 
 **Changelog:** one line.
 
 ---
+
+### CONT-117 The golden characters' Versatile pick uses the real import's part name
+
+**Hat:** Golden B's Origin feat key matches the real import
+**Depends on:** CONT-36 (found it), CONT-61 (covered it)
+**Size:** XS
+**Screen:** No
+**SPEC:** §6.7
+
+---
+
+#### 11. What came out of it
+
+**Covered by CONT-61, commit 70ec1cf.** No code changed in this chat. Verified by reading: `characters-2024.ts:34`, `level-twenty.ts:125` and `gate.spec.ts:84` use `srd-2024:feature/versatile#origin-feat`; `#feat` remains only on the Fighting Style keys, which the real import names that way. `characters-mixed.ts` carries no Versatile key.
+
+**Gate, 2026-12-06:** `pnpm lint` clean; `pnpm typecheck` clean; `pnpm test` 292 files, 3354 passed, 0 failed, 128.6 s (after `pnpm fetch-source`, which the content tests read). `pnpm e2e` not run: `apps/web` is untouched. `built-golden.test.ts` (CONT-117 case) passes: golden B has no pending `versatile` choice on the built packs and 3 pending choices in all.
+
+**Golden values:** untouched.
+
+**The 3 pending choices** (Soldier's languages, two starting-equipment choices) are already CONT-191's: it holds the owner's decision on the create form's gear step. No new row.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** none; nothing a person sees.
+
+---
