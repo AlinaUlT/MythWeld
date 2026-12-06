@@ -11206,3 +11206,68 @@ Not a new screen. The Library, Quick rules, Sources and the sheet read the full 
 **Found, not fixed:** CONT-191 (32 specs on mini-pack counts; real packs add pending choices; the initiative formula and speed differ in two specs, causes not measured), CONT-192 (the first frame), CONT-193 (the OGL texts).
 
 **Changelog:** one line.
+
+---
+
+### CONT-189 The 33 mechanized features no test names get a test of their own
+
+**Hat:** Each mechanized feature CONT-60 found unnamed by any test gets a test with the SRD's values
+**Depends on:** CONT-60 (found it)
+**Size:** M
+**Screen:** No
+**SPEC:** §6.8
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/test/engine-cont-189.test.ts` — new. `packages/content/test/cont-60-check.test.ts` — `UNTESTED` is emptied.
+
+#### 2. What is missing now
+
+The check `has a test that names each mechanized entity, or an open row that writes it` listed 33 ids in `UNTESTED`, all owned by CONT-189: SRD 5.1's four Song of Rest dice, two Flexible Casting options and nine Eldritch Invocations; SRD 5.2.1's five Draconic Breath Weapons, five Draconic Resistances, five Giant Ancestry options and three Fiendish Legacy resistances.
+
+#### 3. What it should look like when done
+
+1. Each of the 33 ids is named by a test, and its expected values are read from the SRD text carried by the entity.
+2. `UNTESTED` in `cont-60-check.test.ts` is empty, and the check passes in both directions.
+
+#### 4. How to do it
+
+One new test file over `buildEntities`, in `it.each` tables keyed by the full feature slug, so the CONT-60 check finds each id. No mechanic changes.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-189.test.ts` — Song of Rest (the `rest.shortBonusDie` effect reads `songOfRestDie`; the text names 1d6, 1d8 at 9, 1d10 at 13, 1d12 at 17); Flexible Casting (costs 2, 3, 5, 6, 7 for slots 1 to 5; slot to sorcery points); the nine invocations (spell, Charisma, at will, or once per long rest on a pact slot, Mire the Mind and Sign of Ill Omen needing Warlock 5); the five breath weapons (1d10 of the type, Proficiency Bonus uses, long rest); the five resistances; the five Giant Ancestry boons (Proficiency Bonus uses, activation, the numbers in the text); the three Fiendish Legacy resistances.
+
+#### 8. Checked against the source
+
+5e-database `e6edf9a` for SRD 5.1; the SRD 5.2.1 text carried by the built entities. Every expected value is the entity's own SRD text.
+
+#### 9. Not in this ticket
+
+- A compute run of each feature on a character: the shapes are covered by the engine's own tests (CONT-79 for Song of Rest's die).
+
+#### 10. Rake check
+
+Test only. No golden value changed. No rules text copied into a test beyond short phrases from the SRD used as match strings.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` 1167 files, no fixes; `pnpm typecheck` clean; `pnpm test` 291 files, 3350 passed, 0 failed, 82.7 s; `pnpm e2e` not run (`apps/web` untouched).
+
+**What differs from §3:** the four Song of Rest entities share one effect (the die comes from the class table), so the test shows the same effect for each and the text's four steps.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** none (no visible change).
+
+---

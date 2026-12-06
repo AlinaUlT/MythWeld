@@ -32,43 +32,7 @@ const LABEL_ONLY: Readonly<Record<string, string>> = {
 };
 
 /** A mechanized entity no test names (by id, slug, name or family), and the row that tests it. */
-const UNTESTED: Readonly<Record<string, string>> = Object.fromEntries(
-  [
-    'srd-2014:feature/song-of-rest-d6',
-    'srd-2014:feature/song-of-rest-d8',
-    'srd-2014:feature/song-of-rest-d10',
-    'srd-2014:feature/song-of-rest-d12',
-    'srd-2014:feature/flexible-casting-creating-spell-slots',
-    'srd-2014:feature/flexible-casting-converting-spell-slot',
-    'srd-2014:feature/eldritch-invocation-armor-of-shadows',
-    'srd-2014:feature/eldritch-invocation-beast-speech',
-    'srd-2014:feature/eldritch-invocation-eldritch-sight',
-    'srd-2014:feature/eldritch-invocation-fiendish-vigor',
-    'srd-2014:feature/eldritch-invocation-mask-of-many-faces',
-    'srd-2014:feature/eldritch-invocation-misty-visions',
-    'srd-2014:feature/eldritch-invocation-thief-of-five-fates',
-    'srd-2014:feature/eldritch-invocation-mire-the-mind',
-    'srd-2014:feature/eldritch-invocation-sign-of-ill-omen',
-    'srd-2024:feature/draconic-breath-weapon-acid',
-    'srd-2024:feature/draconic-breath-weapon-cold',
-    'srd-2024:feature/draconic-breath-weapon-fire',
-    'srd-2024:feature/draconic-breath-weapon-lightning',
-    'srd-2024:feature/draconic-breath-weapon-poison',
-    'srd-2024:feature/draconic-damage-resistance-acid',
-    'srd-2024:feature/draconic-damage-resistance-cold',
-    'srd-2024:feature/draconic-damage-resistance-fire',
-    'srd-2024:feature/draconic-damage-resistance-lightning',
-    'srd-2024:feature/draconic-damage-resistance-poison',
-    'srd-2024:feature/giant-ancestry-clouds-jaunt',
-    'srd-2024:feature/giant-ancestry-fires-burn',
-    'srd-2024:feature/giant-ancestry-frosts-chill',
-    'srd-2024:feature/giant-ancestry-hills-tumble',
-    'srd-2024:feature/giant-ancestry-storms-thunder',
-    'srd-2024:feature/lineage-resistance-fire',
-    'srd-2024:feature/lineage-resistance-necrotic',
-    'srd-2024:feature/lineage-resistance-poison',
-  ].map((id) => [id, 'CONT-189']),
-);
+const UNTESTED: Readonly<Record<string, string>> = {};
 
 interface Entity {
   readonly id: string;
