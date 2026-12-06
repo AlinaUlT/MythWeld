@@ -14609,3 +14609,72 @@ Counts measured on the built packs: 658 spells (319 + 339), 63 enchantment, 43 P
 **Found, not fixed:** the full pack's feats carry no `activation`, so the Turn tab shows no once-per-turn and no always-on group (CONT-216; SHEET-49 dropped those assertions, the unit test holds them).
 
 **Changelog:** none (no change a person sees).
+### CONT-207 SRD 5.2.1's invocation options that give a spell, a sense or a speed have mechanics
+
+**Hat:** Write the mechanics of the invocation options the engine's effects can express
+**Depends on:** CONT-183 (the 28 options), CONT-87 (`cast: atWill`), CONT-160 and CONT-210 (Agonizing Blast, closed)
+**Size:** M
+**Screen:** No new screen: the spell list and the sheet's senses and speeds show the result
+**SPEC:** §5.4, §5.5, §6.8; ADR 002, ADR 004, ADR 025
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/content/mechanics/srd-2024/feature/eldritch-invocation-<slug>.json` (13 new: armor-of-shadows, ascendant-step, fiendish-vigor, gift-of-the-depths, mask-of-many-faces, master-of-myriad-forms, misty-visions, one-with-shadows, otherworldly-leap, pact-of-the-chain, visions-of-distant-realms, whispers-of-the-grave, witch-sight); `packages/content/built/srd-2024.json` written again; test `packages/content/test/engine-cont-207.test.ts` (new, 15).
+
+#### 2. What is missing now
+
+Measured on `e1a6312`: of the 28 options, only Agonizing Blast (3 bundles) has a mechanics file; the others are text.
+
+#### 3. What it should look like when done
+
+1. Eleven options give their spell, cast at will (`cast: atWill`, Charisma): Armor of Shadows (Mage Armor), Ascendant Step (Levitate), Fiendish Vigor (False Life), Mask of Many Faces (Disguise Self), Master of Myriad Forms (Alter Self), Misty Visions (Silent Image), One with Shadows (Invisibility), Otherworldly Leap (Jump), Pact of the Chain (Find Familiar), Visions of Distant Realms (Arcane Eye), Whispers of the Grave (Speak with Dead).
+2. Gift of the Depths gives Water Breathing once until a Long Rest and a Swim Speed equal to the Speed.
+3. Witch Sight gives Truesight 30 feet.
+4. SRD 5.1 is untouched.
+
+#### 4. How to do it
+
+Technical choices (ADR 002):
+- **Same shape as SRD 5.1's rows** (CONT-86, CONT-87): a `spell` grant with `ability: cha` and `cast: atWill`.
+- **"Without expending a spell slot" is `atWill`.** The SRD names no use limit for these; the casting time and components stay the spell's own.
+- **Gift of the Depths's Water Breathing is a grant with `uses` (1, long rest) and no `cast`**: the cast spends the use, as CONT-87 built it. The Swim Speed is `speed.swim.match` (CONT-103).
+- **One with Shadows's condition (Dim Light or Darkness) is not checked**; the grant lists the spell, as the SRD 5.1 invocation rows do for their own conditions.
+- **Not built, filed as CONT-217:** the options that act on a weapon, a cantrip or a roll with no effect target today (§9).
+
+#### 5. Stored data
+
+No stored shape changes: mechanics files and the built pack only.
+
+#### 6. What a person will see
+
+A Warlock with one of the eleven options sees the spell in the spell list, cast with no slot. Gift of the Depths shows a Swim Speed and a one-use Water Breathing; Witch Sight shows Truesight 30 ft.
+
+#### 7. Tests
+
+`engine-cont-207.test.ts` (15, on the real built pack): each of the eleven spells listed as `atWill` (11); an at-will cast spends no slot and no use; Water Breathing once, refused a second time, back after a Long Rest; the Swim Speed equals the computed Speed and is 0 without the option; Truesight 30 and 0. Expected values come from the option texts, not from a run.
+
+#### 8. Checked against the source
+
+SRD 5.2.1 invocation texts in the derived file from the pinned PDF (`8974902`, CONT-183). Each spell name was read from the option's text; each spell exists in the 2024 pack. `[ПРОВЕРИТЬ]`: none involved. ADR 025: the PDF is the only source.
+
+#### 9. Not in this ticket
+
+Pact of the Blade (Charisma for the pact weapon, a weapon bond), Thirsting Blade and Devouring Blade (Extra Attack for the pact weapon only), Eldritch Smite and Lifedrinker (extra damage on a pact weapon hit), Eldritch Spear and Repelling Blast (an effect on one chosen cantrip), Devil's Sight (sees in magical Darkness; the senses have no such kind), Eldritch Mind (no path names a concentration save), Lessons of the First Ones, Gaze of Two Minds, Pact of the Tome, Gift of the Protectors, Investment of the Chain Master, Lifedrinker: CONT-217 (the ones with a possible effect). Divine Strike and Primal Strike: CONT-208.
+
+#### 10. Rake check
+
+- Everything is data; no ruleset check in code.
+- Missing is not broken: a spell not in a pack shows `Missing: <id>`.
+- No golden value changed; no string in a component.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` 0 errors; `pnpm typecheck` clean; `pnpm test` 330 files, 3647 passed, 0 failed, 116.2 s (+ 2 passed in the second suite); `pnpm e2e` 180 passed, 0 failed, 2.3 min (not required, run because the built pack changed).
+
+**Differences from the row:** the row also named "the Charisma additions and the passive effects". Of those, the only Charisma addition among the 28 is Pact of the Blade's (a weapon bond: no effect today) and Agonizing Blast's (CONT-160). The passive effects the engine can hold are Gift of the Depths's Swim Speed and Witch Sight; the others went to CONT-217.
+
+**Found, not fixed:** CONT-217 (the options with no effect target). `cont-60-check` names an entity by its full slug, so the test uses the full `eldritch-invocation-<slug>` ids.
+
+**Changelog:** one line.

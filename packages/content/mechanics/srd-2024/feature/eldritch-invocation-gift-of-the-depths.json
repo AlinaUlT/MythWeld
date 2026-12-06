@@ -1,0 +1,28 @@
+{
+  "grants": [
+    {
+      "id": "water-breathing",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/water-breathing"],
+      "ability": "cha",
+      "key": "giftOfTheDepths",
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    }
+  ],
+  "effects": [
+    {
+      "id": "swim",
+      "target": "speed.swim.match",
+      "op": "set",
+      "value": 1
+    }
+  ]
+}

@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-06 · CONT-207 · A Warlock of SRD 5.2.1 who picks Armor of Shadows, Ascendant Step, Fiendish Vigor, Mask of Many Faces, Master of Myriad Forms, Misty Visions, One with Shadows, Otherworldly Leap, Pact of the Chain, Visions of Distant Realms or Whispers of the Grave sees the spell in the spell list, cast at will. Gift of the Depths gives Water Breathing once until a Long Rest and a Swim Speed equal to the Speed; Witch Sight gives Truesight 30 feet.
 - 2026-12-06 · CONT-211 · A Hunter of SRD 5.1 who picks Uncanny Dodge as Superior Hunter's Defense (level 15) can halve one hit on the hit points pad, as a Rogue's Uncanny Dodge does. Evasion and Stand Against the Tide stay written text.
 - 2026-12-06 · CONT-210 · SRD 5.2.1's Agonizing Blast can be picked again in the Eldritch Invocations choice, each time for a different cantrip; a cantrip the character does not know shows a prerequisite warning. Saved files open unchanged.
 - 2026-12-06 · CONT-206 · A staff whose last-charge die ended it (a 1 on the Staff of Fire or Power) shows that on the Features tab and no longer offers the die again, until a charge is back.

@@ -1,0 +1,11 @@
+{
+  "grants": [
+    {
+      "id": "find-familiar",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/find-familiar"],
+      "ability": "cha",
+      "cast": "atWill"
+    }
+  ]
+}

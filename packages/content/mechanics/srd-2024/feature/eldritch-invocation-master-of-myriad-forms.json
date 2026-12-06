@@ -1,0 +1,11 @@
+{
+  "grants": [
+    {
+      "id": "alter-self",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/alter-self"],
+      "ability": "cha",
+      "cast": "atWill"
+    }
+  ]
+}

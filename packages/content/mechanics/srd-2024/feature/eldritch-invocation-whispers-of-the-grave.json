@@ -1,0 +1,11 @@
+{
+  "grants": [
+    {
+      "id": "speak-with-dead",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/speak-with-dead"],
+      "ability": "cha",
+      "cast": "atWill"
+    }
+  ]
+}

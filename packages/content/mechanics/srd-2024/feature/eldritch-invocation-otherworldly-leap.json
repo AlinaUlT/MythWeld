@@ -1,0 +1,11 @@
+{
+  "grants": [
+    {
+      "id": "jump",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/jump"],
+      "ability": "cha",
+      "cast": "atWill"
+    }
+  ]
+}

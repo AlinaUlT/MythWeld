@@ -1,0 +1,11 @@
+{
+  "grants": [
+    {
+      "id": "arcane-eye",
+      "kind": "spell",
+      "fixed": ["srd-2024:spell/arcane-eye"],
+      "ability": "cha",
+      "cast": "atWill"
+    }
+  ]
+}
