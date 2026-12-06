@@ -276,6 +276,12 @@ export const BOND_DICE_PATH = 'damage.bond.dice';
 /** CONT-219: the key path that holds the bonded weapon's key, when an equipped weapon has it. */
 export const BOND_WEAPON_PATH = 'attack.bond.weapon';
 
+/**
+ * CONT-224: the key path of the bonded weapon's damage type. It starts as the weapon's own type;
+ * an effect with a toggle may set it to another (SRD 5.2.1: Necrotic, Psychic or Radiant).
+ */
+export const BOND_DAMAGE_TYPE_PATH = 'attack.bond.damageType';
+
 /** CONT-219: the path an effect sets to 1 to let the bonded weapon attack with `stat`. */
 export function bondStatPath(stat: string): string {
   return `attack.bond.stat.${stat}`;
@@ -612,6 +618,14 @@ export function attackKeys(
         steps: [{ kind: 'entity', source: item.id, label: item.name, key: bonded }],
         keys: [bonded],
       };
+      const own = item.weapon?.damage;
+      if (own !== undefined) {
+        keys[BOND_DAMAGE_TYPE_PATH] = {
+          key: own.type,
+          steps: [{ kind: 'entity', source: item.id, label: item.name, key: own.type }],
+          keys: [...new Set([...types, own.type])],
+        };
+      }
     }
     const damage = item.weapon?.damage;
     if (damage === undefined || item.key === undefined) continue;

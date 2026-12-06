@@ -26,6 +26,42 @@
       "label": {
         "en": "Pact of the Blade"
       }
+    },
+    {
+      "id": "bond-necrotic",
+      "target": "attack.bond.damageType",
+      "op": "set",
+      "value": "necrotic",
+      "toggle": {
+        "label": {
+          "en": "Pact weapon: Necrotic damage"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "bond-psychic",
+      "target": "attack.bond.damageType",
+      "op": "set",
+      "value": "psychic",
+      "toggle": {
+        "label": {
+          "en": "Pact weapon: Psychic damage"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "bond-radiant",
+      "target": "attack.bond.damageType",
+      "op": "set",
+      "value": "radiant",
+      "toggle": {
+        "label": {
+          "en": "Pact weapon: Radiant damage"
+        },
+        "default": false
+      }
     }
   ]
 }

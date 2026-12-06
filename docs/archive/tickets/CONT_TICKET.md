@@ -15517,3 +15517,71 @@ The choice of the bonded weapon's damage type (Necrotic, Psychic, Radiant or its
 **Found, not fixed:** CONT-224, CONT-225.
 
 **Changelog:** one line.
+
+---
+
+### CONT-224 The pact weapon's damage type is a choice: Pact of the Blade lets the bonded weapon deal Necrotic, Psychic or Radiant damage or its own
+
+**Hat:** Let the bonded weapon take another damage type
+**Depends on:** CONT-219
+**Size:** S
+**Screen:** No new board; the damage type already shown in the Attacks row changes, the choice is the feature's existing toggles
+**SPEC:** §5.4 (effects and toggles), §6.1 (key paths)
+
+---
+
+#### 1. Where the code lives
+
+`packages/system-5e/src/attacks.ts` (the key path `attack.bond.damageType`), `sheet-attacks.ts` (reads it for the bonded weapon), `packages/content/mechanics/srd-2024/feature/eldritch-invocation-pact-of-the-blade.json` (three toggled effects).
+
+#### 2. What is missing now
+
+An effect cannot name "the bonded weapon" in `attacks.<key>.damageType`, so the bond's type could not be chosen.
+
+#### 3. What it should look like when done
+
+With Pact of the Blade, three toggles (Necrotic, Psychic, Radiant); the one switched on sets the bonded weapon's type in the Attacks list; none on keeps the weapon's own type; other weapons never change.
+
+#### 4. How to do it
+
+- A new key path `attack.bond.damageType`, present only while an equipped weapon is bonded; it starts as that weapon's own type, and its allowed keys are the character's damage types.
+- Three effects with a `toggle` (the pattern Shillelagh uses) `set` it. A toggle is a stored switch, so no schema change.
+- `sheet-attacks.ts` shows the bond's type for the bonded weapon when it differs from the weapon's own; otherwise the per-weapon path (Shillelagh) still applies.
+
+#### 5. Stored data
+
+None. No schema change, no version bump.
+
+#### 6. What a person will see
+
+At 360 px: the damage type word in the bonded weapon's row. No new string.
+
+#### 7. Tests
+
+`packages/content/test/engine-cont-224.test.ts`, 5: the three toggles build; no toggle keeps slashing; each of Necrotic, Psychic, Radiant changes the longsword and leaves the dagger piercing.
+
+#### 8. Checked against the source
+
+SRD 5.2.1 Pact of the Blade, pinned PDF `8974902`: the weapon deals "its normal damage type or Necrotic, Psychic, or Radiant damage (your choice)". ADR 025. `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+The roll dialog does not carry a damage type for the weapon's own dice (it never did); Eldritch Smite and Lifedrinker spending: CONT-225.
+
+#### 10. Rake check
+
+Everything is data; no ruleset check in code; no stored shape changed; no golden value changed; no new string.
+
+#### 11. What came out of it
+
+**Done:** as §3.
+
+**Gate, 2026-12-06:** `pnpm lint` no errors (9 warnings, also on main); `pnpm typecheck` clean; `pnpm test` 342 files, 3737 passed, 0 failed, 116.3 s (speed project: 2 passed), after the last rebase (main had no new commits). `pnpm e2e` not run: `apps/web` is untouched. `packages/content/built/srd-2024.json` was written again with the test header's writer.
+
+**Decisions (ADR 002):** toggles, not a stored field, because a stored field needs the schema slot and a toggle already is the stored switch.
+
+**Differences from the row:** none.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.

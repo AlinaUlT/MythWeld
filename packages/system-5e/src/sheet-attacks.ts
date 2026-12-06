@@ -4,6 +4,7 @@ import {
   attackKeyMagicalPath,
   attackPath,
   BOND_ALLOWED_PATH,
+  BOND_DAMAGE_TYPE_PATH,
   BOND_WEAPON_PATH,
   type WeaponKind,
   weaponDamageDice,
@@ -77,7 +78,7 @@ export function fifthEditionAttacks(
               weapon,
               (at) => computed.values[at] as number,
             ),
-            type: computed.keys[`${path}.damageType`]?.key ?? weapon.damage.type,
+            type: damageTypeOf(computed, key, path, weapon.damage.type),
           },
         }),
       ...(weapon.mastery !== undefined && {
@@ -86,6 +87,21 @@ export function fifthEditionAttacks(
     });
   }
   return shown;
+}
+
+/** CONT-224: the bonded weapon's chosen type when it is not the weapon's own, else the weapon's path's. */
+function damageTypeOf(
+  computed: Computed<FifthEditionEntity>,
+  key: string,
+  path: string,
+  own: string,
+): string {
+  const bonded =
+    computed.keys[BOND_WEAPON_PATH]?.key === key
+      ? computed.keys[BOND_DAMAGE_TYPE_PATH]?.key
+      : undefined;
+  if (bonded !== undefined && bonded !== own) return bonded;
+  return computed.keys[`${path}.damageType`]?.key ?? own;
 }
 
 /** CONT-219: whether the character can bond a weapon: a feature set `attack.bond.allowed`. */
