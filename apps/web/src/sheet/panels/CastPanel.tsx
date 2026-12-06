@@ -76,6 +76,16 @@ function SpellCast({
   const columns = system
     .spells(character, computed)
     .slots.filter(({ level }) => level >= spell.level);
+  // CONT-163: what the feature that gives the spell spends: nothing, a use, or a use and a Pact slot.
+  const grantCast = system
+    .spells(character, computed)
+    .granted.find((each) => each.part === part)?.cast;
+  const grantHint =
+    grantCast === 'atWill'
+      ? 'noSlotHintAtWill'
+      : grantCast === 'pactSlot'
+        ? 'noSlotHintPact'
+        : 'noSlotHintGrant';
   const keyOf = (column: (typeof columns)[number]) =>
     column.slot === 'pact' ? 'pact' : `${column.level}`;
   const nameOfColumn = (column: (typeof columns)[number]) =>
@@ -411,7 +421,7 @@ function SpellCast({
               }}
             />
             <p className="m-0 text-12 text-muted">
-              {part === undefined ? t('noSlotHint') : t('noSlotHintGrant')}
+              {part === undefined ? t('noSlotHint') : t(grantHint)}
             </p>
           </div>
         )}
