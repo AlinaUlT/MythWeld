@@ -1,0 +1,22 @@
+{
+  "effects": [
+    {
+      "id": "off-hand-str",
+      "target": "damage.weapon.stat.str.bonus",
+      "op": "add",
+      "value": "max(@abilities.str.mod, 0)",
+      "situational": {
+        "en": "on the damage of the extra attack made with a Light weapon, when the modifier is not already added"
+      }
+    },
+    {
+      "id": "off-hand-dex",
+      "target": "damage.weapon.stat.dex.bonus",
+      "op": "add",
+      "value": "max(@abilities.dex.mod, 0)",
+      "situational": {
+        "en": "on the damage of the extra attack made with a Light weapon, when the modifier is not already added"
+      }
+    }
+  ]
+}

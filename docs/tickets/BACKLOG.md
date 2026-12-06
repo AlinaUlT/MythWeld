@@ -484,7 +484,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-158 | The cast panel rolls a spell's damage options, its later damage and an option's growth, and the Library card lists them | M | 🔲 |
 | CONT-159 | Elemental Affinity adds Charisma to damage of the character's chosen type (SRD 5.1's draconic ancestry, SRD 5.2.1's own choice) | M | 🔲 |
 | CONT-160 | A damage bonus follows a chosen cantrip or option: SRD 5.2.1's Agonizing Blast, Blessed Strikes and Elemental Fury | M | 🔲 |
-| CONT-161 | SRD 5.2.1's Two-Weapon Fighting feat adds the ability modifier to the off-hand attack's damage | XS | 🔲 |
+| CONT-161 | SRD 5.2.1's Two-Weapon Fighting feat adds the ability modifier to the off-hand attack's damage | XS | ✅ 2026-12-06 |
 | CONT-162 | A spell can make a weapon magical and change a weapon roll's stat in its mode and its Rage bonus (Shillelagh's rest) | S | 🔲 |
 | CONT-163 | The cast panel's hint for a spell a feature gives tells what that feature spends: nothing, a use, or a use and a Pact slot | XS | 🔲 |
 | CONT-164 | SRD 5.2.1's Great Weapon Fighting feat treats a 1 on a two-handed or versatile melee weapon's damage die as a 3 | S | 🔲 |
@@ -615,9 +615,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     entity for the options. CONT-86's `damage.spell.id.<spell>.bonus` and
     `damage.spell.cantrip.<class>.bonus` hold the numbers; the row gives the pick a place in the
     pack and writes the files.
-  - **CONT-161** — found by CONT-91: the feat `two-weapon-fighting` of SRD 5.2.1 stays manual. CONT-91's
-    effect `damage.weapon.stat.<stat>.bonus` with `max(@abilities.<stat>.mod, 0)` fits it; the row reads the
-    feat's text from the pack, writes the file and its test.
 
 ---
 ## After launch — frozen rows, not cancelled

@@ -10790,3 +10790,22 @@ Nothing to check. The rule is SPEC §6.8 item 4: what is not a number, a resourc
 **Changelog:** nothing for the changelog (no person can see the change).
 
 ---
+
+### CONT-161 SRD 5.2.1's Two-Weapon Fighting feat adds the ability modifier to the off-hand attack's damage · XS
+
+**Hat:** The feat `two-weapon-fighting` of SRD 5.2.1 offers the ability modifier on an off-hand attack's damage
+**Where:** `packages/content/mechanics/srd-2024/feat/two-weapon-fighting.json`
+**Depends on:** CONT-91 (found it), CONT-144 (situational effects)
+**Screen:** No (a switch in the weapon damage roll dialog, as CONT-91's)
+
+**What it should look like when done:**
+1. A character with the feat is offered a situational `add` of `max(@abilities.<stat>.mod, 0)` on `damage.weapon.stat.str.bonus` and `.dex.bonus`. STR 16 gives 3, DEX 8 gives 0, DEX 14 gives 2.
+2. No sheet number changes. The feat loses `meta.manual`.
+
+**Tests:** `packages/content/test/engine-cont-161.test.ts` (4 tests); `engine-cont-37.test.ts` now counts the feat among the fifteen mechanized ones and two manual ones. Control numbers: modifiers worked by hand; the rule is the feat's text in the fetched 5e-database file: "you can add your ability modifier to the damage of that attack if you aren't already adding it to the damage" (extra attack with a Light weapon).
+
+**What came out of it:** Gate, 2026-12-06: `pnpm lint` clean; `pnpm typecheck` clean; `pnpm test` 285 files, 3271 passed, 0 failed, 83.65 s (unit) and 2 passed (speed). No `apps/web` file changed, so no e2e. Differences from the row: none. Found, not fixed: nothing.
+
+**Changelog:** one line.
+
+---

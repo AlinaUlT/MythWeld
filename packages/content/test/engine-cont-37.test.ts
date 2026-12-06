@@ -78,7 +78,7 @@ function computed(
 }
 
 describe('CONT-37 the build', () => {
-  it('has no problem, and mechanizes exactly these fourteen feats of SRD 5.2.1 (CONT-106 added the seven boons)', () => {
+  it('has no problem, and mechanizes exactly these fifteen feats of SRD 5.2.1 (CONT-106 added the seven boons, CONT-161 Two-Weapon Fighting)', () => {
     expect(built2024.problems).toEqual([]);
     const feats = built2024.mechanized.filter((id) => id.startsWith(`${P}/`)).sort();
     expect(feats).toEqual(
@@ -97,6 +97,7 @@ describe('CONT-37 the build', () => {
         'grappler',
         'magic-initiate',
         'skilled',
+        'two-weapon-fighting',
       ].map((slug) => `${P}/${slug}`),
     );
   });
@@ -105,13 +106,9 @@ describe('CONT-37 the build', () => {
     const manual = (entities: typeof built2024.entities) =>
       entities.filter((entity) => entity.type === 'feat' && entity.meta?.manual === true);
     expect(manual(built2024.entities).map((entity) => entity.id)).toEqual(
-      expect.arrayContaining([
-        `${P}/savage-attacker`,
-        `${P}/great-weapon-fighting`,
-        `${P}/two-weapon-fighting`,
-      ]),
+      expect.arrayContaining([`${P}/savage-attacker`, `${P}/great-weapon-fighting`]),
     );
-    expect(manual(built2024.entities)).toHaveLength(17 - 14);
+    expect(manual(built2024.entities)).toHaveLength(17 - 15);
     expect(built2014.problems).toEqual([]);
     expect(manual(built2014.entities).map((entity) => entity.id)).toEqual([
       'srd-2014:feat/grappler',
