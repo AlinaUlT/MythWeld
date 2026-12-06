@@ -48,15 +48,16 @@ export interface HeaderActions {
 }
 
 function ChoicesBadge({ onChoices, t }: { onChoices: () => void; t: SheetT }) {
-  const { computed } = useSheet();
-  const count = computed.pendingChoices.length + computed.pendingKeys.length;
+  const { computed, character, system } = useSheet();
+  const swappable = system.swappable(character).length;
+  const count = computed.pendingChoices.length + computed.pendingKeys.length + swappable;
   if (count === 0) return null;
   return (
     <Part
       as="button"
       type="button"
       name="chip"
-      aria-label={t('choices', { count })}
+      aria-label={t(swappable > 0 ? 'choicesSwap' : 'choices', { count })}
       onClick={onChoices}
       className="flex h-5 shrink-0 items-center bg-hp px-2 text-12 font-bold text-on-strong"
     >

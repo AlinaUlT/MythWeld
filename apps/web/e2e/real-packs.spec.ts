@@ -175,3 +175,39 @@ test('CONT-187 Preserve Life on the Features tab spends a Channel Divinity use a
   await expect(preserve.getByTestId('healed')).toHaveText('10 hit points shared out, 4 to you');
   await expect(preserve.getByTestId('uses-left')).toHaveText('0 of 1 left');
 });
+
+// CONT-173: a long rest marked the High Elf's cantrip as swappable (CONT-104); the choices badge
+// counts it, and the panel's button reopens the pick, which is then made as any pick is.
+const SWAP_PART = 'srd-2024:lineage/elven-lineage-high-elf#cantrip';
+
+test('CONT-173 a swappable pick shows on the badge, the button reopens it, and Prestidigitation can be picked', async ({
+  page,
+}, testInfo) => {
+  const highElf = {
+    ...goldenB,
+    choices: {
+      ...goldenB.choices,
+      'srd-2024:species/elf#lineage': ['srd-2024:lineage/elven-lineage-high-elf'],
+      [SWAP_PART]: ['srd-2024:spell/light'],
+    },
+    systemData: {
+      ...goldenB.systemData,
+      species: { id: 'srd-2024:species/elf' },
+      classes: [{ id: 'srd-2024:class/fighter', level: 1, hp: ['max'] }],
+      state: { ...goldenB.systemData.state, swapReady: [SWAP_PART] },
+    },
+  };
+  await saveCharacter(page, highElf);
+  await page.goto(`characters/${goldenB.id}`);
+  const badge = page.getByRole('banner').getByRole('button', { name: /picks to swap/ });
+  await badge.click();
+  const panel = page.getByRole('dialog', { name: en.choices.title });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await page.screenshot({ path: testInfo.outputPath('swap-ready.png') });
+  await panel.getByRole('button', { name: 'Swap Light' }).click();
+  await expect(panel.locator(`[data-part="${SWAP_PART}"]`)).toContainText('choose 1 more');
+  await page.screenshot({ path: testInfo.outputPath('swap-open.png') });
+  await panel.getByRole('button', { name: 'Pick Prestidigitation' }).click();
+  await expect(panel.locator(`[data-part="${SWAP_PART}"]`)).toHaveCount(0);
+  await expect(panel.locator(`[data-swap="${SWAP_PART}"]`)).toHaveCount(0);
+});

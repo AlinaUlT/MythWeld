@@ -9,6 +9,10 @@
   "picked": "Picked",
   "pick": "Pick {{name}}",
   "remove": "Take back {{name}}",
+  "swapSection": "{{name}}: a pick that can be swapped",
+  "canSwap": "A long rest made this pick swappable: {{picks}}.",
+  "swap": "Swap {{name}}",
+  "swapButton": "Swap this pick",
   "missing": "Missing: {{id}}",
   "kind": {
     "proficiency": "proficiency",

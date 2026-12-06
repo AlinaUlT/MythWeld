@@ -5,7 +5,7 @@
 // SHEET-27: the manual form makes a character through its system's maker, with its rules bases.
 // SHEET-30: so is what the sheet's header and dock read, and the module `compute()` runs.
 import type { Computed, ContentIndex, SystemModule } from '@grimoire/engine';
-import type { Opened } from '@grimoire/schema';
+import type { EntityPartId, Opened } from '@grimoire/schema';
 import {
   ABOUT_LISTS,
   type AbilityBonusShown,
@@ -142,6 +142,7 @@ import {
   spendInspiration,
   spendSlot,
   stabilize,
+  swapChoice,
   type TurnGroup,
   type TurnTiming,
 } from '@grimoire/system-5e';
@@ -299,6 +300,9 @@ export interface SheetSystem {
   pendingKey(path: string): PendingKeyAnswer | undefined;
   /** A pick's entry, with the current hit points following a maximum it raises (SHEET-85). */
   followMaximum: typeof followMaximum;
+  /** CONT-173: the grant parts whose pick a long rest made swappable, and the action that reopens one. */
+  swappable(character: AppCharacter): readonly EntityPartId[];
+  swapChoice: typeof swapChoice;
   /** The slots, spell lists and granted spells of the Spells tab (SHEET-46). */
   spells(character: AppCharacter, computed: AppComputed): SpellsShown;
   spendSlot: typeof spendSlot;
@@ -526,6 +530,8 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     pathParts: fifthEditionPathParts,
     pendingKey: fifthEditionPendingKey,
     followMaximum,
+    swappable: (character) => character.systemData.state.swapReady ?? [],
+    swapChoice,
     against: fifthEditionAgainst,
     rollTest: fifthEditionRollTest,
     situational: fifthEditionSituational,

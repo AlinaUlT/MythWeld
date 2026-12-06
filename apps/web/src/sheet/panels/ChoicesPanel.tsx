@@ -10,7 +10,7 @@ import { BottomSheet } from '../../shared/BottomSheet';
 import { changeCharacter } from '../../shared/undo';
 import { Part } from '../../theme/Part';
 import { pathName } from '../breakdown';
-import { playerEntry } from '../changes';
+import { perform, playerEntry } from '../changes';
 import {
   choiceEntry,
   entityOfPart,
@@ -42,12 +42,49 @@ export function ChoicesPanel({ onClose }: PanelProps) {
   const nameOf = (choice: PendingChoice, pick: string) =>
     pickName(computed, system, content.index, choice, pick, missing);
 
-  const nothing = computed.pendingChoices.length === 0 && computed.pendingKeys.length === 0;
+  // CONT-173: the picks a long rest made swappable; the button reopens the pick as a pending choice.
+  const swappable = system.swappable(character);
+  const nothing =
+    computed.pendingChoices.length === 0 &&
+    computed.pendingKeys.length === 0 &&
+    swappable.length === 0;
 
   return (
     <BottomSheet title={t('title')} onClose={onClose}>
       <div className="flex flex-col gap-4 pb-3">
         {nothing && <p className="py-2 text-15 text-muted">{t('nothing')}</p>}
+
+        {swappable.map((part) => {
+          const source = content.index.get(entityOfPart(part));
+          const name = source.ok ? nameIn(source.entity.name) : missing(entityOfPart(part));
+          const picks = storedPicks(character, part).map((pick) => {
+            const found = content.index.get(pick);
+            return found.ok ? nameIn(found.entity.name) : missing(pick);
+          });
+          return (
+            <section
+              key={part}
+              aria-label={t('swapSection', { name })}
+              className="flex flex-col gap-2"
+              data-swap={part}
+            >
+              <h3 className="font-heading text-18 font-bold">{name}</h3>
+              <p className="text-13 text-muted">{t('canSwap', { picks: picks.join(', ') })}</p>
+              <button
+                type="button"
+                className={`${option} bg-strong font-semibold text-on-strong`}
+                aria-label={t('swap', { name: picks.join(', ') })}
+                onClick={() => {
+                  perform(character, (stamp) => system.swapChoice(character, part, stamp)).catch(
+                    (error: unknown) => console.error(error),
+                  );
+                }}
+              >
+                <span>{t('swapButton')}</span>
+              </button>
+            </section>
+          );
+        })}
 
         {computed.pendingChoices.map((choice) => {
           const stored = storedPicks(character, choice.part);

@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-06 · CONT-173 · A pick that a long rest made swappable (the High Elf's cantrip, a Land Druid's land) is counted on the choices badge, and the "What needs choosing" panel has a "Swap this pick" button that reopens the pick. Prestidigitation is on the cantrip list, so a High Elf can pick it first. Saved files open unchanged.
 - 2026-12-06 · CONT-149 · The short frame of the Rest panel has a "A friendly Bard sang" choice (No, or Yes with a d6, d8, d10 or d12 Song of Rest). After a hit die is spent, a character with no Song of Rest of their own can roll the extra die; with a die of their own, the larger of the two counts, once.
 - 2026-12-06 · CONT-167 · A character with the Skilled feat of SRD 5.2.1 is offered the 18 skills and the 37 tools together and picks three in any mix; a skill is given as a skill proficiency and a tool as a tool proficiency. Saved files open unchanged.
 - 2026-12-06 · CONT-177 · When a spell has raised the hit point maximum (Aid, Heroes' Feast), the hit point bar says so ("(+5 max)"), and the Damage, Heal and Temp HP pad has a line "The maximum is raised by 5 by a spell" with an "End the raise" button. It takes the raised amount away and cuts the hit points to the old maximum.

@@ -12431,3 +12431,67 @@ No look in a component (existing tokens and parts); no string literal; no rule i
 **Gate, 2026-12-06:** `pnpm lint` 1231 files, no fixes; `pnpm typecheck` clean; `pnpm test` 305 files, 3439 passed, 0 failed, 92.5 s (plus 2 passed in the second suite); `pnpm e2e` 176 passed, 0 failed, 2.1 min.
 
 **Difference from the row:** the end button is on the hit point pad, not the cast panel, since the raise outlives the cast panel. **Found, not fixed:** nothing. The e2e test uses a made-up spell with Aid's healing, since a level 3 Paladin has no level 2 slot.
+
+---
+
+### CONT-173 A pick that a long rest made swappable has a button to swap it, and a High Elf can start with Prestidigitation
+
+**Hat:** The choices panel starts a swap
+**Depends on:** CONT-104, CONT-175
+**Size:** S
+**Screen:** Yes. A section in the existing "What needs choosing" panel (boards V3-Sheet P4 row of `docs/design/BRIEF.md` Part 5); it reuses the panel's headings, the option row and the badge, with no new look.
+**SPEC:** §5.5 (grants), §6.4 (rests), §7.2
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/sheet/panels/ChoicesPanel.tsx` — changes. `SheetHeader.tsx` (the badge counts swappable picks), `systems.ts` (`swappable`, `swapChoice` on the sheet system), `locales/en/choices.json` and `sheet.json`, `e2e/real-packs.spec.ts`.
+
+#### 2. What is missing now
+
+Measured on `27312c8`: `state.swapReady` is set by a long rest and `swapChoice` reopens a pick, but nothing on a screen calls it or says a pick can be swapped.
+
+#### 3. What it should look like when done
+
+1. A character with a part in `state.swapReady` has the choices badge, labelled "N choices to make or picks to swap".
+2. The panel lists each such part: the entry's name, "A long rest made this pick swappable: <picks>." and a "Swap this pick" button.
+3. The button runs `swapChoice` as the player (one entry, with its Undo toast); the pick is then pending, with its normal list.
+4. Prestidigitation is on that list, so a High Elf can pick it first or again.
+
+#### 4. How to do it
+
+`system.swappable(character)` reads `state.swapReady`; the panel calls `perform(character, stamp => system.swapChoice(...))`. Technical choice (ADR 002): no default pick is stored for the High Elf. A default would need a schema field; the pick list holds Prestidigitation, and the person picks it in one tap.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Panel at 360x800 opened from the badge. Keys: `choices.swapSection`, `choices.canSwap`, `choices.swap`, `choices.swapButton`, `sheet.choicesSwap`.
+
+#### 7. Tests
+
+- `e2e/real-packs.spec.ts` — 1, on the full SRD 5.2.1 pack: a High Elf with Light marked swappable; the badge opens the panel; the button reopens the pick; Prestidigitation is picked; the swap section and the pending choice are gone. 360 px wide with no horizontal scroll.
+- Prestidigitation on the list: `packages/content/test/engine-cont-104.test.ts` (existing).
+
+#### 8. Checked against the source
+
+SRD 5.2.1, High Elf: "You know the Prestidigitation cantrip. Whenever you finish a Long Rest, you can replace this cantrip with a different cantrip from the Wizard spell list." Nothing is marked `[ПРОВЕРИТЬ]`.
+
+#### 9. Not in this ticket
+
+A "can be swapped" line on the Features tab; a short-rest swap.
+
+#### 10. Rake check
+
+No look in a component (existing parts and classes); every string is an i18n key; no rule in a component (`swapChoice` is in `system-5e`); no stored-shape change.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` no errors (5 warnings in other rows' files); `pnpm typecheck` clean; `pnpm test` 305 files, 3439 passed, 0 failed, 96.7 s; `pnpm e2e` 177 passed, 0 failed, 2.2 min.
+
+**Differences from the row:** no default pick; Prestidigitation is picked from the list. The button is in the choices panel, not the Features tab, which gets no extra line (not filed; the badge says it). The e2e test is in `real-packs.spec.ts` because the mini-packs hold no High Elf.
+
+**Found, not fixed:** nothing. `pnpm lint` shows 5 warnings in other rows' files (`engine-cont-122.test.ts`, `engine-cont-176.test.ts`).
