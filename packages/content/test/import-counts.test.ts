@@ -97,7 +97,8 @@ function expectedCounts(ruleset: Ruleset): Record<string, number> {
   // Land Spells (CONT-83) and the five damage types of its Elemental Affinity (CONT-159), which the importer makes entities of.
   expected.feature =
     count(ruleset, 'Features') +
-    (ruleset === '2024' ? 2 + 2 + 4 + 5 : 0) +
+    (ruleset === '2024' ? 2 + 2 + 4 + 5 + (2 + 2 + 3) : 0) +
+    // CONT-160: the two options of Blessed Strikes and of Elemental Fury, the three cantrips of Agonizing Blast.
     // CONT-183: the 28 invocation options derived from the PDF.
     optional(ruleset, 'Eldritch-Invocations') +
     count(ruleset, 'Traits') +

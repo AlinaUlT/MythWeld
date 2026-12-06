@@ -56,12 +56,13 @@ describe('CONT-183 SRD 5.2.1 Eldritch Invocations are a choice with the class ta
   });
 
   it('offers the 28 options, each a tagged feature', () => {
+    // CONT-160 adds features of the same id prefix (a cantrip of Agonizing Blast); only the 28 options are tagged.
     const options = built.entities.filter((entity) =>
-      entity.id.startsWith('srd-2024:feature/eldritch-invocation-'),
+      (entity as { tags?: string[] }).tags?.includes('eldritch-invocation'),
     );
     expect(options).toHaveLength(28);
     for (const option of options) {
-      expect((option as { tags?: string[] }).tags).toEqual(['eldritch-invocation']);
+      expect(option.id.startsWith('srd-2024:feature/eldritch-invocation-')).toBe(true);
     }
     expect([...(pending(2)[0]?.options ?? [])].sort()).toEqual(options.map((o) => o.id).sort());
   });

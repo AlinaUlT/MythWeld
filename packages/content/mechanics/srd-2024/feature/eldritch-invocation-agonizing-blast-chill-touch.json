@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "damage",
+      "target": "damage.spell.id.chillTouch.bonus",
+      "op": "add",
+      "value": "@abilities.cha.mod"
+    }
+  ]
+}

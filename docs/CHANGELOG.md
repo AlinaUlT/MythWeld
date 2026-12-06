@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-06 · CONT-160 · SRD 5.2.1's Agonizing Blast now asks which Warlock cantrip that deals damage it works on (Chill Touch, Eldritch Blast or Poison Spray) and adds the Charisma modifier to that cantrip's damage. A Cleric's Blessed Strikes and a Druid's Elemental Fury ask for one of their two options, and Potent Spellcasting adds the Wisdom modifier to the damage of every cantrip of that class.
 - 2026-12-06 · CONT-183 · A Warlock of SRD 5.2.1 is asked on the Features tab to pick Eldritch Invocations, as many as the class table gives (1 at level 1, 3 at level 2, 5 at level 5), from the 28 options of the SRD, each with its text and its prerequisite line.
 - 2026-12-06 · CONT-180 · A Paladin who is also a Warlock can pay Divine Smite with a Pact slot: the smite chip of the Pact slot's level is offered while one is left, and the roll spends it when no ordinary slot of that level remains.
 - 2026-12-06 · CONT-171 · A resource whose recovery is a roll, such as a staff's "1d6 + 4 at dawn", shows the dice instead of the average on the Features tab, with a button that rolls it and gives back the charges, and a field for a total rolled at the table. When no charge is left, a button rolls the d20 the staff asks for and says what the roll did; a 20 on the Staff of Power gives back 1d8 + 2 charges.

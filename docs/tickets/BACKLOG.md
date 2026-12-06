@@ -485,7 +485,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-203 | The spell window lists a spell's growth by slot level (its `scaling`) beside its damage rows | S | 🔲 |
 | CONT-159 | Elemental Affinity adds Charisma to damage of the character's chosen type (SRD 5.1's draconic ancestry, SRD 5.2.1's own choice) | M | ✅ 2026-12-06 |
 | CONT-204 | Elemental Affinity of SRD 5.1 can be switched on for 1 sorcery point: resistance to the ancestor's damage type for 1 hour | S | 🔲 |
-| CONT-160 | A damage bonus follows a chosen cantrip or option: SRD 5.2.1's Agonizing Blast, Blessed Strikes and Elemental Fury | M | 🔲 |
+| CONT-160 | A damage bonus follows a chosen cantrip or option: SRD 5.2.1's Agonizing Blast, Blessed Strikes and Elemental Fury | M | ✅ 2026-12-06 |
 | CONT-161 | SRD 5.2.1's Two-Weapon Fighting feat adds the ability modifier to the off-hand attack's damage | XS | ✅ 2026-12-06 |
 | CONT-162 | A spell can make a weapon magical and change a weapon roll's stat in its mode and its Rage bonus (Shillelagh's rest) | S | ✅ 2026-12-06 |
 | CONT-163 | The cast panel's hint for a spell a feature gives tells what that feature spends: nothing, a use, or a use and a Pact slot | XS | ✅ 2026-12-06 |
@@ -526,6 +526,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-194 | A feature's heal honours "I roll myself": the Features tab's use-and-heal button counts the faces the person types | S | 🔲 |
 | CONT-197 | A feature can cast one prepared spell without a slot, so the Druid's Natural Recovery (SRD 5.2.1) casts a circle spell free and recovers slots on a Short Rest | M | 🔲 |
 | CONT-207 | SRD 5.2.1's 28 Eldritch Invocation options have no mechanics: the spells they let a Warlock cast, Agonizing Blast's Charisma bonus, the Pact weapons and the other effects are text only | M | 🔲 |
+| CONT-208 | SRD 5.2.1's Divine Strike and Primal Strike (extra 1d8 on a weapon hit) and the Improved Blessed Strikes and Improved Elemental Fury effects have mechanics; Agonizing Blast can be taken for a second cantrip | M | 🔲 |
 | CONT-205 | The Combat tab marks an attack whose weapon is magical (`AttackShown.magical`, Shillelagh in SRD 5.1) and names its damage type as the sheet computes it | XS | 🔲 |
 | CONT-185 | A spell's school or class the entry's own pack lacks is named by another installed pack | M | ✅ 2026-12-05 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
@@ -542,7 +543,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-190** — found by CONT-152: the "On a hit" line of the roll dialog says "Constitution saving throw, DC 13", and `hit.dc.cunningStrike` has a breakdown, but the dialog shows the DC as plain words: nothing opens the breakdown from it (the roll dialog is a sheet over the sheet). The row decides how a number inside a dialog opens its breakdown, and edits `apps/web/src/shared/RollDialog.tsx`.
 - **CONT-191** — found by CONT-61: 32 e2e specs count the mini-packs' entries (2 spells, 3 classes, 86 and 78 rows), so CONT-61 runs them on a second build whose built-in packs are the mini-packs (`GRIMOIRE_FIXTURE_PACKS=1`, `dist-fixture`, port 4174) and adds `real-packs.spec.ts` for the full packs. The row rewrites each spec for the full SRDs and removes the second build. Measured on the full packs: golden A's choices badge reads `!10`, not `!4`, and golden B's `!11`, not `!8`, because the real import adds the starting-equipment choices and the Soldier's languages the mini-packs lack; the create form's manual gear step and those choices overlap, which is the owner's to decide before the specs are rewritten. SHEET-39's initiative formula reads `2d20kl1 + 3`, not `1d20 + 3`, and SHEET-68's speed reads `30 ft` on the full packs; the causes were not measured.
 - **CONT-192** — found by CONT-61: with the packs in the main script, the build's main file is 4,943.46 kB (1,063.59 kB gzip), against 1,102.17 kB (328.97 kB) before; the cold first render moved from about 217 ms to about 564 ms (§11 of CONT-61). The row splits each pack into its own file loaded in parallel with the settings, or shows the first screen before the packs, and measures again.
-- **CONT-207** — found by CONT-183: the 28 options are `feature` entities with the tag and their text; none has a mechanics file (SRD 5.1's have, CONT-86 and CONT-87). The row writes the spell grants (Armor of Shadows, Ascendant Step, Fiendish Vigor, Gift of the Depths, Mask of Many Faces, Master of Myriad Forms, Misty Visions, One with Shadows, Otherworldly Leap), the Charisma additions and the passive effects, as 5.1's rows did.
+- **CONT-207** — found by CONT-183: the 28 options are `feature` entities with the tag and their text; none has a mechanics file (SRD 5.1's have, CONT-86 and CONT-87). The row writes the spell grants (Armor of Shadows, Ascendant Step, Fiendish Vigor, Gift of the Depths, Mask of Many Faces, Master of Myriad Forms, Misty Visions, One with Shadows, Otherworldly Leap), the Charisma additions (Agonizing Blast is CONT-160's) and the passive effects, as 5.1's rows did.
+- **CONT-208** — found by CONT-160: the options Divine Strike and Primal Strike are pickable features with text only. Improved Blessed Strikes (temporary hit points) and Improved Elemental Fury (range, 2d8) have none. Agonizing Blast is repeatable in the SRD, one cantrip each time, but an invocation is picked once, so one cantrip only; the pick also lists every Warlock damage cantrip, not only the known ones.
 - **CONT-193** — found by CONT-61 (ADR 024): the publisher's SRD 5.1 document has no OGL text and no Section 15. If the owner gets the OGL file of SRD 5.1 from the publisher, the row adds both texts, read from it, to the pack's license metadata and the Sources screen.
 - **CONT-194** — found by CONT-155: the Features tab's use-and-heal button rolls with the fair die always. With "I roll myself" on, the cast panel's healing counts the faces typed (SHEET-74); this button should too. The row adds the typed-faces fields to the use button.
 - **CONT-185** — the owner's yes (2026-12-05) to the question CONT-101 §9 left open: when a spell's own pack lacks its school or class, the name comes from the other installed packs, the own pack first. A key found nowhere still reads `Missing: <key>`. No schema change.
@@ -554,13 +556,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-63..67** — found by CONT-05 (§11 there). It made the fields; no engine code reads them yet,
   and a field the engine ignores gives a quiet wrong number, so each row is wave 2 and comes before
   the mechanics row that writes data in its field (CONT-22 to 33, 37, 38).
-  - **CONT-160** — found by CONT-86: SRD 5.2.1's Agonizing Blast adds Charisma to one chosen
-    Warlock cantrip, and its Blessed Strikes (Cleric) and Elemental Fury (Druid) add Wisdom to
-    all of a class's cantrips by one of two options. The pack has the invocations only as one
-    `Eldritch Invocations` feature (the options are in the PDF, not in the fetched source), and no
-    entity for the options. CONT-86's `damage.spell.id.<spell>.bonus` and
-    `damage.spell.cantrip.<class>.bonus` hold the numbers; the row gives the pick a place in the
-    pack and writes the files.
 
 ---
 ## After launch — frozen rows, not cancelled

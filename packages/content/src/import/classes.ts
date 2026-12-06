@@ -697,7 +697,9 @@ type BundleSet = {
   /** CONT-175: the pick may be made again after this rest. */
   readonly swap?: 'long';
   /** How the bundle's text sits in the feature's: a line "<Name>. ", or a block under "<Name> Land". */
-  readonly text: 'line' | 'land' | 'type';
+  readonly text: 'line' | 'land' | 'type' | 'spell';
+  /** CONT-160: only this ruleset's import has the bundles (an index that both rulesets share). */
+  readonly ruleset?: '2014' | '2024';
   readonly names: readonly string[];
 };
 
@@ -717,7 +719,34 @@ const BUNDLES: Readonly<Record<string, BundleSet>> = {
     text: 'type',
     names: ['Acid', 'Cold', 'Fire', 'Lightning', 'Poison'],
   },
+  // CONT-160: SRD 5.2.1's two options of Blessed Strikes and of Elemental Fury.
+  'cleric-blessed-strikes': {
+    grant: 'option',
+    text: 'line',
+    names: ['Divine Strike', 'Potent Spellcasting'],
+  },
+  'druid-elemental-fury': {
+    grant: 'option',
+    text: 'line',
+    names: ['Potent Spellcasting', 'Primal Strike'],
+  },
+  // CONT-160: SRD 5.2.1's Agonizing Blast adds to one chosen Warlock cantrip that deals damage.
+  // SRD 5.1's invocation of the same index is fixed on Eldritch Blast and is not bundled.
+  'eldritch-invocation-agonizing-blast': {
+    grant: 'cantrip',
+    ruleset: '2024',
+    text: 'spell',
+    names: ['Chill Touch', 'Eldritch Blast', 'Poison Spray'],
+  },
 };
+
+/** The bundles a feature of this import offers, if any. */
+function bundleSet(input: ImportInput, index: string): BundleSet | undefined {
+  const set = BUNDLES[index];
+  return set === undefined || (set.ruleset !== undefined && set.ruleset !== input.ruleset)
+    ? undefined
+    : set;
+}
 
 /** The slug of a bundle's name: `Protector` is `protector`. */
 const slugOf = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -744,6 +773,15 @@ function bundleText(feature: SourceEntry, name: string, style: BundleSet['text']
       throw new Error(`"${feature.index}" has no line to put the type "${name}" in.`);
     return typed;
   }
+  if (style === 'spell') {
+    const own = lines
+      .map((each) => each.trim())
+      .find((each) => each.startsWith('Choose one of your known'));
+    const sentence = own?.slice(own.indexOf('. ') + 2);
+    if (sentence === undefined || !sentence.includes('that spell’s'))
+      throw new Error(`"${feature.index}" has no sentence to put the spell "${name}" in.`);
+    return sentence.replace('that spell’s', `${name}’s`);
+  }
   const line = lines.map((each) => each.trim()).find((each) => each.startsWith(`${name}. `));
   if (line === undefined) throw new Error(`"${feature.index}" has no bundle "${name}".`);
   return line.slice(name.length + 2);
@@ -752,8 +790,11 @@ function bundleText(feature: SourceEntry, name: string, style: BundleSet['text']
 /** The entities of the bundles a feature lists, by the feature's index. */
 function bundlesOf(input: ImportInput): Map<string, ReturnType<typeof baseOf>[]> {
   const found = new Map<string, ReturnType<typeof baseOf>[]>();
-  for (const feature of input.files.Features ?? []) {
-    const set = BUNDLES[feature.index];
+  for (const feature of [
+    ...(input.files.Features ?? []),
+    ...(input.files['Eldritch-Invocations'] ?? []),
+  ]) {
+    const set = bundleSet(input, feature.index);
     if (set === undefined) continue;
     const { names, text } = set;
     found.set(
@@ -800,17 +841,17 @@ function featuresOf(
                 },
               },
             ]),
-        ...(bundles.has(entry.index)
+        ...(bundles.has(entry.index) && bundleSet(input, entry.index) !== undefined
           ? [
               {
-                id: BUNDLES[entry.index]?.grant ?? 'order',
+                id: bundleSet(input, entry.index)?.grant ?? 'order',
                 kind: 'entity',
                 choose: {
                   count: 1,
                   from: (bundles.get(entry.index) ?? []).map((each) => each.id),
                 },
-                ...(BUNDLES[entry.index]?.swap !== undefined && {
-                  swap: BUNDLES[entry.index]?.swap,
+                ...(bundleSet(input, entry.index)?.swap !== undefined && {
+                  swap: bundleSet(input, entry.index)?.swap,
                 }),
               },
             ]

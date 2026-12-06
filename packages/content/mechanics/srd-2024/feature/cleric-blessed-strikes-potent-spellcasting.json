@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "damage",
+      "target": "damage.spell.cantrip.cleric.bonus",
+      "op": "add",
+      "value": "@abilities.wis.mod"
+    }
+  ]
+}

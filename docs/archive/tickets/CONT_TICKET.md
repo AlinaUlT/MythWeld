@@ -13219,3 +13219,77 @@ SRD 5.2.1 PDF (`8974902`, CC-BY-4.0, the pin the fetch already checks): the opti
 **Found, not fixed:** the options have no mechanics (CONT-207).
 
 **Changelog:** one line.
+
+
+---
+
+### CONT-160 A damage bonus follows a chosen cantrip or option
+
+**Hat:** SRD 5.2.1's Agonizing Blast, Blessed Strikes and Elemental Fury give the picked option's damage bonus
+**Depends on:** CONT-86 (`damage.spell.id.<spell>.bonus`, `damage.spell.cantrip.<class>.bonus`), CONT-77 (bundle entities), CONT-183 (the invocation options)
+**Size:** M
+**Screen:** No new screen: the generic choice panel lists the picks
+**SPEC:** §5.4, §5.5, §6.8; ADR 002, ADR 021
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/src/import/classes.ts`: `BUNDLES` gets three sets, a `ruleset` field and a `spell` text style; `bundleSet` reads a set for one import; `bundlesOf` also reads the `Eldritch-Invocations` file.
+- `packages/content/mechanics/srd-2024/feature/`: `cleric-blessed-strikes-potent-spellcasting`, `druid-elemental-fury-potent-spellcasting`, `eldritch-invocation-agonizing-blast-{chill-touch,eldritch-blast,poison-spray}` (5 new).
+- `packages/content/built/srd-2024.json` written again.
+- Tests: `packages/content/test/engine-cont-160.test.ts` (new); counts in `import-counts`, `built-in`, `apps/web/test/packs.test.ts`, `apps/web/e2e/real-packs.spec.ts`; `engine-cont-183.test.ts` counts by tag.
+
+#### 2. What is missing now
+
+Measured on `cc6d7a8`: SRD 5.2.1's Agonizing Blast, Blessed Strikes and Elemental Fury have no entity for the character's choice, so `damage.spell.id.<spell>.bonus` and `damage.spell.cantrip.<class>.bonus` have nothing to read.
+
+#### 3. What it should look like when done
+
+1. Agonizing Blast offers a one-of choice among the Warlock cantrips that deal damage; the picked one adds Charisma to that spell's damage.
+2. Blessed Strikes (Cleric) and Elemental Fury (Druid) offer their two options; Potent Spellcasting adds Wisdom to the class's cantrips, the other option adds nothing here.
+3. SRD 5.1 is untouched.
+
+#### 4. How to do it
+
+Technical choices (ADR 002):
+- **Bundles, as CONT-77 and CONT-159.** Each option is a feature entity made by the importer from the SRD line, and the effect sits on that entity.
+- **Agonizing Blast's eligible cantrips are the three in the pack** (Warlock, level 0, with damage: Chill Touch, Eldritch Blast, Poison Spray); a test compares the list with the pack. The pick is of the cantrip, not limited to cantrips the character knows.
+- **The set is for the 2024 import only.** SRD 5.1's invocation has the same index and stays fixed on Eldritch Blast (CONT-86).
+- **Divine Strike and Primal Strike are options with no effect** (their extra weapon dice are not in the row's hat).
+
+#### 5. Stored data
+
+No stored shape changes. A character with these features has a new pending choice; it is not an error.
+
+#### 6. What a person will see
+
+The Features tab lists the choice with the generic choice panel.
+
+#### 7. Tests
+
+`engine-cont-160.test.ts`, 20 tests on the built pack: the offers, the eligible list against the pack, each cantrip's bonus on its own spell only, the formula of the picked cantrip's damage, nothing before a pick, each class's Potent Spellcasting on its own class only, and SRD 5.1's invocation unchanged. Control numbers: golden C 2024's Charisma and golden B 2024's Wisdom (SPEC §6.7), compared with the computed modifier.
+
+#### 8. Checked against the source
+
+SRD 5.2.1 (derived invocation file from the pinned PDF page 72, and `5e-SRD-Features.json` at `e6edf9a`): Agonizing Blast "Choose one of your known Warlock cantrips that deals damage. You can add your Charisma modifier to that spell's damage rolls"; Blessed Strikes and Elemental Fury "Potent Spellcasting. Add your Wisdom modifier to the damage you deal with any [Cleric/Druid] cantrip". `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+Divine Strike, Primal Strike and the Improved features; Agonizing Blast's repeat.
+
+#### 10. Rake check
+
+Everything is data (cantrip and class are keys in a path); missing is not broken (no pick adds nothing); no golden value changed; no string in a component.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` and `pnpm typecheck` clean; `pnpm test` 316 files, 3546 passed, 0 failed, 97.6 s (plus 2 passed in the second suite); `pnpm e2e` 178 passed, 0 failed, 2.4 min.
+
+**Counts moved:** the 2024 pack 2048 to 2055 entities (2 + 2 + 3 new features); `engine-cont-183` now counts the 28 options by their tag, because the new cantrip features share the id prefix.
+
+**Differences from the row:** none.
+
+**Found, not fixed:** (1) Agonizing Blast is repeatable in the SRD (a different cantrip each time); an invocation can be picked once, so a second cantrip is not modelled. (2) The pick is not limited to cantrips the character knows. (3, CONT-208) Divine Strike, Primal Strike and the Improved Blessed Strikes and Improved Elemental Fury effects have no mechanics.
+
+**Changelog:** one line.
