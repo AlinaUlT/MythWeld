@@ -202,11 +202,33 @@ function Uses({ resource, name }: { resource: string; name?: string }) {
   const { t } = useTranslation('features');
   const { character, computed, content, system } = useSheet();
   const [healed, setHealed] = useState<string>();
+  const [share, setShare] = useState('0');
   const uses = resourceUses(character, computed, resource);
   if (uses === undefined) return null;
   const max = Math.max(0, Math.floor(uses.max));
   const heal = system.featureHealOf(computed, resource);
   const formula = heal === undefined ? '' : system.healFormula(heal);
+  const pool = system.featurePoolOf(computed, resource);
+  const hp = character.systemData.state.hp.current;
+  const limit =
+    pool === undefined
+      ? 0
+      : system.poolShareLimit(pool, hp, Number(computed.values['hp.max'] ?? 0));
+  /** CONT-187: spends the use and gives the character its part of the pool; the rest is for others. */
+  const shareOut = async () => {
+    if (pool === undefined) return;
+    const spent = await perform(character, (stamp) =>
+      spendResource(character, computed, { key: resource, count: 1 }, stamp),
+    );
+    if (!spent.ok) return;
+    const own = Math.min(limit, Math.max(0, Math.trunc(Number(share) || 0)));
+    setShare('0');
+    setHealed(t('shared', { pool: pool.total, own }));
+    if (own < 1) return;
+    await perform(character, (stamp) =>
+      system.applyHealing(character, content.index, { amount: own }, stamp),
+    );
+  };
   /** CONT-155: rolls the feature's heal, spends the use, and gives the hit points back. */
   const healWithUse = async () => {
     const parsed = parseRoll(formula);
@@ -282,6 +304,40 @@ function Uses({ resource, name }: { resource: string; name?: string }) {
             className="flex h-control items-center px-4 text-14 font-semibold"
           >
             {t('healButton', { formula })}
+          </Part>
+          {healed !== undefined && (
+            <span className="text-14" data-testid="healed" role="status">
+              {healed}
+            </span>
+          )}
+        </div>
+      )}
+      {pool !== undefined && (
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 text-14">
+            {t('poolShare', { limit })}
+            <input
+              type="number"
+              min={0}
+              max={limit}
+              value={share}
+              data-testid="pool-share"
+              onChange={(event) => setShare(event.target.value)}
+              className="h-control w-20 px-2 text-14"
+            />
+          </label>
+          <Part
+            as="button"
+            type="button"
+            name="button-secondary"
+            disabled={uses.left === 0}
+            data-testid="use-pool"
+            onClick={() => {
+              shareOut().catch((error: unknown) => console.error(error));
+            }}
+            className="flex h-control items-center px-4 text-14 font-semibold"
+          >
+            {t('poolButton', { pool: pool.total })}
           </Part>
           {healed !== undefined && (
             <span className="text-14" data-testid="healed" role="status">

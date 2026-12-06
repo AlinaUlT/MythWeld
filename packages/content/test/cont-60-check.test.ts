@@ -22,8 +22,6 @@ const SELF = fileURLToPath(import.meta.url);
 /** An entity that has only a use label, and the open row that will give it its number or switch. */
 const LABEL_ONLY: Readonly<Record<string, string>> = {
   'srd-2014:feature/step-of-the-wind': 'CONT-131',
-  'srd-2014:feature/channel-divinity-preserve-life': 'CONT-187',
-  'srd-2024:feature/life-preserve-life': 'CONT-187',
 };
 
 /** A mechanized entity no test names (by id, slug, name or family), and the row that tests it. */

@@ -55,3 +55,46 @@ export function healFormula(heal: FeatureHeal): string {
   if (bonus === 0) return text;
   return `${text} ${bonus < 0 ? '-' : '+'} ${Math.abs(bonus)}`;
 }
+
+// CONT-187: a pool of hit points a use shares out (Preserve Life, both SRDs: "restore a number of
+// Hit Points equal to five times your Cleric level ... divide those Hit Points among them"). The
+// pool is data: situational `add` effects on `pool.<resource>`. The sheet knows only its own
+// character, so the use button asks how many of the pool go to the character; the rest goes to
+// creatures the app does not track.
+
+/** The path the effects of a feature's pool name: `pool.channelDivinity`. */
+export function poolPath(resource: string): string {
+  return `pool.${resource}`;
+}
+
+/** The hit points one use of a resource shares out, and the labels of the effects that make it. */
+export interface FeaturePool {
+  total: number;
+  labels: L10n[];
+}
+
+/** What one use of `resource` shares out, or none when no effect names it (dormant and suppressed effects are left out). */
+export function featurePoolOf(
+  computed: Computed<FifthEditionEntity>,
+  resource: string,
+): FeaturePool | undefined {
+  const target = poolPath(resource);
+  const found: FeaturePool = { total: 0, labels: [] };
+  for (const { entity, dormant, suppressed } of computed.entities) {
+    for (const effect of entity.effects ?? []) {
+      if (effect.target !== target || effect.op !== 'add') continue;
+      if (dormant === true && effect.when === undefined) continue;
+      if (suppressed?.includes(effect.id) === true) continue;
+      found.total += evaluateNumber(String(effect.value), (at) => computed.values[at]).value;
+      found.labels.push(effect.label ?? entity.name);
+    }
+  }
+  if (found.labels.length === 0) return undefined;
+  found.total = Math.max(0, Math.trunc(found.total));
+  return found;
+}
+
+/** The most one creature takes from a pool: up to half its maximum, never below what it has. */
+export function poolShareLimit(pool: FeaturePool, current: number, max: number): number {
+  return Math.max(0, Math.min(pool.total, Math.floor(max / 2) - current));
+}

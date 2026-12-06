@@ -53,6 +53,7 @@ import {
   type FifthEditionPack,
   fatalLevelOf,
   featureHealOf,
+  featurePoolOf,
   fifthEditionAbout,
   fifthEditionAgainst,
   fifthEditionAttacks,
@@ -104,6 +105,7 @@ import {
   type PendingKeyAnswer,
   pinAcCalc,
   pinnedAcCalc,
+  poolShareLimit,
   proficiencyBonus,
   type RestHitDie,
   type RestLine,
@@ -306,6 +308,8 @@ export interface SheetSystem {
   slotRegainsOf: typeof slotRegainsOf;
   /** CONT-155: what one use of a resource heals (Second Wind), when a feature says so. */
   featureHealOf: typeof featureHealOf;
+  featurePoolOf: typeof featurePoolOf;
+  poolShareLimit: typeof poolShareLimit;
   healFormula: typeof healFormula;
   /** CONT-92: sorcery points and slots for each other, points back, and what the sheet offers. */
   slotToResource: typeof slotToResource;
@@ -471,6 +475,8 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     slotToUse,
     slotRegainsOf,
     featureHealOf,
+    featurePoolOf,
+    poolShareLimit,
     healFormula,
     slotToResource,
     resourceToSlot,

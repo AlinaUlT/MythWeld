@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { goldenA } from '../../../packages/system-5e/test/golden/characters-2014.ts';
 import { goldenB } from '../../../packages/system-5e/test/golden/characters-2024.ts';
 import { DB_NAME } from '../src/db/db';
 import { en } from '../src/i18n/namespaces';
@@ -144,4 +145,33 @@ test('CONT-155 Second Wind on the Features tab rolls 1d10 plus the Fighter level
       return Number(/Hit points (\d+) of 12/.exec(label)?.[1] ?? 0);
     })
     .toBeGreaterThanOrEqual(3);
+});
+
+test('CONT-187 Preserve Life on the Features tab spends a Channel Divinity use and gives the cleric its share', async ({
+  page,
+}) => {
+  await saveCharacter(page, {
+    ...goldenA,
+    systemData: {
+      ...goldenA.systemData,
+      classes: [
+        {
+          id: 'srd-2014:class/cleric',
+          subclass: 'srd-2014:subclass/life',
+          level: 2,
+          hp: ['max', 'avg'],
+        },
+      ],
+      state: { ...goldenA.systemData.state, hp: { current: 1, temp: 0 } },
+    },
+  });
+  await page.goto(`characters/${goldenA.id}?tab=features`);
+  const preserve = page
+    .getByRole('tabpanel')
+    .locator('[data-feature="srd-2014:feature/channel-divinity-preserve-life"]');
+  await expect(preserve.getByTestId('use-pool')).toHaveText('Use and share 10 hit points');
+  await preserve.getByTestId('pool-share').fill('4');
+  await preserve.getByTestId('use-pool').click();
+  await expect(preserve.getByTestId('healed')).toHaveText('10 hit points shared out, 4 to you');
+  await expect(preserve.getByTestId('uses-left')).toHaveText('0 of 1 left');
 });

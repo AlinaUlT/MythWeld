@@ -11841,11 +11841,79 @@ SRD 5.1 Great Weapon Fighting (as read for CONT-150): "The weapon must have the 
 
 #### 11. What came out of it
 
-GATE_LINE
+Gate: 3400 passed, 0 failed, 89.9 s (unit); 173 passed (e2e, 2.0 m); lint and typecheck clean.
 
 **Differences from §3:** none.
 
 **Found, not fixed:** `packages/content/test/engine-cont-182.test.ts` has two unused imports that `pnpm lint` warns about (another row's file); the warnings do not fail the lint. A row for the log screen showing replaced faces is filed as CONT-198 in `BACKLOG.md`.
+
+**Changelog:** one line.
+
+---
+
+### CONT-187 Preserve Life's pool of hit points is divided among the creatures it heals
+
+**Hat:** A feature's pool of hit points is data, and the use button asks how much of it the character takes
+**Depends on:** CONT-155 (a feature's heal as situational effects), CONT-60 (the label-only list), CONT-61 (the built packs)
+**Size:** S
+**Screen:** Yes, one row of controls on the Features tab (no new layout)
+**SPEC:** §5.4 (effects), §6.8 (mechanics); ADR 002
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/system-5e/src/{feature-heal,sheet-features}.ts` (`featurePoolOf`, `poolShareLimit`), `apps/web/src/sheet/sections/FeatureList.tsx`, `apps/web/src/systems.ts`, `apps/web/src/locales/en/features.json`. Mechanics: `srd-2014/feature/channel-divinity-preserve-life.json`, `srd-2024/feature/life-preserve-life.json`; both built packs rewritten. The two ids left `LABEL_ONLY` in `packages/content/test/cont-60-check.test.ts`.
+
+#### 2. What is missing now
+
+Preserve Life carried only a use label. CONT-155 heals the character who uses a feature; it does not share a pool out.
+
+#### 3. What it should look like when done
+
+1. The feature has one effect on `pool.channelDivinity`: five times the Cleric level.
+2. Its row on the Features tab shows the Channel Divinity uses, a "Hit points to you" number (limit: up to half the maximum, never below the current hit points) and "Use and share N hit points".
+3. The button spends a use and gives the character its part; the rest is for creatures the app does not track.
+
+#### 4. How to do it
+
+Technical choices (ADR 002):
+- **`pool.<resource>` beside CONT-155's `heal.<resource>`**: situational `add` effects, no schema change. The feature's row lists the resource of every `pool.` effect it has, since the use is another feature's grant.
+- **The limit is half the maximum, as the SRDs say for each creature**; the number is clamped, not refused.
+
+#### 5. Stored data
+
+None.
+
+#### 6. What a person will see
+
+A Life cleric's Preserve Life row: "Use and share 10 hit points" (level 2).
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-187.test.ts`: the pool is 5 x level at levels 3, 5 and 11 in both SRDs; none for another resource; the share limit.
+- `apps/web/e2e/real-packs.spec.ts`: the button spends the use and reports the share.
+- `cont-60-check.test.ts`: the two ids no longer count as label-only.
+
+#### 8. Checked against the source
+
+Both texts are in the built packs: "a number of hit points equal to five times your cleric level ... no more than half of its hit point maximum".
+
+#### 9. Not in this ticket
+
+- Creatures other than the character are not tracked; the undead and construct exclusion (SRD 5.1) and the Bloodied rule (SRD 5.2.1) stay the person's word.
+
+#### 10. Rake check
+
+- Everything is data: one effect path. The core imports no system module. No stored shape changes.
+
+#### 11. What came out of it
+
+Gate: 3400 passed, 0 failed, 89.9 s (unit); 173 passed (e2e, 2.0 m); lint and typecheck clean.
+
+**Differences from §3:** none.
+
+**Found, not fixed:** nothing.
 
 **Changelog:** one line.
 

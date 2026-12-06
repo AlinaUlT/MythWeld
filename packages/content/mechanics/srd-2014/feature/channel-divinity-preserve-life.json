@@ -1,1 +1,17 @@
-{ "activation": "action" }
+{
+  "activation": "action",
+  "effects": [
+    {
+      "id": "pool",
+      "target": "pool.channelDivinity",
+      "op": "add",
+      "value": "5 * @classes.cleric.level",
+      "label": {
+        "en": "Preserve Life"
+      },
+      "situational": {
+        "en": "Hit points shared out with a use of Preserve Life"
+      }
+    }
+  ]
+}

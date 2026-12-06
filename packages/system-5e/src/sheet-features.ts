@@ -143,11 +143,15 @@ export function fifthEditionFeatures(
     group?.rows.push({
       id: entity.id,
       resources: [
-        ...new Set(
-          computed.resources
+        ...new Set([
+          ...computed.resources
             .filter(({ from }) => entityOfPart(from) === entity.id)
             .map(({ key }) => key),
-        ),
+          // CONT-187: a feature that shares out a pool of a resource shows that resource's uses.
+          ...(entity.effects ?? []).flatMap((effect) =>
+            effect.target.startsWith('pool.') ? [effect.target.slice('pool.'.length)] : [],
+          ),
+        ]),
       ],
       toggles: (entity.effects ?? []).flatMap((effect) =>
         effect.toggle === undefined
