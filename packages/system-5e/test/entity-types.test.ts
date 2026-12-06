@@ -710,3 +710,22 @@ describe('CONT-195 a magic item may name a shield or an ammunition as its base',
     expect(issuePaths(fifthEditionEntitySchema, wrong)).toEqual(['magic.base']);
   });
 });
+
+describe('CONT-196 a magic armor base may clear fields of the armor', () => {
+  const clearing = (category: string, clears: string[]) => ({
+    ...gear,
+    category: 'gear',
+    magic: { rarity: 'uncommon', base: { category, clears } },
+  });
+  it('takes the two clearable fields on an armor base, once each, and nothing else', () => {
+    const both = clearing('armor', ['strRequirement', 'stealthDisadvantage']);
+    expect(issuePaths(fifthEditionEntitySchema, both)).toEqual([]);
+    expect(issuePaths(fifthEditionEntitySchema, clearing('armor', ['baseAC']))).not.toEqual([]);
+    expect(issuePaths(fifthEditionEntitySchema, clearing('armor', []))).not.toEqual([]);
+    const twice = clearing('armor', ['strRequirement', 'strRequirement']);
+    expect(issuePaths(fifthEditionEntitySchema, twice)).not.toEqual([]);
+    expect(issuePaths(fifthEditionEntitySchema, clearing('shield', ['strRequirement']))).toEqual([
+      'magic.base.clears',
+    ]);
+  });
+});

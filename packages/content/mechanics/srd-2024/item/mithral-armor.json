@@ -1,0 +1,19 @@
+{
+  "key": "mithralArmor",
+  "magic": {
+    "base": {
+      "category": "armor",
+      "of": [
+        "chainShirt",
+        "scaleMail",
+        "breastplate",
+        "halfPlateArmor",
+        "ringMail",
+        "chainMail",
+        "splintArmor",
+        "plateArmor"
+      ],
+      "clears": ["strRequirement", "stealthDisadvantage"]
+    }
+  }
+}

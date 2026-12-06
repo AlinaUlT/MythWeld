@@ -151,6 +151,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 34 → 35 (CONT-195): `magic.base.category` may name a shield or an ammunition, in a character's
   // own entities; a file of version 34 names a weapon or armor, so it is kept as it is.
   (file) => ({ ...file }),
+  // 35 → 36 (CONT-196): `magic.base.clears` is optional, in a character's own entities; a file of
+  // version 35 has none, so it is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */

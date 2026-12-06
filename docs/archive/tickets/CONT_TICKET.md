@@ -13788,3 +13788,81 @@ Nothing to check.
 **Changelog:** one line.
 
 ---
+
+---
+
+### CONT-196 Mithral Armor takes away the Strength requirement and the stealth disadvantage of the armor it is made of
+
+**Hat:** A magic armor's base can clear two numbers of the armor it is made of
+**Depends on:** CONT-121 (`magic.base`), CONT-182
+**Size:** S
+**Screen:** No — the Gear tab's base pick (CONT-121) already offers the items an item may be.
+**SPEC:** §5.3 (item), §5.8 (migrations), §6.8 (mechanics); ADR 002, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/entity-types.ts` — `magic.base.clears`, new.
+- `packages/system-5e/src/equipment.ts` — `withBase` leaves the cleared fields out of the base armor's block.
+- `packages/system-5e/src/system.ts`, `pack.ts`, `character.ts` — schema version 35 → 36 with a step each; `apps/web/public/schema/5e/pack.schema.json` and `packages/content/built/*.json` written again.
+- `packages/content/mechanics/srd-2014/item/mithral-armor.json`, `srd-2024/item/mithral-armor.json` — new.
+- Tests: `packages/content/test/engine-cont-196.test.ts` (new), `engine-cont-182.test.ts` (one line), `packages/system-5e/test/entity-types.test.ts`, `character.test.ts`.
+
+#### 2. What is missing now
+
+Measured on `dbb1ce1` after `pnpm fetch-source`: Mithral Armor is `gear` with `meta.manual: true` in both SRDs. A character who wears one has no armor class from it. A base block alone would keep the base's Strength requirement (speed lost) and stealth disadvantage, which the item removes.
+
+#### 3. What it should look like when done
+
+1. `magic.base` may say `clears`: a list of `strRequirement` and `stealthDisadvantage`, each once, at least one; only on an armor base.
+2. Mithral Armor of both SRDs names the eight armors (medium and heavy, not hide) and clears both.
+3. Golden B (2024 fighter 1) with Strength set to 10: plate alone gives speed 20, disadvantage on Stealth, armor class 19; Mithral Armor on plate gives speed 30, no disadvantage, armor class 19.
+4. No base, or hide armor, warns `baseNeeded` (CONT-121).
+
+#### 4. How to do it
+
+**Technical choices (ADR 002):**
+- **A list on the base, not an effect.** Both numbers are read from the worn armor's block (`rolls.ts`, `combat.ts`), and `withBase` already builds that block, so removing the fields there fixes the speed, the stealth mode and the breakdown steps together. An effect would need a new target for each.
+- **The names are the block's own field names**, so a later field joins the list in one place.
+- The base armor entity is not changed; only the block of the item made of it.
+
+#### 5. Stored data
+
+`FIFTH_EDITION_SCHEMA_VERSION` 35 → 36. A step in the character and the pack chains, each pure and tested: `clears` is optional, so a file is kept as it is.
+
+#### 6. What a person will see
+
+Not a screen. A worn Mithral Armor no longer slows a weak character or gives disadvantage on Stealth.
+
+#### 7. Tests
+
+- `engine-cont-196.test.ts` — 6: the build, the base's own numbers in the SRD, plate alone against Mithral Armor on plate, a chain shirt, the warnings.
+- `entity-types.test.ts`, `character.test.ts` — the schema rule and the two migration steps.
+- Mutation: with `withoutCleared` taken out of `withBase`, the Mithral plate test fails.
+
+#### 8. Checked against the source
+
+Both SRDs' Mithral Armor text at the pinned commit `e6edf9a`: "If the armor normally imposes disadvantage on Dexterity (Stealth) checks or has a Strength requirement, the mithral version of the armor doesn't." SRD 5.1: "Armor (medium or heavy)"; SRD 5.2.1: "Any Medium or Heavy, Except Hide Armor". SRD 5.1 gives no exclusion of hide, but its Hide Armor is medium, so the list follows SRD 5.2.1 and CONT-182's Adamantine Armor lists. `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Wearing the armor "under normal clothes": no number.
+
+#### 10. Rake check
+
+- **Never change a golden value:** none changed; only `systemSchemaVersion` in the fixtures.
+- **Stored-shape change:** migration 35 → 36 with a test, both chains.
+- **Everything is data:** only files and a schema list.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` 1318 files, no fixes; `pnpm typecheck` clean; `pnpm test` 322 files, 3592 passed, 0 failed, 109.3 s; `pnpm e2e` 179 passed, 0 failed, 2.3 min. `engine-cont-121.test.ts` named Mithral Armor as the manual item; it now names Ammunition.
+
+**Differences from §3:** none.
+
+**Differences from the text of SRD 5.1:** its Mithral Armor says "medium or heavy" with no exclusion, so hide armor (medium) is a fit by the letter. The file excludes it, as SRD 5.2.1 does and as CONT-182 did for Adamantine Armor. Decided here as a technical choice; a mismatch only changes which bases the pick offers.
+
+**Found, not fixed:** none.
+
+**Changelog:** one line.

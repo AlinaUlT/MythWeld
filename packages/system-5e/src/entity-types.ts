@@ -590,6 +590,9 @@ const toolSchema = z.strictObject({
     .optional(),
 });
 
+/** CONT-196: the fields of an armor's block a magic item made of it may clear. */
+const ARMOR_CLEARABLE = ['strRequirement', 'stealthDisadvantage'] as const;
+
 /**
  * CONT-121: a magic weapon or armor whose base item the person picks ("any sword"). It is an item of
  * the category `gear` until its inventory row names a `base` that fits: an item of `category`, with
@@ -602,10 +605,17 @@ const magicBaseSchema = z
     category: z.enum(['weapon', 'armor', 'shield', 'ammunition']),
     of: uniqueList(entityKeySchema).optional(),
     kind: z.enum(['melee', 'ranged']).optional(),
+    // CONT-196: the numbers of the picked armor the magic item takes away (Mithral Armor has no
+    // Strength requirement and no stealth disadvantage, whatever armor it is made of).
+    clears: uniqueList(z.enum(ARMOR_CLEARABLE)).min(1).optional(),
   })
   .refine((base) => base.kind === undefined || base.category === 'weapon', {
     message: 'Only a weapon has a `kind`.',
     path: ['kind'],
+  })
+  .refine((base) => base.clears === undefined || base.category === 'armor', {
+    message: 'Only an armor has `clears`.',
+    path: ['clears'],
   });
 export type MagicBase = z.infer<typeof magicBaseSchema>;
 

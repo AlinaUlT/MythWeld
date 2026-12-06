@@ -73,6 +73,17 @@ export function fitsBase(item: ItemDef, base: ItemDef): boolean {
   return wanted.kind === undefined || base.weapon?.kind === wanted.kind;
 }
 
+/** CONT-196: the armor's block without the fields the magic item clears (Mithral Armor). */
+function withoutCleared(
+  armor: NonNullable<ItemDef['armor']>,
+  clears: readonly ('strRequirement' | 'stealthDisadvantage')[] | undefined,
+): NonNullable<ItemDef['armor']> {
+  if (clears === undefined) return armor;
+  const kept = { ...armor };
+  for (const field of clears) delete kept[field];
+  return kept;
+}
+
 /**
  * CONT-121: `item` with the block of the base the person picked: its category, and a weapon's
  * numbers with the base's key as its `baseKey` (a proficiency or a mastery by that key finds it),
@@ -91,7 +102,9 @@ function withBase(item: ItemDef, base: ItemDef): ItemDef {
       ...(weaponKey !== undefined && { key: weaponKey }),
       weapon: { ...base.weapon, ...(base.key !== undefined && { baseKey: base.key }) },
     }),
-    ...(base.armor !== undefined && { armor: base.armor }),
+    ...(base.armor !== undefined && {
+      armor: withoutCleared(base.armor, item.magic?.base?.clears),
+    }),
   };
 }
 

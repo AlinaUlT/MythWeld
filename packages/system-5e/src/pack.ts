@@ -101,6 +101,8 @@ export const FIFTH_EDITION_PACK_MIGRATIONS: readonly Migration[] = [
   // 34 → 35: CONT-195 let `magic.base.category` name a shield or an ammunition; a base that names a
   // weapon or armor stays one, so each entity is kept as it is.
   (file) => ({ ...file }),
+  // 35 → 36: CONT-196 let a magic base say `clears`, optional, so each entity is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** A fifth-edition content pack: its entities are fifth edition's union (ENG-32). */

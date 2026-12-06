@@ -133,7 +133,6 @@ describe('CONT-182 the build', () => {
     }
     // What has no number or no base to give stays manual.
     for (const ruleset of ['2014', '2024'] as const) {
-      expect(entity(ruleset, 'mithral-armor')?.meta?.manual, ruleset).toBe(true);
       expect(entity(ruleset, 'weapon')?.meta?.manual, ruleset).toBe(true);
       expect(entity(ruleset, 'ammunition')?.meta?.manual, ruleset).toBe(true);
     }

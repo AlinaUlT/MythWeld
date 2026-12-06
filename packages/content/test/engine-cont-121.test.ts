@@ -88,7 +88,7 @@ describe('CONT-121 the build', () => {
     }
     // The families' own rows, with no number to give, stay manual.
     expect(entity('2014', 'weapon')?.meta?.manual).toBe(true);
-    expect(entity('2014', 'mithral-armor')?.meta?.manual).toBe(true);
+    expect(entity('2014', 'ammunition')?.meta?.manual).toBe(true);
   });
 
   it('names what each item may be, from the words of the SRD', () => {
