@@ -12833,7 +12833,7 @@ The fields' rolls, types and growths are CONT-78 §8's. No `[ПРОВЕРИТЬ]
 
 **Differences from §3:** none.
 
-**Found, not fixed:** the damage rows of the window do not show the spell's `scaling` (a growth by slot level of `damage`), and the window shows no browser test with a real spell until a mini-pack holds one. New row CONT-202 for the growth rows.
+**Found, not fixed:** the damage rows of the window do not show the spell's `scaling` (a growth by slot level of `damage`), and the window shows no browser test with a real spell until a mini-pack holds one. New row CONT-203 for the growth rows.
 
 **Changelog:** one line.
 
