@@ -1,0 +1,6 @@
+{
+  "grants": [
+    { "id": "weapons", "kind": "proficiency", "category": "weapon", "fixed": ["martial"] },
+    { "id": "armor", "kind": "proficiency", "category": "armor", "fixed": ["medium"] }
+  ]
+}

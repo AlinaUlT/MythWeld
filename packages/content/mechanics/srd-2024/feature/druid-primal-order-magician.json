@@ -1,0 +1,24 @@
+{
+  "grants": [
+    {
+      "id": "cantrip",
+      "kind": "spell",
+      "choose": { "count": 1, "from": { "type": "spell", "classList": "druid", "level": 0 } },
+      "ability": "wis"
+    }
+  ],
+  "effects": [
+    {
+      "id": "arcana",
+      "target": "skills.arcana.bonus",
+      "op": "add",
+      "value": "max(1, @abilities.wis.mod)"
+    },
+    {
+      "id": "nature",
+      "target": "skills.nature.bonus",
+      "op": "add",
+      "value": "max(1, @abilities.wis.mod)"
+    }
+  ]
+}

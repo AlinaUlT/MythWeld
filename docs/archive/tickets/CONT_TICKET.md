@@ -11436,3 +11436,70 @@ None found.
 **Changelog:** one line.
 
 ---
+
+### CONT-172 The Druid's Primal Order is a choice between two bundles
+
+**Hat:** Primal Order's two bundles
+**Depends on:** CONT-77
+**Size:** S
+**Screen:** No
+**SPEC:** §5.7, §6.8
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/src/import/classes.ts` — changes: `BUNDLES` gets the entry `druid-primal-order`.
+`packages/content/mechanics/srd-2024/feature/druid-primal-order-magician.json` and `druid-primal-order-warden.json` — new. `packages/content/built/srd-2024.json` — written again.
+
+#### 2. What is missing now
+
+`srd-2024:feature/druid-primal-order` is one feature with no choice: the sheet asks for nothing and gives nothing from it. The pack has 2013 entities in 2024.
+
+#### 3. What it should look like when done
+
+1. The feature offers a one-of choice `order` between `druid-primal-order-magician` and `druid-primal-order-warden`, each an entity holding its SRD sentences.
+2. Warden grants Martial weapons and Medium armor proficiency.
+3. Magician grants one Druid cantrip (cast with Wisdom) and adds max(1, Wisdom modifier) to Arcana and Nature.
+4. The 2024 pack has 2015 entities.
+
+#### 4. How to do it
+
+Add the entry to `BUNDLES` (same shape as Divine Order), write the two mechanics files after the Divine Order ones, write the built packs again, update the measured counts.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+A level 1 Druid of SRD 5.2.1 is asked to pick Magician or Warden on the Features tab.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-172.test.ts` — 5, on the real built pack: builds with no problem; the choice is pending until picked; Warden's proficiencies with their source parts; Magician's cantrip list (the eleven Druid cantrips) and pick; Magician's bonus at Wisdom 8, 12 and 18, on Arcana and Nature only.
+- `import-counts.test.ts`, `built-in.test.ts`, `apps/web/test/packs.test.ts`, `apps/web/e2e/real-packs.spec.ts`: 2013 became 2015.
+
+#### 8. Checked against the source
+
+5e-database `e6edf9a`, `druid-primal-order`: "Magician. You know one extra cantrip from the Druid spell list. In addition ... a bonus to your Intelligence (Arcana or Nature) checks. The bonus equals your Wisdom modifier (minimum bonus of +1). Warden. ... proficiency with Martial weapons and training with Medium armor." The cantrips are the eleven Druid level 0 spells of `5e-SRD-Spells.json`.
+
+#### 9. Not in this ticket
+
+Nothing.
+
+#### 10. Rake check
+
+Everything is data; no component touched; golden values untouched; short paraphrase of the SRD.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` 1173 files, clean; `pnpm typecheck` clean; `pnpm test` 294 files, 3365 passed, 0 failed, 84.4 s. `pnpm e2e` 170 passed, 0 failed, 2.0 min (run before the last rebase, which changed no built pack).
+
+**What differs from §3:** nothing.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.
+
+---

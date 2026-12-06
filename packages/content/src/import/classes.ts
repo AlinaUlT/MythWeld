@@ -687,7 +687,7 @@ function featurePrerequisites(input: ImportInput, entry: SourceEntry): Record<st
  * bundles. The source gives no entity for a bundle, so each becomes a `feature` entity of its own,
  * `<feature>-<name>`, named "<feature>: <name>", holding its sentences of the text; the feature
  * gets a one-of choice among them (the grant `order`). What a bundle does is the mechanics rows'.
- * SRD 5.2.1's Druid Primal Order is the same shape and has its own row.
+ * CONT-172: SRD 5.2.1's Druid Primal Order is the same shape (Magician and Warden).
  */
 type BundleSet = {
   /** The id of the `entity` grant that offers the bundles. */
@@ -699,6 +699,7 @@ type BundleSet = {
 
 const BUNDLES: Readonly<Record<string, BundleSet>> = {
   'cleric-divine-order': { grant: 'order', text: 'line', names: ['Protector', 'Thaumaturge'] },
+  'druid-primal-order': { grant: 'order', text: 'line', names: ['Magician', 'Warden'] },
   // CONT-83: the four lands of SRD 5.2.1's Circle of the Land Spells.
   'land-circle-of-the-land-spells': {
     grant: 'land',

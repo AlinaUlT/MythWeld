@@ -10,7 +10,7 @@ import { BUILT_IN_PACKS } from '../src/index.ts';
 
 // SHEET-08 made the app's built-in packs the golden fixtures; CONT-61 makes them the full SRD 5.1
 // and SRD 5.2.1 packs (`built/*.json`), each under an open license the public build may carry
-// (SPEC §3, ADR 003). The counts are measured on the files: 2058 and 2013 entities.
+// (SPEC §3, ADR 003). The counts are measured on the files: 2058 and 2015 entities.
 
 // SHEET-09: each SRD PDF's attribution statement, read from its legal page: SRD_CC_v5.1.pdf and
 // SRD_CC_v5.2.1.pdf, page 1, as SHEET-09 §8 names them.
@@ -39,7 +39,7 @@ describe('CONT-61 the built-in packs', () => {
         systemSchemaVersion: FIFTH_EDITION_SCHEMA_VERSION,
       });
     }
-    expect(BUILT_IN_PACKS.map((file) => opened(file).entities.length)).toEqual([2058, 2013]);
+    expect(BUILT_IN_PACKS.map((file) => opened(file).entities.length)).toEqual([2058, 2015]);
     expect(BUILT_IN_PACKS.map((file) => opened(file).id)).toEqual(['srd-2014', 'srd-2024']);
   });
 
@@ -74,7 +74,7 @@ describe('CONT-61 the built-in packs', () => {
     );
     expect(refused).toEqual([]);
     expect(warnings).toEqual([]);
-    expect(index.entities).toHaveLength(2058 + 2013);
+    expect(index.entities).toHaveLength(2058 + 2015);
   });
 
   it('SHEET-84 holds the 13 damage types of the SRD in each pack, name and key only', () => {

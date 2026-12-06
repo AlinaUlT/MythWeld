@@ -7,7 +7,7 @@ import { waitForServiceWorker } from './service-worker';
 // CONT-61: the public build, with the built packs of the full SRD 5.1 and SRD 5.2.1 (the other
 // specs run on the second build, whose packs are the mini-packs). Chromium at 360×800. Counts are
 // measured on `packages/content/built/*.json`: 319 and 339 spells, 12 and 12 classes, 2058 and
-// 2013 entities.
+// 2015 entities.
 
 const lib = en.library;
 const main = (page: import('@playwright/test').Page) => page.getByRole('main');
@@ -39,7 +39,7 @@ test('CONT-61 the app writes the search index rows of both full SRD packs at sta
   await page.goto('./');
   await expect
     .poll(() => page.evaluate(countIndexRows))
-    .toEqual({ 'srd-2014': 2058, 'srd-2024': 2013 });
+    .toEqual({ 'srd-2014': 2058, 'srd-2024': 2015 });
 });
 
 test('CONT-61 the library lists the full SRD: Sources counts each book, a spell opens', async ({

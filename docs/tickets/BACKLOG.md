@@ -493,7 +493,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-167 | A feat's choice can be a skill or a tool proficiency (SRD 5.2.1's Skilled) | S | 🔲 |
 | CONT-170 | A staff's charge cost can grow with the level a spell is cast at (Cure Wounds, the upcast Fireball) | S | 🔲 |
 | CONT-171 | The sheet rolls a staff's dawn recovery, shows its roll, and rolls the d20 when the last charge goes | M | 🔲 |
-| CONT-172 | The Druid's Primal Order (SRD 5.2.1) is a choice between two bundles | S | 🔲 |
+| CONT-172 | The Druid's Primal Order (SRD 5.2.1) is a choice between two bundles | S | ✅ 2026-12-06 |
 | CONT-173 | A pick that a long rest made swappable has a button to swap it, and a High Elf can start with Prestidigitation | S | 🔲 |
 | CONT-174 | The Druid's Nature's Ward and the Monk's Purity of Body (SRD 5.1) give their immunities: disease as a note, poison as a damage and a condition immunity | S | ✅ 2026-12-06 |
 | CONT-175 | A pick of an `entity` grant can be swapped after a long rest (SRD 5.2.1's Circle of the Land Spells picks a land again at each long rest) | S | 🔲 |
@@ -529,7 +529,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   so tools cannot be picked. The row decides how a choice spans two categories.
 - **CONT-170** — found by CONT-119: the Staff of Healing's Cure Wounds costs "1 charge per spell level, up to 4th", and the Staff of Power's Fireball and Lightning Bolt are "the 5th-level version" that may go higher for one more charge each. The staffs' grants hold one cost for each spell (Cure Wounds 1, Fireball and Lightning Bolt 5), and the cast has no level to scale it by. The row decides how a cost follows the level cast.
 - **CONT-171** — found by CONT-119: a staff's recovery is a roll ("1d6 + 4" at dawn). The engine has `regainByRoll` (the person enters the total) and shows the roll's average; no button on the sheet rolls it or takes a typed total, the Features tab and the spell list show the average instead of "1d6 + 4" (`recoveryOf` gives `roll`), and nothing asks for the d20 that destroys a staff when its last charge goes (1 on the d20, or a 1 on the Staff of Power's, 20 for 1d8 + 2 charges).
-- **CONT-172** — found by CONT-77: SRD 5.2.1's Primal Order (Druid level 1) lists two bundles the way Divine Order does: Magician (one more Druid cantrip, and Wisdom's modifier, minimum 1, to Arcana and Nature checks) and Warden (martial weapons, training with medium armor). CONT-77's importer makes an entity per bundle from a list of features (`BUNDLES` in `import/classes.ts`); this row adds the Druid's entry and the two mechanics files.
 - **CONT-173** — found by CONT-104: a long rest marks a pick that a grant's `swap` lets change (`state.swapReady`), and `swapChoice` reopens it, but no screen starts the swap or says a pick can be swapped. SRD 5.2.1's High Elf also knows Prestidigitation to begin with; the grant is now a choice with no default.
 - **CONT-177** — found by CONT-76: `endMaxRaise` takes a spell's raised maximum away before a long
   rest does, and the cast panel's "Raise maximum" stores it, but no screen has a button for the

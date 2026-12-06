@@ -7,6 +7,7 @@ Format:
 
 ```
 - 2026-12-06 · CONT-155 · A Fighter's Second Wind on the Features tab has a "Use and heal 1d10 + N" button (N is the Fighter level, in both SRD 5.1 and SRD 5.2.1): it rolls the dice, spends the use and gives the hit points back, never past the maximum.
+- 2026-12-06 · CONT-172 · A Druid of SRD 5.2.1 is asked on the Features tab to pick a Primal Order: Magician (one more Druid cantrip, and Wisdom's modifier, at least +1, on Arcana and Nature checks) or Warden (Martial weapons and Medium armor).
 - 2026-12-06 · CONT-188 · A Hunter of SRD 5.1 who picked Colossus Slayer is offered a switch in the roll dialog of a weapon's damage: 1d8 on a hit against a creature below its hit point maximum.
 - 2026-12-06 · CONT-153 · A Ranger of SRD 5.2.1 at level 2 has a second choice on the Features tab, Druidic Warrior: two Druid cantrips, cast with Wisdom. It is offered beside the Fighting Style feat, not in place of it.
 - 2026-12-06 · CONT-174 · A Land Druid of SRD 5.1 at level 10 (Nature's Ward) and a Monk at level 10 (Purity of Body) are immune to poison damage and to the poisoned condition, and their condition immunities note disease (and, for the Druid, elementals and fey).
