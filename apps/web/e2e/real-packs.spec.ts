@@ -147,6 +147,50 @@ test('CONT-155 Second Wind on the Features tab rolls 1d10 plus the Fighter level
     .toBeGreaterThanOrEqual(3);
 });
 
+test('CONT-194 with "I roll myself" on, Second Wind on the Features tab counts the face typed', async ({
+  page,
+}) => {
+  await saveCharacter(page, {
+    ...goldenB,
+    systemData: {
+      ...goldenB.systemData,
+      state: { ...goldenB.systemData.state, hp: { current: 1, temp: 0 } },
+    },
+  });
+  await page.evaluate(
+    (name) =>
+      new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open(name);
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const database = request.result;
+          const transaction = database.transaction('settings', 'readwrite');
+          transaction.objectStore('settings').put({ key: 'rollMyself', value: true });
+          transaction.oncomplete = () => {
+            database.close();
+            resolve();
+          };
+          transaction.onerror = () => reject(transaction.error);
+        };
+      }),
+    DB_NAME,
+  );
+  await page.goto(`characters/${goldenB.id}?tab=features`);
+  const wind = page
+    .getByRole('tabpanel')
+    .locator('[data-feature="srd-2024:feature/fighter-second-wind"]');
+  await expect(wind.getByTestId('use-heal')).toBeDisabled();
+  await wind.getByRole('spinbutton').fill('7');
+  await wind.getByTestId('use-heal').click();
+  await expect(wind.getByTestId('uses-left')).toHaveText('1 of 2 left');
+  // 1 hit point + the typed 7 + 1 (Fighter level 1) = 9 of 12.
+  await expect(page.locator('[data-path="hp.max"]')).toHaveAttribute(
+    'aria-label',
+    /Hit points 9 of 12/,
+  );
+  await expect(wind.getByTestId('healed')).toHaveText(/8/);
+});
+
 test('CONT-187 Preserve Life on the Features tab spends a Channel Divinity use and gives the cleric its share', async ({
   page,
 }) => {

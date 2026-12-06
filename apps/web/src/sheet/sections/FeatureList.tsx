@@ -14,8 +14,10 @@ import { Pencil, X } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { logRoll } from '../../db/rollLog';
+import { useSettings } from '../../settings/useSettings';
 import { Description } from '../../shared/Description';
-import { panelDie, rollWith } from '../../shared/dice';
+import { diceFields, panelDie, rollWith, typedDie } from '../../shared/dice';
+import { allFaces, TypedFaces, typedNumbers } from '../../shared/TypedFaces';
 import { Part } from '../../theme/Part';
 import { ActiveSpellsCard } from '../ActiveSpells';
 import { perform } from '../changes';
@@ -209,12 +211,17 @@ function Uses({ resource, name }: { resource: string; name?: string }) {
   const { character, computed, content, system } = useSheet();
   const [healed, setHealed] = useState<string>();
   const [share, setShare] = useState('0');
+  const [typed, setTyped] = useState<string[]>([]);
+  const { rollMyself } = useSettings();
   const uses = resourceUses(character, computed, resource);
   if (uses === undefined) return null;
   const max = Math.max(0, Math.floor(uses.max));
   const heal = system.featureHealOf(computed, resource);
   const formula = heal === undefined ? '' : system.healFormula(heal);
   const pool = system.featurePoolOf(computed, resource);
+  // CONT-194: with "I roll myself" on, one field per die of the heal formula (SHEET-74, SPEC §6.5).
+  const healParsed = rollMyself ? parseRoll(formula) : undefined;
+  const healFields = healParsed?.ok === true ? diceFields(healParsed.formula) : [];
   const hp = character.systemData.state.hp.current;
   const limit =
     pool === undefined
@@ -243,12 +250,13 @@ function Uses({ resource, name }: { resource: string; name?: string }) {
     const made = rollWith({
       formula: parsed.formula,
       read: (path) => (Object.hasOwn(computed.values, path) ? computed.values[path] : undefined),
-      die: panelDie(),
+      die: rollMyself ? typedDie(typedNumbers(healFields, typed)) : panelDie(),
       roller: { actorId: character.id, name: character.name },
       id: crypto.randomUUID(),
       now: new Date(),
       label,
     });
+    setTyped([]);
     const logged = await logRoll(made.record);
     if (!logged.ok) console.error(logged.message);
     const spent = await perform(character, (stamp) =>
@@ -298,11 +306,12 @@ function Uses({ resource, name }: { resource: string; name?: string }) {
       </div>
       {heal !== undefined && (
         <div className="flex flex-wrap items-center gap-3">
+          <TypedFaces fields={healFields} typed={typed} onChange={setTyped} />
           <Part
             as="button"
             type="button"
             name="button-secondary"
-            disabled={uses.left === 0}
+            disabled={uses.left === 0 || !allFaces(healFields, typed)}
             data-testid="use-heal"
             onClick={() => {
               healWithUse().catch((error: unknown) => console.error(error));

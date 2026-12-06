@@ -13718,3 +13718,73 @@ Nothing to check.
 
 **Tests:** `apps/web/test/attacks.test.tsx` — Golden A (SRD 5.1 cleric 1) with a club and Shillelagh on shows `Club|Melee · Magical` and Bludgeoning; off shows `Club|Melee` and no "Magical". Control values: SRD 5.1 Shillelagh text ("The weapon also becomes magical, if it isn't already"), checked in CONT-162 §8.
 **What came out of it:** Damage type needed no change: the row already shows the computed type. The word goes in the kind line, as one more part joined by the existing separator, from a new `magical` key in `attacks.json`. Nothing stored changes. Found, not fixed: nothing. Phone-width screenshot: not taken, the row gains one word in an existing line.
+
+### CONT-194 A feature's heal honours "I roll myself"
+
+**Hat:** The Features tab's use-and-heal button counts the faces the person types
+**Depends on:** CONT-155, SHEET-74
+**Size:** S
+**Screen:** Yes, a field row on the Features tab (the cast panel's typed-faces fields, reused); no new board
+**SPEC:** §6.5
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/sheet/sections/FeatureList.tsx` — changes (`Uses`).
+- `apps/web/e2e/real-packs.spec.ts` — one new test.
+
+#### 2. What is missing now
+
+With "I roll myself" on, the cast panel's healing counts the typed faces (SHEET-74). The Features tab's "Use and heal" button called `panelDie()` always, so Second Wind rolled the fair die.
+
+#### 3. What it should look like when done
+
+1. With "I roll myself" on, a feature's heal shows one number field per die of its formula, above the button.
+2. The button is disabled until every die has a face inside its range.
+3. The heal counts the faces typed: hit points 1, a typed 7, Fighter level 1 gives 9.
+4. With the setting off, nothing changes: no fields, the fair die.
+
+#### 4. How to do it
+
+`Uses` reads `rollMyself` from `useSettings`, builds the fields with `diceFields` from the parsed heal formula, and draws the shared `TypedFaces`. `healWithUse` takes `typedDie(typedNumbers(...))` when the setting is on, and clears the fields after the roll.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The fields reuse the dice panel's `typed` and `typedDie` strings (namespace `dice`). No new key.
+
+#### 7. Tests
+
+- `apps/web/e2e/real-packs.spec.ts` — CONT-194: Second Wind at 1 hit point with "I roll myself" on: button disabled, 7 typed, uses 1 of 2 left, hit points 9 of 12.
+- `apps/web/test/features.test.tsx` — the existing static render still passes with the setting off.
+- Control numbers from: the SRD 5.2.1 Second Wind formula (1d10 + Fighter level), as CONT-155.
+
+#### 8. Checked against the source
+
+Nothing to check.
+
+#### 9. Not in this ticket
+
+- The Preserve Life share (CONT-187) rolls nothing, so it has no faces to type.
+
+#### 10. Rake check
+
+- **No user-facing string in a component:** the labels are the existing `dice` keys.
+- **No look in a component:** the fields are the shared `TypedFaces`.
+- **Never change a golden value:** none touched.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` clean (no errors); `pnpm typecheck` clean; `pnpm test` 321 files, 3582 passed, 0 failed, 108.4 s; `pnpm e2e` 179 passed, 0 failed, 2.3 min.
+
+**Differences from §3:** none.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.
+
+---
