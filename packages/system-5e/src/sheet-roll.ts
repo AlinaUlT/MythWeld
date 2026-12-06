@@ -19,8 +19,10 @@ import {
   isFloorPath,
   isRerollPath,
   statOf,
+  swappedStat,
   type WeaponKind,
   weaponDamageDice,
+  weaponKeys,
 } from './attacks';
 import { CHECK_DICE_PATH, D20_BONUS_PATH } from './checks';
 import { RULE_STATS } from './combat';
@@ -214,7 +216,17 @@ export function fifthEditionRollTest(
     const kind: WeaponKind = weapon.weapon.kind;
     const damage = weapon.weapon.damage;
     const damagePath = `attacks.${key}.damage`;
-    const stat = statOf(weapon.weapon, (at) => numberAt(computed, at));
+    const stat = statOf(
+      weapon.weapon,
+      (at) => numberAt(computed, at),
+      swappedStat(
+        weaponKeys(key, weapon.weapon),
+        Object.keys(computed.values)
+          .filter((at) => /^abilities\.[^.]+\.mod$/.test(at))
+          .map((at) => at.split('.')[1] ?? ''),
+        (at) => numberAt(computed, at),
+      ),
+    );
     return {
       kind: 'weaponAttack',
       bonus: path,

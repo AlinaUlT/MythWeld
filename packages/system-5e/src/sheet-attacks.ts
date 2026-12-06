@@ -1,6 +1,12 @@
 import type { Computed, EntityFinder } from '@grimoire/engine';
 import type { EntityId } from '@grimoire/schema';
-import { attackPath, type WeaponKind, weaponDamageDice } from './attacks';
+import {
+  attackKeyMagicalPath,
+  attackPath,
+  type WeaponKind,
+  weaponDamageDice,
+  weaponKeys,
+} from './attacks';
 import type { FifthEditionCharacter } from './character';
 import type { FifthEditionEntity } from './entity-types';
 import { equipmentOf } from './equipment';
@@ -22,6 +28,8 @@ export interface AttackShown {
   hit: string;
   /** The weapon's own dice and type, and the path of the bonus added to them. */
   damage?: { path: string; dice: string; type: string };
+  /** CONT-162: whether the weapon is magical: it has a magic bonus, or an effect made it so. */
+  magical?: true;
   /** The weapon's mastery property (2024), and whether the character uses it. */
   mastery?: { key: string; uses: boolean };
 }
@@ -50,6 +58,10 @@ export function fifthEditionAttacks(
       key,
       kind: weapon.kind,
       hit: `${path}.hit`,
+      ...((entity.magic?.bonus !== undefined ||
+        weaponKeys(key, weapon).some(
+          (each) => Number(computed.values[attackKeyMagicalPath(each)] ?? 0) > 0,
+        )) && { magical: true as const }),
       ...(weapon.damage !== undefined &&
         Object.hasOwn(computed.values, damagePath) && {
           damage: {
@@ -60,7 +72,7 @@ export function fifthEditionAttacks(
               weapon,
               (at) => computed.values[at] as number,
             ),
-            type: weapon.damage.type,
+            type: computed.keys[`${path}.damageType`]?.key ?? weapon.damage.type,
           },
         }),
       ...(weapon.mastery !== undefined && {

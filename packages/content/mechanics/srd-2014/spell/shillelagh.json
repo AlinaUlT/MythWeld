@@ -1,10 +1,10 @@
 {
   "effects": [
     {
-      "id": "club-attack",
-      "target": "attack.weapon.key.club.bonus",
-      "op": "add",
-      "value": "@abilities.wis.mod - @abilities.str.mod",
+      "id": "club-stat",
+      "target": "attack.weapon.key.club.stat.wis",
+      "op": "set",
+      "value": 1,
       "toggle": {
         "label": {
           "en": "Shillelagh active"
@@ -13,10 +13,34 @@
       }
     },
     {
-      "id": "club-damage",
-      "target": "damage.weapon.key.club.bonus",
-      "op": "add",
-      "value": "@abilities.wis.mod - @abilities.str.mod",
+      "id": "club-magical",
+      "target": "attack.weapon.key.club.magical",
+      "op": "set",
+      "value": 1,
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "quarterstaff-stat",
+      "target": "attack.weapon.key.quarterstaff.stat.wis",
+      "op": "set",
+      "value": 1,
+      "toggle": {
+        "label": {
+          "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "quarterstaff-magical",
+      "target": "attack.weapon.key.quarterstaff.magical",
+      "op": "set",
+      "value": 1,
       "toggle": {
         "label": {
           "en": "Shillelagh active"
@@ -29,30 +53,6 @@
       "target": "damage.weapon.key.club.faces",
       "op": "set",
       "value": 8,
-      "toggle": {
-        "label": {
-          "en": "Shillelagh active"
-        },
-        "default": false
-      }
-    },
-    {
-      "id": "quarterstaff-attack",
-      "target": "attack.weapon.key.quarterstaff.bonus",
-      "op": "add",
-      "value": "@abilities.wis.mod - @abilities.str.mod",
-      "toggle": {
-        "label": {
-          "en": "Shillelagh active"
-        },
-        "default": false
-      }
-    },
-    {
-      "id": "quarterstaff-damage",
-      "target": "damage.weapon.key.quarterstaff.bonus",
-      "op": "add",
-      "value": "@abilities.wis.mod - @abilities.str.mod",
       "toggle": {
         "label": {
           "en": "Shillelagh active"

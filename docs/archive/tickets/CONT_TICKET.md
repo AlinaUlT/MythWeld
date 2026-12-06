@@ -12923,3 +12923,73 @@ Not a screen. The Features tab lists the choice with the generic choice panel.
 **Found, not fixed:** SRD 5.1's sorcery-point resistance of Elemental Affinity is not an effect yet (§4); filed as CONT-204. Flame Strike-like spells with two damages of one type take the first, as CONT-86 found.
 
 **Changelog:** one line.
+
+### CONT-162 A spell can make a weapon magical and change a weapon roll's stat (Shillelagh's rest)
+
+**Hat:** A named weapon can have its stat, its magic and its damage type changed by an effect
+**Depends on:** CONT-142
+**Size:** S
+**Screen:** No
+**SPEC:** §5.4, §6.1 step 5
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/attacks.ts` — changes. `module.ts` adds the key paths;
+`sheet-attacks.ts` and `sheet-roll.ts` read them; `mechanics/srd-*/spell/shillelagh.json` use them.
+
+#### 2. What is missing now
+
+Shillelagh wrote the Wisdom minus Strength difference as a bonus. The weapon's roll mode targets and
+Rage's `damage.weapon.stat.str.bonus` still read Strength. Nothing marks the weapon magical, and
+SRD 5.2.1's Force damage was not written.
+
+#### 3. What it should look like when done
+
+1. `attack.weapon.key.<key>.stat.<stat>` set to 1 makes the weapon's hit, damage, roll mode targets and stat bonus path read that stat.
+2. `attack.weapon.key.<key>.magical` set to 1 gives the attack `magical: true`.
+3. `attacks.<key>.damageType` is a key path an effect can set; the attack shows it.
+4. SRD 5.1 Shillelagh: Wisdom swap and magical. SRD 5.2.1: Wisdom swap and a "Force damage" switch.
+5. Golden A's club hit is 3, and 5 with the spell; damage 1, and 3 (as CONT-142).
+
+#### 4. How to do it
+
+New path functions; `statOf` takes the swapped stat; `attackKeys` gives the damage type key paths; the two spell files drop the bonus differences.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The same numbers. Not a screen.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-142.test.ts` — magical, Force, and the roll targets of the swapped stat. Control numbers from the SRD text and golden A.
+
+#### 8. Checked against the source
+
+- SRD 5.1 Shillelagh (5e-database `e6edf9a`): "The weapon also becomes magical, if it isn't already."
+- SRD 5.2.1 Shillelagh: "it can be Force damage or the weapon's normal damage type (your choice)". It does not say the weapon becomes magical.
+
+#### 9. Not in this ticket
+
+- The Combat tab showing "magical": CONT-205.
+
+#### 10. Rake check
+
+- **Everything is data:** the stat is a key in a path, never `wis` in code.
+- **Golden tests:** none changed.
+- **Stored data:** none.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` and `pnpm typecheck` clean; `pnpm test` 312 files, 3503 passed, 0 failed, 98.5 s (unit) and 2 passed (speed). `pnpm e2e` not run: `apps/web` is untouched. 3 new tests.
+
+**Differences from §3:** none.
+
+**Found, not fixed:** the Combat tab does not show `magical` (CONT-205). The Heavy property still reads the weapon kind's stat, not a swapped one.
+
+**Changelog:** one line.

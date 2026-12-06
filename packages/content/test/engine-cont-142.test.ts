@@ -4,6 +4,7 @@ import {
   type FifthEditionEntity,
   fifthEditionAttacks,
   fifthEditionModule,
+  fifthEditionRollTest,
   openFifthEditionCharacter,
 } from '@grimoire/system-5e';
 import { describe, expect, it } from 'vitest';
@@ -125,5 +126,36 @@ describe('CONT-142 Shillelagh', () => {
     expect(on.values['attacks.club.damage'] as number).toBe(
       (off.values['attacks.club.damage'] as number) + swap,
     );
+  });
+
+  // CONT-162: SRD 5.1: "The weapon also becomes magical, if it isn't already." SRD 5.2.1: the hit
+  // "can be Force damage or the weapon's normal damage type". The roll reads the swapped stat, so
+  // Rage's Strength-only bonus and Reckless Attack's Strength advantage do not reach it.
+  it('SRD 5.1: the club and the quarterstaff become magical, the dagger does not', () => {
+    const off = sheet('2014', false);
+    const on = sheet('2014', true);
+    expect(attack(off, 'club')?.magical).toBeUndefined();
+    expect(attack(on, 'club')?.magical).toBe(true);
+    expect(attack(on, 'quarterstaff')?.magical).toBe(true);
+    expect(attack(on, 'dagger')?.magical).toBeUndefined();
+  });
+
+  it('SRD 5.2.1: the damage can be Force', () => {
+    expect(attack(sheet('2024', false), 'club')?.damage?.type).toBe('bludgeoning');
+    expect(attack(sheet('2024', true), 'club')?.damage?.type).toBe('force');
+    expect(attack(sheet('2024', true), 'dagger')?.damage?.type).toBe('piercing');
+  });
+
+  it('the weapon roll reads Wisdom for its mode and its stat bonus while the spell is on', () => {
+    for (const ruleset of ['2014', '2024'] as const) {
+      const off = fifthEditionRollTest(sheet(ruleset, false), 'attacks.club.hit');
+      const on = fifthEditionRollTest(sheet(ruleset, true), 'attacks.club.hit');
+      if (off?.kind !== 'weaponAttack' || on?.kind !== 'weaponAttack') throw new Error('no roll');
+      expect(off.targets).toContain('roll.attack.weapon.stat.str');
+      expect(on.targets).toContain('roll.attack.weapon.stat.wis');
+      expect(on.targets).not.toContain('roll.attack.weapon.stat.str');
+      expect(on.damage?.bonusTargets).toContain('damage.weapon.stat.wis.bonus');
+      expect(on.damage?.bonusTargets).not.toContain('damage.weapon.stat.str.bonus');
+    }
   });
 });

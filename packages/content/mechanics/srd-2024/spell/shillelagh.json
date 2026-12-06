@@ -1,10 +1,10 @@
 {
   "effects": [
     {
-      "id": "club-attack",
-      "target": "attack.weapon.key.club.bonus",
-      "op": "add",
-      "value": "@abilities.wis.mod - @abilities.str.mod",
+      "id": "club-stat",
+      "target": "attack.weapon.key.club.stat.wis",
+      "op": "set",
+      "value": 1,
       "toggle": {
         "label": {
           "en": "Shillelagh active"
@@ -13,13 +13,37 @@
       }
     },
     {
-      "id": "club-damage",
-      "target": "damage.weapon.key.club.bonus",
-      "op": "add",
-      "value": "@abilities.wis.mod - @abilities.str.mod",
+      "id": "club-force",
+      "target": "attacks.club.damageType",
+      "op": "set",
+      "value": "force",
+      "toggle": {
+        "label": {
+          "en": "Shillelagh: Force damage"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "quarterstaff-stat",
+      "target": "attack.weapon.key.quarterstaff.stat.wis",
+      "op": "set",
+      "value": 1,
       "toggle": {
         "label": {
           "en": "Shillelagh active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "quarterstaff-force",
+      "target": "attacks.quarterstaff.damageType",
+      "op": "set",
+      "value": "force",
+      "toggle": {
+        "label": {
+          "en": "Shillelagh: Force damage"
         },
         "default": false
       }
@@ -82,30 +106,6 @@
       "op": "set",
       "value": 2,
       "when": "@level >= 17",
-      "toggle": {
-        "label": {
-          "en": "Shillelagh active"
-        },
-        "default": false
-      }
-    },
-    {
-      "id": "quarterstaff-attack",
-      "target": "attack.weapon.key.quarterstaff.bonus",
-      "op": "add",
-      "value": "@abilities.wis.mod - @abilities.str.mod",
-      "toggle": {
-        "label": {
-          "en": "Shillelagh active"
-        },
-        "default": false
-      }
-    },
-    {
-      "id": "quarterstaff-damage",
-      "target": "damage.weapon.key.quarterstaff.bonus",
-      "op": "add",
-      "value": "@abilities.wis.mod - @abilities.str.mod",
       "toggle": {
         "label": {
           "en": "Shillelagh active"

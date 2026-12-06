@@ -9,7 +9,7 @@ import {
   type SystemModule,
 } from '@grimoire/engine';
 import { abilityBonusWarnings, leftOutSides } from './ability-bonus';
-import { attackSteps } from './attacks';
+import { attackKeys, attackSteps } from './attacks';
 import { attunementWarnings } from './attunement';
 import { castingPickChoices, castingPickWarnings } from './casting-pick';
 import type { FifthEditionCharacter } from './character';
@@ -252,7 +252,7 @@ export const fifthEditionModule: SystemModule<FifthEditionCharacter, FifthEditio
   }),
 
   // Each skill's stat, which an effect may set; the character's size.
-  keys: (input) => ({ ...skillKeys(input), ...sizeKeys(input) }),
+  keys: (input) => ({ ...skillKeys(input), ...sizeKeys(input), ...attackKeys(input) }),
 
   // Ability score increases given by both the species and the background; a mix that gives no
   // starting languages; a character at 0 hit points, or knocked out, with no Unconscious
