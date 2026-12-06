@@ -7,6 +7,7 @@ Format:
 
 ```
 - 2026-12-06 · CONT-161 · A character with the Two-Weapon Fighting feat of SRD 5.2.1 is offered, in the roll dialog of a weapon's damage, a switch "on the damage of the extra attack made with a Light weapon, when the modifier is not already added" that adds the ability modifier (nothing when it is negative).
+- 2026-12-06 · CONT-163 · The cast panel of a spell a feature gives says what the feature spends: "this feature gives the spell at will: it spends nothing", or "...one use of the feature that gives this spell, and one Pact slot".
 - 2026-12-05 · CONT-84 · A Druid of SRD 5.1 now knows Druidic: it is listed under Languages on the sheet from level 1, and the Library has a Druidic language entry. Saved files open unchanged.
 - 2026-12-05 · CONT-139 · The About screen's Support section says "Coming soon" until the support links exist (before, the section was hidden). A link shows in its place once it is set.
 - 2026-12-05 · CONT-111 · A Rogue of SRD 5.1 is offered Thieves' Tools as well as its skills when choosing Expertise (two skills, or one skill and Thieves' Tools), and Thieves' Cant is among the languages the Rogue knows. Saved files open unchanged.

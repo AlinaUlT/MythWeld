@@ -10806,6 +10806,28 @@ Nothing to check. The rule is SPEC §6.8 item 4: what is not a number, a resourc
 
 **What came out of it:** Gate, 2026-12-06: `pnpm lint` clean; `pnpm typecheck` clean; `pnpm test` 285 files, 3271 passed, 0 failed, 83.65 s (unit) and 2 passed (speed). No `apps/web` file changed, so no e2e. Differences from the row: none. Found, not fixed: nothing.
 
+### CONT-163 The cast panel's hint for a granted spell says what the feature spends · XS
+
+**Hat:** Word the cast panel's switch hint for each kind of granted spell
+**Where:** `apps/web/src/sheet/panels/CastPanel.tsx`, `apps/web/src/locales/en/cast.json`
+**Depends on:** CONT-87
+**Screen:** No new screen; one line of text in the cast panel (`docs/design/mockups/` unchanged)
+
+**What it should look like when done:**
+1. A spell a feature gives at will (`cast: 'atWill'`): the hint under "Don't use a spell slot" reads "this feature gives the spell at will: it spends nothing".
+2. A spell with `cast: 'pactSlot'`: "to spend one use of the feature that gives this spell, and one Pact slot".
+3. A granted spell with uses of its own: the old text, "to spend one use of the feature that gives this spell".
+4. A spell not given by a feature keeps "for a free cast from a feature or an item".
+
+**Tests:** `apps/web/test/cast.test.tsx` (`CONT-163`) — three granted spells on a made-up feat, one per kind; control numbers: the texts above, taken from CONT-87's grant kinds.
+**What came out of it:** see below.
+
+**Gate, 2026-12-06:** `pnpm lint` 1152 files, no fixes; `pnpm typecheck` clean; `pnpm test` 284 files, 3270 passed, 0 failed, 80.9 s, then speed 2 passed; `pnpm e2e` 165 passed, 0 failed, 2.3 min.
+
+**Differences from the row:** none. The hint reads the grant's `cast` from `system.spells(...).granted`, found by `part`. No screenshot: the change is one line of text, and the built-in packs hold no invocation that opens it, so the test uses a made-up feat.
+
+**Found, not fixed:** nothing.
+
 **Changelog:** one line.
 
 ---

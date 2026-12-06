@@ -486,7 +486,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-160 | A damage bonus follows a chosen cantrip or option: SRD 5.2.1's Agonizing Blast, Blessed Strikes and Elemental Fury | M | 🔲 |
 | CONT-161 | SRD 5.2.1's Two-Weapon Fighting feat adds the ability modifier to the off-hand attack's damage | XS | ✅ 2026-12-06 |
 | CONT-162 | A spell can make a weapon magical and change a weapon roll's stat in its mode and its Rage bonus (Shillelagh's rest) | S | 🔲 |
-| CONT-163 | The cast panel's hint for a spell a feature gives tells what that feature spends: nothing, a use, or a use and a Pact slot | XS | 🔲 |
+| CONT-163 | The cast panel's hint for a spell a feature gives tells what that feature spends: nothing, a use, or a use and a Pact slot | XS | ✅ 2026-12-06 |
 | CONT-164 | SRD 5.2.1's Great Weapon Fighting feat treats a 1 on a two-handed or versatile melee weapon's damage die as a 3 | S | 🔲 |
 | CONT-165 | A roll record keeps the faces a reroll replaced, and a switch is offered only for a weapon with the property it names | M | 🔲 |
 | CONT-166 | Magic Initiate's two cantrips come from one list, and a second take names a different list | S | 🔲 |
@@ -514,7 +514,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
 - **CONT-162** — found by CONT-142: Shillelagh (SRD 5.1) also makes the weapon magical, and (SRD 5.2.1) lets its damage be Force. While it is on, the weapon's roll mode and Rage's bonus still read Strength. The row adds the paths those need.
-- **CONT-163** — found by CONT-87: the cast panel's switch hint for a granted spell reads "to spend one use of the feature that gives this spell" (`cast.json`, `noSlotHintGrant`). It is wrong for an at-will spell (spends nothing) and incomplete for a Pact one (a use and a Pact slot). The row tells the panel the grant's `cast` and words the hint for each.
 - **CONT-149** — found by CONT-79: Song of Rest helps every friendly creature that hears the Bard, but the extra roll is offered only to a character whose own sheet holds the feature. A character with no Bard of their own gets `noBonusDie`. The row decides how a sheet records the party Bard's die (a per-rest field, or a feature on the sheet) and lets the rest take it. How the table link carries it is for the owner to say if it needs one.
 - **CONT-166** — found by CONT-107: Magic Initiate (SRD 5.2.1) takes its two cantrips from one list
   and its level 1 spell from the same list; a choice reads the class its earlier pick names (CONT-107)

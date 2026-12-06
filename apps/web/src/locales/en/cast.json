@@ -11,6 +11,8 @@
   "noSlotAvailable": "The character has no spell slot of this spell's level or higher.",
   "noSlot": "Don't use a spell slot",
   "noSlotHintGrant": "to spend one use of the feature that gives this spell",
+  "noSlotHintAtWill": "this feature gives the spell at will: it spends nothing",
+  "noSlotHintPact": "to spend one use of the feature that gives this spell, and one Pact slot",
   "noSlotHint": "for a free cast from a feature or an item",
   "usesLeft": "{{left}} of {{max}} uses left",
   "diceHeading": "At this level",

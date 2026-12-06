@@ -53,6 +53,7 @@ function drawn(
   spell: string,
   extra: Record<string, unknown> = {},
   golden: typeof goldenC2014 | typeof goldenA = goldenC2014,
+  grant?: string,
 ): string {
   const character: AppCharacter = fifthEditionCharacterSchema.parse({
     ...golden,
@@ -79,10 +80,14 @@ function drawn(
     breakdown: () => {},
     cast: () => {},
   };
+  const part =
+    grant === undefined
+      ? undefined
+      : sheet.computed.grants.find((each) => each.grant.id === grant)?.part;
   return renderToStaticMarkup(
     <MemoryRouter>
       <SheetContext value={sheet}>
-        <CastPanel spell={spell} part={undefined} onClose={() => {}} />
+        <CastPanel spell={spell} part={part} onClose={() => {}} />
       </SheetContext>
     </MemoryRouter>,
   );
@@ -231,5 +236,59 @@ describe('SHEET-74 the cast panel counts the faces a person types', () => {
     settings.rollMyself = true;
     const html = drawn('srd-2014:spell/bless', {}, goldenA);
     expect(html).not.toContain('What your dice show');
+  });
+});
+
+describe('CONT-163 the hint of a spell a feature gives', () => {
+  // The feat and its spells are made up; the built-in packs of the app carry no invocations yet.
+  const level1 = (id: string) => ({ ...flicker, id: `character:spell/${id}`, level: 1 });
+  const feat = {
+    id: 'character:feat/gifted',
+    type: 'feat',
+    ruleset: 'any',
+    name: { en: 'Gifted' },
+    source,
+    grants: [
+      { id: 'flame', kind: 'spell', fixed: ['character:spell/flame'], cast: 'atWill' },
+      {
+        id: 'mote',
+        kind: 'spell',
+        fixed: ['character:spell/mote'],
+        key: 'giftedMote',
+        uses: { max: '1', recovery: [{ on: 'long', amount: 'all' }] },
+        cast: 'pactSlot',
+      },
+      {
+        id: 'spark',
+        kind: 'spell',
+        fixed: ['character:spell/spark'],
+        key: 'giftedSpark',
+        uses: { max: '1', recovery: [{ on: 'long', amount: 'all' }] },
+      },
+    ],
+  };
+  const extra = {
+    localEntities: [level1('flame'), level1('mote'), level1('spark'), feat],
+    systemData: { ...goldenA.systemData, feats: [{ id: feat.id }] },
+  };
+  const hint = (spell: string, grant: string) =>
+    text(drawn(`character:spell/${spell}`, extra, goldenA, grant));
+
+  it('says an at-will spell spends nothing', () => {
+    expect(hint('flame', 'flame')).toContain(
+      'this feature gives the spell at will: it spends nothing',
+    );
+  });
+
+  it('says a Pact spell spends a use and a Pact slot', () => {
+    expect(hint('mote', 'mote')).toContain(
+      'to spend one use of the feature that gives this spell, and one Pact slot',
+    );
+  });
+
+  it('says a spell with uses of its own spends one use', () => {
+    const shown = hint('spark', 'spark');
+    expect(shown).toContain('to spend one use of the feature that gives this spell');
+    expect(shown).not.toContain('Pact slot');
   });
 });
