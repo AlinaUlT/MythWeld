@@ -15,7 +15,7 @@ interface Piece {
   option_type: string;
   count?: number;
   unit?: string;
-  of?: Ref & { url?: string };
+  of?: Ref & { url?: string; note?: string };
   items?: Piece[];
   choice?: { choose: number; from: ChoiceFrom };
 }
@@ -37,7 +37,7 @@ export interface SourceChoice {
   };
 }
 
-type Item = { id: string; qty: number };
+type Item = { id: string; qty: number; note?: string };
 type Pick = { from: string[]; qty: number };
 type Gold = { amount: number; unit: string };
 
@@ -110,7 +110,9 @@ function optionOf(input: ImportInput, id: string, pieces: readonly Piece[]) {
         }
         const itemId = entityIdOf(input.packId, 'item', of.index);
         const had = items.find((item) => item.id === itemId);
-        if (had === undefined) items.push({ id: itemId, qty: count });
+        // CONT-129: the source's note on the item ("Prayers" after a book) is kept on the item.
+        const note = of.note;
+        if (had === undefined) items.push({ id: itemId, qty: count, ...(note && { note }) });
         else had.qty += count;
         return;
       }

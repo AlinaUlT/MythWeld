@@ -10830,4 +10830,73 @@ Nothing to check. The rule is SPEC §6.8 item 4: what is not a number, a resourc
 
 **Changelog:** one line.
 
+### CONT-129 A starting-equipment item keeps the note the SRD prints after it
+
+**Hat:** An option's item carries the source's note
+**Depends on:** CONT-71
+**Size:** S
+**Screen:** No
+**SPEC:** §3 (both SRDs), §5.7 (the published JSON Schema), §5.8 (migrations); ADR 003, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/system.ts` — changes: `startingOptionSchema`'s `items` entry gets an optional `note`; version 28 → 29.
+- `packages/system-5e/src/character.ts`, `pack.ts` — the 28 → 29 step.
+- `packages/content/src/import/startingEquipment.ts` — fills `note` from the source.
+- `apps/web/public/schema/5e/pack.schema.json` — regenerated.
+
+#### 2. What is missing now
+
+Measured 2026-12-06 on 5e-database at `e6edf9a`: an item of a starting package is `{ id, qty }`; the source's `of.note` is dropped. Only the two 2024 backgrounds' Book carries a note.
+
+#### 3. What it should look like when done
+
+1. An option's `items` entry may say `note` (a non-empty string); the schema and the published JSON Schema accept it.
+2. SRD 5.2.1's Acolyte Book has note "Prayers" and the Sage's Book "History"; no other item of either ruleset has one.
+3. Version 28 → 29, a step for a character and for a pack, each tested.
+
+#### 4. How to do it
+
+Schema first, then the 28 → 29 steps, then the importer (`of.note` onto the item), then tests, then `pack-schema.test.ts --update`.
+
+#### 5. Stored data
+
+`FIFTH_EDITION_SCHEMA_VERSION` 28 → 29. The change is additive, so both steps return the file as it is. Tests: `character.test.ts`, "CONT-129".
+
+#### 6. What a person will see
+
+Not a screen.
+
+#### 7. Tests
+
+- `packages/system-5e/test/character.test.ts` — the two version steps.
+- `packages/content/test/import-cont-71.test.ts` — the notes of both rulesets.
+- Control numbers: measured from the source file by script (§8).
+
+#### 8. Checked against the source
+
+5e-database at `e6edf9a`, 2024 `Backgrounds`, read by script 2026-12-06: `of.note` is set on two items, `book` "Prayers" (Acolyte) and `book` "History" (Sage). 2014 and 2024 `Classes`: none. The row's earlier text named "Parchment (10 sheets)" too; in the source that is `count: 10` with no note, so it is already the quantity.
+
+#### 9. Not in this ticket
+
+- Showing the note on a screen: the creation wizard (phase 4).
+
+#### 10. Rake check
+
+- **A stored-shape change has a migration and its test:** §5.
+- **Golden values:** no expected value changed; the fixtures' version number went 28 → 29.
+- **No rules text in a test:** ids and one-word notes from the source.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` and `pnpm typecheck` clean; `pnpm test` 285 files, 3275 passed, 0 failed, 80.8 s, then speed 2 passed; line coverage 99.75 %. `pnpm e2e`: 165 passed, 0 failed, 2.2 min. The published `pack.schema.json` gained the `note` field and version 29.
+
+**Differences from the row:** only the Book of two backgrounds has a note (§8); Parchment's "10 sheets" is its quantity.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** nothing for the changelog; a person sees nothing yet.
+
 ---

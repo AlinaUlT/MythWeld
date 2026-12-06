@@ -23,7 +23,7 @@ export const FIFTH_EDITION_SYSTEM = '5e';
  * The stored shape of the module's part of a file: a pack's entities, a character's own entities
  * and its `systemData` (ENG-39). A change to it needs a step in each list of migrations.
  */
-export const FIFTH_EDITION_SCHEMA_VERSION = 28;
+export const FIFTH_EDITION_SCHEMA_VERSION = 29;
 
 /** The highest level a class or a character reaches, in both editions. */
 export const MAX_LEVEL = 20;
@@ -174,7 +174,14 @@ export const itemGrantSchema = withFixedOrChoose(
 const startingOptionSchema = z
   .strictObject({
     id: slugSchema,
-    items: listWithUniqueIds(z.strictObject({ id: entityIdSchema, qty: z.int().positive() }))
+    items: listWithUniqueIds(
+      z.strictObject({
+        id: entityIdSchema,
+        qty: z.int().positive(),
+        // CONT-129: the words the SRD prints after the item ("Book (prayers)").
+        note: z.string().min(1).optional(),
+      }),
+    )
       .min(1)
       .optional(),
     any: z

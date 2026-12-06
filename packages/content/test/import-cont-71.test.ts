@@ -17,7 +17,7 @@ interface Made {
 }
 interface Option {
   id: string;
-  items?: { id: string; qty: number }[];
+  items?: { id: string; qty: number; note?: string }[];
   any?: { from: string[]; qty: number }[];
   gold?: { amount: number; unit: string };
 }
@@ -247,5 +247,33 @@ describe('CONT-71 an invocation has its prerequisites', () => {
 
   it('SRD 5.2.1: no feature has a prerequisite', () => {
     expect(all('2024', 'feature').filter((made) => made.prerequisites !== undefined)).toEqual([]);
+  });
+});
+
+describe('CONT-129 an item keeps the note the source gives it', () => {
+  // Measured from 2024 `Backgrounds` at `e6edf9a`: `of.note` is on two items only, the Acolyte's
+  // Book ("Prayers") and the Sage's Book ("History"). No other item of either ruleset has one.
+  const noted = (ruleset: Ruleset) =>
+    all(ruleset, 'background')
+      .concat(all(ruleset, 'class'))
+      .flatMap((made) =>
+        slotsOf(made).flatMap((slot) =>
+          slot.options.flatMap((option) =>
+            (option.items ?? [])
+              .filter((item) => item.note !== undefined)
+              .map((item) => [made.id, item.id, item.note]),
+          ),
+        ),
+      );
+
+  it('SRD 5.2.1: the Acolyte and the Sage have a noted Book, and only those', () => {
+    expect(noted('2024')).toEqual([
+      ['srd-2024:background/acolyte', 'srd-2024:item/book', 'Prayers'],
+      ['srd-2024:background/sage', 'srd-2024:item/book', 'History'],
+    ]);
+  });
+
+  it('SRD 5.1: no item has a note', () => {
+    expect(noted('2014')).toEqual([]);
   });
 });

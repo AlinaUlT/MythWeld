@@ -461,7 +461,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-126 | Search leaves out the copy of an entry that the preferred edition does not have | S | ✅ 2026-12-04 |
 | CONT-127 | The Quick rules page draws the topic and rule windows its cards and bookmarks open | S | ✅ 2026-12-04 |
 | CONT-141 | The sheet shows the senses and the carrying capacity, and warns past the limit | S | ✅ 2026-12-04 |
-| CONT-129 | A starting-equipment item keeps the note the SRD prints after it | S | 🔲 |
+| CONT-129 | A starting-equipment item keeps the note the SRD prints after it | S | ✅ 2026-12-06 |
 | CONT-130 | The library names the class a prerequisite's level belongs to | S | ✅ 2026-12-04 |
 | CONT-131 | A speed path holds a jump distance and an encumbered speed (Boots of Striding and Springing) | S | 🔲 |
 | CONT-142 | A weapon attack can use another stat and another damage die (Shillelagh) | M | ✅ 2026-12-05 |
@@ -565,11 +565,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     `#origin-feat`, so golden B on the built entities has that one choice pending. CONT-61 swaps
     the packs; the row renames the key in the golden characters' choices (a key, never an expected
     value) and checks golden B computes with no pending choice on the full pack.
-  - **CONT-129** — found by CONT-71: SRD 5.2.1 prints a note after an item of a starting package
-    ("Book (prayers)", "Parchment (10 sheets)" in the Acolyte's package). The source's `note` has no
-    field in a `startingEquipment` option's item, so the slot holds the plain item and only the
-    class's or background's words keep the note. The row adds an optional `note` to an option's item
-    (a version step and the published JSON Schema, as CONT-71 did) and fills it from the source.
   - **CONT-152** — found by CONT-110: Sneak Attack's dice and Cunning Strike's die cost are dice on a hit (CONT-110). What the rest of those features do has no path: Cunning Strike's saving throw (DC 8 + Dexterity modifier + proficiency bonus) and its condition (Poisoned, Prone) or move, Uncanny Dodge's halving of a hit taken, Steady Aim's Speed 0 and its "you did not move" condition. Sneak Attack's chip is also shown for a melee weapon without Finesse, because the dialog's dice target is the weapon kind, not its properties. The row decides each and edits CONT-110's files.
   - **CONT-153** — found by CONT-95: SRD 5.2.1's Druidic Warrior (the Ranger's Fighting Style alternative, level 2)
     is two Druid cantrips cast with Wisdom, the same shape as Blessed Warrior. CONT-95 added the filter
