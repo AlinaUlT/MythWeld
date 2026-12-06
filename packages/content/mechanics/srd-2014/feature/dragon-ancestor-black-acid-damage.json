@@ -6,6 +6,19 @@
       "op": "add",
       "value": "@abilities.cha.mod",
       "when": "@classes.sorcerer.level >= 6"
+    },
+    {
+      "id": "elemental-affinity-resistance",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "acid",
+      "when": "@classes.sorcerer.level >= 6",
+      "toggle": {
+        "label": {
+          "en": "Elemental Affinity resistance (1 sorcery point, 1 hour)"
+        },
+        "default": false
+      }
     }
   ]
 }

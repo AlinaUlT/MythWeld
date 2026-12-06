@@ -131,6 +131,23 @@ describe('CONT-159 Elemental Affinity of SRD 5.1', () => {
     );
   });
 
+  // CONT-204: the resistance is a switch (1 sorcery point, 1 hour), off until the person turns it on.
+  it('gives resistance to the ancestor’s type only while the switch is on, from level 6', () => {
+    const part = 'srd-2014:feature/dragon-ancestor-red-fire-damage#elemental-affinity-resistance';
+    const on = (level: number) => {
+      const character = sorcerer2014(level, 'dragon-ancestor-red-fire-damage');
+      return compute(
+        { ...character, state: { ...character.state, toggles: { [part]: true } } },
+        old.index,
+        fifthEditionModule,
+      );
+    };
+    expect(run(6, 'dragon-ancestor-red-fire-damage').values['defenses.resist.fire'] ?? 0).toBe(0);
+    expect(on(6).values['defenses.resist.fire']).toBe(1);
+    expect(on(6).values['defenses.resist.cold'] ?? 0).toBe(0);
+    expect(on(5).values['defenses.resist.fire'] ?? 0).toBe(0);
+  });
+
   it('mechanizes the ten ancestors', () => {
     expect(
       old.built.mechanized.filter((id) => id.includes('feature/dragon-ancestor-')),

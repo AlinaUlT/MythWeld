@@ -484,7 +484,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-158 | The cast panel rolls a spell's damage options, its later damage and an option's growth, and the Library card lists them | M | ✅ 2026-12-06 |
 | CONT-203 | The spell window lists a spell's growth by slot level (its `scaling`) beside its damage rows | S | ✅ 2026-12-06 |
 | CONT-159 | Elemental Affinity adds Charisma to damage of the character's chosen type (SRD 5.1's draconic ancestry, SRD 5.2.1's own choice) | M | ✅ 2026-12-06 |
-| CONT-204 | Elemental Affinity of SRD 5.1 can be switched on for 1 sorcery point: resistance to the ancestor's damage type for 1 hour | S | 🔲 |
+| CONT-204 | Elemental Affinity of SRD 5.1 can be switched on for 1 sorcery point: resistance to the ancestor's damage type for 1 hour | S | ✅ 2026-12-06 |
+| CONT-215 | A switch can spend a resource when turned on and end after a time: Elemental Affinity's 1 sorcery point and 1 hour (found by CONT-204) | M | 🔲 |
 | CONT-160 | A damage bonus follows a chosen cantrip or option: SRD 5.2.1's Agonizing Blast, Blessed Strikes and Elemental Fury | M | ✅ 2026-12-06 |
 | CONT-161 | SRD 5.2.1's Two-Weapon Fighting feat adds the ability modifier to the off-hand attack's damage | XS | ✅ 2026-12-06 |
 | CONT-162 | A spell can make a weapon magical and change a weapon roll's stat in its mode and its Rage bonus (Shillelagh's rest) | S | ✅ 2026-12-06 |

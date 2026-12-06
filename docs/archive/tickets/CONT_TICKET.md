@@ -14137,3 +14137,68 @@ The dice of the spell at the level picked (the panel's dice follow the slot leve
 **Found, not fixed:** the spell's dice in the panel do not follow the level picked for a staff cast (§9); filed as CONT-214 in the backlog.
 
 **Changelog:** one line.
+
+### CONT-204 Elemental Affinity of SRD 5.1 can be switched on: resistance to the ancestor's damage type
+
+**Hat:** Each Dragon Ancestor sub-feature offers a resistance switch for its damage type
+**Depends on:** CONT-159 (closed)
+**Size:** S
+**Screen:** No
+**SPEC:** §5.4, §6.8; ADR 002
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/content/mechanics/srd-2014/feature/dragon-ancestor-<color>-<type>-damage.json` (10, one effect each); `packages/content/built/srd-2014.json`, written again; test `packages/content/test/engine-cont-159.test.ts`.
+
+#### 2. What is missing now
+
+A Draconic Sorcerer of SRD 5.1 has the Charisma bonus (CONT-159) but no way to take the resistance of Elemental Affinity.
+
+#### 3. What it should look like when done
+
+1. Each ancestor feature has a switch, off by default. On, from Sorcerer level 6, `defenses.resist.<type>` is 1 for the ancestor's type only.
+2. Off, or below level 6, it is 0.
+3. The quality gate is green.
+
+#### 4. How to do it
+
+One `toggle` effect on each of the ten files, `defenses.resist` `append` the type, `when` level 6 or more, as Rage does.
+
+Technical choices (ADR 002):
+- **A switch, not a paid effect.** The schema has no way to spend a resource when a switch is turned on (`spendsSlot` is for slots only). The switch label says "1 sorcery point, 1 hour"; the person spends the point on the Sorcery Points tracker, as Rage's use is spent by hand. No schema edit.
+
+#### 5. Stored data
+
+No stored shape changes. Nothing to migrate.
+
+#### 6. What a person will see
+
+Not a new screen: a switch in the existing effect switches list.
+
+#### 7. Tests
+
+`engine-cont-159.test.ts`, one new test: off gives 0; on at level 6 gives fire resistance for a red dragon and none for cold; on at level 5 gives 0.
+
+#### 8. Checked against the source
+
+SRD 5.1 Elemental Affinity (fetched `5e-SRD-Features.json`, `e6edf9a`), as CONT-159 §8: the 1 point and 1 hour come from that row's note. `[ПРОВЕРИТЬ]`: none.
+
+#### 9. Not in this ticket
+
+Spending the sorcery point and the 1-hour timer by the switch: filed as CONT-215.
+
+#### 10. Rake check
+
+Everything is data (type in a file and a path); an unpicked ancestor adds nothing; no golden touched; SRD text only; no stored data.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** lint, typecheck clean; test and counts in the commit report.
+
+**Differences from the row:** the point and the hour are a label, not enforced (§4).
+
+**Found, not fixed:** a switch cannot spend a resource or expire; filed as CONT-215.
+
+**Changelog:** one line.
