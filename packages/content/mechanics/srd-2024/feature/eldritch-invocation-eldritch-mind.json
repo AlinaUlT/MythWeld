@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "id": "concentration",
+      "target": "roll.save.concentration",
+      "op": "advantage",
+      "value": true,
+      "situational": {
+        "en": "On the Constitution save to maintain Concentration"
+      }
+    }
+  ]
+}

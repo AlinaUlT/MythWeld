@@ -246,7 +246,11 @@ export function NumberPad({ mode: first, onClose }: NumberPadProps) {
           )}
         </div>
         {rolling && save !== undefined && (
-          <RollDialog path={save} onClose={() => setRolling(false)} />
+          <RollDialog
+            path={save}
+            also={[system.concentrationTarget]}
+            onClose={() => setRolling(false)}
+          />
         )}
       </BottomSheet>
     );

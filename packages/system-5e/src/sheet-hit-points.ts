@@ -15,6 +15,13 @@ import { rulesOf } from './rulesets';
 /** The computed path of the Constitution saving throw the concentration save is. */
 export const CONCENTRATION_SAVE_PATH = 'abilities.con.save';
 
+/**
+ * CONT-221: the `roll.*` target a situational effect names to apply to the concentration save only
+ * (Eldritch Mind's Advantage), not to every Constitution save. The pad adds it to the save's own
+ * targets when it rolls the save; no sheet number reads it.
+ */
+export const CONCENTRATION_ROLL_TARGET = 'roll.save.concentration';
+
 /** The concentration save's path, or none when the character has no Constitution save. */
 export function concentrationSavePath(
   computed: Pick<Computed<FifthEditionEntity>, 'values'>,

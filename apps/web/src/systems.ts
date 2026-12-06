@@ -24,6 +24,7 @@ import {
   type BonusGiverShown,
   type CastWarning,
   type ChecksShown,
+  CONCENTRATION_ROLL_TARGET,
   type CoinsShown,
   type ConditionsShown,
   castSpell,
@@ -359,6 +360,8 @@ export interface SheetSystem {
   reductionFormula: typeof reductionFormula;
   /** The path of the saving throw that keeps concentration after damage, or none. */
   concentrationSave: typeof concentrationSavePath;
+  /** CONT-221: the `roll.*` target an effect names to apply to that save only. */
+  concentrationTarget: string;
   /** CONT-124: the spells with a switch on, each with its switches that are on (ADR 021). */
   activeSpells: typeof activeSpells;
   /** CONT-179: the switches of the carried items (a drunk potion), and the action that sets one. */
@@ -522,6 +525,7 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     damageReductionsOf,
     reductionFormula,
     concentrationSave: concentrationSavePath,
+    concentrationTarget: CONCENTRATION_ROLL_TARGET,
     activeSpells,
     itemSwitches,
     setItemSwitch,

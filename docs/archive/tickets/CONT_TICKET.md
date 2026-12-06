@@ -14808,7 +14808,7 @@ No new string, no look, no stored shape.
 
 #### 11. What came out of it
 
-**Gate, 2026-12-06:** `pnpm lint` no errors (9 warnings, none in this ticket's files); `pnpm typecheck` clean; `pnpm test` 333 files, 3656 passed, 0 failed (+ the 2 speed tests), 111 s; `pnpm e2e` 180 passed, 0 failed, 3.5 min, after the last rebase.
+**Gate, 2026-12-06:** `pnpm lint` no errors (9 warnings, none in this ticket's files); `pnpm typecheck` clean; `pnpm test` 333 files, 3656 passed, 0 failed (+ the 2 speed tests), 111 s; `pnpm e2e` 180 passed, 0 failed, 3.6 min. after the last rebase.
 
 **Decisions (ADR 002):** Savage Attacker's file also says `meta: { manual: true }`. Without it the merge would drop the manual mark, though the feat still changes no number. The test now expects 17 mechanized feats and 1 manual feat.
 
@@ -15149,3 +15149,69 @@ Everything is data; no golden value changed; no string in a component; SRD 5.1 u
 **Found, not fixed:** nothing beyond CONT-222.
 
 **Changelog:** one line.
+
+---
+
+### CONT-221 Eldritch Mind of SRD 5.2.1 gives Advantage on the Concentration save
+
+**Hat:** Name the Concentration save apart from other Constitution saves, and give Eldritch Mind its effect
+**Depends on:** CONT-217 (§11 split this row off)
+**Size:** S
+**Screen:** No new screen: the roll window of the Concentration save, opened from the hit points pad
+**SPEC:** §5.4, §6.5; ADR 002, ADR 004, ADR 025
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/system-5e/src/sheet-hit-points.ts` (`CONCENTRATION_ROLL_TARGET`), `apps/web/src/systems.ts` (`concentrationTarget`), `apps/web/src/shared/RollDialog.tsx` (`also`), `apps/web/src/sheet/panels/NumberPad.tsx`, `packages/content/mechanics/srd-2024/feature/eldritch-invocation-eldritch-mind.json` (new), `packages/content/built/srd-2024.json` written again; tests `packages/content/test/engine-cont-221.test.ts` (new, 2), `packages/system-5e/test/sheet-hit-points.test.ts` (1 added).
+
+#### 2. What is missing now
+
+Eldritch Mind is text only. An effect on `roll.save.con` would give Advantage on every Constitution save.
+
+#### 3. What it should look like when done
+
+1. The Concentration save's roll window offers Eldritch Mind's switch.
+2. Any other Constitution save, or any other save, does not.
+3. SRD 5.1 is untouched.
+
+#### 4. How to do it
+
+A situational `advantage` effect on the target `roll.save.concentration`. The pad opens the roll window for `abilities.con.save` with `also={[system.concentrationTarget]}`, and the dialog adds those targets to the test's own when it lists situational effects. No stored shape changes: targets are free text in an effect, and the dialog's prop is UI only.
+
+Technical choice (ADR 002): the target is a `roll.*` name, not a new computed path, because no sheet number reads it (the same shape as `roll.attacked`'s siblings and the damage-reroll paths); the module names it, the core does not.
+
+#### 5. Stored data
+
+None. No schema edit, no version bump.
+
+#### 6. What a person will see
+
+In the Concentration save's roll window: the switch "On the Constitution save to maintain Concentration" for a Warlock with Eldritch Mind.
+
+#### 7. Tests
+
+`engine-cont-221.test.ts`: on the real SRD 5.2.1 pack, a level 5 Warlock with the option is offered the effect on the save targets plus the concentration target, and not on `roll.save.con` alone or `roll.save.wis`; without the option, never. `sheet-hit-points.test.ts`: the target is `roll.save.concentration` and no Constitution save reads it.
+
+#### 8. Checked against the source
+
+SRD 5.2.1 PDF (pinned, ADR 025), Eldritch Mind: "You have Advantage on Constitution saving throws that you make to maintain Concentration." `[ПРОВЕРИТЬ]`: none.
+
+#### 9. Not in this ticket
+
+Other situational advantage on a named kind of save: each would name its own target.
+
+#### 10. Rake check
+
+Everything is data (the effect and its target in the file); `compute()` untouched; label is data in the pack; no component string added; no stored shape changed; no golden touched.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` no fixes; `pnpm typecheck` clean; `pnpm test` 337 files, 3676 passed, 0 failed, 126.5 s; `pnpm e2e` 180 passed, 0 failed, 3.6 min.
+
+**Decisions (ADR 002):** as §4.
+
+**Differences from the row:** none. No screenshot: the existing roll window lists one more switch.
+
+**Found, not fixed:** nothing new.

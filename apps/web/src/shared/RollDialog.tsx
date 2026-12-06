@@ -110,6 +110,8 @@ function riderSaveParts(
 export interface RollDialogProps {
   path: string;
   onClose: () => void;
+  /** CONT-221: more `roll.*` targets whose situational effects this roll offers. */
+  also?: readonly string[];
   /**
    * The die the roll uses. When none is given it is the platform's secure numbers, or, with "I roll
    * myself" on, the faces the person types (SHEET-69, SPEC §6.5).
@@ -148,7 +150,7 @@ function Switch({
   );
 }
 
-export function RollDialog({ path, onClose, die }: RollDialogProps) {
+export function RollDialog({ path, onClose, also, die }: RollDialogProps) {
   const { t } = useTranslation('roll');
   const { t: tb } = useTranslation('breakdown');
   const { character, content, computed, system } = useSheet();
@@ -190,7 +192,12 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
   // CONT-151: an effect that spends a slot is offered while one of its level is left.
   const slotsLeft = system.spells(character, computed).slots;
   const offered = withSlotLeft(
-    system.situational(computed, test.targets, test.bonusTargets, test.damage?.bonusTargets),
+    system.situational(
+      computed,
+      also === undefined ? test.targets : [...test.targets, ...also],
+      test.bonusTargets,
+      test.damage?.bonusTargets,
+    ),
     slotsLeft,
   );
   /** CONT-151: the name of a damage type: its entity's, else its key in words. */

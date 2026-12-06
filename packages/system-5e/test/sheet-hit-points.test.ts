@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { CONCENTRATION_SAVE_PATH, concentrationSavePath, knockOutOffered } from '../src/index.ts';
+import {
+  CONCENTRATION_ROLL_TARGET,
+  CONCENTRATION_SAVE_PATH,
+  concentrationSavePath,
+  knockOutOffered,
+  ROLL_TARGETS,
+} from '../src/index.ts';
 import { withTrackers } from './action-checks.ts';
 import { goldenA, goldenB } from './golden/index.ts';
 
@@ -38,5 +44,10 @@ describe('SHEET-40 the concentration save', () => {
       'abilities.con.save',
     );
     expect(concentrationSavePath({ values: {} })).toBeUndefined();
+  });
+
+  it('CONT-221 has its own roll target, which no Constitution save reads', () => {
+    expect(CONCENTRATION_ROLL_TARGET).toBe('roll.save.concentration');
+    expect(ROLL_TARGETS.save('con')).not.toContain(CONCENTRATION_ROLL_TARGET);
   });
 });
