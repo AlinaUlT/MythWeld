@@ -160,6 +160,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 37 → 38 (CONT-206): `state.depleted` is new and optional; a file of version 37 has none, so it
   // is kept as it is.
   (file) => ({ ...file }),
+  // 38 → 39 (CONT-215): `state.toggleEnds` is new and optional, and a switch may say `spends` and
+  // `lasts`, in a character's own entities; a file of version 38 has none, so it is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */

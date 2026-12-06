@@ -150,6 +150,48 @@ describe('SHEET-48 a feat’s switch', () => {
   });
 });
 
+// CONT-215: a timed switch that is on says when it ends; one that is off, or has no stored end, says
+// nothing.
+describe('CONT-215 a timed switch', () => {
+  const feat = {
+    id: 'character:feat/ward',
+    type: 'feat',
+    ruleset: 'any',
+    name: { en: 'Ward' },
+    source: { pack: 'character' },
+    effects: [
+      {
+        id: 'hour',
+        target: 'checks.str.bonus',
+        op: 'add',
+        value: 1,
+        toggle: { label: { en: 'Warded' }, default: false, lasts: { minutes: 60 } },
+      },
+    ],
+  };
+  const part = 'character:feat/ward#hour';
+  const withState = (on: boolean, ends?: string) =>
+    drawn({
+      ...goldenB,
+      localEntities: [feat],
+      state: {
+        ...goldenB.state,
+        toggles: { [part]: on },
+        ...(ends !== undefined && { toggleEnds: { [part]: ends } }),
+      },
+      systemData: { ...goldenB.systemData, feats: [{ id: feat.id }] },
+    });
+
+  it('shows its end while it is on', () => {
+    expect(text(withState(true, '2026-12-06T13:00:00.000Z'))).toContain('|Ends at ');
+  });
+
+  it('shows no end while it is off or has none stored', () => {
+    expect(text(withState(false, '2026-12-06T13:00:00.000Z'))).not.toContain('Ends at');
+    expect(text(withState(true))).not.toContain('Ends at');
+  });
+});
+
 describe('SHEET-48 a character with no features', () => {
   it('says so', () => {
     const html = drawn({

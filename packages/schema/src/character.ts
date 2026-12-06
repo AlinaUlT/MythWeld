@@ -88,6 +88,11 @@ const trackersSchema = z.strictObject({
    * `destroyed` or `stripped` of its other properties. Optional; the mark goes when a use is back.
    */
   depleted: z.record(entityKeySchema, z.enum(['destroyed', 'stripped'])).optional(),
+  /**
+   * CONT-215: when a switch that has a duration (`toggle.lasts`) ends, by the effect's part, as an
+   * ISO time. Optional; the entry goes when the switch is turned off.
+   */
+  toggleEnds: z.record(entityPartIdSchema, z.string()).optional(),
 });
 
 /** Active packs in order, none twice; never `character`, which a character's own entities use. */

@@ -20,7 +20,7 @@
     },
     "systemSchemaVersion": {
       "type": "number",
-      "const": 38
+      "const": 39
     },
     "title": {
       "$ref": "#/$defs/__schema2"
@@ -2368,6 +2368,38 @@
         },
         "default": {
           "type": "boolean"
+        },
+        "spends": {
+          "type": "object",
+          "properties": {
+            "resource": {
+              "$ref": "#/$defs/__schema10"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "resource",
+            "count"
+          ],
+          "additionalProperties": false
+        },
+        "lasts": {
+          "type": "object",
+          "properties": {
+            "minutes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "minutes"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [

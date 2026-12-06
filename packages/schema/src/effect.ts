@@ -37,7 +37,23 @@ const effectFields = {
   priority: z.int().optional(),
   when: formulaSchema.optional(),
   situational: l10nSchema.optional(),
-  toggle: z.strictObject({ label: l10nSchema, default: z.boolean() }).optional(),
+  toggle: z
+    .strictObject({
+      label: l10nSchema,
+      default: z.boolean(),
+      /**
+       * CONT-215: what turning the switch on spends: `count` uses of the resource `resource`
+       * (Elemental Affinity's 1 sorcery point). Turning it on is refused when fewer are left;
+       * turning it off gives nothing back.
+       */
+      spends: z.strictObject({ resource: entityKeySchema, count: z.int().min(1) }).optional(),
+      /**
+       * CONT-215: how long the switch stays on, in minutes (Elemental Affinity's 1 hour is 60).
+       * The sheet stores the end time when the switch is turned on and turns it off after it.
+       */
+      lasts: z.strictObject({ minutes: z.int().min(1) }).optional(),
+    })
+    .optional(),
   /**
    * The id of another effect of the same entity that has a `toggle`: this effect applies while that
    * switch is off (CONT-146). One switch then turns one effect on and another off.

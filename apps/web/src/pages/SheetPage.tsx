@@ -27,6 +27,7 @@ import { SheetHeader } from '../sheet/SheetHeader';
 import type { NumberFormat } from '../sheet/SheetNumber';
 import { SectionList } from '../sheet/sections/SectionList';
 import { SHEET_TABS, type SheetTabId, tabIdsOf, tabOf } from '../sheet/tabs';
+import { useSwitchTimers } from '../sheet/useSwitchTimers';
 import { Page } from '../shell/Page';
 import { paths } from '../shell/routes';
 import { type AppCharacter, type SheetSystem, sheetSystemOf } from '../systems';
@@ -96,6 +97,8 @@ function Frame({ character, system }: { character: AppCharacter; system: SheetSy
     breakdown: (path, format) => setOpen({ kind: 'breakdown', path, format }),
     cast: (spell, part) => setOpen({ kind: 'cast', spell, part }),
   };
+
+  useSwitchTimers(sheet);
 
   const showTab = (next: SheetTabId) => {
     if (next === tab) return;

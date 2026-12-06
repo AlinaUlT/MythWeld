@@ -93,6 +93,7 @@ const RESOURCES = ['state', 'resources'] as const;
 const CONDITIONS = ['state', 'conditions'] as const;
 const TOGGLES = ['state', 'toggles'] as const;
 const DEPLETED = ['state', 'depleted'] as const;
+const TOGGLE_ENDS = ['state', 'toggleEnds'] as const;
 
 /** CONT-206: the change that marks `key` ended; the whole map when none is stored, as a log path needs its parent. */
 function markChange(character: unknown, key: string, effect: string): LogChange {
@@ -726,23 +727,47 @@ export function removeCondition<C extends TrackedCharacter<E>, E extends Gathera
   return withDropped(character, removed, index, system);
 }
 
+/** The toggled effects of the entities the character has, each with its part. */
+function toggledEffects<E extends GatherableEntity>(computed: Pick<Computed<E>, 'entities'>) {
+  return computed.entities.flatMap(({ entity }) =>
+    (entity.effects ?? []).flatMap((effect) =>
+      effect.toggle === undefined
+        ? []
+        : [{ part: `${entity.id}#${effect.id}`, toggle: effect.toggle }],
+    ),
+  );
+}
+
+/** CONT-215: the change that sets or removes the stored end time of the switch `part`. */
+function endChange(character: unknown, part: string, end: string | undefined): LogChange[] {
+  const found = readAt(character, [...TOGGLE_ENDS]);
+  const stored = found.ok && found.value !== undefined;
+  if (end === undefined) {
+    const had = readAt(character, [...TOGGLE_ENDS, part]);
+    return had.ok && had.value !== undefined
+      ? [changeTo(character, [...TOGGLE_ENDS, part], undefined)]
+      : [];
+  }
+  return stored
+    ? [changeTo(character, [...TOGGLE_ENDS, part], end)]
+    : [changeTo(character, [...TOGGLE_ENDS], { [part]: end })];
+}
+
 /**
  * Sets the switch of the toggled effect `part` (`<entityId>#<effectId>`) of an entity the
  * character has. Refused as `unchanged` when the switch already shows `on`: its stored state, else
- * its default.
+ * its default. CONT-215: turning on a switch that `spends` a resource spends it with the switch
+ * (refused as `noResource` or `notEnough`, as `useResource` is), and one that `lasts` stores the
+ * time it ends, `minutes` after the stamp; turning it off removes that time and gives nothing back.
  */
 export function setToggle<C extends TrackedCharacter<E>, E extends GatherableEntity>(
   character: C,
-  computed: Pick<Computed<E>, 'entities'>,
+  computed: Pick<Computed<E>, 'entities'> & Partial<Pick<Computed<E>, 'values' | 'resources'>>,
   ask: { part: string; on: boolean },
   stamp: LogStamp,
 ): ActionResult<C> {
   const { part, on } = ask;
-  const toggle = computed.entities
-    .flatMap(({ entity }) =>
-      (entity.effects ?? []).map((effect) => ({ part: `${entity.id}#${effect.id}`, effect })),
-    )
-    .find((each) => each.part === part)?.effect.toggle;
+  const toggle = toggledEffects(computed).find((each) => each.part === part)?.toggle;
   if (toggle === undefined) {
     const message = `"${part}" is not a toggled effect of an entity the character has.`;
     return { ok: false, code: 'noToggle', part, message };
@@ -753,10 +778,52 @@ export function setToggle<C extends TrackedCharacter<E>, E extends GatherableEnt
   if (now === on) {
     return { ok: false, code: 'unchanged', message: `"${part}" is already ${on ? 'on' : 'off'}.` };
   }
+  const changes = [changeTo(character, path, on)];
+  if (on && toggle.spends !== undefined) {
+    const { resource: key, count } = toggle.spends;
+    const uses = resourceUses(
+      character,
+      { values: computed.values ?? {}, resources: computed.resources ?? [] },
+      key,
+    );
+    if (uses === undefined) {
+      return {
+        ok: false,
+        code: 'noResource',
+        key,
+        message: `No grant gives the resource "${key}".`,
+      };
+    }
+    if (count > uses.left) {
+      const { left } = uses;
+      const message = `"${key}" has ${left} uses left, fewer than ${count}.`;
+      return { ok: false, code: 'notEnough', key, left, count, message };
+    }
+    changes.push(changeTo(character, resourceSpentPath(key), uses.spent + count));
+  }
+  if (toggle.lasts !== undefined) {
+    const end = on
+      ? new Date(new Date(stamp.at).getTime() + toggle.lasts.minutes * 60_000).toISOString()
+      : undefined;
+    changes.push(...endChange(character, part, end));
+  }
   return done(character, stamp, {
     action: 'setToggle',
     subject: part,
     label: toggle.label,
-    changes: [changeTo(character, path, on)],
+    changes,
   });
+}
+
+/**
+ * CONT-215: the switches whose stored end time is at or before `at`, each as its part. The sheet
+ * turns them off (`setToggle`); `compute` never reads a clock.
+ */
+export function endedToggles(character: unknown, at: string): string[] {
+  const found = readAt(character, [...TOGGLE_ENDS]);
+  if (!found.ok || typeof found.value !== 'object' || found.value === null) return [];
+  const limit = new Date(at).getTime();
+  return Object.entries(found.value)
+    .filter(([, end]) => typeof end === 'string' && new Date(end).getTime() <= limit)
+    .map(([part]) => part);
 }

@@ -107,6 +107,8 @@ export const FIFTH_EDITION_PACK_MIGRATIONS: readonly Migration[] = [
   (file) => ({ ...file }),
   // 37 → 38: CONT-206 added `state.depleted` to a character only; a pack is kept as it is.
   (file) => ({ ...file }),
+  // 38 → 39: CONT-215 let a switch say `spends` and `lasts`, optional, so each entity is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** A fifth-edition content pack: its entities are fifth edition's union (ENG-32). */

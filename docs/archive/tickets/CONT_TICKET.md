@@ -14892,3 +14892,78 @@ Nothing to check.
 
 **Changelog:** one line.
 
+
+---
+
+### CONT-215 A switch can spend a resource when turned on and end after a time: Elemental Affinity's 1 sorcery point and 1 hour
+
+**Hat:** A toggled effect can name a resource it spends and a time it lasts
+**Depends on:** CONT-204 (closed)
+**Size:** M
+**Screen:** No new screen: a line under a switch in the Features tab (no board draws it)
+**SPEC:** §5.4, §5.8; ADR 002
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/schema/src/effect.ts` (`toggle.spends`, `toggle.lasts`), `packages/schema/src/character.ts` (`state.toggleEnds`), `packages/engine/src/trackers.ts` (`setToggle`, `endedToggles`), `apps/web/src/sheet/ToggleSwitch.tsx`, `apps/web/src/sheet/useSwitchTimers.ts` (new), ten `dragon-ancestor-*-damage.json` mechanics files, `packages/content/built/*.json`, `packages/system-5e` version 38 to 39.
+
+#### 2. What is missing now
+
+Elemental Affinity's switch (CONT-204) has the label "1 sorcery point, 1 hour" only. Turning it on spends nothing and it never ends.
+
+#### 3. What it should look like when done
+
+1. Turning the switch on spends 1 sorcery point, in the same log entry as the switch. With none left it is refused and a line says so.
+2. Turning it on stores its end, 60 minutes after the change. The Features tab shows "Ends at <time>" while it is on.
+3. When the end comes the sheet turns the switch off (its own change, with Undo). Turning it off by hand removes the end and gives no point back.
+4. The quality gate is green.
+
+#### 4. How to do it
+
+`toggle` takes optional `spends: { resource, count }` and `lasts: { minutes }`. `setToggle` adds the resource change and the end change to its one entry. `endedToggles(character, at)` lists the switches whose end has come. The sheet runs `useSwitchTimers`: on open, on each change and at the next end it calls `setToggle` off. `compute()` reads no clock.
+
+Technical choices (ADR 002):
+- **The end is stored, as an ISO time in `state.toggleEnds`** (optional). A duration in minutes is clock time, not rounds, so there is no turn counter to tie it to.
+- **Spending is checked by `setToggle` itself** with the same refusals as `useResource` (`noResource`, `notEnough`), so the switch and the point cannot get out of step.
+- **Turning off gives nothing back.** The SRD gives no refund.
+
+#### 5. Stored data
+
+`state.toggleEnds` is new and optional; `toggle.spends` and `toggle.lasts` are new and optional. `FIFTH_EDITION_SCHEMA_VERSION` 38 to 39, with a pure step in each list that keeps the file as it is, and its test.
+
+#### 6. What a person will see
+
+Under a switch: "Ends at 1:00 PM" while on; "Not enough uses left to turn this on." after a refused tap. Keys `features:switch.ends` and `features:switch.noUses`.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-215.test.ts` — on the real SRD 5.1 pack, a level 6 red dragon sorcerer: on spends 1 point, stores the end 13:00 for a 12:00 change, gives fire resistance; with 6 of 6 spent it is refused `notEnough`; off removes the end and keeps the point spent; `endedToggles` is empty one second before the end and lists the switch at the end.
+- `packages/system-5e/test/character.test.ts` — the 38 to 39 step, and `toggleEnds` accepts a time and refuses a number.
+- `apps/web/test/features.test.tsx` — "Ends at" shows only while the switch is on with a stored end.
+- Control numbers from: SRD 5.1 Draconic Bloodline, Elemental Affinity (1 sorcery point, 1 hour); a level 6 sorcerer has 6 sorcery points.
+
+#### 8. Checked against the source
+
+SRD 5.1 Elemental Affinity, as CONT-204 §8. `[ПРОВЕРИТЬ]`: none.
+
+#### 9. Not in this ticket
+
+Other timed things (spell durations, concentration): the same fields could serve them; none is filed. The 2024 Elemental Affinity has no sorcery point cost to spend.
+
+#### 10. Rake check
+
+Everything is data (resource key and minutes in the file); `compute()` stays pure; the end is stored, never read from a clock inside the engine; strings are i18next keys; stored shape changed with a version bump, a step and a test; no golden touched.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` no fixes; `pnpm typecheck` clean; `pnpm test` 334 files, 3664 passed, 0 failed; `pnpm e2e` 180 passed, 0 failed, 3.3 min.
+
+**Decisions (ADR 002):** as §4. The expiry runs in the sheet (a hook), because the engine is pure.
+
+**Differences from the row:** none. No 360x800 screenshot: one text line under an existing switch, no board.
+
+**Found, not fixed:** nothing new. (A reload while a switch is past its end turns it off on open; that is as built.)
+
+**Changelog:** one line.

@@ -17,7 +17,9 @@
         "label": {
           "en": "Elemental Affinity resistance (1 sorcery point, 1 hour)"
         },
-        "default": false
+        "default": false,
+        "spends": { "resource": "sorceryPoints", "count": 1 },
+        "lasts": { "minutes": 60 }
       }
     }
   ]

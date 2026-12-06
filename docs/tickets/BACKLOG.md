@@ -485,7 +485,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-203 | The spell window lists a spell's growth by slot level (its `scaling`) beside its damage rows | S | ✅ 2026-12-06 |
 | CONT-159 | Elemental Affinity adds Charisma to damage of the character's chosen type (SRD 5.1's draconic ancestry, SRD 5.2.1's own choice) | M | ✅ 2026-12-06 |
 | CONT-204 | Elemental Affinity of SRD 5.1 can be switched on for 1 sorcery point: resistance to the ancestor's damage type for 1 hour | S | ✅ 2026-12-06 |
-| CONT-215 | A switch can spend a resource when turned on and end after a time: Elemental Affinity's 1 sorcery point and 1 hour (found by CONT-204) | M | 🔲 |
+| CONT-215 | A switch can spend a resource when turned on and end after a time: Elemental Affinity's 1 sorcery point and 1 hour (found by CONT-204) | M | ✅ 2026-12-06 |
 | CONT-216 | The full SRD 5.2.1 pack's feats say their `activation`, so the Turn tab lists Savage Attacker as once per turn and Alert and Defense as always on | S | ✅ 2026-12-06 |
 | CONT-217 | SRD 5.2.1's invocation options that act on a weapon, a cantrip or a roll have mechanics: Pact of the Blade, Thirsting Blade, Devouring Blade, Eldritch Smite, Lifedrinker, Eldritch Spear, Repelling Blast, Devil's Sight, Eldritch Mind, Lessons of the First Ones (found by CONT-207) | M | 🔲 |
 | CONT-160 | A damage bonus follows a chosen cantrip or option: SRD 5.2.1's Agonizing Blast, Blessed Strikes and Elemental Fury | M | ✅ 2026-12-06 |

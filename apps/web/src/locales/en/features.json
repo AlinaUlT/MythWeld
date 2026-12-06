@@ -1,5 +1,9 @@
 {
   "none": "No features yet.",
+  "switch": {
+    "ends": "Ends at {{time}}",
+    "noUses": "Not enough uses left to turn this on."
+  },
   "separator": ",",
   "missing": "Missing: {{id}}",
   "group": {
