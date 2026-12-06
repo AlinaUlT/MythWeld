@@ -780,49 +780,53 @@ function featuresOf(
   spells: Map<string, Grant[]>,
   bundles: Map<string, ReturnType<typeof baseOf>[]>,
 ) {
-  return (input.files.Features ?? []).map((entry) => {
-    const options = (
-      entry.feature_specific as { subfeature_options?: Options<{ item: Ref }> } | undefined
-    )?.subfeature_options;
-    const grants: Grant[] = [
-      ...(options === undefined
-        ? []
-        : [
-            {
-              id: 'subfeatures',
-              kind: 'entity',
-              choose: {
-                count: options.choose,
-                from: options.from.options.map((option) =>
-                  entityIdOf(input.packId, 'feature', option.item.index),
-                ),
+  return [...(input.files.Features ?? []), ...(input.files['Eldritch-Invocations'] ?? [])].map(
+    (entry) => {
+      const options = (
+        entry.feature_specific as { subfeature_options?: Options<{ item: Ref }> } | undefined
+      )?.subfeature_options;
+      const grants: Grant[] = [
+        ...(options === undefined
+          ? []
+          : [
+              {
+                id: 'subfeatures',
+                kind: 'entity',
+                choose: {
+                  count: options.choose,
+                  from: options.from.options.map((option) =>
+                    entityIdOf(input.packId, 'feature', option.item.index),
+                  ),
+                },
               },
-            },
-          ]),
-      ...(bundles.has(entry.index)
-        ? [
-            {
-              id: BUNDLES[entry.index]?.grant ?? 'order',
-              kind: 'entity',
-              choose: {
-                count: 1,
-                from: (bundles.get(entry.index) ?? []).map((each) => each.id),
+            ]),
+        ...(bundles.has(entry.index)
+          ? [
+              {
+                id: BUNDLES[entry.index]?.grant ?? 'order',
+                kind: 'entity',
+                choose: {
+                  count: 1,
+                  from: (bundles.get(entry.index) ?? []).map((each) => each.id),
+                },
+                ...(BUNDLES[entry.index]?.swap !== undefined && {
+                  swap: BUNDLES[entry.index]?.swap,
+                }),
               },
-              ...(BUNDLES[entry.index]?.swap !== undefined && { swap: BUNDLES[entry.index]?.swap }),
-            },
-          ]
-        : []),
-      ...(spells.get(entry.index) ?? []),
-    ];
-    const prerequisites = featurePrerequisites(input, entry);
-    return {
-      ...baseOf(input, 'feature', entry),
-      // CONT-88: the invocations carry the tag the Eldritch Invocations choice lists them by.
-      ...(entry.index.startsWith(INVOCATION_PREFIX) && { tags: [INVOCATION_TAG] }),
-      ...(prerequisites.length > 0 && { prerequisites }),
-      ...(grants.length > 0 && { grants }),
-    };
-  });
+            ]
+          : []),
+        ...(spells.get(entry.index) ?? []),
+      ];
+      const prerequisites = featurePrerequisites(input, entry);
+      return {
+        ...baseOf(input, 'feature', entry),
+        // CONT-88: the invocations carry the tag the Eldritch Invocations choice lists them by.
+        ...(entry.index.startsWith(INVOCATION_PREFIX) && { tags: [INVOCATION_TAG] }),
+        ...(prerequisites.length > 0 && { prerequisites }),
+        ...(grants.length > 0 && { grants }),
+      };
+    },
+  );
 }
 
 export const classes: Importer = {
@@ -846,6 +850,8 @@ export const classes: Importer = {
       'Ability-Scores',
       'Equipment',
       'Equipment-Categories',
+      // CONT-183: SRD 5.2.1's invocation options, derived from the PDF (`source/srd-pdf.ts`).
+      'Eldritch-Invocations',
     ],
   },
   run: (input) => {

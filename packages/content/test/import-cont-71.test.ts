@@ -245,8 +245,10 @@ describe('CONT-71 an invocation has its prerequisites', () => {
     ]);
   });
 
-  it('SRD 5.2.1: no feature has a prerequisite', () => {
-    expect(all('2024', 'feature').filter((made) => made.prerequisites !== undefined)).toEqual([]);
+  it('SRD 5.2.1: only the invocation options have a prerequisite (CONT-183)', () => {
+    const asked = all('2024', 'feature').filter((made) => made.prerequisites !== undefined);
+    expect(asked.length).toBeGreaterThan(0);
+    for (const made of asked) expect(made.id).toMatch(/^srd-2024:feature\/eldritch-invocation-/);
   });
 });
 

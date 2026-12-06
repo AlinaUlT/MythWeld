@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type PdfItem, type PdfPage, rulesOfPdf } from '../src/source/srd-pdf.ts';
+import { invocationsOfPdf, type PdfItem, type PdfPage, rulesOfPdf } from '../src/source/srd-pdf.ts';
 
 // CONT-73: the reader of the SRD 5.2.1 PDF's text items, on made-up pages: a heading by its size, the
 // two columns, a paragraph by its indent or gap, a word broken by a hyphen, a table's cells, a
@@ -129,5 +129,61 @@ describe('CONT-73 rulesOfPdf', () => {
       ['cover-rules-glossary', 'Cover', undefined, 'glossary', 176],
       ['dash', 'Dash', 'Action', 'glossary', 176],
     ]);
+  });
+});
+
+describe('CONT-183 invocationsOfPdf', () => {
+  const made = (): PdfPage[] => [
+    page(72, [
+      item('Words before the part.', 63, 700),
+      item('Eldritch Invocation Options', 313, 600, 14),
+      item('Options appear in order.', 313, 580),
+      item('Made Up Blast', 313, 560, 12),
+      item('Prerequisite: Level 5+ Warlock, Made Up Pact', 313, 547),
+      item('Invocation', 313, 535),
+      item('You do a made-up', 313, 520),
+      item('thing.', 313, 508),
+      item('Repeatable. Again.', 321, 496),
+      item('Plain Option', 313, 470, 12),
+      item('Only words.', 313, 457),
+    ]),
+    page(73, [
+      item('more words of the plain option', 63, 700),
+      item('Warlock Spell List', 63, 650, 14),
+      item('Not an option.', 63, 630),
+    ]),
+  ];
+
+  it('makes an option of each name, with its prerequisites and paragraphs', () => {
+    const [first, second] = invocationsOfPdf(made());
+    expect(first).toEqual({
+      index: 'eldritch-invocation-made-up-blast',
+      name: 'Eldritch Invocation: Made Up Blast',
+      class: { index: 'warlock' },
+      level: 5,
+      prerequisites: [
+        { type: 'level', level: 5 },
+        { type: 'feature', feature: '/api/2024/features/eldritch-invocation-made-up-pact' },
+      ],
+      desc: [
+        'Prerequisite: Level 5+ Warlock, Made Up Pact Invocation',
+        'You do a made-up thing.',
+        'Repeatable. Again.',
+      ],
+      page: 72,
+    });
+    expect(second?.desc).toEqual(['Only words. more words of the plain option']);
+    expect(second).not.toHaveProperty('prerequisites');
+  });
+
+  it('stops at the next part and reads nothing else', () => {
+    expect(invocationsOfPdf(made()).map((o) => o.name)).toEqual([
+      'Eldritch Invocation: Made Up Blast',
+      'Eldritch Invocation: Plain Option',
+    ]);
+  });
+
+  it('throws when the part is not on the pages', () => {
+    expect(() => invocationsOfPdf([page(72, [item('Nothing', 63, 700)])])).toThrow(/No "Eldritch/);
   });
 });

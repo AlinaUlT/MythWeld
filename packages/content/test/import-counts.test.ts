@@ -98,6 +98,8 @@ function expectedCounts(ruleset: Ruleset): Record<string, number> {
   expected.feature =
     count(ruleset, 'Features') +
     (ruleset === '2024' ? 2 + 2 + 4 + 5 : 0) +
+    // CONT-183: the 28 invocation options derived from the PDF.
+    optional(ruleset, 'Eldritch-Invocations') +
     count(ruleset, 'Traits') +
     read(ruleset, 'Backgrounds').filter((entry) => entry.feature !== undefined).length;
   // Gear, magic items, and the poisons of SRD 5.2.1. CONT-122: SRD 5.2.1 writes three items as one

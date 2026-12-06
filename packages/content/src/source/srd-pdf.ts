@@ -288,3 +288,108 @@ export function rulesOfPdf(pages: readonly PdfPage[]): PdfRule[] {
     ...partOf(pages, RULES_GLOSSARY, 'glossary', used),
   ];
 }
+
+// --- CONT-183: the Warlock's Eldritch Invocation options
+
+/** One invocation option of the derived file, in the shape 5e-database gives SRD 5.1's invocations. */
+export interface PdfInvocation {
+  index: string;
+  name: string;
+  class: { index: 'warlock' };
+  /** The Warlock level the option asks, when its prerequisite names one. */
+  level?: number;
+  prerequisites?: ({ type: 'level'; level: number } | { type: 'feature'; feature: string })[];
+  /** The option's paragraphs, the "Prerequisite:" line first when there is one. */
+  desc: string[];
+  page: number;
+}
+
+/**
+ * Where the options are in the PDF (CONT-183 §8): from the heading "Eldritch Invocation Options" on
+ * page 72 to the heading "Warlock Spell List" on page 74. Only the words between them are read.
+ */
+export const ELDRITCH_INVOCATIONS = {
+  first: 72,
+  last: 74,
+  start: 'Eldritch Invocation Options',
+  end: 'Warlock Spell List',
+} as const;
+
+/** The size of an option's name, and the least size of the headings that start and end the part. */
+const OPTION_NAME_SIZE = 11.5;
+const PART_HEADING_SIZE = 14;
+
+/** `Level 5+ Warlock` and `Pact of the Blade Invocation` of a "Prerequisite:" line; the rest stays text. */
+function invocationPrerequisites(line: string): Pick<PdfInvocation, 'level' | 'prerequisites'> {
+  const found: NonNullable<PdfInvocation['prerequisites']> = [];
+  let level: number | undefined;
+  for (const part of line.replace(/^Prerequisites?:\s*/, '').split(/,\s*/)) {
+    const asked = /^Level (\d+)\+ Warlock$/.exec(part.trim());
+    const need = /^(.+) Invocation$/.exec(part.trim());
+    if (asked !== null) {
+      level = Number(asked[1]);
+      found.push({ type: 'level', level });
+    } else if (need !== null) {
+      found.push({
+        type: 'feature',
+        feature: `/api/2024/features/eldritch-invocation-${slugOfName(need[1] ?? '')}`,
+      });
+    }
+  }
+  return {
+    ...(level !== undefined && { level }),
+    ...(found.length > 0 && { prerequisites: found }),
+  };
+}
+
+/**
+ * The invocation options of the Warlock (SRD 5.2.1 pages 72 to 74): an option's name is a heading
+ * of the size 12; its paragraphs follow, and a "Prerequisite:" paragraph is the first when it has
+ * one. Throws when the part's heading is not on the pages, so a moved page never reads nothing.
+ */
+export function invocationsOfPdf(pages: readonly PdfPage[]): PdfInvocation[] {
+  const lines = pages
+    .filter((p) => p.page >= ELDRITCH_INVOCATIONS.first && p.page <= ELDRITCH_INVOCATIONS.last)
+    .flatMap(linesOf);
+  const start = lines.findIndex(
+    (l) => l.height >= PART_HEADING_SIZE && l.text.trim() === ELDRITCH_INVOCATIONS.start,
+  );
+  if (start === -1) throw new Error(`No "${ELDRITCH_INVOCATIONS.start}" on the PDF's pages.`);
+  const end = lines.findIndex(
+    (l, at) =>
+      at > start && l.height >= PART_HEADING_SIZE && l.text.trim() === ELDRITCH_INVOCATIONS.end,
+  );
+  if (end === -1) throw new Error(`No "${ELDRITCH_INVOCATIONS.end}" after the invocations.`);
+  const options: { name: string; page: number; paragraphs: string[][] }[] = [];
+  let previous: Line | undefined;
+  for (const line of lines.slice(start + 1, end)) {
+    if (line.height >= OPTION_NAME_SIZE) {
+      options.push({ name: line.text.trim(), page: line.page, paragraphs: [] });
+    } else {
+      const option = options[options.length - 1];
+      if (option !== undefined) {
+        const sameColumn =
+          previous !== undefined && previous.column === line.column && previous.page === line.page;
+        const startsParagraph =
+          option.paragraphs.length === 0 ||
+          (sameColumn && isIndent(line.x - (previous?.x ?? line.x))) ||
+          (sameColumn && (previous?.y ?? 0) - line.y > PARAGRAPH_GAP);
+        if (startsParagraph) option.paragraphs.push([line.text]);
+        else option.paragraphs[option.paragraphs.length - 1]?.push(line.text);
+      }
+    }
+    previous = line;
+  }
+  return options.map((option) => {
+    const desc = option.paragraphs.map(joinLines);
+    const first = desc[0] ?? '';
+    return {
+      index: `eldritch-invocation-${slugOfName(option.name)}`,
+      name: `Eldritch Invocation: ${option.name}`,
+      class: { index: 'warlock' as const },
+      ...(first.startsWith('Prerequisite') ? invocationPrerequisites(first) : {}),
+      desc,
+      page: option.page,
+    };
+  });
+}

@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  DERIVED_INVOCATIONS_PATH,
   DERIVED_RULES_PATH,
   MANIFEST_NAME,
   SOURCE_COMMIT,
@@ -163,7 +164,10 @@ function addPdf(staged: string, pdf: PdfSource): void {
   if (existsSync(out))
     throw new Error(`${DERIVED_RULES_PATH} is already in the data; it is not replaced`);
   const cli = fileURLToPath(new URL('./srd-pdf-cli.ts', import.meta.url));
-  execFileSync(process.execPath, [cli, path, out], { stdio: ['ignore', 'pipe', 'pipe'] });
+  const invocations = join(staged, DERIVED_INVOCATIONS_PATH);
+  execFileSync(process.execPath, [cli, path, out, invocations], {
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
 }
 
 /**
@@ -179,7 +183,11 @@ export function fetchSource(options: FetchOptions): FetchResult {
   const same = (earlier: SourceManifest) =>
     pdf === false
       ? earlier.pdf === undefined
-      : earlier.pdf?.url === pdf.url && earlier.pdf.sha256 === pdf.sha256;
+      : earlier.pdf?.url === pdf.url &&
+        earlier.pdf.sha256 === pdf.sha256 &&
+        // CONT-183: a fetch from before the invocations were derived is made again.
+        ((pdf as PdfSource).derive === false ||
+          earlier.files.some((f) => f.path === DERIVED_INVOCATIONS_PATH));
 
   const earlier = readManifest(dir);
   if (

@@ -1,0 +1,12 @@
+{
+  "grants": [
+    {
+      "id": "invocations",
+      "kind": "entity",
+      "choose": {
+        "count": { "of": "warlock", "column": "eldritchInvocations" },
+        "from": { "type": "feature", "tag": "eldritch-invocation" }
+      }
+    }
+  ]
+}

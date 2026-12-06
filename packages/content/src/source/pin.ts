@@ -38,3 +38,5 @@ export const SRD_PDF = {
 export const SRD_PDF_PATH = 'srd-5.2.1/SRD_CC_v5.2.1.pdf';
 export const SRD_PDF_LICENSE_PATH = 'srd-5.2.1/LICENSE.md';
 export const DERIVED_RULES_PATH = '2024/5e-SRD-Rules.json';
+/** CONT-183: the Warlock's invocation options the fetch derives from the same PDF. */
+export const DERIVED_INVOCATIONS_PATH = '2024/5e-SRD-Eldritch-Invocations.json';

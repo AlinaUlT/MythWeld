@@ -13148,3 +13148,74 @@ No look and no string in a component changes. No rule is hardcoded for a class.
 Decision (technical, ADR 002): no schema edit, because naming the Pact slot by its level is enough.
 Result: lint and typecheck clean, 3518 passed, 0 failed, 101.0 s (unit), e2e 178 passed, 0 failed, 2.2 min. Found, not fixed: nothing.
 Changelog: one line.
+
+---
+
+### CONT-183 SRD 5.2.1's Eldritch Invocations are entities, and the Warlock's pick lists them
+
+**Hat:** The 28 invocation options of SRD 5.2.1 are tagged features, and the Warlock's feature offers them by its table's column
+**Depends on:** CONT-88 (found it), CONT-73 (the PDF reader)
+**Size:** M
+**Screen:** No new screen: the existing choices panel and Features tab list the pick
+**SPEC:** §3 (sources), §5.5 (grants); ADR 003, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/content/src/source/srd-pdf.ts` (`invocationsOfPdf`), `srd-pdf-cli.ts`, `fetch-source.ts`, `pin.ts` (`DERIVED_INVOCATIONS_PATH`), `packages/content/src/import/classes.ts`, `packages/content/mechanics/srd-2024/feature/warlock-eldritch-invocations.json`.
+
+#### 2. What is missing now
+
+Measured on `b946ce1`: the fetched `5e-SRD-Features.json` of 2024 holds the feature "Eldritch Invocations" as one text; the words "Agonizing Blast" and "Armor of Shadows" are in no 2024 data file. The options are in the SRD 5.2.1 PDF.
+
+#### 3. What it should look like when done
+
+1. The fetch derives `2024/5e-SRD-Eldritch-Invocations.json` from the pinned PDF: 28 entries in the shape of SRD 5.1's invocations.
+2. The importer makes each a `feature` named "Eldritch Invocation: <name>" with the tag `eldritch-invocation`, its text and its prerequisites (a Warlock level; another invocation).
+3. `srd-2024:feature/warlock-eldritch-invocations` offers them as a choice counted by the column `eldritchInvocations`.
+
+#### 4. How to do it
+
+**Technical choices (ADR 002):** the director's answer (a technical choice, ADR 007) was to read two more pages of the PDF the importer already pins; no new source and no licence change. The reading step takes the words between the headings "Eldritch Invocation Options" (page 72) and "Warlock Spell List" (page 74), an option's name by its size (12), a paragraph by its indent or gap, as the two existing parts do. It throws when a heading is not on the pages. A fetch made before this row has no derived file, so it is made again. A prerequisite the schema has no kind for ("a Warlock Cantrip That Deals Damage") stays in the text, which keeps the "Prerequisite:" line whole; prerequisites warn and never block.
+
+#### 5. Stored data
+
+No stored shape changes: the pack gains entities. `built/srd-2024.json` written again.
+
+#### 6. What a person will see
+
+A Warlock of SRD 5.2.1 sees "Eldritch Invocations: choose 1" at level 1 and "choose 3" at level 2, and the 28 options.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-183.test.ts` — 4, on the real built pack: the count by level (1, 3, 3, 5, 6 at levels 1, 2, 4, 5, 7); 28 tagged options offered; Eldritch Smite's name, text and prerequisites; three picks make the choice at level 2.
+- `packages/content/test/srd-pdf.test.ts` — 3 more, on made-up pages: names, prerequisites and paragraphs; the next part's heading stops it; a missing heading throws.
+- Control numbers: SRD 5.2.1's Warlock Features table, read by hand (1, 3, 3, 3, 5, 5, 6, 6); 28 headings counted by hand on pages 72 to 74.
+
+#### 8. Checked against the source
+
+SRD 5.2.1 PDF (`8974902`, CC-BY-4.0, the pin the fetch already checks): the options are on PDF pages 72 (from "Eldritch Invocation Options"), 73 and 74 (to "Warlock Spell List"). No attribution or licence data changes: the same PDF, the same statement. `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- What the options do (the spells, the Charisma additions): CONT-207.
+
+#### 10. Rake check
+
+- The core names no game; the grant is data in a mechanics file.
+- Only open content: SRD 5.2.1's text, from its own PDF.
+- Golden values: none changed.
+- No look in a component, no string literal added.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` 1260 files, no fixes; `pnpm typecheck` clean; `pnpm test` 315 files, 3525 passed, 0 failed, 106.9 s (plus 2 passed in the second suite); `pnpm e2e` 178 passed, 0 failed, 2.3 min.
+
+**Counts moved:** the 2024 pack 2020 to 2048 entities, the source's 2024 files 25 to 26 and its entries 4428 to 4456 (`built-in`, `import-frame`, `import-counts`, `apps/web` `packs.test.ts` and `real-packs.spec.ts`); each number is the old one plus the 28 options, counted from the derived file. The test "no feature has a prerequisite" of SRD 5.2.1 now says only the invocation options have one.
+
+**Differences from the row:** the row said the fetched source might hold the text; it does not, so the PDF reader grew a third part (the director's answer, above).
+
+**Found, not fixed:** the options have no mechanics (CONT-207).
+
+**Changelog:** one line.

@@ -273,17 +273,17 @@ describe('CONT-04 the source, as fetched', () => {
       : [],
   );
 
-  it('holds 24 files for SRD 5.1 and 25 for SRD 5.2.1, each read through its short name', () => {
+  it('holds 24 files for SRD 5.1 and 26 for SRD 5.2.1, each read through its short name', () => {
     expect(files('2014')).toHaveLength(24);
-    expect(files('2024')).toHaveLength(25);
+    expect(files('2024')).toHaveLength(26);
     expect(sourceFileName('Spells')).toBe('5e-SRD-Spells.json');
     expect(readSourceFile('2014', 'Spells').length).toBeGreaterThan(0);
     expect(() => readSourceFile('2014', 'Nothing')).toThrow(/pnpm fetch-source/);
   });
 
-  it('has 4,428 entries, 4,417 with a slug already and 11 that the mapping names', () => {
+  it('has 4,456 entries (4,428 and the 28 invocation options of CONT-183), 4,445 with a slug already and 11 that the mapping names', () => {
     const indexes = everyEntry.flatMap(({ entries }) => entries.map((e) => e.index));
-    expect(indexes).toHaveLength(4428);
+    expect(indexes).toHaveLength(4456);
     const changed = indexes.filter((index) => slugOf(index) !== index);
     expect(changed).toHaveLength(11);
     expect(changed.filter((index) => index.includes('---'))).toHaveLength(10);
