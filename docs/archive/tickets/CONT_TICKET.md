@@ -14902,6 +14902,13 @@ Nothing to check.
 **Size:** M
 **Screen:** No new screen: a line under a switch in the Features tab (no board draws it)
 **SPEC:** §5.4, §5.8; ADR 002
+### CONT-217 Devil's Sight and Lessons of the First Ones of SRD 5.2.1 have mechanics
+
+**Hat:** Write the mechanics of the two invocation options the engine's effects can express
+**Depends on:** CONT-207 (its §9 lists the 15 options left as text), CONT-183
+**Size:** M
+**Screen:** No new screen: the sheet's senses and the feats choice show the result
+**SPEC:** §5.4, §6.8; ADR 002, ADR 004, ADR 025
 
 ---
 
@@ -14965,5 +14972,54 @@ Everything is data (resource key and minutes in the file); `compute()` stays pur
 **Differences from the row:** none. No 360x800 screenshot: one text line under an existing switch, no board.
 
 **Found, not fixed:** nothing new. (A reload while a switch is past its end turns it off on open; that is as built.)
+**Main files:** `packages/content/mechanics/srd-2024/feature/eldritch-invocation-devils-sight.json` and `eldritch-invocation-lessons-of-the-first-ones.json` (new); `packages/content/built/srd-2024.json` written again; test `packages/content/test/engine-cont-217.test.ts` (new, 2).
+
+#### 2. What is missing now
+
+Both options are text only (CONT-207 §9).
+
+#### 3. What it should look like when done
+
+1. Devil's Sight gives Darkvision 120 feet (`senses.darkvision`, `max`).
+2. Lessons of the First Ones asks for one Origin feat (`origin-feat` choice, as Versatile does) and the feat's effects apply.
+3. SRD 5.1 is untouched.
+
+#### 4. How to do it
+
+- **Devil's Sight is Darkvision 120.** The SRD text: "see normally in Dim Light and Darkness, both magical and nonmagical, within 120 feet". The sense list has no "magical darkness" kind and the sheet does not model light, so Darkvision (`max`, so a larger value is kept) is the nearest sense. What it leaves out is the magical part; the sheet shows no darkness, so no number is wrong.
+- **Lessons gives one pick per feature.** "Repeatable" (a different Origin feat each time) is not built: one feature id holds one choice, and a second copy has no id of its own. Agonizing Blast's three per-cantrip bundles (CONT-210) are the shape for it; the Origin feats are 4 or more, so bundles per feat are not made. Filed as a note below, not as a row (no effect is missing, the choice shape is).
+
+#### 5. Stored data
+
+No stored shape changes: two mechanics files and the built pack.
+
+#### 6. What a person will see
+
+A Warlock with Devil's Sight sees Darkvision 120 ft; with Lessons, the Origin feat choice, then the feat on the sheet.
+
+#### 7. Tests
+
+`engine-cont-217.test.ts` (2, on the real built pack): Darkvision is 120 with the option and lower without; the Origin feat choice is pending with Origin feats only, and a picked Alert adds the proficiency bonus (3 at level 5) to Initiative. Expected values come from the option texts and SRD tables.
+
+#### 8. Checked against the source
+
+SRD 5.2.1 invocation texts, derived from the pinned PDF (`8974902`, CONT-183). `[ПРОВЕРИТЬ]`: none involved. ADR 025: the PDF is the only source.
+
+#### 9. Not in this ticket
+
+The other 13 options: Pact of the Blade, Thirsting Blade, Devouring Blade, Eldritch Smite, Lifedrinker: CONT-219; Eldritch Spear, Repelling Blast: CONT-220; Eldritch Mind: CONT-221. Gaze of Two Minds, Pact of the Tome, Gift of the Protectors, Investment of the Chain Master need a connection, a book or a familiar the sheet does not hold: no effect is possible, they stay text. Divine Strike and Primal Strike: CONT-208.
+
+#### 10. Rake check
+
+- Everything is data; no ruleset check in code.
+- No golden value changed; no string in a component.
+
+#### 11. What came out of it
+
+**Gate:** see the commit; the line is in the report.
+
+**Differences from the row:** the row named 9 options. Seven need an effect target or a bond the engine lacks and a schema edit for the bond, so the row's hat is split: CONT-219 (pact weapon bond), CONT-220 (Spear, Repelling Blast), CONT-221 (Eldritch Mind), written in the BACKLOG row and notes.
+
+**Found, not fixed:** the repeatable pick of Lessons (a different Origin feat each time) has one choice only.
 
 **Changelog:** one line.

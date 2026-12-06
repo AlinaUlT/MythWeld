@@ -7,6 +7,7 @@ Format:
 
 ```
 - 2026-12-06 · CONT-215 · Elemental Affinity's resistance switch of SRD 5.1 now spends 1 sorcery point when it is turned on (it refuses when none is left) and turns itself off after 1 hour. The Features tab shows "Ends at" the time while it is on.
+- 2026-12-06 · CONT-217 · A Warlock of SRD 5.2.1 who picks Devil's Sight sees Darkvision 120 feet on the sheet; Lessons of the First Ones asks for one Origin feat, and the feat's effects apply.
 - 2026-12-06 · CONT-192 · The app draws its first screen about 250 ms sooner on a first visit: the two rulebooks load as separate files beside it, and the page shows "Opening the rules…" until they are open.
 - 2026-12-06 · CONT-212 · Shield of Missile Attraction of both rulebooks now gives its resistance to damage from ranged weapon attacks: the hit points pad shows a switch "this hit is a ranged weapon attack" when the character has it, and the hit is halved, rounded down. Saved files open unchanged.
 - 2026-12-06 · CONT-216 · On the Turn tab, Savage Attacker is listed as once per turn, and Alert and Defense as always on, each with its number.

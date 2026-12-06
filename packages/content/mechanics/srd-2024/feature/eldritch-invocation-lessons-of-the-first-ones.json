@@ -1,0 +1,15 @@
+{
+  "grants": [
+    {
+      "id": "origin-feat",
+      "kind": "entity",
+      "choose": {
+        "count": 1,
+        "from": {
+          "type": "feat",
+          "category": "origin"
+        }
+      }
+    }
+  ]
+}

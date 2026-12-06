@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "sense",
+      "target": "senses.darkvision",
+      "op": "max",
+      "value": 120
+    }
+  ]
+}
