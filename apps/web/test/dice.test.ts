@@ -94,6 +94,21 @@ describe('SHEET-38 a roll of the panel', () => {
     ]);
   });
 
+  it('CONT-198: marks the die a reroll replaced with the face it showed first', () => {
+    const { record } = roll('2d6 + 1d4', script(5, 4, 3));
+    const [entry] = record.breakdown;
+    if (!entry) throw new Error('no entry');
+    const [first, second] = entry.dice;
+    if (!first || !second) throw new Error('no terms');
+    const withReplaced = {
+      ...record,
+      breakdown: [{ ...entry, dice: [{ ...first, replaced: [{ die: 1, face: 2 }] }, second] }],
+    };
+    expect(rollRecordSchema.safeParse(withReplaced).success).toBe(true);
+    expect(facesOf(withReplaced).map((each) => each.was)).toEqual([undefined, 2, undefined]);
+    expect(facesOf(record).every((each) => !('was' in each))).toBe(true);
+  });
+
   it('counts a path the dice page cannot read as 0, with a warning', () => {
     const { record, warnings } = roll('1d4 + @level', script(3));
     expect(record.total).toBe(3);

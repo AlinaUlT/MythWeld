@@ -13498,3 +13498,67 @@ Nothing.
 **Changelog:** one line.
 
 ---
+
+---
+
+### CONT-198 The roll log shows the faces a reroll replaced
+
+**Hat:** The dice of a roll show the face a reroll replaced
+**Depends on:** CONT-165 (keeps the replaced faces in the roll record, closed)
+**Size:** XS
+**Screen:** Yes, one small line under a die (the Roll dialog and the Dice page's last roll; BRIEF Part 5, P5, sheet 1)
+**SPEC:** §6.5
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `apps/web/src/shared/DicePanel.tsx` (`facesOf`, `Faces`), `apps/web/src/locales/en/dice.json` (one key, `was`).
+
+#### 2. What is missing now
+
+CONT-165 stores, in a term's `replaced`, each die a reroll gave a new face and the face it showed first. No screen read it, so a rerolled 1 vanished from the result.
+
+#### 3. What it should look like when done
+
+1. A die whose face a reroll replaced shows "was 2" under it. The die keeps the new face.
+2. A die that was not rerolled shows nothing extra.
+
+#### 4. How to do it
+
+Technical choices (ADR 002): `Faces` is the one component that draws a roll's dice (last roll, Roll dialog, formula roll), so the line is added there and every place that shows dice gets it. `facesOf` carries `was` for the die at that index of the term's `results`. The Dice page's history lists only a label, a time and a total, so it has no dice to mark.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+New key, `dice` namespace: `was` "was {{face}}". The line uses the muted text token and the 12 px size token; no look is written in the component beyond them. No screenshot: a reroll needs a Fighter with Great Weapon Fighting and typed faces, which no board shows; the markup is checked by a test.
+
+#### 7. Tests
+
+- `apps/web/test/dice.test.ts`, 1: `facesOf` gives `was` 2 for the second die of a term whose `replaced` lists die 1, face 2; none on a record without `replaced`; the record passes the schema.
+- `apps/web/test/dice-replaced.test.tsx`, 1: `Faces` writes one "was 2" line, and none for a record with no reroll.
+
+#### 8. Checked against the source
+
+Nothing to check: no rules fact.
+
+#### 9. Not in this ticket
+
+- A roll log screen listing every record: none exists yet; the Dice page's history shows label, time and total only.
+
+#### 10. Rake check
+
+- No string literal in a component: one i18next key. Everything is data: the face comes from the record. No stored shape changed.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` 0 errors (other rows' warnings); `pnpm typecheck` clean; `pnpm test` 320 files, 3573 passed, 0 failed, 106.3 s, plus the speed project 2 passed; `pnpm e2e` 178 passed, 0 failed, 2.3 min.
+
+**Differences from §3:** none.
+
+**Found, not fixed:** `pnpm lint` warns about unused variables in `packages/content/test/engine-cont-122.test.ts` and `engine-cont-176.test.ts` (other rows' files).
+
+**Changelog:** one line.

@@ -77,16 +77,29 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /** Every face of a roll, in order, keyed by its entry, its term and its place in the term. */
-export function facesOf(record: RollRecord): { key: string; face: number; kept: boolean }[] {
+export function facesOf(
+  record: RollRecord,
+): { key: string; face: number; kept: boolean; was?: number }[] {
   return record.breakdown.flatMap((entry, e) =>
     entry.dice.flatMap((term) =>
       term.results.map((face, f) => ({
         key: `${e}:${term.at}:${f}`,
         face,
         kept: term.kept[f] ?? true,
+        // CONT-198: the face a reroll replaced on this die (CONT-165 keeps it in the record).
+        ...(replacedAt(term.replaced, f) === undefined
+          ? {}
+          : { was: replacedAt(term.replaced, f) }),
       })),
     ),
   );
+}
+
+function replacedAt(
+  replaced: readonly { die: number; face: number }[] | undefined,
+  die: number,
+): number | undefined {
+  return replaced?.find((each) => each.die === die)?.face;
 }
 
 /** Each term's faces as dice; a die the term drops is struck through. */
@@ -94,18 +107,24 @@ export function Faces({ record }: { record: RollRecord }) {
   const { t } = useTranslation('dice');
   return (
     <span className="flex min-w-0 flex-wrap gap-1.5">
-      {facesOf(record).map(({ key, face, kept }) => (
-        <Slot
-          as="span"
-          name="dice"
-          key={key}
-          title={kept ? undefined : t('dropped')}
-          data-face={face}
-          data-kept={kept}
-          className={`flex size-9 items-center justify-center rounded-badge border text-16 font-bold ${kept ? 'border-strong' : 'border-line text-muted line-through'}`}
-        >
-          {face}
-        </Slot>
+      {facesOf(record).map(({ key, face, kept, was }) => (
+        <span key={key} className="flex flex-col items-center gap-0.5">
+          <Slot
+            as="span"
+            name="dice"
+            title={kept ? undefined : t('dropped')}
+            data-face={face}
+            data-kept={kept}
+            className={`flex size-9 items-center justify-center rounded-badge border text-16 font-bold ${kept ? 'border-strong' : 'border-line text-muted line-through'}`}
+          >
+            {face}
+          </Slot>
+          {was !== undefined && (
+            <span data-testid="die-was" data-was={was} className="text-12 text-muted">
+              {t('was', { face: was })}
+            </span>
+          )}
+        </span>
       ))}
     </span>
   );

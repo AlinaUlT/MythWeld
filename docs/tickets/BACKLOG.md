@@ -510,7 +510,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-182 | The other magic weapons and armors that name a base item take the base the person picks | S | ✅ 2026-12-06 |
 | CONT-195 | Shield +N, Shield of Missile Attraction and Ammunition +N take the shield or ammunition the person picks | S | 🔲 |
 | CONT-196 | Mithral Armor takes away the Strength requirement and the stealth disadvantage of the armor it is made of | S | 🔲 |
-| CONT-198 | The roll log shows the faces a reroll replaced (CONT-165 keeps them in the record) | XS | 🔲 |
+| CONT-198 | The roll log shows the faces a reroll replaced (CONT-165 keeps them in the record) | XS | ✅ 2026-12-06 |
 | CONT-199 | The sheet shows the move without provoking (`speed.shift`, CONT-156) beside the Speed for a character that has it | S | 🔲 |
 | CONT-200 | SRD 5.1's Ioun Stone of Awareness (you can't be surprised) has an effect | S | 🔲 |
 | CONT-201 | The sheet shows a jump line (long, high, the 30-foot leap) and the heavily-encumbered disadvantage is rolled | S | 🔲 |

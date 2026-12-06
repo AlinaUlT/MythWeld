@@ -24,6 +24,7 @@
   "history": "History",
   "total": "Total",
   "dropped": "dropped",
+  "was": "was {{face}}",
   "roller": "Player",
   "close": "Close",
   "errors": {
