@@ -119,6 +119,7 @@ import {
   type RestLine,
   type RollTest,
   raiseMaxHp,
+  recoverSlots,
   reductionFormula,
   regainSlot,
   removeConditionOf,
@@ -144,6 +145,7 @@ import {
   setRowQuantity,
   setTempHp,
   shortRest,
+  slotRecoveriesOf,
   slotRegainsOf,
   slotToResource,
   slotToUse,
@@ -321,6 +323,9 @@ export interface SheetSystem {
   slotToUse: typeof slotToUse;
   freeCastsOf: typeof freeCastsOf;
   slotRegainsOf: typeof slotRegainsOf;
+  /** CONT-223: spent slots given back after a Short Rest, up to a budget, and what a grant offers. */
+  recoverSlots: typeof recoverSlots;
+  slotRecoveriesOf: typeof slotRecoveriesOf;
   /** CONT-155: what one use of a resource heals (Second Wind), when a feature says so. */
   featureHealOf: typeof featureHealOf;
   featurePoolOf: typeof featurePoolOf;
@@ -506,6 +511,8 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     slotToUse,
     freeCastsOf,
     slotRegainsOf,
+    recoverSlots,
+    slotRecoveriesOf,
     featureHealOf,
     featurePoolOf,
     poolShareLimit,

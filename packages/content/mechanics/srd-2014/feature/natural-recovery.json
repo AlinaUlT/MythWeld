@@ -16,6 +16,13 @@
           }
         ]
       }
+    },
+    {
+      "id": "slot-recovery",
+      "kind": "slotRecovery",
+      "resource": "naturalRecovery",
+      "budget": "ceil(@classes.druid.level / 2)",
+      "maxLevel": 5
     }
   ]
 }

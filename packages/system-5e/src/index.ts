@@ -70,6 +70,7 @@ export * from './sheet-turn';
 export * from './short-rest-bonus';
 export * from './size';
 export * from './slot-convert';
+export * from './slot-recover';
 export * from './slot-regain';
 export * from './spell-dice';
 export * from './spell-switches';

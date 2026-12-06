@@ -4,8 +4,25 @@
       "id": "arcane-recovery",
       "kind": "resource",
       "key": "arcaneRecovery",
-      "label": { "en": "Arcane Recovery" },
-      "uses": { "max": "1", "recovery": [{ "on": "long", "amount": "all" }] }
+      "label": {
+        "en": "Arcane Recovery"
+      },
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-recovery",
+      "kind": "slotRecovery",
+      "resource": "arcaneRecovery",
+      "budget": "ceil(@classes.wizard.level / 2)",
+      "maxLevel": 5
     }
   ]
 }

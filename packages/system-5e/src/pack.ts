@@ -114,6 +114,9 @@ export const FIFTH_EDITION_PACK_MIGRATIONS: readonly Migration[] = [
   (file) => ({ ...file }),
   // 40 → 41: CONT-219 added a character's `pactWeapon`; a pack has none, so each entity is kept as it is.
   (file) => ({ ...file }),
+  // 41 → 42: CONT-223: `slotRecovery` is a new grant kind, and no version 41 pack has one, so each
+  // entity is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** A fifth-edition content pack: its entities are fifth edition's union (ENG-32). */

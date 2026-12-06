@@ -446,3 +446,52 @@ describe('CONT-171 a recovery that is a roll, and the die of the last use, on th
     expect(text(html)).toContain('|wand is destroyed. Remove it from the inventory.|');
   });
 });
+
+describe('CONT-223 giving spent slots back after a Short Rest, on the Features tab', () => {
+  // Golden A (a cleric 1: two level 1 slots) with a made-up feat that stands for Arcane Recovery:
+  // one use, a budget of 2 levels, no slot above level 5.
+  const feat = {
+    id: 'character:feat/recover',
+    type: 'feat',
+    ruleset: 'any',
+    name: { en: 'Recover' },
+    source: { pack: 'character' },
+    grants: [
+      {
+        id: 'uses',
+        kind: 'resource',
+        key: 'recover',
+        label: { en: 'Recover' },
+        uses: { max: '1', recovery: [{ on: 'long', amount: 'all' }] },
+      },
+      { id: 'back', kind: 'slotRecovery', resource: 'recover', budget: '2', maxLevel: 5 },
+    ],
+  };
+  const recovering = (spent: number, slots: Record<string, number>) =>
+    drawn({
+      ...goldenA,
+      localEntities: [feat],
+      state: { ...goldenA.state, resources: { recover: spent } },
+      systemData: {
+        ...goldenA.systemData,
+        feats: [{ id: feat.id }],
+        state: { ...goldenA.systemData.state, slotsSpent: slots },
+      },
+    });
+
+  it('offers a stepper for each spent level and a button that waits for a choice', () => {
+    const html = recovering(0, { '1': 1 });
+    expect(html).toContain('data-testid="slot-recovery"');
+    expect(text(html)).toContain(
+      '|Give back spent slots after a Short Rest: levels added together up to 2, none above level 5|',
+    );
+    expect(text(html)).toContain('|Level 1 slots (1 spent)|');
+    expect(html).toMatch(/<button[^>]*disabled[^>]*data-testid="recover-slots"/);
+    expect(text(html)).toContain('|Give back slots (level 0 of 2)|');
+  });
+
+  it('offers nothing with no slot spent, and nothing once the use is spent', () => {
+    expect(recovering(0, {})).not.toContain('data-testid="slot-recovery"');
+    expect(recovering(1, { '1': 1 })).not.toContain('data-testid="slot-recovery"');
+  });
+});

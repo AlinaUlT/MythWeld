@@ -27,6 +27,30 @@
         "srd-2024:feature/land-circle-of-the-land-spells-temperate",
         "srd-2024:feature/land-circle-of-the-land-spells-tropical"
       ]
+    },
+    {
+      "id": "slots-uses",
+      "kind": "resource",
+      "key": "naturalRecoverySlots",
+      "label": {
+        "en": "Natural Recovery (spell slots)"
+      },
+      "uses": {
+        "max": "1",
+        "recovery": [
+          {
+            "on": "long",
+            "amount": "all"
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-recovery",
+      "kind": "slotRecovery",
+      "resource": "naturalRecoverySlots",
+      "budget": "ceil(@classes.druid.level / 2)",
+      "maxLevel": 5
     }
   ]
 }

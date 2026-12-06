@@ -23,7 +23,7 @@ export const FIFTH_EDITION_SYSTEM = '5e';
  * The stored shape of the module's part of a file: a pack's entities, a character's own entities
  * and its `systemData` (ENG-39). A change to it needs a step in each list of migrations.
  */
-export const FIFTH_EDITION_SCHEMA_VERSION = 41;
+export const FIFTH_EDITION_SCHEMA_VERSION = 42;
 
 /** The highest level a class or a character reaches, in both editions. */
 export const MAX_LEVEL = 20;
@@ -312,6 +312,19 @@ export const freeCastGrantSchema = grantBaseSchema.safeExtend({
   from: uniqueList(entityIdSchema).min(1),
 });
 
+/**
+ * CONT-223: after a Short Rest the person may choose spent spell slots to give back, their levels
+ * added together no more than `budget` (a formula) and none above level `maxLevel`, by spending one
+ * use of the resource `resource` (SRD 5.2.1's Natural Recovery and Arcane Recovery). It gives
+ * nothing itself; the sheet reads it (`slotRecoveriesOf`) and `recoverSlots` runs it.
+ */
+export const slotRecoveryGrantSchema = grantBaseSchema.safeExtend({
+  kind: z.literal('slotRecovery'),
+  resource: entityKeySchema,
+  budget: formulaSchema,
+  maxLevel: z.int().min(1).max(MAX_SPELL_LEVEL),
+});
+
 /** Fifth edition's grants, prerequisites, entity base and core types. */
 export const fifthEdition = systemSchemasOf(fifthEditionLists, [
   spellGrantSchema,
@@ -323,4 +336,5 @@ export const fifthEdition = systemSchemasOf(fifthEditionLists, [
   resourceToSlotGrantSchema,
   resourceRestoreGrantSchema,
   freeCastGrantSchema,
+  slotRecoveryGrantSchema,
 ]);

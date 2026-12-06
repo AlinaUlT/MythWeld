@@ -20,7 +20,7 @@
     },
     "systemSchemaVersion": {
       "type": "number",
-      "const": 41
+      "const": 42
     },
     "title": {
       "$ref": "#/$defs/__schema2"
@@ -3332,6 +3332,43 @@
             "kind",
             "resource",
             "from"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/__schema19"
+            },
+            "atLevel": {
+              "$ref": "#/$defs/__schema38"
+            },
+            "insteadOf": {
+              "$ref": "#/$defs/__schema39"
+            },
+            "kind": {
+              "type": "string",
+              "const": "slotRecovery"
+            },
+            "resource": {
+              "$ref": "#/$defs/__schema10"
+            },
+            "budget": {
+              "$ref": "#/$defs/__schema4"
+            },
+            "maxLevel": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "resource",
+            "budget",
+            "maxLevel"
           ],
           "additionalProperties": false
         }

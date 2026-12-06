@@ -15585,3 +15585,83 @@ Everything is data; no ruleset check in code; no stored shape changed; no golden
 **Found, not fixed:** nothing.
 
 **Changelog:** one line.
+
+---
+
+### CONT-223 The sheet gives back spent spell slots on a Short Rest, up to a level budget: Natural Recovery and Arcane Recovery
+
+**Hat:** A feature gives back spent spell slots up to a level budget
+**Depends on:** CONT-197 (closed; split this row off, held the schema slot), CONT-176 (closed, the earlier context)
+**Size:** M
+**Screen:** One block under a feature's uses on the Features tab; no board draws it
+**SPEC:** §5.5, §5.8, §6.4; ADR 002, ADR 004, ADR 025
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/system-5e/src/system.ts` (`slotRecovery` grant, version 41 to 42), `packages/system-5e/src/slot-recover.ts` (new: `slotRecoveriesOf`, `recoverSlots`), `character.ts` and `pack.ts` (steps 41 to 42), `apps/web/src/sheet/sections/SlotRecovery.tsx` (new) and `FeatureList.tsx`, `apps/web/src/locales/en/features.json`, `apps/web/src/systems.ts`, four mechanics files (`srd-2024/feature/land-natural-recovery.json`, `wizard-arcane-recovery.json`, `srd-2014/feature/arcane-recovery.json`, `natural-recovery.json`), `packages/content/built/*.json`, `apps/web/public/schema/5e/pack.schema.json`.
+
+#### 2. What is missing now
+
+Measured on `bc72ba9`: the four files give a counted use only. Nothing lets the person say which spent slots come back.
+
+#### 3. What it should look like when done
+
+1. A `slotRecovery` grant names a resource (the use), a budget formula and the highest slot level.
+2. `recoverSlots` takes a map of spell level to count, spends one use of the resource and lowers the spent count of each level, in one entry. It refuses an unknown grant, no use left, nothing chosen, a count that is not a whole number of 1 or more, a level above the highest, more slots than are spent, and levels that add up past the budget.
+3. A Wizard (both rulebooks) and a Druid of the Circle of the Land (SRD 5.2.1 from level 6, SRD 5.1 from level 2) are offered a budget of half the class level rounded up and no slot above level 5.
+4. The Features tab shows a stepper for each spent level and a button, under the feature's uses.
+5. The quality gate is green.
+
+#### 4. How to do it
+
+A new grant kind `slotRecovery { resource, budget, maxLevel }` that gives nothing; `slotRecoveriesOf` reads it with the spent slots; `recoverSlots` runs it.
+
+Technical choices (ADR 002):
+- **A new grant kind, not a field on `resource`.** The grant names the use it spends, as `resourceRestore` does.
+- **SRD 5.2.1 Natural Recovery gets its own use.** The SRD gives the free cast and the slot recovery each a "once until a Long Rest" (CONT-197's file keeps `naturalRecovery` for the cast), so the slot recovery spends a second resource, `naturalRecoverySlots`. SRD 5.1's Natural Recovery has one use, `naturalRecovery`.
+- **The budget is a formula**, `ceil(@classes.<class>.level / 2)`; the class level is the Wizard's or the Druid's, not the character level.
+- **Pact Magic slots are not offered.** The SRD says "expended spell slots" with a level, and a pact slot's level moves with the class; a Warlock has no such feature. Filed as a note, not a row: nothing needs it.
+- **Whether a Short Rest was just taken is the person's to say**, as CONT-92's Sorcerous Restoration; nothing reads the log.
+
+#### 5. Stored data
+
+No stored character field changes: the use is `state.resources.<key>`, the slots `systemData.state.slotsSpent`. `FIFTH_EDITION_SCHEMA_VERSION` 41 to 42, with a pure step in each list and its test.
+
+#### 6. What a person will see
+
+Under the uses of Arcane Recovery or Natural Recovery, while a use is left and a slot of level 1 to 5 is spent: "Give back spent slots after a Short Rest: levels added together up to 2, none above level 5"; a row "Level 1 slots (1 spent)" with minus and plus buttons; the button "Give back slots (level 0 of 2)", disabled with nothing chosen or over the budget. New keys: `slotRecovery.*` in `features.json`.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-223.test.ts` - 12, on the real packs: budgets 2, 3, 6 for Wizard 4, 5, 11; the level 6 slot not listed; no offer before Druid 6; the free cast's use and the slot recovery's kept apart; SRD 5.1 the same; a gives-back in one entry; level 3 past the budget of 2; level 6 refused; more than spent, a bad count, nothing, a spent use, a resource no grant names.
+- `apps/web/test/features.test.tsx` - 2: the stepper and the waiting button; nothing with no slot spent or no use left.
+- `packages/system-5e/test/character.test.ts` - the 41 to 42 step.
+- Expected values come from the SRD text (§8), not from a run.
+
+#### 8. Checked against the source
+
+SRD 5.2.1 (5e-database `e6edf9a`, `2024/5e-SRD-Features.json`, read 2026-12-06): `wizard-arcane-recovery` "The spell slots can have a combined level equal to no more than half your Wizard level (round up), and none of the slots can be level 6 or higher ... if you're a level 4 Wizard, you can recover up to two levels' worth ... Once you use this feature, you can't do so again until you finish a Long Rest."; `land-natural-recovery` "when you finish a Short Rest, you can choose expended spell slots to recover ... half your Druid level (round up), and none of them can be level 6+ ... a level 6 Druid ... up to three levels' worth ... you can't do so again until you finish a Long Rest." SRD 5.1 (`2014/5e-SRD-Features.json`): `arcane-recovery` and `natural-recovery`, the same numbers, "none of the slots can be 6th level or higher". `[ПРОВЕРИТЬ]`: none involved. ADR 025.
+
+#### 9. Not in this ticket
+
+Recovering Pact Magic slots (no such feature in the SRDs). Checking that a Short Rest was taken.
+
+#### 10. Rake check
+
+Everything is data (budget, level cap and resource in the files); pure engine; every string an i18next key; a stored-shape change with a bump, a step and a test; no golden value touched, only the version number in the golden fixtures moved to 42.
+
+#### 11. What came out of it
+
+**Done:** as §3: 1 new grant kind, 1 engine file with 2 functions, the panel, 4 mechanics files, 2 test files and a step test.
+
+**Gate, 2026-12-06:** `pnpm lint` no fixes (9 warnings, also on main); `pnpm typecheck` clean; `pnpm test` 343 files, 3752 passed, 0 failed, 114.4 s (speed project: 2 passed); `pnpm e2e` 180 passed, 0 failed, 3.3 min (after the last rebase, onto CONT-224).
+
+**Decisions (ADR 002):** as §4.
+
+**Differences from the row:** none. The row's mention of the 5.2.1 Natural Recovery resource `naturalRecovery` is kept for the free cast; the slot recovery has `naturalRecoverySlots`. No 360x800 screenshot: one block in an existing section, no board.
+
+**Found, not fixed:** nothing. "Newer version" values in `character.test.ts` and `import-character.test.tsx` moved to 43 with the bump.
+
+**Changelog:** one line.

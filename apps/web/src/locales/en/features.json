@@ -36,6 +36,14 @@
   "slotRegain": "Regain one use with a spell slot",
   "slotRegainLevel": "Level {{level}} slot, {{left}} left",
   "slotRegainPact": "Pact slot, {{left}} left",
+  "slotRecovery": {
+    "title": "Give back spent slots after a Short Rest: levels added together up to {{budget}}, none above level {{max}}",
+    "level": "Level {{level}} slots ({{spent}} spent)",
+    "less": "Fewer level {{level}} slots",
+    "more": "More level {{level}} slots",
+    "button": "Give back slots (level {{total}} of {{budget}})",
+    "over": "Over the most of {{budget}}."
+  },
   "convert": {
     "toPoints": "Gain points from a spell slot",
     "toPointsLevel": "Level {{level}} slot: +{{level}}",

@@ -28,6 +28,7 @@ import { SheetNumber } from '../SheetNumber';
 import { ToggleSwitch as Switch } from '../ToggleSwitch';
 import { wordsOf } from './AboutList';
 import { DepletionRoll, RecoveryRoll } from './ResourceRolls';
+import { SlotRecovery } from './SlotRecovery';
 
 /** More uses than this are shown as the number alone. */
 const MOST_CIRCLES = 12;
@@ -365,6 +366,7 @@ function Uses({ resource, name }: { resource: string; name?: string }) {
       {uses.left === 0 && <DepletionRoll resource={resource} name={name ?? resource} />}
       <SlotRegain resource={resource} spent={uses.spent} />
       <Convert resource={resource} />
+      <SlotRecovery resource={resource} />
     </div>
   );
 }
