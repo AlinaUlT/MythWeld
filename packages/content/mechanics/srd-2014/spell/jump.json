@@ -1,0 +1,16 @@
+{
+  "effects": [
+    {
+      "id": "jump",
+      "target": "jump.mul",
+      "op": "mul",
+      "value": 3,
+      "toggle": {
+        "label": {
+          "en": "Jump active"
+        },
+        "default": false
+      }
+    }
+  ]
+}

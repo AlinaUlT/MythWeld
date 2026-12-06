@@ -1,0 +1,28 @@
+{
+  "effects": [
+    {
+      "id": "leap",
+      "target": "jump.leap",
+      "op": "max",
+      "value": 30,
+      "toggle": {
+        "label": {
+          "en": "Jump active"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "leap-cost",
+      "target": "jump.leap.cost",
+      "op": "set",
+      "value": 10,
+      "toggle": {
+        "label": {
+          "en": "Jump active"
+        },
+        "default": false
+      }
+    }
+  ]
+}

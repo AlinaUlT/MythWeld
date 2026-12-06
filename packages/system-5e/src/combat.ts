@@ -12,6 +12,7 @@ import {
 import type { FifthEditionCharacter } from './character';
 import type { FifthEditionEntity, ItemDef, LineageDef, SpeciesDef } from './entity-types';
 import { type Equipment, type ExtraItem, equipmentOf, type WornItem } from './equipment';
+import { CARRY_STAT } from './senses';
 import { ARMOR_GROUPS, EQUIPMENT_AC_CALC, SPEED_KINDS } from './system';
 import { shieldWithoutAC, UNTRAINED_RULES, untrainedOf } from './training';
 
@@ -50,6 +51,18 @@ export const ARMOR_SPEED_REDUCTION = 10;
 
 /** The path of that reduction: 0 or `ARMOR_SPEED_REDUCTION`, then its effects. */
 export const ARMOR_REDUCTION_PATH = 'speed.armorReduction';
+
+/**
+ * CONT-131: the variant's load (SRD 5.1 "Variant: Encumbrance"): more than 5 times Strength in
+ * pounds takes 10 feet from every speed, more than 10 times takes 20. The house rule `variant`
+ * turns it on; `simple` and `none` take nothing (the SRD's own rule drops a speed only while
+ * pushing or dragging).
+ */
+export const LOAD_REDUCTION_PATH = 'speed.loadReduction';
+/** Above 0 when a trait spares the speed from the load (Boots of Striding and Springing). */
+export const LOAD_IGNORE_PATH = 'speed.loadReduction.ignore';
+const ENCUMBERED = { weight: 5, reduction: 10 } as const;
+const HEAVILY_ENCUMBERED = { weight: 10, reduction: 20 } as const;
 
 /** A level's hit points as stored: a number rolled, the die's average, or its maximum. */
 export type LevelHitPoints = FifthEditionCharacter['systemData']['classes'][number]['hp'][number];
@@ -269,8 +282,9 @@ export function acCalcParts({ systemData }: FifthEditionCharacter): StoredPart[]
 }
 
 /** The feet the armor worn takes from every speed: 10 when its Strength requirement is not met. */
-function armorReduction(armor: ItemDef | undefined): DerivedStep {
-  const needs = armor?.armor?.strRequirement;
+function armorReduction(armor: ItemDef | undefined, variantLoad: boolean): DerivedStep {
+  // CONT-131: "When you use this variant, ignore the Strength column of the Armor table" (SRD 5.1).
+  const needs = variantLoad ? undefined : armor?.armor?.strRequirement;
   return (read) => {
     if (armor === undefined || needs === undefined) return { value: 0, steps: [] };
     const path = `abilities.${RULE_STATS.armorStrength}.score`;
@@ -284,6 +298,46 @@ function armorReduction(armor: ItemDef | undefined): DerivedStep {
         { kind: 'entity', source: armor.id, label: armor.name, value: needs, change: 0 },
         { kind: 'path', path, value: score, change: 0 },
         { kind: 'rule', rule: 'armorStrength', value, change: value },
+      ],
+    };
+  };
+}
+
+/** The pounds the character carries: each inventory row's weight times its quantity. */
+function carriedWeight({
+  character,
+  find,
+}: DeriveInput<FifthEditionCharacter, FifthEditionEntity>): number {
+  let total = 0;
+  for (const row of character.systemData.inventory) {
+    const item = row.itemId === undefined ? undefined : find(row.itemId);
+    const each = item?.type === 'item' ? item.weight : row.custom?.weight;
+    total += (each ?? 0) * row.qty;
+  }
+  return total;
+}
+
+/** The feet the load takes from every speed under the variant rule; 0 under any other. */
+function loadReduction(input: DeriveInput<FifthEditionCharacter, FifthEditionEntity>): DerivedStep {
+  const variant = input.character.systemData.houseRules.encumbrance === 'variant';
+  const weight = variant ? carriedWeight(input) : 0;
+  return (read) => {
+    if (!variant) return { value: 0, steps: [] };
+    const score = read(`abilities.${CARRY_STAT}.score`);
+    const tier =
+      weight > HEAVILY_ENCUMBERED.weight * score
+        ? HEAVILY_ENCUMBERED
+        : weight > ENCUMBERED.weight * score
+          ? ENCUMBERED
+          : undefined;
+    if (tier === undefined) return { value: 0, steps: [] };
+    const spared = read(LOAD_IGNORE_PATH) > 0;
+    const value = spared ? 0 : tier.reduction;
+    return {
+      value,
+      steps: [
+        { kind: 'path', path: `abilities.${CARRY_STAT}.score`, value: score, change: 0 },
+        { kind: 'rule', rule: 'loadReduction', value: weight, change: value },
       ],
     };
   };
@@ -361,6 +415,10 @@ function speedOf(
       // `0 - x`, not `-x`: no reduction is a change of 0, never −0.
       { kind: 'path', path: ARMOR_REDUCTION_PATH, value: reduction, change: 0 - reduction },
     ];
+    // CONT-131: the load of the variant rule; no step when the load takes nothing.
+    const load = read(LOAD_REDUCTION_PATH);
+    if (load > 0)
+      steps.push({ kind: 'path', path: LOAD_REDUCTION_PATH, value: load, change: 0 - load });
     for (const path of [`speed.${kind}.bonus`, 'speed.all.bonus']) {
       const value = read(path);
       steps.push({ kind: 'path', path, value, change: value });
@@ -407,7 +465,12 @@ export function combatSteps(
       value: 1,
       steps: [{ kind: 'rule', rule: 'speedMultiplier', value: 1, change: 1 }],
     }),
-    [ARMOR_REDUCTION_PATH]: armorReduction(armor),
+    [ARMOR_REDUCTION_PATH]: armorReduction(
+      armor,
+      input.character.systemData.houseRules.encumbrance === 'variant',
+    ),
+    [LOAD_IGNORE_PATH]: zero,
+    [LOAD_REDUCTION_PATH]: loadReduction(input),
   };
   for (const group of ARMOR_GROUPS) {
     steps[`armor.${group}`] = presence(armor?.armor?.group === group ? armor : undefined);

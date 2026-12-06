@@ -12114,3 +12114,82 @@ Gate: 3413 passed, 0 failed, 91.0 s (unit); 174 passed (e2e, 2.0 m); lint and ty
 **Changelog:** one line.
 
 ---
+
+### CONT-131 A speed path holds a jump distance and an encumbered speed (Boots of Striding and Springing)
+
+**Hat:** Count a jump and a load against a speed
+**Depends on:** CONT-120 (closed, read)
+**Size:** S
+**Screen:** No
+**SPEC:** §5.4 (effects), §6.1; ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/jump.ts` — new: `jump.mul`, `jump.long`, `jump.high`, `jump.leap`, `jump.leap.cost`.
+- `packages/system-5e/src/combat.ts` — new `speed.loadReduction` and `speed.loadReduction.ignore`; the speed subtracts the load.
+- `packages/content/mechanics/` — the Boots (both rulesets), the Jump spell (both), the 2014 Monk's Step of the Wind.
+- `packages/content/test/engine-cont-131.test.ts` — new. `cont-60-check.test.ts` — its label-only list is now empty.
+
+#### 2. What is missing now
+
+1. No path computes a jump distance, so the Boots' tripled jump and the Jump spell have nowhere to write.
+2. The app counts no carried weight against a speed, so "your speed isn't reduced by a load" means nothing.
+
+#### 3. What it should look like when done
+
+1. `jump.long` is the Strength score, `jump.high` is 3 plus the Strength modifier (at least 0), both times `jump.mul` (1 unless an effect multiplies it). A standing jump is half, which the screen will do.
+2. SRD 5.1 Boots, attuned: `jump.mul` ×3. Jump spell, switch on: ×3. SRD 5.1 Step of the Wind, switch on: ×2.
+3. SRD 5.2.1 Boots, attuned, and Jump, switch on: `jump.leap` 30, `jump.leap.cost` 10.
+4. House rule `variant` encumbrance: a load above 5 times the Strength score takes 10 feet from every speed, above 10 times takes 20. The Boots set `speed.loadReduction.ignore`, so the load takes 0. Under `simple` and `none` nothing changes.
+
+#### 4. How to do it
+
+Jump paths are derived steps like `senses.*`. The load is summed from the inventory rows with the same weight rule as the Gear list. The speed adds a `speed.loadReduction` step only when it is above 0, so no existing breakdown changes. Under the variant the armor's Strength column is ignored, as the SRD says.
+
+#### 5. Stored data
+
+Nothing stored changes. The built packs were written again (`GRIMOIRE_WRITE_PACKS=1`).
+
+#### 6. What a person will see
+
+Not a screen. The numbers are on the computed character; the sheet's jump line is not in this row.
+
+#### 7. Tests
+
+`packages/content/test/engine-cont-131.test.ts` — every number of §3 on the real built entities; the load limits at 50, 60, 110 and 120 pounds for a score of 11.
+
+#### 8. Checked against the source
+
+- SRD 5.1 Rules "Jumping": long jump up to the Strength score with a 10-foot run, standing is half. SRD 5.2.1 "Long Jump", "High Jump": 3 plus Strength modifier, minimum 0.
+- SRD 5.1 Jump spell: "jump distance is tripled". SRD 5.2.1 Jump: "jump up to 30 feet by spending 10 feet of movement" once on each turn.
+- Boots, both rulesets: as in CONT-120 §8, plus the jump and the load halves.
+- SRD 5.1 "Variant: Encumbrance": more than 5 times Strength, speed drops 10; more than 10 times, drops 20; "ignore the Strength column of the Armor table".
+- SRD 5.1 Step of the Wind: "your jump distance is doubled for the turn".
+
+#### 9. Not in this ticket
+
+- A jump line on the sheet; "once on each of your turns" for the 30-foot leap; the standing-jump halving.
+- The SRD's own rule that pushing or dragging more than the carrying capacity drops speed to 5.
+- The heavily encumbered disadvantage on checks.
+
+#### 10. Rake check
+
+- **Everything is data:** items, the spell and the feature write to paths; no id in code.
+- **Manual overrides always win:** unchanged, the final phase still applies.
+- **Each system's rules live in its module:** `system-5e`.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` no fixes; `pnpm typecheck` clean; `pnpm test` 303 files, 3429 passed, 0 failed, 87.0 s, plus the speed project 2 passed, 0 failed. `pnpm e2e` not run: `apps/web` is untouched.
+
+**Decisions (ADR 002):** the load is the variant's, tied to the house rule, because the SRD's simple rule never reduces a carried speed. The 2024 Boots' leap uses two paths (distance and cost) instead of one.
+
+**Differences from the row:** the Monk's Step of the Wind is also done, because `cont-60-check` listed it under this row.
+
+**Found, not fixed:** the jump line and the heavily-encumbered disadvantage have no screen or roll yet; written as CONT-201.
+
+**Changelog:** one line.
+
+---

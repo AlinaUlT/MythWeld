@@ -1,3 +1,17 @@
 {
-  "activation": "bonus"
+  "activation": "bonus",
+  "effects": [
+    {
+      "id": "jump",
+      "target": "jump.mul",
+      "op": "mul",
+      "value": 2,
+      "toggle": {
+        "label": {
+          "en": "Step of the Wind: jump distance doubled for the turn"
+        },
+        "default": false
+      }
+    }
+  ]
 }

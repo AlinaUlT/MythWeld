@@ -463,7 +463,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-141 | The sheet shows the senses and the carrying capacity, and warns past the limit | S | ✅ 2026-12-04 |
 | CONT-129 | A starting-equipment item keeps the note the SRD prints after it | S | ✅ 2026-12-06 |
 | CONT-130 | The library names the class a prerequisite's level belongs to | S | ✅ 2026-12-04 |
-| CONT-131 | A speed path holds a jump distance and an encumbered speed (Boots of Striding and Springing) | S | 🔲 |
+| CONT-131 | A speed path holds a jump distance and an encumbered speed (Boots of Striding and Springing) | S | ✅ 2026-12-06 |
 | CONT-142 | A weapon attack can use another stat and another damage die (Shillelagh) | M | ✅ 2026-12-05 |
 | CONT-139 | The About screen's Support section says "Coming soon" while no support link is set (the links moved to CONT-184, after launch) | XS | ✅ 2026-12-05 |
 | CONT-140 | The Sources e2e test waits for the switch's saved value before it leaves the page | XS | ✅ 2026-12-04 |
@@ -509,6 +509,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-198 | The roll log shows the faces a reroll replaced (CONT-165 keeps them in the record) | XS | 🔲 |
 | CONT-199 | The sheet shows the move without provoking (`speed.shift`, CONT-156) beside the Speed for a character that has it | S | 🔲 |
 | CONT-200 | SRD 5.1's Ioun Stone of Awareness (you can't be surprised) has an effect | S | 🔲 |
+| CONT-201 | The sheet shows a jump line (long, high, the 30-foot leap) and the heavily-encumbered disadvantage is rolled | S | 🔲 |
 | CONT-183 | SRD 5.2.1's Eldritch Invocations are entities, and the Warlock's pick lists them | M | 🔲 |
 | CONT-186 | A reaction takes a number off the damage the character takes (Deflect Missiles, Deflect Attacks, Slow Fall) | S | ✅ 2026-12-06 |
 | CONT-187 | Preserve Life's pool of hit points is divided among the creatures it heals | S | ✅ 2026-12-06 |
@@ -540,7 +541,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   rest does, and the cast panel's "Raise maximum" stores it, but no screen has a button for the
   first, and the hit point header does not say the maximum is raised. The row adds the button with
   the raised amount on it, and an e2e test that raises the maximum from the cast panel.
-- **CONT-131** — found by CONT-120: the Boots of Striding and Springing also let the wearer jump three times as far (2014) or 30 feet for 10 feet of movement (2024), and their speed is not reduced by an encumbered load. No path computes a jump, and the app counts no carried weight against a speed. The row adds the paths the Boots, the Jump spell and Longstrider-like rules can write to.
 - **CONT-179** — found by CONT-122: SRD 5.2.1's Potion of Giant Strength (a table of six giants) and Potion of Resistance (a table of ten damage types) are one entity each, and no potion of either ruleset has mechanics, because its effect lasts one hour and no path says an item's effect ends. The row makes an item of each kind, as CONT-122 did for the belts, and decides how a drunk potion's effect ends (a duration, a rest).
 - **CONT-180** — found by CONT-151: a hit's chip that names a slot level lists only the ordinary slots (`spendsSlot` is a level 1 to 9), so a Paladin who is also a Warlock cannot pay Divine Smite with a Pact slot. The row decides how an effect names a Pact slot and edits CONT-151's files.
 - **CONT-181** — found by CONT-151: a damage roll with added radiant dice is one formula and one total, so the result and the roll log do not say how much of it is radiant. The row decides whether the dice are rolled and listed by type, and edits CONT-151's files.
@@ -604,6 +604,7 @@ Rows the owner has frozen until the app is launched. No phase gate waits for the
 
 - **CONT-184** — split off CONT-139, found by CONT-114: `apps/web/src/config/support.ts` holds `patreon` and `tips`, both unset because the owner has no Patreon yet (her answer, 2026-12-05: the links can be added after launch). The row sets the URLs she gives (a stop for her) and changes nothing else: CONT-139 built the "Coming soon" line and CONT-114 the link, and `cont-139-support-coming-soon.test.tsx` already proves a set URL opens in a new tab.
 - **CONT-200** — found by CONT-178: SRD 5.1's Ioun Stone of Awareness says "You can't be surprised"; no path says a character cannot be surprised, so the stone stays manual. The row decides the path (or leaves it manual with a note).
+- **CONT-201** — found by CONT-131: the computed character has `jump.long`, `jump.high`, `jump.leap` and `speed.loadReduction`, but no sheet line shows a jump and no roll gives disadvantage when heavily encumbered (SRD 5.1 variant). The row builds both, from a board in `docs/design/mockups/`.
 
 ---
 

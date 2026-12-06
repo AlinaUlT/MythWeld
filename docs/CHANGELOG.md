@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-06 · CONT-131 · The sheet's rules now know how far a character jumps (a long jump of the Strength score in feet, a high jump of 3 plus the Strength modifier) and what multiplies it: the Boots of Striding and Springing and the Jump spell of SRD 5.1 (tripled), a Monk's Step of the Wind switch (doubled), and the 30-foot leap for 10 feet of movement of the SRD 5.2.1 Boots and Jump spell. With the house rule "variant encumbrance", a load above 5 times Strength takes 10 feet of speed and above 10 times takes 20; the Boots spare the speed from it.
 - 2026-12-06 · CONT-175 · A Land Druid of SRD 5.2.1 who picked a land for Circle of the Land Spells has the pick marked as one that may be changed after each long rest (the button to change it comes with CONT-173). Saved files open unchanged.
 - 2026-12-06 · CONT-178 · An attuned Ioun Stone of Mastery (SRD 5.1 and SRD 5.2.1) raises the Proficiency Bonus by 1, and an attuned Ioun Stone of Awareness (SRD 5.2.1) gives advantage on Initiative and Perception.
 - 2026-12-06 · CONT-165 · In SRD 5.1, Great Weapon Fighting's reroll switch in the damage roll's dialog is now offered only for a melee weapon with the two-handed or the versatile property (a dagger or a longbow no longer shows it). A reroll's replaced faces are kept in the roll's record. Saved rolls open unchanged.

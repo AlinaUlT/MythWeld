@@ -1,6 +1,9 @@
 {
   "effects": [
     { "id": "speed", "target": "speed.walk.min", "op": "max", "value": 30 },
-    { "id": "heavy-armor", "target": "speed.armorReduction", "op": "set", "value": 0 }
+    { "id": "heavy-armor", "target": "speed.armorReduction", "op": "set", "value": 0 },
+    { "id": "encumbered", "target": "speed.loadReduction.ignore", "op": "max", "value": 1 },
+    { "id": "leap", "target": "jump.leap", "op": "max", "value": 30 },
+    { "id": "leap-cost", "target": "jump.leap.cost", "op": "set", "value": 10 }
   ]
 }

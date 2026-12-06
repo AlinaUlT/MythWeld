@@ -27,6 +27,7 @@ import { baseWarnings, equipmentOf } from './equipment';
 import { hitDiceSteps } from './hit-dice';
 import { hitRiderSteps } from './hit-rider';
 import { inspirationSteps } from './inspiration';
+import { jumpSteps } from './jump';
 import {
   isLanguageGrant,
   languageWarnings,
@@ -236,6 +237,7 @@ export const fifthEditionModule: SystemModule<FifthEditionCharacter, FifthEditio
     ...checkSteps(input),
     ...combatSteps(input),
     ...senseSteps(),
+    ...jumpSteps(),
     ...hitDiceSteps(input),
     ...spellcastingSteps(input),
     ...attackSteps(input),
