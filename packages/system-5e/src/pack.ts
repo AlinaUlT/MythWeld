@@ -105,6 +105,8 @@ export const FIFTH_EDITION_PACK_MIGRATIONS: readonly Migration[] = [
   (file) => ({ ...file }),
   // 36 → 37: CONT-210 let a feature say `repeatable`, optional, so each entity is kept as it is.
   (file) => ({ ...file }),
+  // 37 → 38: CONT-206 added `state.depleted` to a character only; a pack is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** A fifth-edition content pack: its entities are fifth edition's union (ENG-32). */

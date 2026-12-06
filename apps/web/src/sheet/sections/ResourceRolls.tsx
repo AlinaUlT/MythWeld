@@ -5,6 +5,7 @@
 import {
   depletionOf,
   depletionOutcome,
+  markDepleted,
   parseRoll,
   recoveryOf,
   regainByDepletion,
@@ -144,6 +145,15 @@ export function DepletionRoll({ resource, name }: { resource: string; name: stri
   const depletion = depletionOf(computed, resource);
   const roll = useRoller();
   if (depletion === undefined) return null;
+  // CONT-206: a rolled end is remembered, so the die is not offered again until a use is back.
+  const ended = character.state.depleted?.[resource];
+  if (ended !== undefined) {
+    return (
+      <span className="text-14" role="status" data-testid="depletion-ended">
+        {t(`depletion.ended.${ended}`, { name })}
+      </span>
+    );
+  }
   const run = async () => {
     const face = await roll(`1d${depletion.die}`, t('depletionLabel', { name }));
     if (face === undefined) return;
@@ -153,6 +163,9 @@ export function DepletionRoll({ resource, name }: { resource: string; name: stri
       return;
     }
     if (outcome.effect !== 'regain' || outcome.regain === undefined) {
+      await perform(character, (stamp) =>
+        markDepleted(character, computed, { key: resource, face }, stamp),
+      );
       setSaid(t(`depletion.${outcome.effect}`, { face, name }));
       return;
     }

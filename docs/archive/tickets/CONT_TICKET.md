@@ -14289,6 +14289,13 @@ Everything is data; missing is not broken (a cantrip not known warns); a stored-
 **Size:** S
 **Screen:** No
 **SPEC:** §5.4, §6.1
+### CONT-206 A staff's last-charge die is rolled once: the sheet remembers it was rolled until a charge is back
+
+**Hat:** A rolled end of a resource is stored on the character
+**Depends on:** CONT-171 (found it, closed), CONT-210 (the schema slot, closed)
+**Size:** S
+**Screen:** Yes, the Features tab (`docs/design/BRIEF.md` Part 5, the Features row); no new board, one line replaces the die's button
+**SPEC:** §5.8 (`state`, migrations), §6.4; ADR 002, ADR 004
 
 ---
 
@@ -14338,6 +14345,58 @@ Everything is data. Manual overrides still win. No string literal in a component
 **Gate, 2026-12-06:** `pnpm lint` clean; `pnpm typecheck` clean; `pnpm test` 327 files, 3620 passed, 0 failed, 108.2 s. No `apps/web` file changed, so no e2e. The first run failed only on the built-pack check (the committed `built/srd-2014.json` was stale); it was rewritten with `GRIMOIRE_WRITE_PACKS=1`.
 
 **What differs from §3:** nothing.
+**Main files:** `packages/schema/src/character.ts` (`state.depleted`), `packages/engine/src/trackers.ts` (`markDepleted`, the mark taken away), `apps/web/src/sheet/sections/ResourceRolls.tsx`, `apps/web/src/locales/en/features.json`, `packages/system-5e/src/{system,character,pack}.ts` (version 37 to 38).
+
+#### 2. What is missing now
+
+Measured on `3f33b08`: the d20 button shows whenever `uses.left` is 0. A roll of 1 on a staff is only said in words (`setSaid`); nothing is stored, so the button stays and can be rolled again.
+
+#### 3. What it should look like when done
+
+1. A rolled `destroyed` or `stripped` is stored as `state.depleted[<resource key>]`.
+2. While it is stored, the Features tab shows "{{name}} is destroyed. Remove it from the inventory." (or the stripped line) in place of the die button.
+3. Any use given back (a regain, a rolled regain, a rest) takes the mark away, in the same log entry, so Undo puts it back.
+4. A face with `regain` or no outcome stores nothing.
+
+#### 4. How to do it
+
+**Technical choices (ADR 002):**
+- **`depleted` is an optional field of the core's `state`,** next to `resources`, because the die is the core's (`UsesDef.depletion`); a module field could not be read by the engine.
+- **The mark is data on the character, not derived,** because a destroyed or stripped result is a roll the person made, not a number the rules give.
+- **Version 38 with a copy step,** as CONT-210 did: the field is optional, so no file changes.
+- **A log path needs its parent,** so the first mark sets the whole map; later marks set one key.
+
+#### 5. Stored data
+
+`state.depleted?: Record<resourceKey, 'destroyed' | 'stripped'>`. Module version 37 to 38; step `37 to 38` in both lists is a copy, tested with a frozen input.
+
+#### 6. What a person will see
+
+Keys `depletion.ended.destroyed` and `depletion.ended.stripped` in `features.json`.
+
+#### 7. Tests
+
+`engine-cont-206.test.ts` (4): the two marks on the real Fire and Power; a refused 10, 20 and a repeated mark; the mark gone on a regain, with the rolled regain; the mark gone on a dawn rest. `character.test.ts` (2): the step and the field. `features.test.tsx` (1): the line replaces the button.
+
+#### 8. Checked against the source
+
+Fire, Healing and Power item text of both SRDs, as read by CONT-171 §8; no new rules text.
+
+#### 9. Not in this ticket
+
+Removing the item from the inventory (CONT-171 §9).
+
+#### 10. Rake check
+
+Everything is data; stored-shape change has its version and step; no ruleset check; every text is an i18n key; no golden value changed.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` no errors; `pnpm typecheck` clean; `pnpm test` 3631 passed, 0 failed, 110.9 s (plus 2 passed in the second suite); `pnpm e2e` 180 passed, 0 failed, 2.2 min.
+
+**Existing tests edited:** version numbers 37 to 38 (fixtures, `character.test.ts`, `import-character.test.tsx`, `import-equipment-values.test.ts`); `built/` and `pack.schema.json` written again.
+
+**Differences from the row:** none.
 
 **Found, not fixed:** nothing.
 

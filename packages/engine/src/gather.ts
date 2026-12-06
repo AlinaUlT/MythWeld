@@ -139,6 +139,8 @@ export interface CharacterCore<E extends GatherableEntity> {
       readonly level?: number;
     }[];
     readonly toggles: Readonly<Partial<Record<string, boolean>>>;
+    /** CONT-206: the resources whose last-use die ended them, by key. */
+    readonly depleted?: Readonly<Partial<Record<string, 'destroyed' | 'stripped'>>> | undefined;
   };
   /** Values changed by hand, one per path (SPEC §5.8): they win over every rule (ENG-17). */
   readonly overrides: readonly {

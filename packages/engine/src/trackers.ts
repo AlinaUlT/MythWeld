@@ -92,6 +92,23 @@ export interface ResourceUses {
 const RESOURCES = ['state', 'resources'] as const;
 const CONDITIONS = ['state', 'conditions'] as const;
 const TOGGLES = ['state', 'toggles'] as const;
+const DEPLETED = ['state', 'depleted'] as const;
+
+/** CONT-206: the change that marks `key` ended; the whole map when none is stored, as a log path needs its parent. */
+function markChange(character: unknown, key: string, effect: string): LogChange {
+  const found = readAt(character, [...DEPLETED]);
+  return found.ok && found.value !== undefined
+    ? changeTo(character, [...DEPLETED, key], effect)
+    : changeTo(character, [...DEPLETED], { [key]: effect });
+}
+
+/** CONT-206: the change that takes a resource's depleted mark away, when it has one. */
+function unmarkDepleted(character: unknown, key: string): LogChange[] {
+  const found = readAt(character, [...DEPLETED, key]);
+  return found.ok && found.value !== undefined
+    ? [changeTo(character, [...DEPLETED, key], undefined)]
+    : [];
+}
 
 /** Where the uses spent of the resource `key` are kept (ENG-57: a module's action spends them). */
 export function resourceSpentPath(key: string): string[] {
@@ -300,7 +317,7 @@ export function regainResource<C extends TrackedCharacter<E>, E extends Gatherab
     action: 'regainResource',
     subject: key,
     label: resourceLabel(computed, key),
-    changes: [changeTo(character, path, after)],
+    changes: [changeTo(character, path, after), ...unmarkDepleted(character, key)],
   });
 }
 
@@ -358,7 +375,10 @@ function regainRolled<C extends TrackedCharacter<E>, E extends GatherableEntity>
     action,
     subject: key,
     label: resourceLabel(computed, key),
-    changes: [changeTo(character, resourceSpentPath(key), after)],
+    changes: [
+      changeTo(character, resourceSpentPath(key), after),
+      ...unmarkDepleted(character, key),
+    ],
   });
 }
 
@@ -380,6 +400,37 @@ export function depletionOutcome(
   face: number,
 ): Depletion['outcomes'][number] | undefined {
   return depletion.outcomes.find((outcome) => outcome.on === face);
+}
+
+/**
+ * CONT-206: records that the last-use die of `key` was rolled and `face` ended the resource
+ * (`destroyed` or `stripped`), so the sheet can say so and not offer the die again. Refused as
+ * `notARoll` when the face has no such outcome, and as `unchanged` when the mark is already there.
+ */
+export function markDepleted<C extends TrackedCharacter<E>, E extends GatherableEntity>(
+  character: C,
+  computed: Pick<Computed<E>, 'resources'>,
+  ask: { key: string; face: number },
+  stamp: LogStamp,
+): ActionResult<C> {
+  const { key, face } = ask;
+  const depletion = depletionOf(computed, key);
+  const outcome = depletion === undefined ? undefined : depletionOutcome(depletion, face);
+  if (outcome === undefined || outcome.effect === 'regain') {
+    return {
+      ok: false,
+      code: 'notARoll',
+      key,
+      on: String(face),
+      message: `"${key}" is not ended by a ${face}.`,
+    };
+  }
+  return done(character, stamp, {
+    action: 'markDepleted',
+    subject: key,
+    label: resourceLabel(computed, key),
+    changes: [markChange(character, key, outcome.effect)],
+  });
 }
 
 /**
@@ -547,7 +598,10 @@ export function recoveredOn<E extends GatherableEntity>(
   for (const [key, count] of back) {
     const spent = spentOf(character, key);
     const after = Math.max(0, spent - count);
-    if (after < spent) changes.push(changeTo(character, resourceSpentPath(key), after));
+    if (after < spent) {
+      changes.push(changeTo(character, resourceSpentPath(key), after));
+      changes.push(...unmarkDepleted(character, key));
+    }
   }
   return { changes };
 }

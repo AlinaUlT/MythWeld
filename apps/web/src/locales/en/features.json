@@ -91,6 +91,10 @@
   "depletion": {
     "destroyed": "Rolled {{face}}: {{name}} is destroyed. Remove it from the inventory.",
     "stripped": "Rolled {{face}}: {{name}} keeps only its plain bonuses and loses its other properties.",
-    "regain": "Rolled {{face}}: {{total}} uses back"
+    "regain": "Rolled {{face}}: {{total}} uses back",
+    "ended": {
+      "destroyed": "{{name}} is destroyed. Remove it from the inventory.",
+      "stripped": "{{name}} keeps only its plain bonuses and has lost its other properties."
+    }
   }
 }

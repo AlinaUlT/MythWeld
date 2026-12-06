@@ -392,4 +392,15 @@ describe('CONT-171 a recovery that is a roll, and the die of the last use, on th
     expect(none).toContain('data-testid="depletion-roll"');
     expect(text(none)).toContain('|Roll the d20 for the last use|');
   });
+
+  it('says the staff is gone, and not the die, once a rolled 1 is stored (CONT-206)', () => {
+    const html = drawn({
+      ...goldenA,
+      localEntities: [feat],
+      state: { ...goldenA.state, resources: { wand: 4 }, depleted: { wand: 'destroyed' } },
+      systemData: { ...goldenA.systemData, feats: [{ id: feat.id }] },
+    });
+    expect(html).not.toContain('data-testid="depletion-roll"');
+    expect(text(html)).toContain('|wand is destroyed. Remove it from the inventory.|');
+  });
 });

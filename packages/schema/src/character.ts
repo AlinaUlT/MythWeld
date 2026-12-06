@@ -83,6 +83,11 @@ const trackersSchema = z.strictObject({
     z.strictObject({ id: entityIdSchema, level: z.int().positive().optional() }),
   ),
   toggles: z.record(entityPartIdSchema, z.boolean()),
+  /**
+   * CONT-206: a resource whose last-use die was rolled and ended it, by resource key: its item is
+   * `destroyed` or `stripped` of its other properties. Optional; the mark goes when a use is back.
+   */
+  depleted: z.record(entityKeySchema, z.enum(['destroyed', 'stripped'])).optional(),
 });
 
 /** Active packs in order, none twice; never `character`, which a character's own entities use. */
