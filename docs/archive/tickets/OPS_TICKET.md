@@ -1463,3 +1463,22 @@ Chats that filed rows at the same time picked the same id. Measured with grep ov
 
 **Tests:** none; `pnpm lint && pnpm typecheck && pnpm test` stay green.
 **What came out of it:** Quality gate, 2026-12-04: `pnpm lint` 959 files, no fixes; `pnpm typecheck` clean; `pnpm test` 232 files, 2805 passed, 0 failed, 63.3 s
+
+---
+
+### OPS-41 The owner's two answers on starting equipment and the OGL notice are written into their files · XS
+
+**Hat:** Two owner answers are written into the files that own them
+**Where:** `docs/design/BRIEF.md` (Part 5), `docs/tickets/BACKLOG.md`
+**Depends on:** Nothing
+**Screen:** No
+
+The owner answered two questions on 2026-12-06 ("Keep both", "Move it after launch").
+
+**What it should look like when done:**
+1. BRIEF Part 5 has a row "P3 Character creation, starting equipment": the SRD choices and the manual gear step both stay. CONT-191's note says so and that it removes or merges neither.
+2. CONT-193 is out of the phase 3 table and is in "After launch", with its text, its id and the owner's answer; status `🔲 after launch`, not cancelled.
+3. Nothing else changes.
+
+**Tests:** none; the gate runs once to show nothing broke.
+**What came out of it:** Documents only, 2026-12-06. No SPEC change, so no ADR: the starting-equipment answer is a screen decision and lives in BRIEF Part 5 only; CONT-191's note points there. Gate: lint clean, typecheck clean, 319 test files and 3570 tests passed, 0 failed (153.6 s), speed project 2 passed. No e2e (no `apps/web` change). Found, not fixed: nothing. Nothing for the changelog.
