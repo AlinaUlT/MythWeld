@@ -14342,3 +14342,72 @@ Everything is data. Manual overrides still win. No string literal in a component
 **Found, not fixed:** nothing.
 
 **Changelog:** one line.
+
+---
+
+### CONT-213 An ammunition's bonus counts in the attack of the weapon that fires it: Ammunition +1 to +3
+
+**Hat:** An equipped magic ammunition adds its bonus to the weapon that fires it
+**Depends on:** CONT-195
+**Size:** S
+**Screen:** No — the attack's hit and damage numbers and their breakdown already show on the sheet.
+**SPEC:** §6.8 (mechanics), §6.1 (a number has a breakdown); ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/attacks.ts` — `ammunitionPart` adds the bonus to `.hit` and `.damage`.
+- `packages/system-5e/src/equipment.ts` — `Equipment.ammunition`: each equipped ammunition, with the base picked.
+- Test: `packages/content/test/engine-cont-213.test.ts` (new).
+
+#### 2. What is missing now
+
+An Ammunition +N with its base picked is equipped and named, but `attacks.ts` reads only the weapon's own `magic.bonus`, so a longbow with Ammunition +2 still hits at the plain number.
+
+#### 3. What it should look like when done
+
+1. A ranged weapon with the Ammunition property adds the bonus of an equipped magic ammunition to its hit and its damage; the breakdown has the ammunition as a step.
+2. A weapon that names its ammunition (SRD 5.2.1) takes only the ammunition on that base: a longbow takes arrows, not bolts. A weapon that only has the property (SRD 5.1) takes any.
+3. A weapon without the property, or an ammunition with no base picked, gets nothing.
+
+#### 4. How to do it
+
+`equipmentOf` lists each equipped ammunition. The first in inventory order that fits the weapon and whose magic works gives one `entity` step, the same step a weapon's own bonus gives. No schema edit: `weapon.ammunition` and `magic.base` already exist.
+
+#### 5. Stored data
+
+None.
+
+#### 6. What a person will see
+
+The attack's hit and damage numbers rise by N with the ammunition equipped.
+
+#### 7. Tests
+
+`engine-cont-213.test.ts` — 4 tests, hand-computed from Golden A (shortbow hit 2, damage 0) and Golden B (longbow hit 3, damage 1; longsword 5/3): +1 to +3, the breakdown, arrows against bolts, and no property or no base.
+
+#### 8. Checked against the source
+
+SRD 5.1 and SRD 5.2.1 Ammunition +1, +2, +3: the bonus applies to attack and damage rolls made with it. SRD 5.2.1 weapons name their ammunition in the fetched 5e-database; SRD 5.1 weapons do not.
+
+#### 9. Not in this ticket
+
+- The ammunition does not make the attack count as magical (`magical` on the sheet's attack) and is not spent.
+- One ammunition per attack: with two fitting ones equipped, the first counts.
+
+#### 10. Rake check
+
+- **Never change a golden value:** none changed.
+- **Stored-shape change:** none.
+- **No rules text without a license:** the tests hold numbers and ids.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` no errors; `pnpm typecheck` clean; `pnpm test` 328 files, 3624 passed, 0 failed, 109.1 s, after the last rebase; `pnpm e2e` 180 passed, 0 failed (run before it; `apps/web` untouched, so not required).
+
+**Differences from §3:** none.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.

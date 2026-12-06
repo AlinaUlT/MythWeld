@@ -284,6 +284,23 @@ function magicPart({ item, magic }: WornItem): TotalPart[] {
   ];
 }
 
+/**
+ * CONT-213: the bonus of the ammunition a ranged weapon fires, as a part of a total: the first
+ * equipped ammunition, in inventory order, whose magic works and which the weapon takes. A weapon
+ * that names its ammunition (SRD 5.2.1) takes the ammunition on that base; one that only has the
+ * Ammunition property (SRD 5.1) takes any.
+ */
+function ammunitionPart(weapon: Weapon, ammunition: readonly WornItem[]): TotalPart[] {
+  if (!(weapon.properties ?? []).includes('ammunition')) return [];
+  const fired = ammunition.find(
+    ({ item, magic, base }) =>
+      magic &&
+      item.magic?.bonus !== undefined &&
+      (weapon.ammunition === undefined || base?.id === weapon.ammunition),
+  );
+  return fired === undefined ? [] : magicPart(fired);
+}
+
 /** Whether the item uses its mastery: 1 with the first source's step, else 0 with none. */
 function masteryOf(sources: readonly Source[]): DerivedStep {
   const [first] = sources;
@@ -319,12 +336,13 @@ function weaponSteps(
   effects: readonly ActiveEffect[],
   untrained: readonly Untrained[],
   worn: WornItem,
+  ammunition: readonly WornItem[],
   key: string,
   weapon: Weapon,
   stats: readonly string[],
 ): Record<string, DerivedStep> {
   const path = attackPath(key);
-  const magic = magicPart(worn);
+  const magic = [...magicPart(worn), ...ammunitionPart(weapon, ammunition)];
   const keys = weaponKeys(key, weapon);
   const statFor = (read: ValueReader) => statOf(weapon, read, swappedStat(keys, stats, read));
   const steps: Record<string, DerivedStep> = {
@@ -437,7 +455,8 @@ export function attackSteps(
   const untrained = untrainedOf(input);
   const warned = new Map<WeaponKind, RuleWarning[]>(WEAPON_KINDS.map((kind) => [kind, []]));
   const taken = new Map<string, ItemDef>();
-  for (const worn of equipmentOf(input.character, input.find).weapons) {
+  const equipment = equipmentOf(input.character, input.find);
+  for (const worn of equipment.weapons) {
     const { item } = worn;
     const weapon = item.weapon;
     if (weapon === undefined) continue;
@@ -464,6 +483,7 @@ export function attackSteps(
           effects,
           untrained,
           worn,
+          equipment.ammunition,
           item.key,
           weapon,
           input.stats.map(({ key }) => key),

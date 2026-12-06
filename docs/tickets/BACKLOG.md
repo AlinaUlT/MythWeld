@@ -513,7 +513,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-195 | Shield +N, Shield of Missile Attraction and Ammunition +N take the shield or ammunition the person picks | S | ✅ 2026-12-06 |
 | CONT-196 | Mithral Armor takes away the Strength requirement and the stealth disadvantage of the armor it is made of | S | ✅ 2026-12-06 |
 | CONT-212 | A damage resistance can name the kind of attack it holds against, and Shield of Missile Attraction gives its resistance to ranged weapon attacks | S | 🔲 |
-| CONT-213 | An ammunition's bonus counts in the attack of the weapon that fires it: Ammunition +1 to +3 | S | 🔲 |
+| CONT-213 | An ammunition's bonus counts in the attack of the weapon that fires it: Ammunition +1 to +3 | S | ✅ 2026-12-06 |
 | CONT-198 | The roll log shows the faces a reroll replaced (CONT-165 keeps them in the record) | XS | ✅ 2026-12-06 |
 | CONT-199 | The sheet shows the move without provoking (`speed.shift`, CONT-156) beside the Speed for a character that has it | S | ✅ 2026-12-06 |
 | CONT-200 | SRD 5.1's Ioun Stone of Awareness (you can't be surprised) has an effect | S | 🔲 |
@@ -546,7 +546,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-208** — found by CONT-160: the options Divine Strike and Primal Strike are pickable features with text only. Improved Blessed Strikes (temporary hit points) and Improved Elemental Fury (range, 2d8) have none. Agonizing Blast is repeatable in the SRD, one cantrip each time, but an invocation is picked once, so one cantrip only; the pick also lists every Warlock damage cantrip, not only the known ones.
 - **CONT-185** — the owner's yes (2026-12-05) to the question CONT-101 §9 left open: when a spell's own pack lacks its school or class, the name comes from the other installed packs, the own pack first. A key found nowhere still reads `Missing: <key>`. No schema change.
 - **CONT-212** — found by CONT-195: `defenses.resist` names a damage type only; Shield of Missile Attraction (both SRDs) is resistant to damage from ranged weapon attacks, and its file keeps `meta.manual: true`.
-- **CONT-213** — found by CONT-195: Ammunition +1 to +3 is named in the inventory with its base picked, but `attacks.ts` reads only the weapon's own `magic.bonus`.
 - **CONT-128** — found by CONT-115: `main.tsx` calls `syncEntityIndex` with every installed pack, so the `entityIndex` rows of a book switched off on Sources are kept, and a switch changing later does not resync them. Pass the packs in use and resync when a switch changes. Nothing reads the rows yet.
 - **CONT-62** — its §11 carries the proof of SPEC §12 stage 3 as ADR 000 and OPS-35 change it, and
   each screen's screenshot at 360×800 in the chat.

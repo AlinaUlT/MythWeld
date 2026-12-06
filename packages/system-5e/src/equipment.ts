@@ -20,7 +20,7 @@ export const ATTUNED_PATH = 'attuned';
 export interface WornItem {
   readonly item: ItemDef;
   readonly magic: boolean;
-  /** CONT-195: the shield the person picked for a magic shield; its own effects apply too. */
+  /** CONT-195: the shield picked for a magic shield; its own effects apply too. CONT-213: or the ammunition picked for a magic ammunition. */
   readonly base?: ItemDef;
 }
 
@@ -52,6 +52,8 @@ export interface Equipment {
   readonly extra: { readonly armor: readonly ExtraItem[]; readonly shield: readonly ExtraItem[] };
   /** Each equipped weapon, once, in inventory order: the first row of it decides its magic. */
   readonly weapons: readonly WornItem[];
+  /** CONT-213: each equipped ammunition, in inventory order; a magic one has its base picked. */
+  readonly ammunition: readonly WornItem[];
   /** Each equipped item that waits for a base, in inventory order; it counts as `gear`. */
   readonly baseNeeded: readonly BaseNeeded[];
 }
@@ -126,6 +128,7 @@ export function equipmentOf(
   const worn: { armor?: WornItem; shield?: WornItem } = {};
   const extra: { armor: ExtraItem[]; shield: ExtraItem[] } = { armor: [], shield: [] };
   const weapons = new Map<string, WornItem>();
+  const ammunition: WornItem[] = [];
   const baseNeeded: BaseNeeded[] = [];
   for (const { itemId, equipped, attuned, base } of character.systemData.inventory) {
     if (!equipped || itemId === undefined) continue;
@@ -137,11 +140,13 @@ export function equipmentOf(
     }
     let entity: ItemDef = found;
     let shieldBase: ItemDef | undefined;
+    let ammoBase: ItemDef | undefined;
     if (found.magic?.base !== undefined) {
       const picked = base === undefined ? undefined : find(base);
       if (picked?.type === 'item' && fitsBase(found, picked)) {
         entity = withBase(found, picked);
         if (entity.category === 'shield') shieldBase = picked;
+        if (entity.category === 'ammunition') ammoBase = picked;
       } else {
         // No base fits: the item counts as gear, whatever its source's category (CONT-195).
         entity = { ...found, category: 'gear' };
@@ -165,6 +170,9 @@ export function equipmentOf(
       // benefits are not magic, so they apply whether or not the item is attuned.
       if (shieldBase !== undefined) named.push({ id: shieldBase.id, paths });
     }
+    if (category === 'ammunition') {
+      ammunition.push({ item: entity, magic, ...(ammoBase && { base: ammoBase }) });
+    }
     // A magic weapon on a picked base is one weapon for each base (CONT-121).
     const weaponId = base === undefined ? itemId : `${itemId}|${base}`;
     if (category === 'weapon' && !weapons.has(weaponId)) {
@@ -172,7 +180,7 @@ export function equipmentOf(
     }
     named.push({ id: itemId, paths, ...(!magic && { dormant: true }) });
   }
-  return { named, ...worn, extra, weapons: [...weapons.values()], baseNeeded };
+  return { named, ...worn, extra, weapons: [...weapons.values()], ammunition, baseNeeded };
 }
 
 /** CONT-121: a warning for each equipped magic item that waits for a base, or has one that does not fit. */
