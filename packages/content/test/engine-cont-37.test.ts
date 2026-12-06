@@ -86,7 +86,7 @@ function computed(
 }
 
 describe('CONT-37 the build', () => {
-  it('has no problem, and mechanizes exactly these sixteen feats of SRD 5.2.1 (CONT-106 added the seven boons, CONT-161 Two-Weapon Fighting, CONT-164 Great Weapon Fighting)', () => {
+  it('has no problem, and mechanizes exactly these seventeen feats of SRD 5.2.1 (CONT-106 added the seven boons, CONT-161 Two-Weapon Fighting, CONT-164 Great Weapon Fighting, CONT-216 the activation of Savage Attacker)', () => {
     expect(built2024.problems).toEqual([]);
     const feats = built2024.mechanized.filter((id) => id.startsWith(`${P}/`)).sort();
     expect(feats).toEqual(
@@ -105,6 +105,7 @@ describe('CONT-37 the build', () => {
         'grappler',
         'great-weapon-fighting',
         'magic-initiate',
+        'savage-attacker',
         'skilled',
         'two-weapon-fighting',
       ].map((slug) => `${P}/${slug}`),
@@ -117,7 +118,8 @@ describe('CONT-37 the build', () => {
     expect(manual(built2024.entities).map((entity) => entity.id)).toEqual(
       expect.arrayContaining([`${P}/savage-attacker`]),
     );
-    expect(manual(built2024.entities)).toHaveLength(17 - 16);
+    // CONT-216: Savage Attacker has a file for its `activation`, and keeps its manual mark.
+    expect(manual(built2024.entities)).toHaveLength(1);
     expect(built2014.problems).toEqual([]);
     expect(manual(built2014.entities).map((entity) => entity.id)).toEqual([
       'srd-2014:feat/grappler',

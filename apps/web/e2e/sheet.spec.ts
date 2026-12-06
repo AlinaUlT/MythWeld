@@ -2352,9 +2352,21 @@ test('SHEET-49 the Turn tab lists the attack and the features by timing, each op
   await expect(wind.getByTestId('recovery')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 
-  // SHEET-76: the once-per-turn and always-on groups need a feat that says its `activation`; the
-  // full SRD 5.2.1 pack's feats say none (CONT-191 §11, new row), so those groups show nothing here
-  // and `test/turn.test.tsx` holds them. The screenshot is of the tab as it is.
+  // SHEET-76, CONT-216: Savage Attacker (Soldier) is once per turn; Alert and Defense are always on,
+  // each with its number, which opens its breakdown.
+  const once = tab.locator('[data-timing="oncePerTurn"]');
+  await expect(once.getByRole('heading', { name: en.turn.group.oncePerTurn })).toBeVisible();
+  await expect(once.locator('[data-turn-feature="srd-2024:feat/savage-attacker"]')).toContainText(
+    'Savage Attacker',
+  );
+  const always = tab.locator('[data-timing="passive"]');
+  await expect(always.getByRole('heading', { name: en.turn.group.passive })).toBeVisible();
+  await expect(always.locator('[data-turn-feature="srd-2024:feat/alert"]')).toContainText('Alert');
+  await expect(always.locator('[data-turn-feature="srd-2024:feat/defense"]')).toContainText(
+    'Defense',
+  );
+  await expect(always.locator('[data-path="init.bonus"]')).toHaveText('Initiative+2');
+  await expect(always.locator('[data-path="ac.bonus"]')).toHaveText('AC+1');
   await page.screenshot({ path: testInfo.outputPath('turn-dark.png') });
 
   // A name opens its description in place; the attack's bonus still rolls.

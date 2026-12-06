@@ -1,0 +1,6 @@
+{
+  "activation": "oncePerTurn",
+  "meta": {
+    "manual": true
+  }
+}

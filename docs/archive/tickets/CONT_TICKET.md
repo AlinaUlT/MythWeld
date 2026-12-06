@@ -14749,9 +14749,70 @@ SRD 5.1 and SRD 5.2.1 Shield of Missile Attraction text in the fetched 5e-databa
 
 #### 11. What came out of it
 
-**Gate, 2026-12-06:** `pnpm lint` 0 errors (9 warnings, none new); `pnpm typecheck` clean; `pnpm test` 331 files, 3654 passed, 0 failed, 107.9 s; `pnpm e2e` 180 passed, 0 failed, 3.6 min. `defenses.test.ts` gained `resistFrom: []` in two expected shapes (the list is new; no value changed).
+**Gate, 2026-12-06:** `pnpm lint` 0 errors (9 warnings, none new); `pnpm typecheck` clean; `pnpm test` 333 files, 3656 passed, 0 failed, 107.9 s; `pnpm e2e` 180 passed, 0 failed, 3.6 min. `defenses.test.ts` gained `resistFrom: []` in two expected shapes (the list is new; no value changed).
 
 **Differences from §3:** none. A key such as `ranged-weapon` is refused (`defenseNotAKey`): keys are camelCase, so the key is `rangedWeapon`.
+
+---
+
+### CONT-216 The full SRD 5.2.1 pack's feats say their `activation`
+
+**Hat:** Give Alert, Defense and Savage Attacker their `activation` in the mechanics files
+**Depends on:** CONT-191 (closed, read: §11 "Found, not fixed")
+**Size:** S
+**Screen:** No (data behind the Turn tab; the tab itself is unchanged)
+**SPEC:** §5.4, §6.8
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/srd-2024/feat/` — `alert.json` and `defense.json` gain `activation: passive`; `savage-attacker.json` is new, `activation: oncePerTurn`.
+- `packages/content/built/srd-2024.json` — written again by the CONT-61 writer.
+- `packages/content/test/engine-cont-37.test.ts` — the mechanized feats are 17, not 16.
+- `apps/web/e2e/sheet.spec.ts` — SHEET-49 asserts the two groups again.
+
+#### 2. What is missing now
+
+The hand-written mini-pack feats had `activation`; the built SRD 5.2.1 feats have none. The Turn tab of golden B shows no Once per turn group and no Always on group.
+
+#### 3. What it should look like when done
+
+Golden B's Turn tab lists Savage Attacker under Once per turn, Alert (Initiative +2) and Defense (AC +1) under Always on.
+
+#### 4. How to do it
+
+Add the field to the mechanics files; the merge adds a key the import lacks (`merge.ts`). Rebuild the pack with `GRIMOIRE_WRITE_PACKS=1`.
+
+#### 5. Stored data
+
+None. The pack file is built data; no `schemaVersion` change.
+
+#### 6. What a person will see
+
+The Turn tab groups described in §3.
+
+#### 7. Tests
+
+`engine-cont-37.test.ts` (mechanized list), `built-packs.test.ts` (fresh build), SHEET-49 (both groups, `Initiative+2`, `AC+1`).
+
+#### 8. Checked against the source
+
+SRD 5.2.1 "Alert", "Defense", "Savage Attacker": the same `activation` values the mini-pack's feats had (SHEET-76).
+
+#### 9. Not in this ticket
+
+Savage Attacker's reroll has no engine effect; it stays `meta.manual: true`.
+
+#### 10. Rake check
+
+No new string, no look, no stored shape.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` no errors (9 warnings, none in this ticket's files); `pnpm typecheck` clean; `pnpm test` 333 files, 3656 passed, 0 failed (+ the 2 speed tests), 111 s; `pnpm e2e` 180 passed, 0 failed, 3.5 min, after the last rebase.
+
+**Decisions (ADR 002):** Savage Attacker's file also says `meta: { manual: true }`. Without it the merge would drop the manual mark, though the feat still changes no number. The test now expects 17 mechanized feats and 1 manual feat.
+
+**Differences from the row:** none.
 
 **Found, not fixed:** nothing.
 
