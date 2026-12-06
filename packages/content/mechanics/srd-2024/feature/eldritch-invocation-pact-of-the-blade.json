@@ -1,0 +1,31 @@
+{
+  "effects": [
+    {
+      "id": "bond-allowed",
+      "target": "attack.bond.allowed",
+      "op": "add",
+      "value": 1,
+      "label": {
+        "en": "Pact of the Blade"
+      }
+    },
+    {
+      "id": "bond-proficient",
+      "target": "attack.bond.proficient",
+      "op": "add",
+      "value": 1,
+      "label": {
+        "en": "Pact of the Blade"
+      }
+    },
+    {
+      "id": "bond-charisma",
+      "target": "attack.bond.stat.cha",
+      "op": "set",
+      "value": 1,
+      "label": {
+        "en": "Pact of the Blade"
+      }
+    }
+  ]
+}

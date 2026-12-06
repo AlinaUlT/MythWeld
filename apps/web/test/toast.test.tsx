@@ -154,6 +154,8 @@ describe('SHEET-23 the undo toast', () => {
       'removeEntry',
       'setOverride',
       'clearOverride',
+      'setBond',
+      'endBond',
       'pinAcCalc',
     ];
     expect(Object.keys(en.toast.done)).toEqual([...actions, ...sheetActions, 'other']);

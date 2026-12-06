@@ -3,6 +3,8 @@ import type { EntityId } from '@grimoire/schema';
 import {
   attackKeyMagicalPath,
   attackPath,
+  BOND_ALLOWED_PATH,
+  BOND_WEAPON_PATH,
   type WeaponKind,
   weaponDamageDice,
   weaponKeys,
@@ -30,6 +32,8 @@ export interface AttackShown {
   damage?: { path: string; dice: string; type: string };
   /** CONT-162: whether the weapon is magical: it has a magic bonus, or an effect made it so. */
   magical?: true;
+  /** CONT-219: the weapon is the one the character is bonded with (SRD 5.2.1's Pact of the Blade). */
+  bonded?: true;
   /** The weapon's mastery property (2024), and whether the character uses it. */
   mastery?: { key: string; uses: boolean };
 }
@@ -62,6 +66,7 @@ export function fifthEditionAttacks(
         weaponKeys(key, weapon).some(
           (each) => Number(computed.values[attackKeyMagicalPath(each)] ?? 0) > 0,
         )) && { magical: true as const }),
+      ...(computed.keys[BOND_WEAPON_PATH]?.key === key && { bonded: true as const }),
       ...(weapon.damage !== undefined &&
         Object.hasOwn(computed.values, damagePath) && {
           damage: {
@@ -81,4 +86,9 @@ export function fifthEditionAttacks(
     });
   }
   return shown;
+}
+
+/** CONT-219: whether the character can bond a weapon: a feature set `attack.bond.allowed`. */
+export function canBond(computed: Computed<FifthEditionEntity>): boolean {
+  return Number(computed.values[BOND_ALLOWED_PATH] ?? 0) > 0;
 }

@@ -15440,3 +15440,80 @@ Everything is data (resource key and entity ids in the file); pure engine, no UI
 **Found, not fixed:** CONT-223. A stale value in `import-character.test.tsx` ("a newer version" used the current version number) was moved to 41 with the bump. In the full e2e run `navigation.spec.ts:81` failed once ("received value must be a number", a bounding box); alone it passed, 7 of 7.
 
 **Changelog:** one line.
+
+### CONT-219 SRD 5.2.1's pact weapon has a bond: Pact of the Blade, Thirsting Blade, Devouring Blade, Eldritch Smite and Lifedrinker act on it
+
+**Hat:** Give the character a pact weapon bond that five invocations act on
+**Depends on:** CONT-217 (§11 split it off), CONT-197 (held the schema slot)
+**Size:** M
+**Screen:** Yes, a button and one line in an existing section (the Attacks section of the Combat tab); no new board
+**SPEC:** §5.4 (effects and targets), §5.8 (migrations), §7.2 (Combat tab)
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/attacks.ts` — changes: the `attack.bond.*` numbers, the bonded weapon's stat and proficiency. `bond.ts` — new: the action `setPactWeapon`. `character.ts`, `pack.ts`, `system.ts`: the stored field and the version. `sheet-attacks.ts`, `sheet-roll.ts`: the bond on the list and in the roll dialog. `apps/web/src/sheet/sections/Attacks.tsx`: the button. Five mechanics files under `packages/content/mechanics/srd-2024/feature/`.
+
+#### 2. What is missing now
+
+The five options are text only (`meta.manual`). The character stores no weapon the Warlock is bonded with, so no effect can say "the pact weapon".
+
+#### 3. What it should look like when done
+
+1. A character stores `systemData.pactWeapon`, the key of the weapon it is bonded with; the Attacks row of a character with Pact of the Blade has a "Bond" button, and "End bond" on the bonded weapon.
+2. The bonded weapon gives proficiency, and attacks and damages with the Charisma modifier when that modifier is higher than the stat the weapon would use. Another weapon is unchanged.
+3. Thirsting Blade makes 2 attacks with the bonded weapon, Devouring Blade 3; `attack.count` stays as it is.
+4. A hit with the bonded weapon offers Eldritch Smite (1d8 Force plus 1d8 per Pact Magic slot level) and Lifedrinker (1d6 Necrotic, Psychic or Radiant) in the roll dialog, once per turn; a weapon that is not bonded does not.
+
+#### 4. How to do it
+
+- **The bond is a weapon key, not an inventory row id.** `attacks.<key>` is what the sheet already names a weapon by, and a weapon that is not equipped has no attack, so the bond waits until it is equipped again. The stored field is `entityKeySchema.optional()`.
+- **Five paths carry the bond** (`attack.bond.allowed`, `.proficient`, `.stat.<stat>`, `.count`, and `damage.bond.dice` for the riders). The features write to them; `weaponSteps` reads them for the one weapon whose key is the bond. The core never names the pact weapon.
+- **The bonded stat is taken only when higher.** The SRD says "you can use your Charisma modifier ... instead of Strength or Dexterity", so the weapon takes the better one; an effect that swaps a stat outright (Shillelagh) still wins over it.
+- **The bonded weapon's key is a key path** (`attack.bond.weapon`), so the roll dialog and the list read it from `Computed` and need no character.
+- **Eldritch Smite's dice** are `{@spell.pact.level + 1}d8`: a Warlock's slots are all of one level, so 1d8 plus 1d8 per slot level is exact.
+
+#### 5. Stored data
+
+`systemData.pactWeapon` (optional). `FIFTH_EDITION_SCHEMA_VERSION` 40 to 41, with a pure step in each list that keeps a file as it is, and its test.
+
+#### 6. What a person will see
+
+At 360 px: in each weapon row of the Attacks section, a "Bond" button (a character with Pact of the Blade only); on the bonded weapon "Pact weapon" in the line under its name, "End bond", and with Thirsting Blade the line "Pact weapon attacks per Attack action: 2". New keys: `attacks.bonded`, `attacks.bondedAttacks`, `attacks.bond`, `attacks.endBond`, `toast.setBond`, `toast.endBond`.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-219.test.ts` — 15, on the real SRD 5.2.1 pack: the five mechanics exist; proficiency and Charisma on the bonded longsword and not on the dagger; no bond, no feature; Strength kept when it is higher; the list and the roll targets; 1, 2 and 3 attacks; 4d8 at level 5 and 6d8 at level 9; the three Lifedrinker types; the action.
+- `apps/web/test/attacks.test.tsx` — 2: the button with the feature only; the bonded row and its count.
+- `packages/system-5e/test/character.test.ts` — the 40 to 41 step and the field.
+- Expected values come from the invocation texts and from the sheet's own modifiers (Charisma 16 is +3, Strength 8 is −1, level 5 gives +3), not from a run of the paths under test.
+
+#### 8. Checked against the source
+
+SRD 5.2.1 invocation texts in the pinned PDF (`8974902`), as built in the pack: Pact of the Blade ("you have proficiency with the weapon"; "you can use your Charisma modifier for the attack and damage rolls instead of using Strength or Dexterity"), Thirsting Blade ("attack twice with the weapon instead of once"), Devouring Blade ("two extra attacks rather than one"), Eldritch Smite ("an extra 1d8 Force damage ..., plus another 1d8 per level of the spell slot"), Lifedrinker ("an extra 1d6 Necrotic, Psychic, or Radiant damage"). `[ПРОВЕРИТЬ]`: none involved. ADR 025.
+
+#### 9. Not in this ticket
+
+The choice of the bonded weapon's damage type (Necrotic, Psychic, Radiant or its own): CONT-224. Spending the Pact Magic slot of Eldritch Smite and the Hit Point Die of Lifedrinker, and the Prone condition: CONT-225. The conjured weapon and the bond's end (5 feet away for a minute): the person adds the weapon and ends the bond by hand.
+
+#### 10. Rake check
+
+- Everything is data; no ruleset check in code; the core names no game.
+- Stored shape changed with a bump, a step and a test.
+- No golden value changed: only the version number in the golden fixtures moved to 41.
+- Every string in the section is an i18next key.
+
+#### 11. What came out of it
+
+**Done:** as §3: 1 stored field, 1 action, 5 mechanics files, the list and the dialog read the bond.
+
+**Gate, 2026-12-06:** `pnpm lint` no fixes (9 warnings, also on main); `pnpm typecheck` clean; `pnpm test` 341 files, 3732 passed, 0 failed, 119.3 s (speed project: 2 passed); `pnpm e2e` 180 passed, 0 failed, 3.5 min (after the last rebase; main had no new commits).t.
+
+**Decisions (ADR 002):** as §4.
+
+**Differences from the row:** the damage type choice and the spending of the slot and the Hit Point Die are split into CONT-224 and CONT-225 (§9), written in BACKLOG.md.
+
+**Found, not fixed:** CONT-224, CONT-225.
+
+**Changelog:** one line.

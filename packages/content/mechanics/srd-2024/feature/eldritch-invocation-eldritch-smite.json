@@ -1,0 +1,18 @@
+{
+  "activation": "oncePerTurn",
+  "effects": [
+    {
+      "id": "smite-dice",
+      "target": "damage.bond.dice",
+      "op": "add",
+      "value": "{@spell.pact.level + 1}d8",
+      "label": {
+        "en": "Eldritch Smite"
+      },
+      "situational": {
+        "en": "Once on each of your turns, on a pact weapon hit, expending a Pact Magic slot: Force damage (1d8, and 1d8 per slot level); the target is Prone if it is Huge or smaller"
+      },
+      "damageType": "force"
+    }
+  ]
+}

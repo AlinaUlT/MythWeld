@@ -1,0 +1,44 @@
+{
+  "activation": "oncePerTurn",
+  "effects": [
+    {
+      "id": "drink-necrotic",
+      "target": "damage.bond.dice",
+      "op": "add",
+      "value": "1d6",
+      "label": {
+        "en": "Lifedrinker"
+      },
+      "situational": {
+        "en": "Once on each of your turns, on a pact weapon hit: Necrotic damage; you may expend a Hit Point Die to regain its roll plus your Constitution modifier (minimum 1) Hit Points"
+      },
+      "damageType": "necrotic"
+    },
+    {
+      "id": "drink-psychic",
+      "target": "damage.bond.dice",
+      "op": "add",
+      "value": "1d6",
+      "label": {
+        "en": "Lifedrinker"
+      },
+      "situational": {
+        "en": "Once on each of your turns, on a pact weapon hit: Psychic damage; you may expend a Hit Point Die to regain its roll plus your Constitution modifier (minimum 1) Hit Points"
+      },
+      "damageType": "psychic"
+    },
+    {
+      "id": "drink-radiant",
+      "target": "damage.bond.dice",
+      "op": "add",
+      "value": "1d6",
+      "label": {
+        "en": "Lifedrinker"
+      },
+      "situational": {
+        "en": "Once on each of your turns, on a pact weapon hit: Radiant damage; you may expend a Hit Point Die to regain its roll plus your Constitution modifier (minimum 1) Hit Points"
+      },
+      "damageType": "radiant"
+    }
+  ]
+}

@@ -12,5 +12,9 @@
   "mastery": "Mastery: {{name}}",
   "notMastered": "{{name}}, not mastered",
   "separator": " · ",
-  "perAction": "Attacks per Attack action"
+  "perAction": "Attacks per Attack action",
+  "bonded": "Pact weapon",
+  "bondedAttacks": "Pact weapon attacks per Attack action",
+  "bond": "Bond",
+  "endBond": "End bond"
 }

@@ -256,6 +256,48 @@ export function weaponDamageDice(
   );
 }
 
+/**
+ * CONT-219: the pact weapon's bond (SRD 5.2.1's Pact of the Blade). The weapon bonded is the
+ * character's own `pactWeapon` key; the numbers below are the paths effects write to, and they
+ * apply to that weapon only.
+ * - `attack.bond.allowed`: 1 for a character who can bond a weapon; the Attacks section offers the pick.
+ * - `attack.bond.proficient`: 1 gives the bonded weapon proficiency.
+ * - `attack.bond.stat.<stat>`: 1 lets the bonded weapon attack with that stat when it is higher.
+ * - `attack.bond.count`: how many attacks the Attack action makes with the bonded weapon, 1 and
+ *   what Thirsting Blade and Devouring Blade say (`max`); the editions' counts do not add up.
+ * - `damage.bond.dice`: what a hit with the bonded weapon adds in dice, as a situational effect's
+ *   target (Eldritch Smite's and Lifedrinker's dice).
+ */
+export const BOND_ALLOWED_PATH = 'attack.bond.allowed';
+export const BOND_PROFICIENT_PATH = 'attack.bond.proficient';
+export const BOND_COUNT_PATH = 'attack.bond.count';
+export const BOND_DICE_PATH = 'damage.bond.dice';
+
+/** CONT-219: the key path that holds the bonded weapon's key, when an equipped weapon has it. */
+export const BOND_WEAPON_PATH = 'attack.bond.weapon';
+
+/** CONT-219: the path an effect sets to 1 to let the bonded weapon attack with `stat`. */
+export function bondStatPath(stat: string): string {
+  return `attack.bond.stat.${stat}`;
+}
+
+/**
+ * CONT-219: the stat a bonded weapon attacks with in place of `own`: the first stat of `stats`
+ * with a bond effect whose modifier is higher than `own`'s, else `own`. SRD 5.2.1 lets the person
+ * use the bond's stat "instead of Strength or Dexterity", so the weapon takes the better one.
+ */
+export function bondedStat(
+  own: string,
+  stats: readonly string[],
+  read: (path: string) => number,
+): string {
+  const better = stats.find(
+    (stat) =>
+      read(bondStatPath(stat)) > 0 && read(`abilities.${stat}.mod`) > read(`abilities.${own}.mod`),
+  );
+  return better ?? own;
+}
+
 /** The paths of a weapon's attack: `attacks.<key>`, then `.prof`, `.hit`, `.damage`, `.mastery`. */
 export function attackPath(key: string): string {
   return `attacks.${key}`;
@@ -340,11 +382,20 @@ function weaponSteps(
   key: string,
   weapon: Weapon,
   stats: readonly string[],
+  bonded: boolean,
 ): Record<string, DerivedStep> {
   const path = attackPath(key);
   const magic = [...magicPart(worn), ...ammunitionPart(weapon, ammunition)];
   const keys = weaponKeys(key, weapon);
-  const statFor = (read: ValueReader) => statOf(weapon, read, swappedStat(keys, stats, read));
+  const statFor = (read: ValueReader) => {
+    const swapped = swappedStat(keys, stats, read);
+    const own = statOf(weapon, read, swapped);
+    return bonded && swapped === undefined ? bondedStat(own, stats, read) : own;
+  };
+  const proficiency = levelOf([
+    ...sources(WEAPON_PROFICIENCY, weapon.group),
+    ...weaponKeys(key, weapon).flatMap((each) => sources(WEAPON_PROFICIENCY, each)),
+  ]);
   const steps: Record<string, DerivedStep> = {
     ...Object.fromEntries(
       keys.flatMap((each) =>
@@ -358,10 +409,14 @@ function weaponSteps(
         ].map((at) => [at, zeroStep]),
       ),
     ),
-    [`${path}.prof`]: levelOf([
-      ...sources(WEAPON_PROFICIENCY, weapon.group),
-      ...weaponKeys(key, weapon).flatMap((each) => sources(WEAPON_PROFICIENCY, each)),
-    ]),
+    [`${path}.prof`]: (read, ...rest) => {
+      const own = proficiency(read, ...rest);
+      if (!bonded || own.value > 0 || read(BOND_PROFICIENT_PATH) <= 0) return own;
+      return {
+        value: 1,
+        steps: [{ kind: 'path', path: BOND_PROFICIENT_PATH, value: 1, change: 1 }],
+      };
+    },
     [`${path}.hit`]: (read, ...rest) =>
       sumOf([
         { path: `abilities.${statFor(read)}.mod` },
@@ -451,6 +506,13 @@ export function attackSteps(
   };
 
   const sources = proficiencySources(input.gathered);
+  const bondedKey = input.character.systemData.pactWeapon;
+  for (const path of [BOND_ALLOWED_PATH, BOND_PROFICIENT_PATH]) steps[path] = zeroStep;
+  steps[BOND_COUNT_PATH] = () => ({
+    value: BASE_ATTACKS_PER_ACTION,
+    steps: [{ kind: 'rule', rule: 'attacksPerAction', value: 1, change: 1 }],
+  });
+  for (const { key } of input.stats) steps[bondStatPath(key)] = zeroStep;
   const effects = modeEffectsOf(input);
   const untrained = untrainedOf(input);
   const warned = new Map<WeaponKind, RuleWarning[]>(WEAPON_KINDS.map((kind) => [kind, []]));
@@ -487,6 +549,7 @@ export function attackSteps(
           item.key,
           weapon,
           input.stats.map(({ key }) => key),
+          item.key === bondedKey,
         ),
       );
     }
@@ -541,7 +604,15 @@ export function attackKeys(
 ): Record<string, KeyPath> {
   const keys: Record<string, KeyPath> = {};
   const types = input.keysOf('damageType');
+  const bonded = input.character.systemData.pactWeapon;
   for (const { item } of equipmentOf(input.character, input.find).weapons) {
+    if (bonded !== undefined && item.key === bonded && !Object.hasOwn(keys, BOND_WEAPON_PATH)) {
+      keys[BOND_WEAPON_PATH] = {
+        key: bonded,
+        steps: [{ kind: 'entity', source: item.id, label: item.name, key: bonded }],
+        keys: [bonded],
+      };
+    }
     const damage = item.weapon?.damage;
     if (damage === undefined || item.key === undefined) continue;
     const path = attackDamageTypePath(item.key);

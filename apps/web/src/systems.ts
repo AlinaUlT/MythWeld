@@ -21,12 +21,14 @@ import {
   applyHealing,
   attackKindsOffered,
   attackOutcome,
+  BOND_COUNT_PATH,
   type BonusGiverShown,
   type CastWarning,
   type ChecksShown,
   CONCENTRATION_ROLL_TARGET,
   type CoinsShown,
   type ConditionsShown,
+  canBond,
   castSpell,
   castWarnings,
   changeCoin,
@@ -134,6 +136,7 @@ import {
   type SpellsShown,
   setConditionLevel,
   setItemSwitch,
+  setPactWeapon,
   setRowAttuned,
   setRowBase,
   setRowContainer,
@@ -389,6 +392,10 @@ export interface SheetSystem {
     find: (id: string) => FifthEditionEntity | undefined,
   ): GearShown;
   setRowEquipped: typeof setRowEquipped;
+  /** CONT-219: the pact weapon's bond: set to a weapon's key, or ended. */
+  setPactWeapon: typeof setPactWeapon;
+  canBond: typeof canBond;
+  bondCountPath: string;
   setRowAttuned: typeof setRowAttuned;
   setRowBase: typeof setRowBase;
   setRowQuantity: typeof setRowQuantity;
@@ -535,6 +542,9 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     concentration: concentrationOf,
     endConcentration,
     setRowEquipped,
+    setPactWeapon,
+    canBond,
+    bondCountPath: BOND_COUNT_PATH,
     setRowAttuned,
     setRowBase,
     setRowQuantity,

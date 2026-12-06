@@ -10,6 +10,7 @@ import { finderOf } from '@grimoire/engine';
 import { useTranslation } from 'react-i18next';
 import { Description } from '../../shared/Description';
 import { Part } from '../../theme/Part';
+import { perform } from '../changes';
 import { nameIn } from '../names';
 import { useSheet } from '../SheetContext';
 import { numberAt, SheetNumber } from '../SheetNumber';
@@ -21,6 +22,8 @@ export function Attacks() {
   const find = finderOf(character, content.index);
   const attacks = system.attacks(computed, character, find);
   const count = numberAt(computed, system.attackCountPath);
+  const bondable = system.canBond(computed);
+  const bondedCount = numberAt(computed, system.bondCountPath);
   return (
     <Part
       as="section"
@@ -43,7 +46,7 @@ export function Attacks() {
         <p className="px-4 py-2 text-15 text-muted">{t('none')}</p>
       ) : (
         <ul className="flex flex-col divide-y divide-line">
-          {attacks.map(({ item, key, kind, hit, damage, magical, mastery }) => {
+          {attacks.map(({ item, key, kind, hit, damage, magical, mastery, bonded }) => {
             const weapon = find(item);
             if (weapon === undefined) return null;
             const type =
@@ -70,6 +73,7 @@ export function Attacks() {
                     {[
                       t(`kind.${kind}`),
                       ...(magical === true ? [t('magical')] : []),
+                      ...(bonded === true ? [t('bonded')] : []),
                       ...(mastery === undefined || masteryName === undefined
                         ? []
                         : [t(mastery.uses ? 'mastery' : 'notMastered', { name: masteryName })]),
@@ -89,6 +93,35 @@ export function Attacks() {
                       />
                       <span>{type}</span>
                     </p>
+                  )}
+                  {bonded === true && bondedCount !== undefined && bondedCount > 1 && (
+                    <SheetNumber
+                      path={system.bondCountPath}
+                      label={t('bondedAttacks')}
+                      className="flex items-baseline gap-2 px-4 pb-2 text-14"
+                      labelClassName="text-muted"
+                      valueClassName="font-semibold"
+                    />
+                  )}
+                  {bondable && (
+                    <button
+                      type="button"
+                      className="mx-4 mb-2 flex min-h-control items-center rounded-button border border-strong px-4 text-15 font-semibold"
+                      onClick={() =>
+                        perform(character, (stamp) =>
+                          system.setPactWeapon(
+                            character,
+                            {
+                              key: bonded === true ? undefined : key,
+                              label: { en: weapon.name.en },
+                            },
+                            stamp,
+                          ),
+                        ).catch((error: unknown) => console.error(error))
+                      }
+                    >
+                      {t(bonded === true ? 'endBond' : 'bond')}
+                    </button>
                   )}
                 </div>
                 <SheetNumber

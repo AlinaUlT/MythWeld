@@ -20,7 +20,7 @@
     },
     "systemSchemaVersion": {
       "type": "number",
-      "const": 40
+      "const": 41
     },
     "title": {
       "$ref": "#/$defs/__schema2"

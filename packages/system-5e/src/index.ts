@@ -11,6 +11,7 @@ export * from './ac-calc';
 export * from './actions';
 export * from './attacks';
 export * from './attunement';
+export * from './bond';
 export * from './casting';
 export * from './casting-pick';
 export * from './character';

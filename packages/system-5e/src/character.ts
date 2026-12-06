@@ -166,6 +166,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 39 → 40 (CONT-197): `freeCast` is a new grant kind, and no version 39 file has one, so its own
   // entities are kept as they are.
   (file) => ({ ...file }),
+  // 40 → 41 (CONT-219): `pactWeapon` is new and optional; a file of version 40 has none, so it is
+  // kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */
@@ -416,6 +419,12 @@ export const fifthEditionDataSchema = z
     /** Class or subclass id → the spells it knows and has prepared. */
     spells: z.record(entityIdSchema, castingSchema),
     inventory: inventorySchema,
+    /**
+     * CONT-219: the key of the weapon the character is bonded with (SRD 5.2.1's Pact of the Blade),
+     * the weapon's `attacks.<key>` key. It names no item row: a weapon that is not equipped has no
+     * attack, so the bond waits. Without it, no weapon is bonded.
+     */
+    pactWeapon: entityKeySchema.optional(),
     currency: z.record(z.enum(COINS), z.int().nonnegative()),
     state: trackersSchema,
   })

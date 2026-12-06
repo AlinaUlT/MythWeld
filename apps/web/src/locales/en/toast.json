@@ -52,6 +52,8 @@
     "removeEntry": "{{name}} removed",
     "setOverride": "Manual edit saved",
     "clearOverride": "Manual edit removed",
+    "setBond": "{{name}}: bonded as the pact weapon",
+    "endBond": "Pact weapon bond ended",
     "pinAcCalc": "Base AC calculation changed",
     "other": "Change made"
   }

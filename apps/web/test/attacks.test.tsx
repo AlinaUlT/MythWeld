@@ -120,3 +120,39 @@ describe('CONT-205 the Combat tab marks a magical weapon', () => {
     expect(text(club(false))).not.toContain('Magical');
   });
 });
+
+// CONT-219: a character with Pact of the Blade gets a Bond button on each weapon; the bonded weapon
+// is named "Pact weapon" and offers to end the bond. Thirsting Blade shows its own attack count.
+describe('CONT-219 the Combat tab offers the pact weapon bond', () => {
+  function warlock(bond: string | undefined, picks: string[]): string {
+    const base = goldenB as unknown as {
+      choices: object;
+      systemData: object;
+    };
+    return drawn(goldenB, true, {
+      choices: {
+        ...base.choices,
+        'srd-2024:feature/warlock-eldritch-invocations#invocations': picks.map(
+          (each) => `srd-2024:feature/eldritch-invocation-${each}`,
+        ),
+      },
+      systemData: {
+        ...base.systemData,
+        classes: [{ id: 'srd-2024:class/warlock', level: 5, hp: ['max', 4, 4, 4, 4] }],
+        ...(bond !== undefined && { pactWeapon: bond }),
+      },
+    });
+  }
+
+  it('offers Bond with the feature, and not without it', () => {
+    expect(text(warlock(undefined, ['pact-of-the-blade']))).toContain('|Bond|');
+    expect(text(warlock(undefined, ['devils-sight']))).not.toContain('Bond');
+  });
+
+  it('names the bonded weapon and offers to end the bond', () => {
+    const html = text(warlock('greatsword', ['pact-of-the-blade', 'thirsting-blade']));
+    expect(html).toContain('|Greatsword|Melee · Pact weapon · Graze, not mastered|');
+    expect(html).toContain('|Pact weapon attacks per Attack action|2|');
+    expect(html).toContain('|End bond|');
+  });
+});

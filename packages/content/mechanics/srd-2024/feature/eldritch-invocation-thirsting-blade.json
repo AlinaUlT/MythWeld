@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "id": "bond-attacks",
+      "target": "attack.bond.count",
+      "op": "max",
+      "value": 2,
+      "label": {
+        "en": "Thirsting Blade"
+      }
+    }
+  ]
+}

@@ -8,6 +8,9 @@ import {
 import type { Effect, L10n } from '@grimoire/schema';
 import {
   attackBonusPath,
+  BOND_DICE_PATH,
+  BOND_WEAPON_PATH,
+  bondedStat,
   CRIT_RANGE_PATH,
   damageBonusPath,
   damageDicePath,
@@ -216,17 +219,15 @@ export function fifthEditionRollTest(
     const kind: WeaponKind = weapon.weapon.kind;
     const damage = weapon.weapon.damage;
     const damagePath = `attacks.${key}.damage`;
-    const stat = statOf(
-      weapon.weapon,
-      (at) => numberAt(computed, at),
-      swappedStat(
-        weaponKeys(key, weapon.weapon),
-        Object.keys(computed.values)
-          .filter((at) => /^abilities\.[^.]+\.mod$/.test(at))
-          .map((at) => at.split('.')[1] ?? ''),
-        (at) => numberAt(computed, at),
-      ),
-    );
+    const read = (at: string) => numberAt(computed, at);
+    const stats = Object.keys(computed.values)
+      .filter((at) => /^abilities\.[^.]+\.mod$/.test(at))
+      .map((at) => at.split('.')[1] ?? '');
+    const swapped = swappedStat(weaponKeys(key, weapon.weapon), stats, read);
+    const own = statOf(weapon.weapon, read, swapped);
+    // CONT-219: the bonded weapon takes the bond's stat when it is the better one.
+    const bonded = computed.keys[BOND_WEAPON_PATH]?.key === key;
+    const stat = bonded && swapped === undefined ? bondedStat(own, stats, read) : own;
     return {
       kind: 'weaponAttack',
       bonus: path,
@@ -247,6 +248,7 @@ export function fifthEditionRollTest(
               damageBonusPath(kind),
               damageStatBonusPath(stat),
               damageDicePath(kind),
+              ...(bonded ? [BOND_DICE_PATH] : []),
               damageRerollPath(kind),
               ...(weapon.weapon.properties ?? []).map((property) =>
                 damageRerollPath(kind, property),
