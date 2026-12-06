@@ -7,7 +7,7 @@
 // offers its damage with the dice doubled. "Send to DM" waits for the table link (ADR 005 item 6).
 import { type DieSource, diceOf, parseRoll } from '@grimoire/engine';
 import type { TFunction } from 'i18next';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { logRoll } from '../db/rollLog';
 import { useSettings } from '../settings/useSettings';
@@ -50,6 +50,7 @@ import { wordsOf } from '../sheet/sections/AboutList';
 import type { DeathSaveOutcome } from '../systems';
 import { Part } from '../theme/Part';
 import { BottomSheet } from './BottomSheet';
+import { BreakdownSheet } from './BreakdownSheet';
 import { Faces } from './DicePanel';
 import { diceFields, panelDie, readNothing, rollWith, typedDie } from './dice';
 import { allFaces, TypedFaces, typedNumbers } from './TypedFaces';
@@ -77,6 +78,33 @@ function savedText(saved: Saved, t: TFunction<'roll'>): string {
   if (outcome.status === 'stable') return `${first} ${t('deathResult.stable')}`;
   if (outcome.status === 'dead') return `${first} ${t('deathResult.dead')}`;
   return first;
+}
+
+/** Stands for the DC inside the sentence a translation writes around it. */
+const DC_MARK = '%DC%';
+
+/** CONT-190: the sentence of a hit's save with its DC as a button that opens the DC's breakdown. */
+function riderSaveParts(
+  sentence: string,
+  dc: number,
+  path: string,
+  open: (path: string) => void,
+): ReactNode {
+  const [before = '', after = ''] = sentence.split(DC_MARK);
+  return (
+    <>
+      {before}
+      <button
+        type="button"
+        data-path={path}
+        onClick={() => open(path)}
+        className="font-semibold underline"
+      >
+        {dc}
+      </button>
+      {after}
+    </>
+  );
 }
 
 export interface RollDialogProps {
@@ -140,6 +168,8 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
   const [saved, setSaved] = useState<Saved>();
   const [d20Typed, setD20Typed] = useState<string[]>([]);
   const [damageTyped, setDamageTyped] = useState<string[]>([]);
+  // CONT-190: the number inside the dialog whose breakdown is open over it.
+  const [shownPath, setShownPath] = useState<string>();
 
   const test = system.rollTest(computed, path);
   if (test === undefined) {
@@ -357,303 +387,316 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
   };
 
   return (
-    <BottomSheet title={t('title')} onClose={onClose}>
-      <div className="flex flex-col gap-4 pb-3">
-        <p className="text-17 font-bold" data-testid="roll-formula">
-          {t('formula', { formula: d20Text(system, mode, bonus, d20Dice), name })}
-        </p>
-
-        {failPath === undefined && (
-          <>
-            <div className="flex flex-wrap gap-2">
-              <Switch
-                label={t('advantage')}
-                on={on.advantage}
-                onChange={(advantage) => set({ advantage })}
-              />
-              <Switch
-                label={t('disadvantage')}
-                on={on.disadvantage}
-                onChange={(disadvantage) => set({ disadvantage })}
-              />
-              {inspirationOffered && (
-                <Switch
-                  label={t('inspiration')}
-                  hint={t('inspirationHint')}
-                  on={on.inspiration}
-                  onChange={(inspiration) => set({ inspiration })}
-                />
-              )}
-            </div>
-            <p className="text-13 text-muted" data-testid="roll-mode">
-              {t(`mode.${mode === 1 ? 'advantage' : mode === -1 ? 'disadvantage' : 'normal'}`)}
-            </p>
-          </>
-        )}
-
-        {sources.length > 0 && (
-          <section className="flex flex-col gap-1.5" aria-label={t('sources')}>
-            <h3 className="text-12 font-semibold tracking-wide text-muted uppercase">
-              {t('sources')}
-            </h3>
-            <ul className="flex flex-wrap gap-1.5">
-              {sources.map((step, at) => (
-                // A test's sources are a fixed list, so a source's place is its key.
-                // biome-ignore lint/suspicious/noArrayIndexKey: the list never changes order.
-                <Part as="li" key={at} name="chip" className="bg-soft px-2.5 py-1 text-12">
-                  {t(`source.${step.value > 0 ? 'advantage' : 'disadvantage'}`, {
-                    label: stepLabel(computed, system, step, tb),
-                  })}
-                </Part>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {offered.length > 0 && (
-          <section className="flex flex-col gap-1.5" aria-label={t('situational')}>
-            <h3 className="text-12 font-semibold tracking-wide text-muted uppercase">
-              {t('situational')}
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {offered.map((each) => (
-                <Switch
-                  key={each.part}
-                  label={nameIn(each.label)}
-                  hint={
-                    'amount' in each
-                      ? t(each.to === 'damage' ? 'bonusDamageHint' : 'bonusHint', {
-                          situation: nameIn(each.situation),
-                          amount: signed(each.amount),
-                        })
-                      : 'dice' in each
-                        ? each.damageType !== undefined && each.to === 'damage'
-                          ? t('diceTypedDamageHint', {
-                              situation: nameIn(each.situation),
-                              dice: signedDice(each.dice),
-                              type: typeName(each.damageType),
-                            })
-                          : t(each.to === 'd20' ? 'diceD20Hint' : 'diceDamageHint', {
-                              situation: nameIn(each.situation),
-                              dice: signedDice(each.dice),
-                            })
-                        : 'reroll' in each
-                          ? t('rerollHint', {
-                              situation: nameIn(each.situation),
-                              faces: each.reroll,
-                            })
-                          : 'floor' in each
-                            ? t('floorHint', {
-                                situation: nameIn(each.situation),
-                                face: each.floor,
-                              })
-                            : nameIn(each.situation)
-                  }
-                  on={on.situational.includes(each.part)}
-                  onChange={(next) => {
-                    // CONT-151: one roll spends one slot, so a second slot's chip replaces the first.
-                    const spends = 'spendsSlot' in each && each.spendsSlot !== undefined;
-                    const others = spends
-                      ? offered.flatMap((other) =>
-                          'spendsSlot' in other && other.spendsSlot !== undefined
-                            ? [other.part]
-                            : [],
-                        )
-                      : [];
-                    const kept = on.situational.filter(
-                      (part) => part !== each.part && !(next && others.includes(part)),
-                    );
-                    set({ situational: next ? [...kept, each.part] : kept });
-                  }}
-                />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {riders.length > 0 && (
-          <section className="flex flex-col gap-1.5" aria-label={t('onHit')}>
-            <h3 className="text-12 font-semibold tracking-wide text-muted uppercase">
-              {t('onHit')}
-            </h3>
-            <ul className="m-0 flex list-none flex-col gap-1 p-0 text-13" data-testid="roll-on-hit">
-              {riders.map(({ part, label, onHit }) => (
-                <li key={part}>
-                  <span className="font-semibold">{nameIn(label)}</span>
-                  {onHit.save !== undefined && (
-                    <>
-                      {' '}
-                      {t('riderSave', {
-                        ability: keyName('ability', onHit.save.ability),
-                        dc: onHit.save.dc,
-                      })}
-                    </>
-                  )}
-                  {onHit.condition !== undefined && (
-                    <> {t('riderFail', { condition: keyName('condition', onHit.condition) })}</>
-                  )}
-                  {onHit.text !== undefined && <> {nameIn(onHit.text)}</>}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {senses.length > 0 && (
-          <section className="flex flex-col gap-1.5" aria-label={t('needs')}>
-            <h3 className="text-12 font-semibold tracking-wide text-muted uppercase">
-              {t('needs')}
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {senses.map(({ sense }) => (
-                <Switch
-                  key={sense}
-                  label={t(`needsSense.${sense}`, {
-                    defaultValue: t('needsSenseOther', { sense }),
-                  })}
-                  hint={t('needsHint')}
-                  on={on.needs.includes(sense)}
-                  onChange={(next) =>
-                    set({
-                      needs: next
-                        ? [...on.needs, sense]
-                        : on.needs.filter((each) => each !== sense),
-                    })
-                  }
-                />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {failPath !== undefined && (
-          <Part
-            name="card"
-            fill="card"
-            className="flex flex-col gap-2 p-4"
-            aria-live="polite"
-            data-testid="roll-autofail"
-          >
-            <span className="text-20 font-bold">{t('autoFail')}</span>
-            <ul className="flex flex-wrap gap-1.5">
-              {failSources.map((step, at) => (
-                // The sources of a number are a fixed list, so a source's place is its key.
-                // biome-ignore lint/suspicious/noArrayIndexKey: the list never changes order.
-                <Part as="li" key={at} name="chip" className="bg-soft px-2.5 py-1 text-12">
-                  {t('autoFailBecause', { label: stepLabel(computed, system, step, tb) })}
-                </Part>
-              ))}
-            </ul>
-          </Part>
-        )}
-
-        <TypedFaces fields={d20Fields} typed={d20Typed} onChange={setD20Typed} />
-
-        {failPath === undefined && rolled !== undefined && (
-          <Part
-            name="card"
-            fill="card"
-            className="flex flex-col gap-3 p-4"
-            aria-live="polite"
-            data-testid="roll-result"
-          >
-            <Faces record={rolled.record} />
-            <span className="flex items-end justify-between gap-3">
-              <span className="flex min-w-0 flex-col text-14 text-muted">
-                {rolled.face !== undefined && <span>{t('natural', { face: rolled.face })}</span>}
-                {rolled.outcome !== undefined && rolled.outcome !== 'byTotal' && (
-                  <span className="font-semibold text-text" data-outcome={rolled.outcome}>
-                    {t(`outcome.${rolled.outcome}`)}
-                  </span>
-                )}
-              </span>
-              <span className="sr-only">{t('total')}</span>
-              <output data-testid="roll-total" className="text-48 leading-tight font-bold">
-                {rolled.record.total}
-              </output>
-            </span>
-          </Part>
-        )}
-
-        {saved !== undefined && (
-          <p className="text-15 font-semibold" role="status" data-testid="death-outcome">
-            {savedText(saved, t)}
+    <>
+      <BottomSheet title={t('title')} onClose={onClose}>
+        <div className="flex flex-col gap-4 pb-3">
+          <p className="text-17 font-bold" data-testid="roll-formula">
+            {t('formula', { formula: d20Text(system, mode, bonus, d20Dice), name })}
           </p>
-        )}
 
-        {rolled !== undefined &&
-          test.damage !== undefined &&
-          rolled.outcome !== 'automaticMiss' && (
-            <div className="flex flex-col gap-3">
-              <TypedFaces fields={damageFields} typed={damageTyped} onChange={setDamageTyped} />
-              <div className="flex items-center justify-between gap-3">
-                <Part
-                  as="button"
-                  type="button"
-                  name="button-secondary"
-                  disabled={!damageReady}
-                  onClick={rollDamage}
-                  className="flex h-control items-center px-4 text-15 font-semibold"
-                >
-                  {t(rolled.outcome === 'criticalHit' ? 'rollCritical' : 'rollDamage')}
-                </Part>
-                {damage !== undefined && (
-                  <span className="flex flex-col items-end">
-                    <output data-testid="damage-total" className="text-24 font-bold">
-                      {t('damageTotal', { total: damage.total })}
-                    </output>
-                    {damage.shares.map((share) => (
-                      <span
-                        key={share.type}
-                        className="text-13 text-muted"
-                        data-testid="damage-typed"
-                      >
-                        {t('damageOfType', { total: share.total, type: typeName(share.type) })}
-                      </span>
-                    ))}
-                    {damage.raised.length > 0 && (
-                      <span className="text-13 text-muted" data-testid="damage-raised">
-                        {t('raised', { faces: damage.raised.join(', ') })}
-                      </span>
-                    )}
-                    {damage.rerolled.length > 0 && (
-                      <span className="text-13 text-muted" data-testid="damage-rerolled">
-                        {t('rerolled', { faces: damage.rerolled.join(', ') })}
-                      </span>
-                    )}
-                  </span>
+          {failPath === undefined && (
+            <>
+              <div className="flex flex-wrap gap-2">
+                <Switch
+                  label={t('advantage')}
+                  on={on.advantage}
+                  onChange={(advantage) => set({ advantage })}
+                />
+                <Switch
+                  label={t('disadvantage')}
+                  on={on.disadvantage}
+                  onChange={(disadvantage) => set({ disadvantage })}
+                />
+                {inspirationOffered && (
+                  <Switch
+                    label={t('inspiration')}
+                    hint={t('inspirationHint')}
+                    on={on.inspiration}
+                    onChange={(inspiration) => set({ inspiration })}
+                  />
                 )}
               </div>
-            </div>
+              <p className="text-13 text-muted" data-testid="roll-mode">
+                {t(`mode.${mode === 1 ? 'advantage' : mode === -1 ? 'disadvantage' : 'normal'}`)}
+              </p>
+            </>
           )}
 
-        {failed && <p className="text-13 text-warn-text">{t('failed')}</p>}
+          {sources.length > 0 && (
+            <section className="flex flex-col gap-1.5" aria-label={t('sources')}>
+              <h3 className="text-12 font-semibold tracking-wide text-muted uppercase">
+                {t('sources')}
+              </h3>
+              <ul className="flex flex-wrap gap-1.5">
+                {sources.map((step, at) => (
+                  // A test's sources are a fixed list, so a source's place is its key.
+                  // biome-ignore lint/suspicious/noArrayIndexKey: the list never changes order.
+                  <Part as="li" key={at} name="chip" className="bg-soft px-2.5 py-1 text-12">
+                    {t(`source.${step.value > 0 ? 'advantage' : 'disadvantage'}`, {
+                      label: stepLabel(computed, system, step, tb),
+                    })}
+                  </Part>
+                ))}
+              </ul>
+            </section>
+          )}
 
-        <div className="flex gap-2">
-          {failPath === undefined && (
+          {offered.length > 0 && (
+            <section className="flex flex-col gap-1.5" aria-label={t('situational')}>
+              <h3 className="text-12 font-semibold tracking-wide text-muted uppercase">
+                {t('situational')}
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {offered.map((each) => (
+                  <Switch
+                    key={each.part}
+                    label={nameIn(each.label)}
+                    hint={
+                      'amount' in each
+                        ? t(each.to === 'damage' ? 'bonusDamageHint' : 'bonusHint', {
+                            situation: nameIn(each.situation),
+                            amount: signed(each.amount),
+                          })
+                        : 'dice' in each
+                          ? each.damageType !== undefined && each.to === 'damage'
+                            ? t('diceTypedDamageHint', {
+                                situation: nameIn(each.situation),
+                                dice: signedDice(each.dice),
+                                type: typeName(each.damageType),
+                              })
+                            : t(each.to === 'd20' ? 'diceD20Hint' : 'diceDamageHint', {
+                                situation: nameIn(each.situation),
+                                dice: signedDice(each.dice),
+                              })
+                          : 'reroll' in each
+                            ? t('rerollHint', {
+                                situation: nameIn(each.situation),
+                                faces: each.reroll,
+                              })
+                            : 'floor' in each
+                              ? t('floorHint', {
+                                  situation: nameIn(each.situation),
+                                  face: each.floor,
+                                })
+                              : nameIn(each.situation)
+                    }
+                    on={on.situational.includes(each.part)}
+                    onChange={(next) => {
+                      // CONT-151: one roll spends one slot, so a second slot's chip replaces the first.
+                      const spends = 'spendsSlot' in each && each.spendsSlot !== undefined;
+                      const others = spends
+                        ? offered.flatMap((other) =>
+                            'spendsSlot' in other && other.spendsSlot !== undefined
+                              ? [other.part]
+                              : [],
+                          )
+                        : [];
+                      const kept = on.situational.filter(
+                        (part) => part !== each.part && !(next && others.includes(part)),
+                      );
+                      set({ situational: next ? [...kept, each.part] : kept });
+                    }}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {riders.length > 0 && (
+            <section className="flex flex-col gap-1.5" aria-label={t('onHit')}>
+              <h3 className="text-12 font-semibold tracking-wide text-muted uppercase">
+                {t('onHit')}
+              </h3>
+              <ul
+                className="m-0 flex list-none flex-col gap-1 p-0 text-13"
+                data-testid="roll-on-hit"
+              >
+                {riders.map(({ part, label, onHit }) => (
+                  <li key={part}>
+                    <span className="font-semibold">{nameIn(label)}</span>
+                    {onHit.save !== undefined && (
+                      <>
+                        {' '}
+                        {riderSaveParts(
+                          t('riderSave', {
+                            ability: keyName('ability', onHit.save.ability),
+                            dc: DC_MARK,
+                          }),
+                          onHit.save.dc,
+                          onHit.save.path,
+                          setShownPath,
+                        )}
+                      </>
+                    )}
+                    {onHit.condition !== undefined && (
+                      <> {t('riderFail', { condition: keyName('condition', onHit.condition) })}</>
+                    )}
+                    {onHit.text !== undefined && <> {nameIn(onHit.text)}</>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {senses.length > 0 && (
+            <section className="flex flex-col gap-1.5" aria-label={t('needs')}>
+              <h3 className="text-12 font-semibold tracking-wide text-muted uppercase">
+                {t('needs')}
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {senses.map(({ sense }) => (
+                  <Switch
+                    key={sense}
+                    label={t(`needsSense.${sense}`, {
+                      defaultValue: t('needsSenseOther', { sense }),
+                    })}
+                    hint={t('needsHint')}
+                    on={on.needs.includes(sense)}
+                    onChange={(next) =>
+                      set({
+                        needs: next
+                          ? [...on.needs, sense]
+                          : on.needs.filter((each) => each !== sense),
+                      })
+                    }
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {failPath !== undefined && (
+            <Part
+              name="card"
+              fill="card"
+              className="flex flex-col gap-2 p-4"
+              aria-live="polite"
+              data-testid="roll-autofail"
+            >
+              <span className="text-20 font-bold">{t('autoFail')}</span>
+              <ul className="flex flex-wrap gap-1.5">
+                {failSources.map((step, at) => (
+                  // The sources of a number are a fixed list, so a source's place is its key.
+                  // biome-ignore lint/suspicious/noArrayIndexKey: the list never changes order.
+                  <Part as="li" key={at} name="chip" className="bg-soft px-2.5 py-1 text-12">
+                    {t('autoFailBecause', { label: stepLabel(computed, system, step, tb) })}
+                  </Part>
+                ))}
+              </ul>
+            </Part>
+          )}
+
+          <TypedFaces fields={d20Fields} typed={d20Typed} onChange={setD20Typed} />
+
+          {failPath === undefined && rolled !== undefined && (
+            <Part
+              name="card"
+              fill="card"
+              className="flex flex-col gap-3 p-4"
+              aria-live="polite"
+              data-testid="roll-result"
+            >
+              <Faces record={rolled.record} />
+              <span className="flex items-end justify-between gap-3">
+                <span className="flex min-w-0 flex-col text-14 text-muted">
+                  {rolled.face !== undefined && <span>{t('natural', { face: rolled.face })}</span>}
+                  {rolled.outcome !== undefined && rolled.outcome !== 'byTotal' && (
+                    <span className="font-semibold text-text" data-outcome={rolled.outcome}>
+                      {t(`outcome.${rolled.outcome}`)}
+                    </span>
+                  )}
+                </span>
+                <span className="sr-only">{t('total')}</span>
+                <output data-testid="roll-total" className="text-48 leading-tight font-bold">
+                  {rolled.record.total}
+                </output>
+              </span>
+            </Part>
+          )}
+
+          {saved !== undefined && (
+            <p className="text-15 font-semibold" role="status" data-testid="death-outcome">
+              {savedText(saved, t)}
+            </p>
+          )}
+
+          {rolled !== undefined &&
+            test.damage !== undefined &&
+            rolled.outcome !== 'automaticMiss' && (
+              <div className="flex flex-col gap-3">
+                <TypedFaces fields={damageFields} typed={damageTyped} onChange={setDamageTyped} />
+                <div className="flex items-center justify-between gap-3">
+                  <Part
+                    as="button"
+                    type="button"
+                    name="button-secondary"
+                    disabled={!damageReady}
+                    onClick={rollDamage}
+                    className="flex h-control items-center px-4 text-15 font-semibold"
+                  >
+                    {t(rolled.outcome === 'criticalHit' ? 'rollCritical' : 'rollDamage')}
+                  </Part>
+                  {damage !== undefined && (
+                    <span className="flex flex-col items-end">
+                      <output data-testid="damage-total" className="text-24 font-bold">
+                        {t('damageTotal', { total: damage.total })}
+                      </output>
+                      {damage.shares.map((share) => (
+                        <span
+                          key={share.type}
+                          className="text-13 text-muted"
+                          data-testid="damage-typed"
+                        >
+                          {t('damageOfType', { total: share.total, type: typeName(share.type) })}
+                        </span>
+                      ))}
+                      {damage.raised.length > 0 && (
+                        <span className="text-13 text-muted" data-testid="damage-raised">
+                          {t('raised', { faces: damage.raised.join(', ') })}
+                        </span>
+                      )}
+                      {damage.rerolled.length > 0 && (
+                        <span className="text-13 text-muted" data-testid="damage-rerolled">
+                          {t('rerolled', { faces: damage.rerolled.join(', ') })}
+                        </span>
+                      )}
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+
+          {failed && <p className="text-13 text-warn-text">{t('failed')}</p>}
+
+          <div className="flex gap-2">
+            {failPath === undefined && (
+              <Part
+                as="button"
+                type="button"
+                name="button"
+                fill="button"
+                disabled={!d20Ready}
+                onClick={roll}
+                className="flex h-control grow items-center justify-center text-16 font-semibold text-on-strong"
+              >
+                {t(rolled === undefined ? 'roll' : 'again')}
+              </Part>
+            )}
             <Part
               as="button"
               type="button"
-              name="button"
-              fill="button"
-              disabled={!d20Ready}
-              onClick={roll}
-              className="flex h-control grow items-center justify-center text-16 font-semibold text-on-strong"
+              name="button-secondary"
+              onClick={onClose}
+              className="flex h-control items-center px-5 text-16 font-semibold"
             >
-              {t(rolled === undefined ? 'roll' : 'again')}
+              {t('done')}
             </Part>
-          )}
-          <Part
-            as="button"
-            type="button"
-            name="button-secondary"
-            onClick={onClose}
-            className="flex h-control items-center px-5 text-16 font-semibold"
-          >
-            {t('done')}
-          </Part>
+          </div>
         </div>
-      </div>
-    </BottomSheet>
+      </BottomSheet>
+      {shownPath !== undefined && (
+        <BreakdownSheet path={shownPath} onClose={() => setShownPath(undefined)} />
+      )}
+    </>
   );
 }

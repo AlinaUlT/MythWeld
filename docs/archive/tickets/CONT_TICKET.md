@@ -13637,3 +13637,69 @@ SRD 5.2.1 and SRD 5.1 text in the fetched 5e-database: Shield +N ("a +N bonus to
 **Changelog:** one line.
 
 ---
+
+### CONT-190 A number in the roll dialog's "On a hit" line opens its breakdown
+
+**Hat:** The DC in a hit's save line opens its breakdown
+**Depends on:** CONT-152
+**Size:** S
+**Screen:** Yes — the roll dialog (BRIEF Part 5 sheet 1, board V3-Roll); the breakdown sheet it opens is SHEET-33's
+**SPEC:** §6.1 (a number shown has a breakdown), §7.2
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/shared/RollDialog.tsx` — changes. `apps/web/e2e/roll-rider.spec.ts` — one more step in the CONT-152 test.
+
+#### 2. What is missing now
+
+The "On a hit" line says "Constitution saving throw, DC 13." as plain words. `HitRider.save.path` (`hit.dc.cunningStrike`) already carries the path, and `compute()` has a breakdown for it, but nothing in the dialog opens it.
+
+#### 3. What it should look like when done
+
+1. The DC in the line is a button named by its number. Tapping it opens the breakdown sheet of its path over the roll dialog.
+2. Escape or the close button closes the breakdown only; the roll dialog and its switches stay as they were.
+3. The line reads the same as before: "Constitution saving throw, DC 13. A failed save: Poisoned."
+
+#### 4. How to do it
+
+Decision: the dialog keeps its own `shownPath` and draws `BreakdownSheet` after its own sheet. The sheet's `open` state allows one panel at a time, so going through `sheet.breakdown(path)` would close the dialog and lose the switches. The translation `riderSave` is split around a marker (`%DC%`) so a translation keeps its own word order and the number is still one string key.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+At 360 px, the DC is bold and underlined inside the line. No new i18n key.
+
+#### 7. Tests
+
+- `apps/web/e2e/roll-rider.spec.ts` — Golden B: tapping DC `13` opens the breakdown ("Rider save DC" in it), Escape closes it, the on-hit line is still there.
+
+#### 8. Checked against the source
+
+Nothing to check.
+
+#### 9. Not in this ticket
+
+- Other numbers inside dialogs (the damage bonus, the d20 bonus): not asked for here.
+
+#### 10. Rake check
+
+- **A number shown has a breakdown:** this row is that rule for the DC.
+- **No user-facing string in a component:** the text stays in `roll.json`; the only literal is the internal marker.
+- **No look in a component:** classes only.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` no fixes; `pnpm typecheck` clean; `pnpm test` 3582 passed, 0 failed, 106.8 s; `pnpm e2e` 178 passed, 0 failed, 2.2 min.
+
+**Differences from §3:** none.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.
+
+---

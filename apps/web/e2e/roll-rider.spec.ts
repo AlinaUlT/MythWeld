@@ -98,6 +98,15 @@ test('CONT-152 a hit says its save and its DC, and the pad halves one hit', asyn
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   await page.screenshot({ path: testInfo.outputPath('rider.png') });
+  // CONT-190: the DC in the line opens its breakdown over the dialog; closing it keeps the dialog.
+  await dialog.getByRole('button', { name: '13', exact: true }).click();
+  const breakdown = page.getByRole('dialog', { name: en.breakdown.title });
+  await expect(breakdown.getByTestId('breakdown-summary')).toContainText('13');
+  await expect(breakdown).toContainText('Rider save DC');
+  await page.screenshot({ path: testInfo.outputPath('rider-breakdown.png') });
+  await page.keyboard.press('Escape');
+  await expect(breakdown).toHaveCount(0);
+  await expect(dialog.getByTestId('roll-on-hit')).toBeVisible();
   await dialog.getByRole('button', { name: en.roll.done }).click();
 
   // The pad: 9 damage halved, rounded down, is 4: 12 hit points become 8.
