@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-06 · CONT-195 · A magic shield or ammunition takes the shield or ammunition the person picks: SRD 5.2.1's Shield +1 to +3 add their bonus to the picked shield's own 2 (a Shield +1 on a Shield gives +3 armor class), and Ammunition +1 to +3 of both rulebooks name an arrow, bolt, bullet or needle. Shield of Missile Attraction lists a shield too; its resistance and its curse stay written text. Saved files open unchanged.
 - 2026-12-06 · CONT-209 · A Heavy weapon whose stat a spell swapped, such as a club under Shillelagh, now gives disadvantage by the swapped stat's score (SRD 5.2.1), not Strength's.
 - 2026-12-06 · CONT-179 · A carried Potion of Giant Strength or Potion of Resistance (both SRDs) has a "Drunk" switch on the Gear tab: on, it sets Strength to the giant's score or gives resistance to its damage type; a short or long rest switches it off.
 - 2026-12-06 · CONT-160 · SRD 5.2.1's Agonizing Blast now asks which Warlock cantrip that deals damage it works on (Chill Touch, Eldritch Blast or Poison Spray) and adds the Charisma modifier to that cantrip's damage. A Cleric's Blessed Strikes and a Druid's Elemental Fury ask for one of their two options, and Potent Spellcasting adds the Wisdom modifier to the damage of every cantrip of that class.

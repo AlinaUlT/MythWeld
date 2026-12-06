@@ -383,6 +383,16 @@ describe('ENG-32 fifth-edition entity types', () => {
         'weapon.throwRange.long',
       ],
       [{ ...gear, quantity: 0 }, 'quantity'],
+      // CONT-195: a base that names a weapon or armor is `gear`; a shield or ammunition may stay its own.
+      [{ ...armor, magic: { rarity: 'rare', base: { category: 'armor' } } }, 'magic.base'],
+      [
+        {
+          ...gear,
+          category: 'gear',
+          magic: { rarity: 'rare', base: { category: 'shield', kind: 'melee' } },
+        },
+        'magic.base.kind',
+      ],
       [{ ...gear, storage: 'quiver' }, 'storage'],
       [{ ...weapon, weapon: { ...weapon.weapon, ammunition: 'needles' } }, 'weapon.ammunition'],
       [{ ...weapon, weapon: { ...weapon.weapon, ammunition: 7 } }, 'weapon.ammunition'],
@@ -669,5 +679,34 @@ describe('CONT-121 an item may leave its base to the person who has it', () => {
         magic: { ...magic, base: { category: 'weapon' } },
       }),
     ).toEqual(['magic.base']);
+  });
+});
+
+describe('CONT-195 a magic item may name a shield or an ammunition as its base', () => {
+  const magic = (category: string) => ({ rarity: 'rare', bonus: 2, base: { category } });
+  it('takes the base’s own category, or gear, and no other', () => {
+    for (const [own, base] of [
+      ['shield', 'shield'],
+      ['gear', 'shield'],
+      ['ammunition', 'ammunition'],
+      ['gear', 'ammunition'],
+    ] as const) {
+      const entity = {
+        ...gear,
+        category: own,
+        magic: magic(base),
+        quantity: undefined,
+        storage: undefined,
+      };
+      expect(issuePaths(fifthEditionEntitySchema, entity), `${own} ${base}`).toEqual([]);
+    }
+    const wrong = {
+      ...gear,
+      category: 'ammunition',
+      magic: magic('shield'),
+      quantity: undefined,
+      storage: undefined,
+    };
+    expect(issuePaths(fifthEditionEntitySchema, wrong)).toEqual(['magic.base']);
   });
 });

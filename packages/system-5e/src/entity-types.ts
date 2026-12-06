@@ -598,7 +598,8 @@ const toolSchema = z.strictObject({
  */
 const magicBaseSchema = z
   .strictObject({
-    category: z.enum(['weapon', 'armor']),
+    // CONT-195: a shield (Shield +1 to +3, Shield of Missile Attraction) or an ammunition (+1 to +3).
+    category: z.enum(['weapon', 'armor', 'shield', 'ammunition']),
     of: uniqueList(entityKeySchema).optional(),
     kind: z.enum(['melee', 'ranged']).optional(),
   })
@@ -662,11 +663,16 @@ export const itemDefSchema = base
       .optional(),
   })
   .superRefine((item, ctx) => {
-    if (item.magic?.base !== undefined && item.category !== 'gear') {
+    // CONT-195: the source's own category of a magic shield or ammunition is the base's, so it may
+    // stay; a weapon or armor of a base the person picks is `gear`.
+    const own = item.magic?.base?.category;
+    const keeps = (own === 'shield' || own === 'ammunition') && item.category === own;
+    if (own !== undefined && item.category !== 'gear' && !keeps) {
       ctx.addIssue({
         code: 'custom',
         path: ['magic', 'base'],
-        message: 'An item whose base is picked is `gear`; the picked base gives its category.',
+        message:
+          "An item whose base is picked is `gear`, or of the base's category; the picked base gives its category.",
       });
     }
     for (const { block, category, needs } of ITEM_BLOCKS) {

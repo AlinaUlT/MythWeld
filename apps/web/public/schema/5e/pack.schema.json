@@ -20,7 +20,7 @@
     },
     "systemSchemaVersion": {
       "type": "number",
-      "const": 34
+      "const": 35
     },
     "title": {
       "$ref": "#/$defs/__schema2"
@@ -5454,7 +5454,9 @@
       "type": "string",
       "enum": [
         "weapon",
-        "armor"
+        "armor",
+        "shield",
+        "ammunition"
       ]
     },
     "__schema210": {

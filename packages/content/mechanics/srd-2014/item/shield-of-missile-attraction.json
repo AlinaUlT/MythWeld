@@ -1,0 +1,8 @@
+{
+  "meta": { "manual": true },
+  "magic": {
+    "base": {
+      "category": "shield"
+    }
+  }
+}

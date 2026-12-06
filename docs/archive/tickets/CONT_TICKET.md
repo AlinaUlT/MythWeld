@@ -13562,3 +13562,78 @@ Nothing to check: no rules fact.
 **Found, not fixed:** `pnpm lint` warns about unused variables in `packages/content/test/engine-cont-122.test.ts` and `engine-cont-176.test.ts` (other rows' files).
 
 **Changelog:** one line.
+
+### CONT-195 Shield +N, Shield of Missile Attraction and Ammunition +N take the shield or ammunition the person picks
+
+**Hat:** A magic shield or ammunition names its base as a magic weapon or armor does
+**Depends on:** CONT-121 (`magic.base`, the row's `base`), CONT-182
+**Size:** S
+**Screen:** No — the Gear tab's pick (CONT-121) already offers the items an item may be.
+**SPEC:** §5.3 (item), §5.8 (migrations), §6.8 (mechanics); ADR 002, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/entity-types.ts` — `magic.base.category` takes `shield` and `ammunition`; the item's own category may be the base's.
+- `packages/system-5e/src/equipment.ts` — a shield with a picked base is worn as a shield and its base is named too; an item with no fitting base counts as `gear`.
+- `packages/system-5e/src/training.ts` — the base shield's AC effects are suppressed with the shield's when it is worn untrained.
+- `packages/system-5e/src/system.ts`, `pack.ts`, `character.ts` — schema version 34 → 35 with a step each; `apps/web/public/schema/5e/pack.schema.json` and `packages/content/built/*.json` written again.
+- `packages/content/mechanics/srd-2014/item/` (4 files) and `srd-2024/item/` (7 files).
+- Tests: `packages/content/test/engine-cont-195.test.ts` (new), `packages/system-5e/test/entity-types.test.ts`, `character.test.ts`.
+
+#### 2. What is missing now
+
+`magic.base.category` is `weapon` or `armor`, so Shield +1 to +3 (SRD 5.2.1), Shield of Missile Attraction and Ammunition +1 to +3 (both SRDs) have no base to name. Measured after `pnpm fetch-source`: they are `manual` and a Shield +1 gives no armor class.
+
+#### 3. What it should look like when done
+
+1. A magic shield or ammunition may say `magic.base` with category `shield` or `ammunition`, and keep its own category, which is the importer's.
+2. Golden B (2024) with Shield +1 on the Shield: armor class 14 (11 + 2 + 1); +2: 15; +3: 16. A Shield alone: 13.
+3. Golden A (2014) with a Shield of Missile Attraction on the Shield: 12, attuned or not.
+4. No base, or a base of another category, warns `baseNeeded` and the item is `gear`: armor class 11.
+5. Ammunition +1 to +3 on an arrow or bolts warns of nothing; with no base, `baseNeeded` `unpicked`.
+
+#### 4. How to do it
+
+A shield's armor class is an effect of the shield item, not a block, so `equipmentOf` names the picked shield as well as the magic one, with no `dormant` mark: the shield's own benefits are not magic. The magic bonus is the existing `ac.bonus` step. The category of an item whose base does not fit becomes `gear`, so it is not worn. A weapon or armor base still needs the item to be `gear` (CONT-121's test stands).
+
+#### 5. Stored data
+
+`FIFTH_EDITION_SCHEMA_VERSION` 34 → 35. A step in the character and the pack chains, each pure and tested: no stored field changes, so a file is kept as it is.
+
+#### 6. What a person will see
+
+Not a screen. The Gear tab's base pick (CONT-121) offers the shields or the ammunition.
+
+#### 7. Tests
+
+- `engine-cont-195.test.ts` — 6 tests: the build, the armor classes of §3, one shield at a time, the warnings.
+- `entity-types.test.ts`, `character.test.ts` — the schema rule and the two migration steps.
+
+#### 8. Checked against the source
+
+SRD 5.2.1 and SRD 5.1 text in the fetched 5e-database: Shield +N ("a +N bonus to Armor Class, in addition to the Shield's normal bonus to AC"), Ammunition +N, Shield of Missile Attraction (Armor (shield)). The Shield is +2 AC.
+
+#### 9. Not in this ticket
+
+- Resistance to ranged weapon damage and the curse of Shield of Missile Attraction: no effect can say "from ranged weapon attacks"; the file keeps `meta.manual: true`.
+- Ammunition's bonus to the attack that fires it: ammunition is named, not yet read by the attack.
+
+#### 10. Rake check
+
+- **Never change a golden value:** none changed; only `systemSchemaVersion` in the fixtures.
+- **Stored-shape change:** migration 34 → 35 with a test, both chains.
+- **No rules text without a license:** the tests hold numbers and ids.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` no fixes; `pnpm typecheck` clean; `pnpm test` 321 files, 3582 passed, 0 failed, 111.3 s; `pnpm e2e` 178 passed, 0 failed, 2.2 min.
+
+**Differences from §3:** none.
+
+**Found, not fixed:** the ammunition bonus does not reach the attack (CONT-213); Shield of Missile Attraction's resistance to ranged weapon attacks (CONT-212) and its curse (§9).
+
+**Changelog:** one line.
+
+---

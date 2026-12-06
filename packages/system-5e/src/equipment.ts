@@ -20,6 +20,8 @@ export const ATTUNED_PATH = 'attuned';
 export interface WornItem {
   readonly item: ItemDef;
   readonly magic: boolean;
+  /** CONT-195: the shield the person picked for a magic shield; its own effects apply too. */
+  readonly base?: ItemDef;
 }
 
 /** An armor or a shield equipped after the one worn of its category; it counts for nothing. */
@@ -121,11 +123,15 @@ export function equipmentOf(
       continue;
     }
     let entity: ItemDef = found;
+    let shieldBase: ItemDef | undefined;
     if (found.magic?.base !== undefined) {
       const picked = base === undefined ? undefined : find(base);
       if (picked?.type === 'item' && fitsBase(found, picked)) {
         entity = withBase(found, picked);
+        if (entity.category === 'shield') shieldBase = picked;
       } else {
+        // No base fits: the item counts as gear, whatever its source's category (CONT-195).
+        entity = { ...found, category: 'gear' };
         baseNeeded.push({
           item: found,
           reason: base === undefined ? 'unpicked' : picked?.type === 'item' ? 'notAFit' : 'missing',
@@ -141,7 +147,10 @@ export function equipmentOf(
         extra[category].push({ item: entity, worn: first.item });
         continue;
       }
-      worn[category] = { item: entity, magic };
+      worn[category] = { item: entity, magic, ...(shieldBase && { base: shieldBase }) };
+      // CONT-195: a shield's armor class is its effect, so the base shield is named too; its own
+      // benefits are not magic, so they apply whether or not the item is attuned.
+      if (shieldBase !== undefined) named.push({ id: shieldBase.id, paths });
     }
     // A magic weapon on a picked base is one weapon for each base (CONT-121).
     const weaponId = base === undefined ? itemId : `${itemId}|${base}`;

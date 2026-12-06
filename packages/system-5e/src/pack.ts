@@ -98,6 +98,9 @@ export const FIFTH_EDITION_PACK_MIGRATIONS: readonly Migration[] = [
   (file) => ({ ...file }),
   // 33 → 34: CONT-166: a choice filter's `classListNew` is optional, so each entity is kept as it is.
   (file) => ({ ...file }),
+  // 34 → 35: CONT-195 let `magic.base.category` name a shield or an ammunition; a base that names a
+  // weapon or armor stays one, so each entity is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** A fifth-edition content pack: its entities are fifth edition's union (ENG-32). */

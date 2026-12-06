@@ -48,6 +48,8 @@ export const UNTRAINED_RULES: Readonly<Record<WornKind, string>> = {
 export interface Untrained {
   readonly kind: WornKind;
   readonly item: ItemDef;
+  /** CONT-195: the shield picked as a magic shield's base; its effects count as the shield's. */
+  readonly base?: ItemDef;
   readonly penalties: readonly UntrainedShieldPenalty[];
 }
 
@@ -73,11 +75,11 @@ export function untrainedOf(
   ];
   return worn.flatMap(([kind, each]): Untrained[] => {
     if (each === undefined) return [];
-    const { item } = each;
+    const { item, base } = each;
     const trained = trainingKeys(kind, item).some(
       (key) => sources(ARMOR_PROFICIENCY, key).length > 0,
     );
-    return trained ? [] : [{ kind, item, penalties: penalties[kind] }];
+    return trained ? [] : [{ kind, item, ...(base && { base }), penalties: penalties[kind] }];
   });
 }
 
@@ -106,11 +108,13 @@ export function shieldWithoutAC(untrained: readonly Untrained[]): Untrained | un
 export function untrainedEffects(
   input: DeriveInput<FifthEditionCharacter, FifthEditionEntity>,
 ): EntityPartId[] {
-  const shield = shieldWithoutAC(untrainedOf(input))?.item;
-  if (shield === undefined) return [];
-  return (shield.effects ?? [])
-    .filter(({ target }) => target.startsWith(AC_TARGET_PREFIX))
-    .map(({ id }): EntityPartId => `${shield.id}#${id}`);
+  const found = shieldWithoutAC(untrainedOf(input));
+  if (found === undefined) return [];
+  return [found.item, ...(found.base ? [found.base] : [])].flatMap((shield) =>
+    (shield.effects ?? [])
+      .filter(({ target }) => target.startsWith(AC_TARGET_PREFIX))
+      .map(({ id }): EntityPartId => `${shield.id}#${id}`),
+  );
 }
 
 /** A kind's path: 1 with a step naming the item, and a warning, while it lacks training; else 0. */

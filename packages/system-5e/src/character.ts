@@ -148,6 +148,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 33 → 34 (CONT-166): a choice filter may say `classListNew`; a character's own data holds no
   // grant that changes, so a file of version 33 is kept as it is.
   (file) => ({ ...file }),
+  // 34 → 35 (CONT-195): `magic.base.category` may name a shield or an ammunition, in a character's
+  // own entities; a file of version 34 names a weapon or armor, so it is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */
