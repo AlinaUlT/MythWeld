@@ -692,6 +692,8 @@ function featurePrerequisites(input: ImportInput, entry: SourceEntry): Record<st
 type BundleSet = {
   /** The id of the `entity` grant that offers the bundles. */
   readonly grant: string;
+  /** CONT-175: the pick may be made again after this rest. */
+  readonly swap?: 'long';
   /** How the bundle's text sits in the feature's: a line "<Name>. ", or a block under "<Name> Land". */
   readonly text: 'line' | 'land';
   readonly names: readonly string[];
@@ -703,6 +705,7 @@ const BUNDLES: Readonly<Record<string, BundleSet>> = {
   // CONT-83: the four lands of SRD 5.2.1's Circle of the Land Spells.
   'land-circle-of-the-land-spells': {
     grant: 'land',
+    swap: 'long',
     text: 'land',
     names: ['Arid', 'Polar', 'Temperate', 'Tropical'],
   },
@@ -788,6 +791,7 @@ function featuresOf(
                 count: 1,
                 from: (bundles.get(entry.index) ?? []).map((each) => each.id),
               },
+              ...(BUNDLES[entry.index]?.swap !== undefined && { swap: BUNDLES[entry.index]?.swap }),
             },
           ]
         : []),

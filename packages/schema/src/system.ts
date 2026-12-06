@@ -24,6 +24,7 @@ const systemListsSchema = z.strictObject({
   proficiencyCategories: uniqueList(entityKeySchema),
   proficiencyLevels: uniqueList(z.number().positive()),
   recoveryEvents: uniqueList(entityKeySchema),
+  swapEvents: uniqueList(entityKeySchema).optional(),
 });
 
 /** A version of a stored shape: a whole number from 1. */
@@ -57,7 +58,15 @@ export function systemListsOf<
   const C extends List<string>,
   const L extends List<number>,
   const R extends List<string>,
->(lists: { editions: E; proficiencyCategories: C; proficiencyLevels: L; recoveryEvents: R }) {
+  const W extends List<string> | undefined = undefined,
+>(lists: {
+  editions: E;
+  proficiencyCategories: C;
+  proficiencyLevels: L;
+  recoveryEvents: R;
+  /** CONT-175: the events after which a pick may be made again; none when left out. */
+  swapEvents?: W;
+}) {
   const checked = systemListsSchema.safeParse(lists);
   if (!checked.success) {
     throw new Error(`The system's lists are refused:\n${z.prettifyError(checked.error)}`);
@@ -70,6 +79,9 @@ export function systemListsOf<
     proficiencyLevelSchema: z.literal(lists.proficiencyLevels),
     recoveryEventSchema,
     usesDefSchema: usesDefSchemaOf(recoveryEventSchema),
+    swapEventSchema: (lists.swapEvents === undefined
+      ? z.never()
+      : z.enum(lists.swapEvents)) as z.ZodType<NonNullable<W>[number], NonNullable<W>[number]>,
   };
 }
 
@@ -106,6 +118,7 @@ export function systemSchemasOf<
   L extends z.ZodType<number>,
   E extends z.ZodType<string>,
   U extends z.ZodType<UsesDef>,
+  S extends z.ZodType<string, string>,
   const K extends readonly GrantKindSchema[],
 >(
   lists: {
@@ -114,6 +127,7 @@ export function systemSchemasOf<
     proficiencyLevelSchema: L;
     recoveryEventSchema: E;
     usesDefSchema: U;
+    swapEventSchema: S;
   },
   grantKinds: K,
 ) {
@@ -122,6 +136,7 @@ export function systemSchemasOf<
       proficiencyCategory: lists.proficiencyCategorySchema,
       proficiencyLevel: lists.proficiencyLevelSchema,
       usesDef: lists.usesDefSchema,
+      swapEvent: lists.swapEventSchema,
     }),
     ...grantKinds,
   ] as const;
@@ -143,6 +158,7 @@ export function systemSchemasOf<
     proficiencyLevelSchema: lists.proficiencyLevelSchema,
     recoveryEventSchema: lists.recoveryEventSchema,
     usesDefSchema: lists.usesDefSchema,
+    swapEventSchema: lists.swapEventSchema,
     grantSchema,
     prerequisiteSchema,
     entityBaseSchema,

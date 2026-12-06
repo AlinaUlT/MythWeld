@@ -155,13 +155,25 @@ export function withFixedOrChoose<T extends z.ZodType<{ fixed?: unknown; choose?
     .meta({ anyOf: [{ required: ['fixed'] }, { required: ['choose'] }] });
 }
 
-const entityGrantSchema = withFixedOrChoose(
-  grantBaseSchema.safeExtend({
-    kind: z.literal('entity'),
-    fixed: uniqueList(entityIdSchema).optional(),
-    choose: chooseEntitiesSchema.optional(),
-  }),
-);
+/**
+ * Entities an entity gives. CONT-175: `swap` names the event after which the pick of `choose` may be
+ * made again (the list is the system's `swapEvents`); it needs `choose`.
+ */
+function entityGrantSchemaOf<S extends z.ZodType<string, string>>(swapEvent: S) {
+  return withFixedOrChoose(
+    grantBaseSchema.safeExtend({
+      kind: z.literal('entity'),
+      fixed: uniqueList(entityIdSchema).optional(),
+      choose: chooseEntitiesSchema.optional(),
+      swap: swapEvent.optional(),
+    }),
+  )
+    .refine((grant) => grant.swap === undefined || grant.choose !== undefined, {
+      message: 'A pick that may be swapped needs `choose`.',
+      path: ['swap'],
+    })
+    .meta({ dependentRequired: { swap: ['choose'] } });
+}
 
 const abilityScoreGrantSchema = z.discriminatedUnion('mode', [
   grantBaseSchema.safeExtend({
@@ -201,7 +213,8 @@ export function coreGrantSchemasOf<
   C extends z.ZodType<string>,
   L extends z.ZodType<number>,
   U extends z.ZodType<UsesDef>,
->(lists: { proficiencyCategory: C; proficiencyLevel: L; usesDef: U }) {
+  S extends z.ZodType<string, string>,
+>(lists: { proficiencyCategory: C; proficiencyLevel: L; usesDef: U; swapEvent: S }) {
   const proficiencyGrantSchema = withFixedOrChoose(
     grantBaseSchema.safeExtend({
       kind: z.literal('proficiency'),
@@ -218,7 +231,7 @@ export function coreGrantSchemasOf<
     uses: lists.usesDef,
   });
   return [
-    entityGrantSchema,
+    entityGrantSchemaOf(lists.swapEvent),
     proficiencyGrantSchema,
     abilityScoreGrantSchema,
     resourceGrantSchema,
@@ -232,6 +245,7 @@ export const grantSchema = z.discriminatedUnion(
     proficiencyCategory: entityKeySchema,
     proficiencyLevel: z.number().positive(),
     usesDef: usesDefSchema,
+    swapEvent: z.never(),
   }),
 );
 export type Grant = z.infer<typeof grantSchema>;

@@ -236,6 +236,21 @@ describe('ENG-32 fifth-edition entity types', () => {
     expect(issuePaths(spellGrantSchema, { ...chosen, swap: 'short' })).toEqual(['swap']);
   });
 
+  // CONT-175: an `entity` grant may say the same, with the system's swap events.
+  it('takes `swap`: `long` on an entity grant, only with `choose`', () => {
+    const grantSchema = fifthEdition.grantSchema;
+    const chosen = {
+      id: 'land',
+      kind: 'entity',
+      choose: { count: 1, from: ['hb-test:feature/a', 'hb-test:feature/b'] },
+      swap: 'long',
+    };
+    expect(grantSchema.parse(chosen)).toEqual(chosen);
+    const fixed = { id: 'land', kind: 'entity', fixed: ['hb-test:feature/a'], swap: 'long' };
+    expect(issuePaths(grantSchema, fixed)).toEqual(['swap']);
+    expect(issuePaths(grantSchema, { ...chosen, swap: 'short' }).length).toBeGreaterThan(0);
+  });
+
   it('gives items by list, with how many, or by choice', () => {
     const grant = background.grants[2];
     expect(itemGrantSchema.parse(grant)).toEqual(grant);

@@ -136,6 +136,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 29 → 30 (CONT-152): an effect may say `with` and `onHit`; both are optional, so a version 29 file
   // is kept as it is.
   (file) => ({ ...file }),
+  // 30 → 31 (CONT-175): an `entity` grant may say `swap`, in a character's own entities; it is
+  // optional, so a version 30 file is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */

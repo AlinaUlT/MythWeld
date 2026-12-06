@@ -4,7 +4,7 @@ import { SWAP_READY_PATH, settled, type Unchanged } from './actions';
 import type { FifthEditionCharacter } from './character';
 import type { FifthEditionEntity } from './entity-types';
 
-// CONT-104: a spell grant may say `swap: 'long'` (SRD 5.2.1's High Elf: "whenever you finish a Long
+// CONT-104: a spell grant (CONT-175: and an `entity` grant, the Circle of the Land Spells' land) may say `swap: 'long'` (SRD 5.2.1's High Elf: "whenever you finish a Long
 // Rest, you can replace this cantrip with a different cantrip from the Wizard spell list"). A long
 // rest marks the grant's part in `state.swapReady`, for every such grant with a pick. `swapChoice`
 // takes the mark and the pick away in one entry, so the normal pending choice (its list, its
@@ -22,7 +22,9 @@ export function swappableParts(
   event: 'long',
 ): EntityPartId[] {
   return reached.flatMap(({ part, grant, chosen }) =>
-    grant.kind === 'spell' && grant.swap === event && chosen.length > 0 ? [part] : [],
+    (grant.kind === 'spell' || grant.kind === 'entity') && grant.swap === event && chosen.length > 0
+      ? [part]
+      : [],
   );
 }
 

@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-06 · CONT-175 · A Land Druid of SRD 5.2.1 who picked a land for Circle of the Land Spells has the pick marked as one that may be changed after each long rest (the button to change it comes with CONT-173). Saved files open unchanged.
 - 2026-12-06 · CONT-165 · In SRD 5.1, Great Weapon Fighting's reroll switch in the damage roll's dialog is now offered only for a melee weapon with the two-handed or the versatile property (a dagger or a longbow no longer shows it). A reroll's replaced faces are kept in the roll's record. Saved rolls open unchanged.
 - 2026-12-06 · CONT-186 · A Monk's Deflect Missiles (SRD 5.1), Deflect Attacks (SRD 5.2.1) and Slow Fall (both) are on the damage pad: a button rolls 1d10 plus the Dexterity modifier plus the Monk level (Slow Fall: five times the Monk level) and takes it off the damage typed, with a line that says what it was and what it became.
 - 2026-12-06 · CONT-187 · A Life cleric's Preserve Life (SRD 5.1 and SRD 5.2.1) on the Features tab shows "Use and share N hit points" (N is five times the Cleric level), with a number for the hit points you take yourself (up to half your maximum): it spends a Channel Divinity use and heals you by that number.

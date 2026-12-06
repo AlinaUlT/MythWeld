@@ -496,7 +496,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-172 | The Druid's Primal Order (SRD 5.2.1) is a choice between two bundles | S | ✅ 2026-12-06 |
 | CONT-173 | A pick that a long rest made swappable has a button to swap it, and a High Elf can start with Prestidigitation | S | 🔲 |
 | CONT-174 | The Druid's Nature's Ward and the Monk's Purity of Body (SRD 5.1) give their immunities: disease as a note, poison as a damage and a condition immunity | S | ✅ 2026-12-06 |
-| CONT-175 | A pick of an `entity` grant can be swapped after a long rest (SRD 5.2.1's Circle of the Land Spells picks a land again at each long rest) | S | 🔲 |
+| CONT-175 | A pick of an `entity` grant can be swapped after a long rest (SRD 5.2.1's Circle of the Land Spells picks a land again at each long rest) | S | ✅ 2026-12-06 |
 | CONT-176 | The Circle of the Land's lands give their spells of Druid levels 7 and 9, and Natural Recovery has its once-per-long-rest use | S | ✅ 2026-12-06 |
 | CONT-177 | A raised hit point maximum can be ended by hand, and the sheet says it is raised | S | 🔲 |
 | CONT-178 | The Ioun Stones of Awareness and Mastery have effects in both rulesets | S | 🔲 |
@@ -559,10 +559,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-63..67** — found by CONT-05 (§11 there). It made the fields; no engine code reads them yet,
   and a field the engine ignores gives a quiet wrong number, so each row is wave 2 and comes before
   the mechanics row that writes data in its field (CONT-22 to 33, 37, 38).
-  - **CONT-175** — found by CONT-83: `swap` (CONT-104) exists on a `spell` grant only, and the Circle of
-    the Land Spells' land is an `entity` grant. Its pick can be changed at any time now, though the
-    SRD lets the person pick again only on finishing a Long Rest. The row adds `swap` to the `entity`
-    grant (a schema edit, so a module version and a migration step) and gives the land its `swap: long`.
   - **CONT-154** — found by CONT-95: Blessed Warrior is "instead of" the Fighting Style feat, and the
     Paladin file gives two grants, so a Paladin of level 2 has both choices pending and may fill both.
     The row decides how a feature says "one of these two grants" (also Druidic Warrior).

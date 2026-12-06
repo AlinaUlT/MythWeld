@@ -11918,3 +11918,72 @@ Gate: 3400 passed, 0 failed, 89.9 s (unit); 173 passed (e2e, 2.0 m); lint and ty
 **Changelog:** one line.
 
 ---
+
+---
+
+### CONT-175 A pick of an `entity` grant can be swapped after a long rest
+
+**Hat:** `swap` on the `entity` grant
+**Depends on:** CONT-104, CONT-83
+**Size:** S
+**Screen:** No
+**SPEC:** §5.5 (grants), §5.8 (migrations)
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/schema/src/grant.ts` (the core `entity` grant gets `swap`, its values the system's `swapEvents`), `packages/schema/src/system.ts` (`systemListsOf` takes `swapEvents`, optional), `packages/system-5e/src/{system,pack,character,swap-choice}.ts`, `packages/content/src/import/classes.ts` (the land bundle's grant). Written again: `apps/web/public/schema/5e/pack.schema.json`, `packages/content/built/srd-20{14,24}.json`.
+
+#### 2. What is missing now
+
+`swap` (CONT-104) is on a `spell` grant only. The Circle of the Land Spells' land is an `entity` grant, so its pick can be changed at any time and no long rest marks it.
+
+#### 3. What it should look like when done
+
+1. An `entity` grant takes `swap`, only with `choose`; the value is one of the system's swap events (fifth edition: `long`). A system with no `swapEvents` allows none.
+2. `srd-2024:feature/land-circle-of-the-land-spells` has the grant `land` with `swap: 'long'`.
+3. A long rest marks the land's part in `state.swapReady`; `swapChoice` then reopens the choice.
+
+#### 4. How to do it
+
+Technical choices (ADR 002):
+- **The core names no game.** `swap` on the core grant is typed by a list the system gives (`swapEvents`); the core's own `grantSchema` has none (`never`). Fifth edition lists `['long']`, as its spell grant does.
+- `swappableParts` reads `spell` and `entity` grants alike.
+- The import's `BUNDLES` entry for the land says `swap: 'long'`; the grant copies it.
+
+#### 5. Stored data
+
+`FIFTH_EDITION_SCHEMA_VERSION` 30 → 31. Step 30 → 31 is an identity step in both lists (the field is optional), with the version checks in `character.test.ts` and the golden fixtures' version tags updated. No golden expected value changes.
+
+#### 6. What a person will see
+
+Not a screen.
+
+#### 7. Tests
+
+- `packages/system-5e/test/entity-types.test.ts`: `swap: 'long'` on an `entity` grant with `choose`; refused with `fixed` only; `short` refused.
+- `packages/content/test/engine-cont-175.test.ts`: the built land grant; refused before a rest, marked by a long rest, reopened by `swapChoice`.
+- `packages/system-5e/test/character.test.ts`: version 31, 30 steps, newer files refused.
+
+#### 8. Checked against the source
+
+SRD 5.2.1 Circle of the Land Spells (as read for CONT-83): "Whenever you finish a Long Rest, you can change the land you chose."
+
+#### 9. Not in this ticket
+
+- The button that replaces a pick: CONT-173.
+
+#### 10. Rake check
+
+- Core imports no system module; the event list is the system's. A stored-shape change has a version step and a test. No golden value is changed.
+
+#### 11. What came out of it
+
+Unit: 3407 passed, 0 failed, 89.9 s (300 files, after the last rebase); e2e: 172 passed, 0 failed, 2.1 min; lint and typecheck clean.
+
+**Differences from §3:** none.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.
