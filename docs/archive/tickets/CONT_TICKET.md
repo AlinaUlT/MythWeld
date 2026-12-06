@@ -14195,7 +14195,7 @@ Everything is data (type in a file and a path); an unpicked ancestor adds nothin
 
 #### 11. What came out of it
 
-**Gate, 2026-12-06:** lint, typecheck clean; test and counts in the commit report.
+**Gate, 2026-12-06:** lint, typecheck clean; `pnpm test` 325 files, 3608 passed, 0 failed, 99.1 s.
 
 **Differences from the row:** the point and the hour are a label, not enforced (§4).
 
