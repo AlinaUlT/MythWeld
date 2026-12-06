@@ -150,6 +150,11 @@ function SpellCast({
   const stat = system.spellCastingStat(character, computed, spell.id);
   const dice = system.spellDice(spell, computed.values, {
     ...(!noSlot && picked !== undefined && spell.level > 0 && { slot: picked.level }),
+    // CONT-214: a cast without a slot, from a staff, scales at the level picked for its charges.
+    ...(noSlot &&
+      part !== undefined &&
+      spell.level > 0 &&
+      castLevel !== undefined && { slot: castLevel }),
     ...(stat !== undefined && { stat }),
     ...(pick !== undefined && { pick }),
     ...(option !== undefined && { option }),

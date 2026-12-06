@@ -404,4 +404,16 @@ describe('CONT-202 the cast panel asks for the level of a staff cast and shows i
     expect(html).toContain('Level 7 · 7 charges');
     expect(html).toContain('This cast spends 5 charges.');
   });
+
+  // CONT-214: the spell is 3rd level; the panel starts at level 5, two levels up: 1d8 + 2 * 1d8.
+  it("shows the spell's dice at the level picked for the charges", () => {
+    const healer = {
+      ...level1('bolt'),
+      level: 3,
+      healing: { formula: '1d8', kind: 'hp' },
+      scaling: { kind: 'slot', formula: '1d8' },
+    };
+    const own = { ...extra, localEntities: [level1('heal'), healer, staff] };
+    expect(text(drawn('character:spell/bolt', own, goldenA, 'bolt'))).toContain('Healing: 3d8');
+  });
 });

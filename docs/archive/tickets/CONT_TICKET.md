@@ -14470,3 +14470,69 @@ SRD 5.1 and SRD 5.2.1 Ammunition +1, +2, +3: the bonus applies to attack and dam
 **Found, not fixed:** nothing.
 
 **Changelog:** one line.
+
+---
+
+### CONT-214 The cast panel shows the spell's dice at the level picked for a staff cast
+
+**Hat:** Pass the picked level to the dice
+**Depends on:** CONT-202 (closed, read: §11 "Found, not fixed")
+**Size:** S
+**Screen:** Yes (a number in an existing line; no board of its own)
+**SPEC:** §6.4; ADR 010 item 10, ADR 014 item 6
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `apps/web/src/sheet/panels/CastPanel.tsx`, `apps/web/test/cast.test.tsx`.
+
+#### 2. What is missing now
+
+The panel calls `spellDice` with the slot level only. A cast through a staff grant uses no slot, so the dice show the spell at its own level.
+
+#### 3. What it should look like when done
+
+A cast through a grant with a scaling shows the spell's dice at the level picked for the charges: Cure Wounds at 3 charges shows 3d8, not 1d8.
+
+#### 4. How to do it
+
+When the cast uses no slot, comes from a grant and the spell is above level 0, the panel passes the level it sends in the ask (`castLevel`) as `slot` to `spellDice`.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The healing or damage line follows the chip row of CONT-202.
+
+#### 7. Tests
+
+`apps/web/test/cast.test.tsx`: a 3rd-level spell whose grant starts at level 5 shows `Healing: 3d8`. It failed before the change and passes after.
+
+#### 8. Checked against the source
+
+The scaling rule is `spellDice` in `packages/system-5e/src/spell-dice.ts` (ENG-50): the formula joins once per level above the spell's own.
+
+#### 9. Not in this ticket
+
+Nothing.
+
+#### 10. Rake check
+
+- **No rule in a component:** the engine's `spellDice` does the sum.
+- **No user-facing literal:** none added.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` 0 errors; `pnpm typecheck` clean; `pnpm test` 329 files, 3632 passed, 0 failed, 107.0 s (+ speed 2 passed); `pnpm e2e` 180 passed, 0 failed, 2.2 min.
+
+**Decisions (ADR 002):** the level is the one already sent in the ask, so the dice and the cost follow one pick.
+
+**Differences from the row:** none.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.
+
