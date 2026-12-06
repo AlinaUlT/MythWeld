@@ -12624,3 +12624,134 @@ Nothing to check: no rules fact.
 **Changelog:** one line.
 
 ---
+
+### CONT-170 A staff's charge cost can grow with the level a spell is cast at
+
+**Hat:** A spell grant's cost that follows the level the spell is cast at, and the two staffs that use it
+**Depends on:** CONT-119 (built the staff charges, closed)
+**Size:** S
+**Screen:** No
+**SPEC:** §5.5 (grants), §5.8 (migrations); ADR 002, ADR 004, ADR 014 item 7
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `apps/web/src/sheet/roll.ts` (`damageDice`, `damageParts`, `withTypedDamage`), `apps/web/src/shared/RollDialog.tsx`, `apps/web/src/locales/en/roll.json` (two keys).
+
+#### 2. What is missing now
+
+A damage roll with Divine Smite's 2d8 radiant switched on rolled one formula (`2d6 + 2d8 + 3`) with one breakdown entry and one total. The result and the roll log did not say how much of it was radiant.
+
+#### 3. What it should look like when done
+
+1. The added dice that name a damage type sit side by side in the damage formula, after the weapon's dice and the untyped added dice, one group for each type.
+2. The roll record's breakdown has one entry for the weapon's damage (its dice, the untyped added dice, the bonus) and one entry for each damage type, labelled "Damage, radiant". The entries add up to the record's total.
+3. The result shows "Of it, 18 radiant" under the total, one line for each type. Nothing shows when no typed dice are on.
+
+#### 4. How to do it
+
+Technical choices (ADR 002): the dice are still rolled as one formula, so the reroll, the floor, the critical doubling and "I roll myself" work as before; the record is split after the roll. No stored shape changes, because a breakdown already holds any number of labelled entries. Dice that take dice away (a minus sign) stay with the weapon's.
+
+#### 5. Stored data
+
+Nothing stored changes. A roll log row of version 2 holds the split entries as it holds any entries.
+
+#### 6. What a person will see
+
+New keys, `roll` namespace: `damageOfType` "Of it, {{total}} {{type}}", `damageOfTypeLabel` "Damage, {{type}}". The built-in packs are not yet the full SRDs for a Paladin, as CONT-151 §6 says; no screenshot is made.
+
+#### 7. Tests
+
+- `apps/web/test/roll.test.tsx`, 4: the grouping and the formula order; the split's entries, values and total, checked by the record schema; a record with no typed dice is returned as it is; a critical hit keeps the number of dice terms.
+- Control numbers: faces typed by hand (2, 3, 4, 5, 6, 7, 2 and +3), so radiant is 5 + 6 + 7 = 18, fire 2, the weapon's 12.
+
+#### 8. Checked against the source
+
+Nothing to check: no rules fact.
+
+#### 9. Not in this ticket
+
+- The roll log screen listing the entries by type: the log keeps them; CONT-198 is the screen.
+- A damage type for the weapon's own damage: the weapon's entry is not typed.
+
+#### 10. Rake check
+
+- Everything is data: the type is the effect's `damageType`; the code names no type. No string literal in a component: two keys. No stored shape changed.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` 5 warnings (other rows' files), 0 errors; `pnpm typecheck` clean; `pnpm test` 307 files, 3455 passed, 0 failed, 98.6 s, plus the speed project 2 passed; `pnpm e2e` 177 passed, 0 failed, 2.2 min.
+
+**Differences from §3:** none.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.
+
+---
+**Main file:** `packages/system-5e/src/casting.ts` — changes: `CastAsk.level`, the scaled cost, the refusal `badCostLevel`.
+- `packages/system-5e/src/system.ts` — the grant's `scaling`; module version 31 to 32; `character.ts`, `pack.ts` — the two no-op steps.
+- `packages/content/mechanics/srd-{2014,2024}/item/staff-of-{healing,power}.json` — `scaling` on the cure wounds grant and on the fireball and lightning bolt grant.
+- `packages/content/built/srd-*.json`, `packages/content/src/packs/srd-*.ts`, `apps/web/public/schema/5e/pack.schema.json` — rewritten for the new version.
+
+#### 2. What is missing now
+
+Measured on `f649990`: a cast through a grant spends `grant.cost` (CONT-119), and `CastAsk` has no level. Cure Wounds is fixed at 1 charge, Fireball and Lightning Bolt at 5.
+
+#### 3. What it should look like when done
+
+1. A spell grant may say `scaling` with `from`, `perLevel` and `max`, only with `cost`. `cost` is the cost at level `from` (the spell's own level when left out); each level above adds `perLevel` (1 when left out), up to level `max` (9 when left out). `max` may not be below `from`.
+2. `castSpell` takes `level`. With no level a scaled grant is cast at `from`. A level below `from` or above `max` is refused as `badCostLevel` (with `grant`, `level`, `from`, `max`) and spends nothing. A grant without `scaling` ignores the level.
+3. Cure Wounds (Staff of Healing): from 1, max 4, so 1, 2, 3, 4 charges. Fireball and Lightning Bolt (Staff of Power): from 5, so 5 to 9 charges. Both rulesets.
+4. A scaled cost larger than the charges left is refused as `noUseLeft` with that cost.
+5. The module version is 32, with a no-op step for characters and for packs, each tested.
+
+#### 4. How to do it
+
+`scaling` beside `cost` in the grant, refined to need `cost` (and `dependentRequired` in the JSON Schema). `spendingUse` computes `cost + (level - from) * perLevel`.
+
+**Technical choices (ADR 002):**
+- **Base cost plus a step, not a table:** one rule covers "1 charge per spell level" (cost 1, from 1) and "5th-level version, one more per level" (cost 5, from 5).
+- **No level means the base level,** so every existing caller keeps its cost.
+- **The refusal is its own code,** so a screen can say the range.
+
+#### 5. Stored data
+
+A new optional grant field only; no stored field of a character changes. Module version 31 to 32; step `31 → 32` in both lists is a copy.
+
+#### 6. What a person will see
+
+Not a screen. `CastPanel` sends no level yet (CONT-202).
+
+#### 7. Tests
+
+- `packages/system-5e/test/cont-170.test.ts` — 4: `scaling` parses; levels outside 1 to 9, a max below from, a zero step and a stray field refused; `cost` needed; the step 31 to 32 keeps a file.
+- `packages/content/test/engine-cont-170.test.ts` — 6, on the real built entities: no build problem; cure wounds 1, 2, 3, 4 (and 1 with no level); refused at 5 and 0; fireball and lightning bolt 5, 6, 9, refused at 4; an upcast refused with too few charges left (14 of 20 spent: level 6 passes, level 7 costs 7 and does not); levitate costs 2 whatever the level.
+- Control numbers: Cure Wounds at level L costs 1 + (L - 1) = L; Fireball at level L costs 5 + (L - 5) = L.
+
+#### 8. Checked against the source
+
+From CONT-119's §8, 5e-database `e6edf9a`: Staff of Healing "cure wounds (1 charge per spell level, up to 4th)"; Staff of Power "fireball (5th-level version, 5)" and "lightning bolt (5th-level version, 5)". `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- A level pick in the cast panel and the cost shown (CONT-202).
+
+#### 10. Rake check
+
+- **Golden tests are the truth:** no expected value changed; the fixtures' version number went 31 to 32.
+- **Everything is data:** the levels are in the pack files; no item is named in code.
+- **A stored-shape change has a migration and its test:** §5.
+- **Only open content:** the files hold ids and numbers.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` clean (5 existing warnings); `pnpm typecheck` clean; `pnpm test` 309 files, 3461 passed, 0 failed, 86.7 s (plus 2 passed in the second suite); `pnpm e2e` 177 passed, 0 failed, 2.0 min. New tests: 4 in `cont-170.test.ts`, 6 in `engine-cont-170.test.ts`; the version numbers of the fixtures and of the newer-file tests went up by one.
+
+**Differences from §3:** none. The Fireball grant also gives Lightning Bolt (one grant, both spells), so one `scaling` covers both.
+
+**Found, not fixed:**
+- The cast panel has no level pick (new row CONT-202).
+
+**Changelog:** nothing; the built-in packs show no screen change.

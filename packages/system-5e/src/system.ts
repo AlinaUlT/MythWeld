@@ -23,7 +23,7 @@ export const FIFTH_EDITION_SYSTEM = '5e';
  * The stored shape of the module's part of a file: a pack's entities, a character's own entities
  * and its `systemData` (ENG-39). A change to it needs a step in each list of migrations.
  */
-export const FIFTH_EDITION_SCHEMA_VERSION = 31;
+export const FIFTH_EDITION_SCHEMA_VERSION = 32;
 
 /** The highest level a class or a character reaches, in both editions. */
 export const MAX_LEVEL = 20;
@@ -99,6 +99,23 @@ export const spellGrantSchema = withFixedOrChoose(
     cast: z.enum(['atWill', 'pactSlot']).optional(),
     // CONT-119: how many of the grant's uses one cast spends (a staff's charges); 1 when left out.
     cost: z.int().positive().optional(),
+    // CONT-170: the cost grows with the level the spell is cast at: `cost` is for level `from` (the
+    // spell's own level when left out), and each level above adds `perLevel` (1 when left out), up
+    // to the level `max` (the highest spell level when left out).
+    scaling: z
+      .strictObject({
+        from: z.int().min(1).max(MAX_SPELL_LEVEL).optional(),
+        perLevel: z.int().positive().optional(),
+        max: z.int().min(1).max(MAX_SPELL_LEVEL).optional(),
+      })
+      .refine(
+        (scale) => scale.from === undefined || scale.max === undefined || scale.max >= scale.from,
+        {
+          message: '`max` is not below `from`.',
+          path: ['max'],
+        },
+      )
+      .optional(),
     // CONT-104: the pick of `choose` may be replaced after each rest of this kind (SRD 5.2.1's High
     // Elf: "whenever you finish a Long Rest, you can replace this cantrip"). The rest marks the pick
     // as swappable (`state.swapReady`); `swapChoice` then reopens the choice.
@@ -108,6 +125,10 @@ export const spellGrantSchema = withFixedOrChoose(
   .refine((grant) => grant.cost === undefined || grant.uses !== undefined, {
     message: 'Needs `uses` with `cost`.',
     path: ['uses'],
+  })
+  .refine((grant) => grant.scaling === undefined || grant.cost !== undefined, {
+    message: 'Needs `cost` with `scaling`.',
+    path: ['cost'],
   })
   .refine((grant) => grant.uses === undefined || grant.key !== undefined, {
     message: 'Needs `key` with `uses`.',
@@ -134,7 +155,13 @@ export const spellGrantSchema = withFixedOrChoose(
     path: ['abilityFrom'],
   })
   .meta({
-    dependentRequired: { uses: ['key'], key: ['uses'], cost: ['uses'], swap: ['choose'] },
+    dependentRequired: {
+      uses: ['key'],
+      key: ['uses'],
+      cost: ['uses'],
+      scaling: ['cost'],
+      swap: ['choose'],
+    },
     not: { required: ['ability', 'abilityFrom'] },
     allOf: [
       {

@@ -47,6 +47,9 @@
       "abilityFrom": ["int", "cha"],
       "key": "staffOfPower",
       "cost": 5,
+      "scaling": {
+        "from": 5
+      },
       "uses": {
         "max": "20",
         "recovery": [

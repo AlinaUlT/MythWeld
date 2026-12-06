@@ -7,6 +7,10 @@
       "abilityFrom": ["wis", "cha"],
       "key": "staffOfHealing",
       "cost": 1,
+      "scaling": {
+        "from": 1,
+        "max": 4
+      },
       "uses": {
         "max": "10",
         "recovery": [

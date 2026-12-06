@@ -59,6 +59,8 @@ export interface CastAsk {
   readonly spell: string;
   readonly slot?: SlotAsk;
   readonly grant?: string;
+  /** CONT-170: the level a grant's cost scales by, when the grant has `scaling`. */
+  readonly level?: number;
 }
 
 /** Why a slot or a cast did not change. `code` and its data are for the screen. */
@@ -73,6 +75,7 @@ export type SlotRefusal = { message: string } & (
   | { code: 'slotAndGrant'; slot: SlotAsk; grant: string }
   | { code: 'noSpellUses'; grant: string }
   | { code: 'notGiven'; grant: string; id: string }
+  | { code: 'badCostLevel'; grant: string; level: number; from: number; max: number }
   | { code: 'noUseLeft'; grant: string; key: string; max: number; spent: number; cost: number }
 );
 
@@ -192,6 +195,7 @@ function spendingUse(
   index: ContentIndex<FifthEditionEntity>,
   grant: string,
   spell: { readonly id: string; readonly level: number },
+  castLevel?: number,
 ): { ok: true; changes: LogChange[] } | ({ ok: false } & SlotRefusal) {
   const computed = compute(character, index, fifthEditionModule);
   const reached = computed.grants.find(
@@ -213,7 +217,18 @@ function spendingUse(
   if (free || key === undefined || uses === undefined) return { ok: true, changes: [] };
   const { max, spent, left } = uses;
   // CONT-119: a cast spends the grant's `cost` uses (a staff's charges), 1 when it names none.
-  const cost = given.cost ?? 1;
+  let cost = given.cost ?? 1;
+  if (given.scaling !== undefined) {
+    // CONT-170: `cost` is for level `from`; each level above adds `perLevel`, up to `max`.
+    const from = given.scaling.from ?? spell.level;
+    const top = given.scaling.max ?? MAX_SPELL_LEVEL;
+    const level = castLevel ?? from;
+    if (!isWhole(level, from) || level > top) {
+      const message = `"${grant}" is cast at levels ${from} to ${top}, not ${level}.`;
+      return { ok: false, code: 'badCostLevel', grant, level, from, max: top, message };
+    }
+    cost += (level - from) * (given.scaling.perLevel ?? 1);
+  }
   if (left < cost) {
     const message = `"${grant}" has ${max} uses of "${key}", ${spent} spent, and a cast costs ${cost}.`;
     return { ok: false, code: 'noUseLeft', grant, key, max, spent, cost, message };
@@ -265,7 +280,7 @@ export function castSpell(
   }
   const changes: LogChange[] = [];
   if (grant !== undefined) {
-    const used = spendingUse(character, index, grant, spell);
+    const used = spendingUse(character, index, grant, spell, ask.level);
     if (!used.ok) return used;
     changes.push(...used.changes);
   }
