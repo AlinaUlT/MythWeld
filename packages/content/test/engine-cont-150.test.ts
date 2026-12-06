@@ -39,10 +39,18 @@ function styled(cls: 'fighter' | 'paladin', style: string): Computed<FifthEditio
   return compute(opened.value, index as never, fifthEditionModule);
 }
 
-const rerolls = (computed: Computed<FifthEditionEntity>, kind: 'melee' | 'ranged') =>
-  fifthEditionSituational(computed, [], [], [damageRerollPath(kind)]).map((each) =>
-    'reroll' in each ? each.reroll : undefined,
-  );
+// CONT-165: the reroll is offered only to a weapon with the two-handed or the versatile property.
+const rerolls = (
+  computed: Computed<FifthEditionEntity>,
+  kind: 'melee' | 'ranged',
+  properties: readonly string[] = ['twoHanded'],
+) =>
+  fifthEditionSituational(
+    computed,
+    [],
+    [],
+    properties.map((property) => damageRerollPath(kind, property)),
+  ).map((each) => ('reroll' in each ? each.reroll : undefined));
 
 describe('CONT-150 Great Weapon Fighting (SRD 5.1)', () => {
   it('offers a reroll of a 1 or 2 on melee damage to a Fighter and to a Paladin', () => {
@@ -52,6 +60,16 @@ describe('CONT-150 Great Weapon Fighting (SRD 5.1)', () => {
     expect(rerolls(styled('paladin', 'fighting-style-great-weapon-fighting'), 'melee')).toEqual([
       2,
     ]);
+  });
+
+  it('is offered for a weapon with the property it names, and not for one without', () => {
+    const fighter = styled('fighter', 'fighter-fighting-style-great-weapon-fighting');
+    expect(rerolls(fighter, 'melee', ['twoHanded'])).toEqual([2]);
+    expect(rerolls(fighter, 'melee', ['versatile'])).toEqual([2]);
+    expect(rerolls(fighter, 'melee', ['finesse', 'light'])).toEqual([]);
+    expect(rerolls(fighter, 'melee', [])).toEqual([]);
+    // A longbow is two-handed, and ranged.
+    expect(rerolls(fighter, 'ranged', ['twoHanded'])).toEqual([]);
   });
 
   it('does not reach a ranged weapon, and is not offered without the style', () => {

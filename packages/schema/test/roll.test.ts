@@ -108,6 +108,11 @@ describe('ENG-26 the roll record', () => {
     expect(termRefused({ results: [-1], total: -1 })).toEqual(['dice.0.results.0', 'dice.0.total']);
     expect(termRefused({ kept: [false], total: 0 })).toEqual(['dice.0.kept']);
     expect(termRefused({ total: 13 })).toEqual(['dice.0.total']);
+    // CONT-165: the faces a reroll replaced name a die of the term and a face the die has.
+    expect(termRefused({ replaced: [{ die: 0, face: 2 }] })).toEqual([]);
+    expect(termRefused({ replaced: [{ die: 1, face: 2 }] })).toEqual(['dice.0.replaced.0']);
+    expect(termRefused({ replaced: [{ die: 0, face: 21 }] })).toEqual(['dice.0.replaced.0']);
+    expect(termRefused({ replaced: [] })).toEqual(['dice.0.replaced']);
     // A die that gave no face is 0 (ENG-08), and still adds up.
     expect(termRefused({ results: [0], total: 0 })).toEqual([]);
   });
@@ -171,9 +176,9 @@ describe('ENG-26 the roll record', () => {
 
 describe('SHEET-37 the roll log row', () => {
   it("keeps a record at the log's version, keyed by its id, roller and time", () => {
-    expect(ROLL_LOG_SCHEMA_VERSION).toBe(1);
+    expect(ROLL_LOG_SCHEMA_VERSION).toBe(2);
     expect(rollLogRowOf(record as RollRecord)).toEqual({
-      schemaVersion: 1,
+      schemaVersion: 2,
       id: '6ba7b810-9dad-41d1-80b4-00c04fd430c8',
       characterId: '0f8fad5b-d9cb-469f-a165-70867728950e',
       rolledAt: '2026-10-01T18:30:00.000Z',
@@ -181,15 +186,24 @@ describe('SHEET-37 the roll log row', () => {
     });
     // A roll by no character has no `characterId`; a time with no fraction gains `.000`.
     expect(rollLogRowOf(minimal as RollRecord)).toEqual({
-      schemaVersion: 1,
+      schemaVersion: 2,
       id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
       rolledAt: '2026-10-01T18:31:00.000Z',
       record: minimal,
     });
     for (const each of [record, minimal]) {
       const row = rollLogRowOf(each as RollRecord);
-      expect(openRollLogRow(row)).toEqual({ ok: true, value: row, from: { schemaVersion: 1 } });
+      expect(openRollLogRow(row)).toEqual({ ok: true, value: row, from: { schemaVersion: 2 } });
     }
+  });
+
+  it('opens a version 1 row as it is, and keeps the faces a reroll replaced', () => {
+    const row = { ...rollLogRowOf(record as RollRecord), schemaVersion: 1 };
+    expect(openRollLogRow(row)).toMatchObject({
+      ok: true,
+      value: { ...row, schemaVersion: 2 },
+      from: { schemaVersion: 1 },
+    });
   });
 
   it("refuses a key that is not the record's", () => {
@@ -217,12 +231,12 @@ describe('SHEET-37 the roll log row', () => {
     expect(issuePaths(rollLogRowSchema, { ...row, schemaVersion: undefined })).toEqual([
       'schemaVersion',
     ]);
-    expect(openRollLogRow({ ...row, schemaVersion: 2 })).toMatchObject({
+    expect(openRollLogRow({ ...row, schemaVersion: 3 })).toMatchObject({
       ok: false,
       code: 'newer',
       field: 'schemaVersion',
-      found: 2,
-      current: 1,
+      found: 3,
+      current: 2,
     });
   });
 });

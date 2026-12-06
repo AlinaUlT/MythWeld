@@ -1,4 +1,5 @@
 import { compute, type DieSource, parseRoll } from '@grimoire/engine';
+import { rollRecordSchema } from '@grimoire/schema';
 import { fifthEditionCharacterSchema } from '@grimoire/system-5e';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
@@ -7,7 +8,7 @@ import { goldenA } from '../../../packages/system-5e/test/golden/characters-2014
 import { goldenB, goldenB4 } from '../../../packages/system-5e/test/golden/characters-2024.ts';
 import { contentOf, installBuiltInPacks } from '../src/content/packs';
 import i18n from '../src/i18n';
-import { diceFields, typedDie } from '../src/shared/dice';
+import { diceFields, readNothing, rollWith, typedDie } from '../src/shared/dice';
 import { RollDialog } from '../src/shared/RollDialog';
 import { allFaces, isFace, typedNumbers } from '../src/shared/TypedFaces';
 import {
@@ -28,6 +29,7 @@ import {
   situationalDice,
   situationalReroll,
   slotSpentBy,
+  withReplaced,
   withSlotLeft,
 } from '../src/sheet/roll';
 import { SheetContext, type SheetValue } from '../src/sheet/SheetContext';
@@ -473,16 +475,43 @@ describe('CONT-150 the dice a switched-on effect rolls again', () => {
     // 2d6 of the weapon, then 2d8 added by a hit. Drawn: 1 (then 6 again), 5, then 2 and 1.
     const faces = [1, 6, 5, 2, 1];
     const drawn = () => faces.shift() as number;
-    const rerolls: Rerolls = { faces: [] };
+    const rerolls: Rerolls = { faces: [], dice: [] };
     const die = rerollingDie(drawn, 2, 2, rerolls);
     const rolled = [die(6), die(6), die(8), die(8)];
     // The first die gave 1 and takes the 6; the added dice keep their 2 and 1.
     expect(rolled).toEqual([6, 5, 2, 1]);
     expect(rerolls.faces).toEqual([1]);
+    expect(rerolls.dice).toEqual([0]);
+  });
+
+  it('keeps the faces a reroll replaced in the record, on the die that was rerolled', () => {
+    const parsed = parseRoll('2d6 + 2d8 + 4');
+    if (!parsed.ok) throw new Error('parse');
+    const faces = [5, 2, 4, 6, 1];
+    const rerolls: Rerolls = { faces: [], dice: [] };
+    const die = rerollingDie(() => faces.shift() as number, 2, 2, rerolls);
+    const made = rollWith({
+      formula: parsed.formula,
+      read: readNothing,
+      die,
+      roller: { name: 'Wren' },
+      id: '6ba7b810-9dad-41d1-80b4-00c04fd430c8',
+      now: new Date('2026-10-01T18:30:00Z'),
+    });
+    const record = withReplaced(made.record, rerolls);
+    // The 2 of the first term's second die was rolled again; the added 2d8 are not rerolled.
+    expect(rerolls.faces).toEqual([2]);
+    expect(made.record.total).toBe(5 + 4 + 6 + 1 + 4);
+    expect(record.breakdown[0]?.dice.map((term) => term.replaced)).toEqual([
+      [{ die: 1, face: 2 }],
+      undefined,
+    ]);
+    expect(rollRecordSchema.safeParse(record).success).toBe(true);
+    expect(withReplaced(made.record, { faces: [], dice: [] })).toBe(made.record);
   });
 
   it('keeps a new 1 or 2, and does nothing when no switch is on', () => {
-    const rerolls: Rerolls = { faces: [] };
+    const rerolls: Rerolls = { faces: [], dice: [] };
     const faces = [1, 2];
     expect(rerollingDie(() => faces.shift() as number, 2, 1, rerolls)(6)).toBe(2);
     expect(rerolls.faces).toEqual([1]);

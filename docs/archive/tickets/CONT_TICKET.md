@@ -11710,3 +11710,74 @@ No golden value changed. Nothing hardcoded. Only open content (SRD 5.2.1, CC-BY-
 
 **Changelog:** nothing.
 
+
+### CONT-165 A roll record keeps the faces a reroll replaced, and a switch is offered only for a weapon with the property it names
+
+**Hat:** A rolled term lists the faces a reroll replaced, and a reroll path names a weapon property
+**Depends on:** CONT-150 (the reroll), CONT-152 (the property path for dice)
+**Size:** M
+**Screen:** No — the roll dialog is unchanged; the log's record gains data
+**SPEC:** §5.4 (`situational`), §6.5
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/schema/src/roll.ts` (`replaced` on a rolled term, `ROLL_LOG_SCHEMA_VERSION` 1 → 2), `packages/system-5e/src/{attacks,sheet-roll}.ts` (`damageRerollPath(kind, property)`), `apps/web/src/sheet/roll.ts` (`Rerolls.dice`, `withReplaced`), `apps/web/src/shared/RollDialog.tsx`. Mechanics: `srd-2014/feature/fighter-fighting-style-great-weapon-fighting.json` and `fighting-style-great-weapon-fighting.json`; both built packs rewritten.
+
+#### 2. What is missing now
+
+CONT-150 rerolled low dice but the roll record held only the new faces. Its chip said "two-handed or versatile" in words and targeted every melee weapon, so a dagger was offered it.
+
+#### 3. What it should look like when done
+
+1. A damage roll with a reroll switched on keeps, on the term, each die that was rolled again and the face it showed first: `replaced: [{ die, face }]`.
+2. Great Weapon Fighting's switch is offered to a melee weapon with the `twoHanded` property or with `versatile`, and to no other.
+
+#### 4. How to do it
+
+Technical choices (ADR 002):
+- **`replaced` is optional** on a rolled term, so a version 1 row is already a version 2 row: the roll log's step 1 → 2 returns the file as it is.
+- **The engine is not changed.** The dialog's `rerollingDie` notes which die (by order asked) it rolled again; `withReplaced` writes them into the record's first entry, term by term.
+- **A reroll path may name a property**: `damage.weapon.<kind>.<property>.reroll`. A weapon offers the paths of its own properties, as it does for `damagePropertyDicePath`. The path without a property stays.
+- The two properties are two effects with the same rule; no weapon of the SRDs has both.
+
+#### 5. Stored data
+
+`ROLL_LOG_SCHEMA_VERSION` 1 → 2 (an identity step, `replaced` being optional). `FIFTH_EDITION_SCHEMA_VERSION` is not changed: a character's stored shape does not change.
+
+#### 6. What a person will see
+
+Nothing new on screen: the chip is now offered to fewer weapons.
+
+#### 7. Tests
+
+- `packages/schema/test/roll.test.ts`: `replaced` is checked against the term's dice and faces; a version 1 row opens at 2; version 3 is refused as newer.
+- `apps/web/test/roll.test.tsx`: the record keeps the replaced face of the die that was rerolled, and still passes the schema.
+- `packages/content/test/engine-cont-150.test.ts`: offered with `twoHanded` or `versatile`, not with finesse and light, not with no property, not to a ranged two-handed weapon.
+- `packages/system-5e/test/sheet-roll.test.ts`: the greatsword's damage targets list its properties' reroll paths.
+
+#### 8. Checked against the source
+
+SRD 5.1 Great Weapon Fighting (as read for CONT-150): "The weapon must have the two-handed or versatile property". Weapon property keys read from the built pack: `twoHanded`, `versatile`.
+
+#### 9. Not in this ticket
+
+- The roll log screen does not show the replaced faces yet.
+- "Held in two hands" for a versatile weapon is still the person's word, as in CONT-150.
+
+#### 10. Rake check
+
+- Everything is data: two effect paths. The core imports no system module. A stored-shape change has a version step and a test.
+
+#### 11. What came out of it
+
+GATE_LINE
+
+**Differences from §3:** none.
+
+**Found, not fixed:** `packages/content/test/engine-cont-182.test.ts` has two unused imports that `pnpm lint` warns about (another row's file); the warnings do not fail the lint. A row for the log screen showing replaced faces is filed as CONT-197 in `BACKLOG.md`.
+
+**Changelog:** one line.
+
+---

@@ -24,6 +24,12 @@ export type Roller = z.infer<typeof rollerSchema>;
 export const rollVisibilitySchema = z.enum(['public', 'secret', 'hidden']);
 export type RollVisibility = z.infer<typeof rollVisibilitySchema>;
 
+/**
+ * CONT-165: a face a reroll replaced. `die` is the index of the die in the term's `results` (the
+ * die that now shows the new face), `face` is what it showed first.
+ */
+const replacedFaceSchema = z.strictObject({ die: z.int().nonnegative(), face: z.int().min(1) });
+
 /** A dice term as rolled (ENG-08's `DiceRoll`). A face of 0 is a die that gave none. */
 const rolledTermSchema = z
   .strictObject({
@@ -37,8 +43,19 @@ const rolledTermSchema = z
     results: z.array(z.int().nonnegative()),
     kept: z.array(z.boolean()),
     total: z.int().nonnegative(),
+    /** CONT-165: the faces a reroll replaced, in the order rolled; absent when none was. */
+    replaced: z.array(replacedFaceSchema).min(1).optional(),
   })
   .superRefine((term, ctx) => {
+    for (const [index, each] of (term.replaced ?? []).entries()) {
+      if (each.die >= term.count || each.face > term.faces) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['replaced', index],
+          message: `Die ${each.die} showing ${each.face} is not a die of this term.`,
+        });
+      }
+    }
     for (const field of ['results', 'kept'] as const) {
       if (term[field].length !== term.count) {
         ctx.addIssue({
@@ -139,10 +156,14 @@ export type RollRecord = z.infer<typeof rollRecordSchema>;
 // of its own (ENG-26), so the log's row does: the record as it was rolled, at the log's version.
 
 /** The roll log's stored shape. A change to it bumps this and adds a step to the chain. */
-export const ROLL_LOG_SCHEMA_VERSION = 1;
+export const ROLL_LOG_SCHEMA_VERSION = 2;
 
 /** The steps to `ROLL_LOG_SCHEMA_VERSION`: step N takes version N + 1 to N + 2. */
-const ROLL_LOG_MIGRATIONS: readonly Migration[] = [];
+const ROLL_LOG_MIGRATIONS: readonly Migration[] = [
+  // CONT-165: 1 → 2. A term may list the faces a reroll replaced (`replaced`, optional), so a
+  // version 1 record is already a version 2 record.
+  (file) => file,
+];
 
 /**
  * One row of the roll log. `id`, `characterId` and `rolledAt` repeat the record's id, its roller's

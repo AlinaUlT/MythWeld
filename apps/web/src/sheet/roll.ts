@@ -153,6 +153,8 @@ export function situationalReroll(offered: readonly Situational[], on: RollSwitc
 /** The faces a die source rerolled, in the order it rolled them: what each one showed first. */
 export interface Rerolls {
   faces: number[];
+  /** CONT-165: which die of the roll (0 is the first die asked for) showed each of `faces`. */
+  dice: number[];
 }
 
 /**
@@ -174,6 +176,7 @@ export function rerollingDie(
     seen += 1;
     if (seen > dice || face < 1 || face > upTo) return face;
     rerolls.faces.push(face);
+    rerolls.dice.push(seen - 1);
     return die(faces);
   };
 }
@@ -320,4 +323,24 @@ export function damageFormula(
 ): ParsedRoll | undefined {
   const parsed = critical ? system.criticalDamage(text) : parseRoll(text);
   return parsed.ok ? parsed.formula : undefined;
+}
+
+/**
+ * CONT-165: `record` with the faces a reroll replaced kept in its first breakdown entry: each term
+ * lists the dice that were rolled again (`die`, the index in its results) and what they showed first.
+ * The dice are numbered in the order the formula asked for them, term after term.
+ */
+export function withReplaced(record: RollRecord, rerolls: Rerolls): RollRecord {
+  const [first, ...rest] = record.breakdown;
+  if (first === undefined || rerolls.faces.length === 0) return record;
+  let start = 0;
+  const dice = first.dice.map((term) => {
+    const from = start;
+    start += term.count;
+    const replaced = rerolls.dice.flatMap((at, index) =>
+      at >= from && at < start ? [{ die: at - from, face: rerolls.faces[index] as number }] : [],
+    );
+    return replaced.length === 0 ? term : { ...term, replaced };
+  });
+  return { ...record, breakdown: [{ ...first, dice }, ...rest] };
 }

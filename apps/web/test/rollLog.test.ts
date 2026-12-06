@@ -61,7 +61,7 @@ describe('SHEET-37 the roll log', () => {
     const wren = roll(1, WREN);
     expect(await logRoll(wren, database.rollLog)).toEqual({ ok: true, record: wren });
     expect(await database.rollLog.get(idOf(1))).toEqual({
-      schemaVersion: 1,
+      schemaVersion: 2,
       id: idOf(1),
       characterId: WREN,
       rolledAt: '2026-10-01T18:00:01.000Z',
@@ -124,7 +124,7 @@ describe('SHEET-37 the roll log', () => {
 
   it('names a row it does not open, and leaves it as it was', async () => {
     await logRoll(roll(1, WREN), database.rollLog);
-    const newer = { ...rollLogRowOf(roll(2, WREN)), schemaVersion: 2 };
+    const newer = { ...rollLogRowOf(roll(2, WREN)), schemaVersion: 3 };
     const broken = { ...rollLogRowOf(roll(3, WREN)), record: { ...roll(3, WREN), total: 15 } };
     await database.rollLog.bulkPut([newer, broken]);
     const log = await readRollLog(WREN, database.rollLog);

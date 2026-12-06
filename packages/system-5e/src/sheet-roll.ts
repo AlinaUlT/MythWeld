@@ -234,6 +234,9 @@ export function fifthEditionRollTest(
               damageStatBonusPath(stat),
               damageDicePath(kind),
               damageRerollPath(kind),
+              ...(weapon.weapon.properties ?? []).map((property) =>
+                damageRerollPath(kind, property),
+              ),
               ...(weapon.weapon.properties ?? [])
                 .filter((property) => property === FINESSE)
                 .map(damagePropertyDicePath),

@@ -488,7 +488,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-162 | A spell can make a weapon magical and change a weapon roll's stat in its mode and its Rage bonus (Shillelagh's rest) | S | 🔲 |
 | CONT-163 | The cast panel's hint for a spell a feature gives tells what that feature spends: nothing, a use, or a use and a Pact slot | XS | ✅ 2026-12-06 |
 | CONT-164 | SRD 5.2.1's Great Weapon Fighting feat treats a 1 on a two-handed or versatile melee weapon's damage die as a 3 | S | 🔲 |
-| CONT-165 | A roll record keeps the faces a reroll replaced, and a switch is offered only for a weapon with the property it names | M | 🔲 |
+| CONT-165 | A roll record keeps the faces a reroll replaced, and a switch is offered only for a weapon with the property it names | M | ✅ 2026-12-06 |
 | CONT-166 | Magic Initiate's two cantrips come from one list, and a second take names a different list | S | 🔲 |
 | CONT-167 | A feat's choice can be a skill or a tool proficiency (SRD 5.2.1's Skilled) | S | 🔲 |
 | CONT-170 | A staff's charge cost can grow with the level a spell is cast at (Cure Wounds, the upcast Fireball) | S | 🔲 |
@@ -506,6 +506,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-182 | The other magic weapons and armors that name a base item take the base the person picks | S | ✅ 2026-12-06 |
 | CONT-195 | Shield +N, Shield of Missile Attraction and Ammunition +N take the shield or ammunition the person picks | S | 🔲 |
 | CONT-196 | Mithral Armor takes away the Strength requirement and the stealth disadvantage of the armor it is made of | S | 🔲 |
+| CONT-197 | The roll log shows the faces a reroll replaced (CONT-165 keeps them in the record) | XS | 🔲 |
 | CONT-183 | SRD 5.2.1's Eldritch Invocations are entities, and the Warlock's pick lists them | M | 🔲 |
 | CONT-186 | A reaction takes a number off the damage the character takes (Deflect Missiles, Deflect Attacks, Slow Fall) | S | ✅ 2026-12-06 |
 | CONT-187 | Preserve Life's pool of hit points is divided among the creatures it heals | S | 🔲 |

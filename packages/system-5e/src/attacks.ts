@@ -132,14 +132,23 @@ export function damagePropertyDicePath(property: string): string {
  * (Great Weapon Fighting). Its value is the highest face that is rolled again: `2` rerolls a 1 or a
  * 2, once, and the new face stands. No sheet number reads it; only a situational `max` can sit on
  * it, and the roll dialog rerolls the weapon's own dice when the person switches it on.
+ * CONT-165: with a `property`, `damage.weapon.<kind>.<property>.reroll`, a weapon offers it only when
+ * it has the property (Great Weapon Fighting: two-handed or versatile).
  */
-export function damageRerollPath(kind: WeaponKind): string {
-  return `damage.weapon.${kind}.reroll`;
+export function damageRerollPath(kind: WeaponKind, property?: string): string {
+  return property === undefined
+    ? `damage.weapon.${kind}.reroll`
+    : `damage.weapon.${kind}.${property}.reroll`;
 }
 
-/** CONT-150: whether `path` is one kind of weapon's reroll path. */
+/** CONT-150: whether `path` is a reroll path, of one kind of weapon or of one kind with a property. */
 export function isRerollPath(path: string): boolean {
-  return WEAPON_KINDS.some((kind) => damageRerollPath(kind) === path);
+  return (
+    WEAPON_KINDS.some((kind) => damageRerollPath(kind) === path) ||
+    WEAPON_KINDS.some(
+      (kind) => path.startsWith(`damage.weapon.${kind}.`) && path.endsWith('.reroll'),
+    )
+  );
 }
 
 /**

@@ -35,6 +35,7 @@ import {
   situationalDice,
   situationalReroll,
   slotSpentBy,
+  withReplaced,
   withSlotLeft,
 } from '../sheet/roll';
 import { useSheet } from '../sheet/SheetContext';
@@ -271,7 +272,7 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
     }
     // CONT-150: the weapon's own dice are rolled again when a switched-on effect says so; a person
     // who rolls the dice themselves rolls again themselves.
-    const rerolls: Rerolls = { faces: [] };
+    const rerolls: Rerolls = { faces: [], dice: [] };
     const base = die ?? (typing ? typedDie(typedNumbers(damageFields, damageTyped)) : panelDie());
     const weapon = parseRoll(test.damage.dice);
     const rerolling =
@@ -293,7 +294,8 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
       label: t('damage'),
       path: test.damage.path,
     });
-    setDamage({ total: made.record.total, record: made.record, rerolled: rerolls.faces });
+    const record = withReplaced(made.record, rerolls);
+    setDamage({ total: record.total, record, rerolled: rerolls.faces });
     setDamageTyped([]);
     // CONT-151: a hit's added dice that spend a slot spend it with the damage roll, once.
     const spending = slotSpentBy(offered, on);
@@ -303,7 +305,7 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
       ).catch((error: unknown) => console.error(error));
       set({ situational: on.situational.filter((part) => part !== spending.part) });
     }
-    logRoll(made.record).then(
+    logRoll(record).then(
       (logged) => {
         if (!logged.ok) console.error(logged.message);
       },
