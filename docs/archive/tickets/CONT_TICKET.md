@@ -11594,6 +11594,13 @@ The Gear tab's "Base item" pick (CONT-121) on these 37 items, and their attacks 
 **Size:** S
 **Screen:** Yes, one more row on the Damage pad (no new layout)
 **SPEC:** §5.4 (effects), §6.8 (mechanics); ADR 002
+### CONT-176 The Circle of the Land's lands give their spells of Druid levels 7 and 9, and Natural Recovery reads the prepared circle spells
+
+**Hat:** The land tables run to Druid level 9, and Natural Recovery has its use
+**Depends on:** CONT-83
+**Size:** S
+**Screen:** No
+**SPEC:** §5.5 (grants), §6.8 (mechanics); ADR 003
 
 ---
 
@@ -11622,6 +11629,20 @@ Technical choices (ADR 002):
 - **The pad rolls, the action stays pure.** The roll happens in the pad; `applyDamage` takes the total as `ask.reduce`.
 - **Reduction first, then the halving, then the defenses.** The SRDs do not order a reaction that reduces and one that halves; this order is the plain reading and is one place (`applyDamage`).
 - **Slow Fall is offered on every hit.** The pad has no fall damage type; the person uses it for a fall.
+`packages/content/mechanics/srd-2024/feature/land-circle-of-the-land-spells-{arid,polar,temperate,tropical}.json` (two grants added each), `land-natural-recovery.json` (new), `packages/content/test/engine-cont-176.test.ts` (new), `packages/content/built/srd-2024.json` (rebuilt).
+
+#### 2. What is missing now
+
+Measured on `f2e0ec9`: each land file has grants for levels 3 and 5 only; `srd-2024:feature/land-natural-recovery` is text only.
+
+#### 3. What it should look like when done
+
+1. Each land has an `alwaysPrepared` spell grant at Druid level 7 and at level 9.
+2. At Druid level 6 the sheet has a Natural Recovery resource, one use, back on a Long Rest.
+
+#### 4. How to do it
+
+Two more `spell` grants per land file, as CONT-83 wrote levels 3 and 5. Natural Recovery is a `resource` grant, the shape the 2014 file `natural-recovery.json` already uses. No schema change.
 
 #### 5. Stored data
 
@@ -11661,4 +11682,31 @@ Pure engine (no UI import); every string through i18next; no look in a component
 **Found, not fixed:** nothing.
 
 **Changelog:** one line.
+The built SRD 5.2.1 pack carries it; no screen changes.
+
+#### 7. Tests
+
+`engine-cont-176.test.ts`, 6: the build is clean and mechanizes the feature; for each land its level 7 spell is absent at 5, present at 7, its level 9 spell present only from 9; the resource is absent at level 5 and present once at level 6.
+
+#### 8. Checked against the source
+
+5e-bits/5e-srd-api at `e6edf9a`, `2024/5e-SRD-Features.json`, `land-circle-of-the-land-spells`, `land-natural-recovery`, read 2026-12-06. Level 7 / level 9: Arid Blight / Wall of Stone. Polar Ice Storm / Cone of Cold. Temperate Freedom of Movement / Tree Stride. Tropical Polymorph / Insect Plague. The SRD gives one spell per land at each of the two levels; the backlog note listed more, and the SRD text won. `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- The cast without a slot: no grant can say "cast one prepared spell without a slot" yet, so Natural Recovery is a counted use only. Short Rest slot recovery is not modelled either. New row CONT-197.
+
+#### 10. Rake check
+
+No golden value changed. Nothing hardcoded. Only open content (SRD 5.2.1, CC-BY-4.0).
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` 1215 files, no fixes; `pnpm typecheck` clean; `pnpm test` 297 files, 3393 passed, 0 failed, 92.7 s (speed project: 2 passed). No `pnpm e2e`: `apps/web` is not touched. No golden value moved.
+
+**Differences from the row:** Natural Recovery does not yet read the prepared circle spells (see §9).
+
+**Found, not fixed:** CONT-197.
+
+**Changelog:** nothing.
 

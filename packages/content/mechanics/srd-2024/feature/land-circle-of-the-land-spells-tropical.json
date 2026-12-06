@@ -17,6 +17,20 @@
       "atLevel": 5,
       "fixed": ["srd-2024:spell/stinking-cloud"],
       "alwaysPrepared": true
+    },
+    {
+      "id": "spells-7",
+      "kind": "spell",
+      "atLevel": 7,
+      "fixed": ["srd-2024:spell/polymorph"],
+      "alwaysPrepared": true
+    },
+    {
+      "id": "spells-9",
+      "kind": "spell",
+      "atLevel": 9,
+      "fixed": ["srd-2024:spell/insect-plague"],
+      "alwaysPrepared": true
     }
   ]
 }

@@ -13,6 +13,20 @@
       "atLevel": 5,
       "fixed": ["srd-2024:spell/sleet-storm"],
       "alwaysPrepared": true
+    },
+    {
+      "id": "spells-7",
+      "kind": "spell",
+      "atLevel": 7,
+      "fixed": ["srd-2024:spell/ice-storm"],
+      "alwaysPrepared": true
+    },
+    {
+      "id": "spells-9",
+      "kind": "spell",
+      "atLevel": 9,
+      "fixed": ["srd-2024:spell/cone-of-cold"],
+      "alwaysPrepared": true
     }
   ]
 }

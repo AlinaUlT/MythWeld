@@ -516,6 +516,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-192 | The two built packs load apart from the first screen, so the first frame is not held by 4 MB of JSON | M | 🔲 |
 | CONT-193 | SRD 5.1's OGL 1.0a notice and Section 15, if the owner gets the publisher's OGL file | S | 🔲 |
 | CONT-194 | A feature's heal honours "I roll myself": the Features tab's use-and-heal button counts the faces the person types | S | 🔲 |
+| CONT-197 | A feature can cast one prepared spell without a slot, so the Druid's Natural Recovery (SRD 5.2.1) casts a circle spell free and recovers slots on a Short Rest | M | 🔲 |
 | CONT-185 | A spell's school or class the entry's own pack lacks is named by another installed pack | M | ✅ 2026-12-05 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
@@ -561,10 +562,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     the Land Spells' land is an `entity` grant. Its pick can be changed at any time now, though the
     SRD lets the person pick again only on finishing a Long Rest. The row adds `swap` to the `entity`
     grant (a schema edit, so a module version and a migration step) and gives the land its `swap: long`.
-  - **CONT-176** — found by CONT-83: each land file has the spells of Druid levels 3 and 5 only (phase
-    3 mechanics reach level 5). The SRD's tables go on to levels 7 (Blight, Freedom of Movement, Ice
-    Storm, Polymorph) and 9 (Cone of Cold, Insect Plague, Tree Stride, Wall of Stone); and Natural
-    Recovery (level 6) casts one of the prepared circle spells without a slot. The row adds both.
   - **CONT-154** — found by CONT-95: Blessed Warrior is "instead of" the Fighting Style feat, and the
     Paladin file gives two grants, so a Paladin of level 2 has both choices pending and may fill both.
     The row decides how a feature says "one of these two grants" (also Druidic Warrior).
