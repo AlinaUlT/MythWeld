@@ -26,7 +26,7 @@ import {
 } from './checks';
 import type { FifthEditionEntity, ItemDef } from './entity-types';
 import { equipmentOf, type WornItem } from './equipment';
-import { modeEffectsOf, modeOf, ROLL_TARGETS } from './rolls';
+import { loadSources, modeEffectsOf, modeOf, ROLL_TARGETS } from './rolls';
 import { type HeavyWeaponRule, rulesOf } from './rulesets';
 import { SIZE_PATH } from './size';
 import { trainingSources, type Untrained, untrainedOf } from './training';
@@ -366,6 +366,7 @@ function weaponSteps(
             readKey,
           ),
           ...trainingSources(untrained, statFor(read)),
+          ...loadSources(read, statFor(read)),
         ],
         readBy,
       ),

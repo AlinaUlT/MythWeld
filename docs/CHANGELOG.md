@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-06 · CONT-201 · The Main tab has a Jumping section: the long jump and high jump (and, when a trait gives one, the 30-foot leap and its cost), each opening its breakdown. With the house rule "variant encumbrance", a load above 10 times Strength gives disadvantage on Strength, Dexterity and Constitution checks, saves, skills, initiative and weapon attacks.
 - 2026-12-06 · CONT-196 · Mithral Armor of both rulebooks now takes the medium or heavy armor the person picks (not hide) and gives its armor class without the base's Strength requirement and Stealth disadvantage. Saved files open unchanged.
 - 2026-12-06 · CONT-199 · The Main tab shows a "Movement" chip, "Move without provoking", for a character that has one (a Fighter's Tactical Shift, a Champion's Remarkable Athlete): half the Speed, and a long press opens where it comes from.
 - 2026-12-06 · CONT-190 · In the roll dialog's "On a hit" line, the DC (for example "DC 13") is a button: tapping it opens the DC's breakdown over the dialog, and closing that leaves the roll as it was.

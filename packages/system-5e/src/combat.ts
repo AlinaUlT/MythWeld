@@ -61,6 +61,10 @@ export const ARMOR_REDUCTION_PATH = 'speed.armorReduction';
 export const LOAD_REDUCTION_PATH = 'speed.loadReduction';
 /** Above 0 when a trait spares the speed from the load (Boots of Striding and Springing). */
 export const LOAD_IGNORE_PATH = 'speed.loadReduction.ignore';
+/** CONT-201: 1 while the variant's heavy load applies: more than 10 times Strength, not ignored. */
+export const HEAVY_LOAD_PATH = 'load.heavy';
+/** The stats whose d20 tests the heavy load gives disadvantage to (SRD 5.1 Variant: Encumbrance). */
+export const HEAVY_LOAD_STATS: readonly string[] = ['str', 'dex', 'con'];
 const ENCUMBERED = { weight: 5, reduction: 10 } as const;
 const HEAVILY_ENCUMBERED = { weight: 10, reduction: 20 } as const;
 
@@ -471,6 +475,17 @@ export function combatSteps(
     ),
     [LOAD_IGNORE_PATH]: zero,
     [LOAD_REDUCTION_PATH]: loadReduction(input),
+    [HEAVY_LOAD_PATH]: (read) => ({
+      value: read(LOAD_REDUCTION_PATH) >= HEAVILY_ENCUMBERED.reduction ? 1 : 0,
+      steps: [
+        {
+          kind: 'path',
+          path: LOAD_REDUCTION_PATH,
+          value: read(LOAD_REDUCTION_PATH),
+          change: read(LOAD_REDUCTION_PATH) >= HEAVILY_ENCUMBERED.reduction ? 1 : 0,
+        },
+      ],
+    }),
   };
   for (const group of ARMOR_GROUPS) {
     steps[`armor.${group}`] = presence(armor?.armor?.group === group ? armor : undefined);

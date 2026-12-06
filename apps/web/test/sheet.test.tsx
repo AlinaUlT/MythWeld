@@ -29,6 +29,7 @@ import { Conditions } from '../src/sheet/sections/Conditions';
 import { DeathSaves } from '../src/sheet/sections/DeathSaves';
 import { FeatureList } from '../src/sheet/sections/FeatureList';
 import { Items } from '../src/sheet/sections/Items';
+import { Jump } from '../src/sheet/sections/Jump';
 import { NotesText } from '../src/sheet/sections/NotesText';
 import { SavingThrows } from '../src/sheet/sections/SavingThrows';
 import { Skills } from '../src/sheet/sections/Skills';
@@ -234,11 +235,11 @@ describe('SHEET-30 tabs', () => {
 
   it('creates every section and panel empty, for the rows that fill them', () => {
     const sheet = sheetOf(goldenB);
-    // Sixteen files; Conditions stands on two tabs.
+    // Seventeen files; Conditions stands on two tabs.
     const sections: ComponentType[] = [
       ...new Set(SHEET_TABS.flatMap(({ sections }) => sections as readonly ComponentType[])),
     ];
-    expect(sections).toHaveLength(16);
+    expect(sections).toHaveLength(17);
     // A row that fills a section takes it from this list; its own test draws it.
     const filled: ComponentType[] = [
       NotesText,
@@ -256,6 +257,7 @@ describe('SHEET-30 tabs', () => {
       DeathSaves,
       Attacks,
       TurnList,
+      Jump,
     ];
     for (const Section of [...sections, Inspiration].filter((each) => !filled.includes(each))) {
       expect(draw(sheet, <Section />)).toBe('');

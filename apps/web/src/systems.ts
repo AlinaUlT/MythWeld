@@ -67,6 +67,7 @@ import {
   fifthEditionGear,
   fifthEditionHitPoints,
   fifthEditionInspiration,
+  fifthEditionJump,
   fifthEditionKeyOf,
   fifthEditionListLine,
   fifthEditionModule,
@@ -439,6 +440,8 @@ export interface SheetSystem {
   senses: typeof fifthEditionSenses;
   /** CONT-199: the path of the move without provoking, when the character has one. */
   shift: typeof fifthEditionShift;
+  /** CONT-201: the jump line for the Main tab. */
+  jump: typeof fifthEditionJump;
   /** SHEET-79: the key path behind a number, a skill's stat, when it has one. */
   keyOf: typeof fifthEditionKeyOf;
   /** The inspiration held, its stars and the edition's own maximum (ADR 009 item 5, SHEET-55). */
@@ -465,6 +468,7 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     checks: fifthEditionChecks,
     senses: fifthEditionSenses,
     shift: fifthEditionShift,
+    jump: fifthEditionJump,
     keyOf: fifthEditionKeyOf,
     features: fifthEditionFeatures,
     conditions: fifthEditionConditions,

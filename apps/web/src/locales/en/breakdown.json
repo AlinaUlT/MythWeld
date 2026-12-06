@@ -104,6 +104,7 @@
     "speedHalf": "Half the Speed, rounded down",
     "carryingCapacity": "Carrying capacity per point of Strength",
     "untrainedArmor": "Armor worn without training",
-    "untrainedShield": "Shield worn without training"
+    "untrainedShield": "Shield worn without training",
+    "heavyLoad": "Heavily encumbered: carrying more than 10 times Strength"
   }
 }

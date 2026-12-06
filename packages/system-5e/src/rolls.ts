@@ -9,10 +9,11 @@ import {
   type PartReader,
   type RollModeOp,
   rollModeEffects,
+  type ValueReader,
 } from '@grimoire/engine';
 import type { WeaponKind } from './attacks';
 import type { FifthEditionCharacter } from './character';
-import { RULE_STATS } from './combat';
+import { HEAVY_LOAD_PATH, HEAVY_LOAD_STATS, RULE_STATS } from './combat';
 import type { FifthEditionEntity, ItemDef } from './entity-types';
 import { equipmentOf } from './equipment';
 import { trainingSources, untrainedOf } from './training';
@@ -173,6 +174,15 @@ export function modeOf(
     : { value: mode, steps, effectWarnings };
 }
 
+/**
+ * CONT-201: the disadvantage of a heavy load (SRD 5.1 Variant: Encumbrance) on a d20 test of
+ * Strength, Dexterity or Constitution: one rule source, of value −1, while `load.heavy` is 1.
+ */
+export function loadSources(read: ValueReader, stat: string): BreakdownStep[] {
+  if (!HEAVY_LOAD_STATS.includes(stat) || read(HEAVY_LOAD_PATH) <= 0) return [];
+  return [{ kind: 'rule', rule: 'heavyLoad', value: -1, change: 0 }];
+}
+
 /** The worn armor's disadvantage on Stealth, when the armor has `stealthDisadvantage` (§8). */
 function stealthSources(armor: ItemDef | undefined): BreakdownStep[] {
   if (armor?.armor?.stealthDisadvantage !== true) return [];
@@ -191,28 +201,37 @@ export function rollModeSteps(
   const effects = modeEffectsOf(input);
   const untrained = untrainedOf(input);
   const step =
-    (targets: readonly string[], sources: readonly BreakdownStep[] = []): DerivedStep =>
-    (_, readBy) =>
-      modeOf(effects, targets, sources, readBy);
+    (
+      targets: readonly string[],
+      sources: readonly BreakdownStep[] = [],
+      stat?: string,
+    ): DerivedStep =>
+    (read, readBy) =>
+      modeOf(
+        effects,
+        targets,
+        [...sources, ...(stat === undefined ? [] : loadSources(read, stat))],
+        readBy,
+      );
 
   const steps: Record<string, DerivedStep> = {};
   for (const { key, hasSave } of input.stats) {
     const training = trainingSources(untrained, key);
-    steps[ROLL_MODE_PATHS.check(key)] = step(ROLL_TARGETS.check(key), training);
-    if (hasSave) steps[ROLL_MODE_PATHS.save(key)] = step(ROLL_TARGETS.save(key), training);
+    steps[ROLL_MODE_PATHS.check(key)] = step(ROLL_TARGETS.check(key), training, key);
+    if (hasSave) steps[ROLL_MODE_PATHS.save(key)] = step(ROLL_TARGETS.save(key), training, key);
   }
   const stealth = stealthSources(equipmentOf(input.character, input.find).armor?.item);
   for (const [key, skill] of Object.entries(input.gathered.byKey.skill ?? {})) {
     if (skill.type !== 'skill') continue;
     const sources = key === STEALTH_SKILL ? stealth : [];
-    steps[ROLL_MODE_PATHS.skill(key)] = (_, readBy, readKey) => {
+    steps[ROLL_MODE_PATHS.skill(key)] = (read, readBy, readKey) => {
       const stat = readKey(`skills.${key}.ability`) ?? skill.ability;
-      const all = [...sources, ...trainingSources(untrained, stat)];
+      const all = [...sources, ...trainingSources(untrained, stat), ...loadSources(read, stat)];
       return modeOf(effects, ROLL_TARGETS.skill(key, stat), all, readBy);
     };
   }
   const initiative = trainingSources(untrained, RULE_STATS.initiative);
-  steps[ROLL_MODE_PATHS.init] = step(ROLL_TARGETS.init(), initiative);
+  steps[ROLL_MODE_PATHS.init] = step(ROLL_TARGETS.init(), initiative, RULE_STATS.initiative);
   steps[ROLL_MODE_PATHS.spellAttack] = step(ROLL_TARGETS.spellAttack());
   steps[ROLL_MODE_PATHS.attacked] = step(ROLL_TARGETS.attacked());
   steps[ATTACKED_CRIT] = noChange;

@@ -515,7 +515,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-198 | The roll log shows the faces a reroll replaced (CONT-165 keeps them in the record) | XS | ✅ 2026-12-06 |
 | CONT-199 | The sheet shows the move without provoking (`speed.shift`, CONT-156) beside the Speed for a character that has it | S | ✅ 2026-12-06 |
 | CONT-200 | SRD 5.1's Ioun Stone of Awareness (you can't be surprised) has an effect | S | 🔲 |
-| CONT-201 | The sheet shows a jump line (long, high, the 30-foot leap) and the heavily-encumbered disadvantage is rolled | S | 🔲 |
+| CONT-201 | The sheet shows a jump line (long, high, the 30-foot leap) and the heavily-encumbered disadvantage is rolled | S | ✅ 2026-12-06 |
 | CONT-183 | SRD 5.2.1's Eldritch Invocations are entities, and the Warlock's pick lists them | M | ✅ 2026-12-06 |
 | CONT-186 | A reaction takes a number off the damage the character takes (Deflect Missiles, Deflect Attacks, Slow Fall) | S | ✅ 2026-12-06 |
 | CONT-187 | Preserve Life's pool of hit points is divided among the creatures it heals | S | ✅ 2026-12-06 |
@@ -565,7 +565,6 @@ Rows the owner has frozen until the app is launched. No phase gate waits for the
 - **CONT-184** — split off CONT-139, found by CONT-114: `apps/web/src/config/support.ts` holds `patreon` and `tips`, both unset because the owner has no Patreon yet (her answer, 2026-12-05: the links can be added after launch). The row sets the URLs she gives (a stop for her) and changes nothing else: CONT-139 built the "Coming soon" line and CONT-114 the link, and `cont-139-support-coming-soon.test.tsx` already proves a set URL opens in a new tab.
 - **CONT-193** — found by CONT-61 (ADR 024): the publisher's SRD 5.1 document has no OGL text and no Section 15. If the owner gets the OGL file of SRD 5.1 from the publisher, the row adds both texts, read from it, to the pack's license metadata and the Sources screen. Moved here from phase 3 on the owner's answer (2026-12-06, "Move it after launch"), as CONT-139 moved CONT-184: it no longer holds phase 3 open. The row is moved, not cancelled.
 - **CONT-200** — found by CONT-178: SRD 5.1's Ioun Stone of Awareness says "You can't be surprised"; no path says a character cannot be surprised, so the stone stays manual. The row decides the path (or leaves it manual with a note).
-- **CONT-201** — found by CONT-131: the computed character has `jump.long`, `jump.high`, `jump.leap` and `speed.loadReduction`, but no sheet line shows a jump and no roll gives disadvantage when heavily encumbered (SRD 5.1 variant). The row builds both, from a board in `docs/design/mockups/`.
 - **CONT-210** — found by CONT-160: SRD 5.2.1's Agonizing Blast is repeatable (a different cantrip each time), but an invocation is picked once, so a second cantrip is not modelled; and the pick is not limited to cantrips the character knows.
 - **CONT-211** — found by CONT-152: SRD 5.1's Hunter feature Superior Hunter's Defense (level 15) repeats Uncanny Dodge's text; it is beyond the level 5 the mechanics reach and had no row.
 

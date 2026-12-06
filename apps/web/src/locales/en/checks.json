@@ -8,6 +8,14 @@
   "movement": "Movement",
   "shift": "Move without provoking",
   "senses": "Senses",
+  "jump": {
+    "title": "Jumping",
+    "long": "Long jump",
+    "high": "High jump",
+    "leap": "Leap",
+    "standing": "A jump from a standing start goes half as far.",
+    "leapCost": "Leap cost"
+  },
   "sense": {
     "darkvision": "Darkvision",
     "blindsight": "Blindsight",

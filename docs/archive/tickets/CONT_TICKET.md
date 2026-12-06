@@ -13931,3 +13931,77 @@ Both SRDs' Mithral Armor text at the pinned commit `e6edf9a`: "If the armor norm
 **Found, not fixed:** none.
 
 **Changelog:** one line.
+
+---
+
+### CONT-201 The sheet shows a jump line and the heavily-encumbered disadvantage is rolled
+
+**Hat:** Show a jump and roll a heavy load
+**Depends on:** CONT-131 (closed, read: §11 "Found, not fixed")
+**Size:** S
+**Screen:** Yes (a chip row on the Main tab; no board of its own, see §11)
+**SPEC:** §6.5 (roll modes), §7.2 (breakdown); ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `apps/web/src/sheet/sections/Jump.tsx` (new), `packages/system-5e/src/sheet-senses.ts` (`fifthEditionJump`), `packages/system-5e/src/combat.ts` (`load.heavy`), `packages/system-5e/src/rolls.ts` (`loadSources`), `packages/system-5e/src/attacks.ts`.
+- `apps/web/src/systems.ts`, `apps/web/src/sheet/tabs.ts`, `apps/web/src/locales/en/checks.json`, `breakdown.json`.
+- `apps/web/test/cont-201-jump-load.test.tsx` — new.
+
+#### 2. What is missing now
+
+1. `jump.long`, `jump.high`, `jump.leap` are computed (CONT-131) and no screen shows them.
+2. `speed.loadReduction` is computed and nothing gives the disadvantage SRD 5.1 attaches to a heavy load.
+
+#### 3. What it should look like when done
+
+1. The Main tab has a "Jumping" section after the senses: chips "Long jump" and "High jump" (feet, breakdown on long press), a line that a standing jump goes half as far, and chips "Leap" and "Leap cost" only while `jump.leap` is above 0.
+2. Under the house rule `variant` encumbrance, a load above 10 times Strength (and not spared by `speed.loadReduction.ignore`) gives disadvantage on checks, saves, skills, initiative and weapon attacks that use Strength, Dexterity or Constitution. Exactly 10 times gives none. The breakdown names "Heavily encumbered".
+3. Under `simple` and `none`, nothing changes.
+
+#### 4. How to do it
+
+`load.heavy` is 1 when `speed.loadReduction` is the heavy tier (20). `loadSources` reads it and adds one rule source of value −1 for the three stats, next to the untrained-armor sources. The section is the Senses chip row; its paths come from the module (`system.jump`).
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The Main tab's Jumping section (long jump 17 ft, high jump 6 ft on golden B). A d20 test of Strength, Dexterity or Constitution rolls two d20 and keeps the lower while the load is heavy.
+
+#### 7. Tests
+
+`apps/web/test/cont-201-jump-load.test.tsx` — 17 and 6 on golden B; no leap; leap and cost chips; the load at 170 lb (no disadvantage) and 171 lb (disadvantage on STR/DEX/CON, none on WIS); the breakdown step; `simple` does nothing.
+
+#### 8. Checked against the source
+
+- SRD 5.1 "Variant: Encumbrance": "If you carry weight in excess of 10 times your Strength score, up to your maximum carrying capacity, you are heavily encumbered, which means your speed drops by 20 feet and you have disadvantage on ability checks, attack rolls, and saving throws that use Strength, Dexterity, or Constitution."
+- SRD 5.1 "Jumping": a standing jump goes half as far. SRD 5.2.1 "Long Jump", "High Jump".
+
+#### 9. Not in this ticket
+
+- Spell attack rolls (their stat is the casting stat, and the SRD's "attack rolls that use Strength, Dexterity or Constitution" are weapon attacks in play).
+- A number for the standing jump; it is said in words.
+
+#### 10. Rake check
+
+- **Everything is data:** the three stats are a list in the module; the jump paths come from the module.
+- **Missing is not broken:** a missing path draws no chip.
+- **No user-facing literal in a component:** every string is an i18next key.
+- **No look in a component:** the chips are the Senses chips (tokens, `Part`).
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` no fixes; `pnpm typecheck` clean; `pnpm test` 325 files, 3603 passed, 0 failed, 107.2 s; `pnpm e2e` 179 passed, 0 failed, 2.3 min, plus `e2e/cont-201-jump.spec.ts` 1 passed, 0 failed, 7.3 s.
+
+**Decisions (ADR 002):** the heavy tier is read from `speed.loadReduction`, so the Boots that spare the speed also spare the disadvantage, and the variant check lives in one place. No board in `docs/design/mockups/` draws a jump line, so the Senses chip row of CONT-141 is reused; no new look was invented.
+
+**Differences from the row:** none.
+
+**Found, not fixed:** spell attacks ignore the heavy load (see §9).
+
+**Changelog:** one line.
