@@ -1,0 +1,9 @@
+{
+  "key": "swordOfWounding",
+  "magic": {
+    "base": {
+      "category": "weapon",
+      "of": ["glaive", "greatsword", "longsword", "rapier", "scimitar", "shortsword"]
+    }
+  }
+}

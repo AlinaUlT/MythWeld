@@ -1,0 +1,10 @@
+{
+  "key": "holyAvenger",
+  "magic": {
+    "bonus": 3,
+    "base": {
+      "category": "weapon",
+      "of": ["greatsword", "longsword", "rapier", "scimitar", "shortsword"]
+    }
+  }
+}

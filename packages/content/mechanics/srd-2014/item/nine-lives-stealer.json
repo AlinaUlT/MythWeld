@@ -1,0 +1,10 @@
+{
+  "key": "nineLivesStealer",
+  "magic": {
+    "bonus": 2,
+    "base": {
+      "category": "weapon",
+      "of": ["greatsword", "longsword", "rapier", "scimitar", "shortsword"]
+    }
+  }
+}

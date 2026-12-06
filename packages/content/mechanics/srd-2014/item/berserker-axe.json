@@ -1,0 +1,10 @@
+{
+  "key": "berserkerAxe",
+  "magic": {
+    "bonus": 1,
+    "base": {
+      "category": "weapon",
+      "of": ["battleaxe", "greataxe", "handaxe"]
+    }
+  }
+}

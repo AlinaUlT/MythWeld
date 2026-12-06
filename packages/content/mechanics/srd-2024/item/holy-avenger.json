@@ -1,0 +1,9 @@
+{
+  "key": "holyAvenger",
+  "magic": {
+    "bonus": 3,
+    "base": {
+      "category": "weapon"
+    }
+  }
+}

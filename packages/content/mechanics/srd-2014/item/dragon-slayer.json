@@ -1,0 +1,10 @@
+{
+  "key": "dragonSlayer",
+  "magic": {
+    "bonus": 1,
+    "base": {
+      "category": "weapon",
+      "of": ["greatsword", "longsword", "rapier", "scimitar", "shortsword"]
+    }
+  }
+}

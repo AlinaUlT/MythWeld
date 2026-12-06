@@ -1,0 +1,8 @@
+{
+  "key": "viciousWeapon",
+  "magic": {
+    "base": {
+      "category": "weapon"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "key": "luckBlade",
+  "magic": {
+    "bonus": 1,
+    "base": {
+      "category": "weapon",
+      "of": ["glaive", "greatsword", "longsword", "rapier", "scimitar", "sickle", "shortsword"]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "key": "nineLivesStealer",
+  "magic": {
+    "bonus": 2,
+    "base": {
+      "category": "weapon"
+    }
+  }
+}

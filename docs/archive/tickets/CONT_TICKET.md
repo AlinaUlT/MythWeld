@@ -11503,3 +11503,84 @@ Everything is data; no component touched; golden values untouched; short paraphr
 **Changelog:** one line.
 
 ---
+
+### CONT-182 The other magic weapons and armors that name a base item take the base the person picks
+
+**Hat:** The magic weapons and armors that name their base in words take the base picked
+**Depends on:** CONT-121 (`magic.base`, the row's `base`)
+**Size:** S
+**Screen:** No — the Gear tab's pick (CONT-121) already offers the items an item may be.
+**SPEC:** §5.3 (item), §6.8 (mechanics); ADR 002, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/srd-2014/item/` (18 new files) and `srd-2024/item/` (19 new files): each gives the item its `key`, its `magic.bonus` and its `magic.base`.
+- `packages/content/built/srd-2014.json`, `srd-2024.json` — written again.
+- `packages/content/test/engine-cont-182.test.ts` — new; `engine-cont-121.test.ts` — one line (the item it used as "still manual").
+
+#### 2. What is missing now
+
+Measured on `1d881d0` after `pnpm fetch-source`: in both SRDs these items are `gear` with `meta.manual: true`, so a character who carries one has no attack or no armor class from it: Dancing Sword, Defender, Dragon Slayer, Giant Slayer, Holy Avenger, Luck Blade, Nine Lives Stealer, the Swords of Life Stealing, Sharpness and Wounding, Berserker Axe, Vicious Weapon, Adamantine Armor, Armor of Resistance, Armor of Vulnerability, Armor of Invulnerability, Demon Armor, Plate Armor of Etherealness, and in SRD 5.2.1 Weapon of Warning.
+
+#### 3. What it should look like when done
+
+1. Each of those items has `magic.base` with the SRD's own list of bases (§8), and its bonus where the SRD gives one: Defender +3, Dragon Slayer +1, Giant Slayer +1, Holy Avenger +3, Luck Blade +1, Nine Lives Stealer +2, Berserker Axe +1, Demon Armor +1.
+2. A row of one of them with a base that is in the list has the attack or the armor class of the base plus the bonus; a base outside the list warns `baseNeeded` (CONT-121).
+3. SRD 5.2.1's Armor of Invulnerability gives resistance to bludgeoning, piercing and slashing damage.
+4. The quality gate is green.
+
+#### 4. How to do it
+
+One file for each item and ruleset, in the shape CONT-121 set. No code and no schema change.
+
+**Technical choices (ADR 002):**
+- **The words of the SRD are the lists**, as in CONT-121. SRD 5.1's "any sword" is the five swords, "any axe" the battleaxe, greataxe and handaxe, and Adamantine Armor's "medium or heavy, but not hide" the eight armors left.
+- **Mithral Armor stays manual.** It takes away the Strength requirement and the stealth disadvantage of its base, and a base block would keep both: a wrong number, not a missing one.
+- **The rows with no number stay manual**: the families' own rows (Weapon, Armor, Shield, Ammunition "+1, +2, or +3"), whose bonus is the rarity's, and the +1 to +3 rows already done.
+
+#### 5. Stored data
+
+No change. Module version stays 27.
+
+#### 6. What a person will see
+
+The Gear tab's "Base item" pick (CONT-121) on these 37 items, and their attacks and armor class on the Combat tab.
+
+#### 7. Tests
+
+- `engine-cont-182.test.ts` — 12, on the real built entities: the build, the lists of the SRD's words, the bonus of each weapon on golden A (STR +1, not trained with martial weapons) and golden B (STR +3, DEX +1, proficiency +2), the refusals, the armors on both goldens (plate 18 + 1 = 19 on golden A; leather 11 + 1 + 1 + 1 = 14 and plate 18 + 1 + 1 = 20 on golden B), the three resistances.
+- Mutation: with SRD 5.2.1's Defender file taken away, 4 of the 12 fail.
+- Changed: `engine-cont-121.test.ts` named SRD 5.1's Sword of Sharpness as the item "with no number, still manual"; it now names Mithral Armor.
+
+#### 8. Checked against the source
+
+`5e-SRD-Magic-Items.json` of both rulesets, at the pinned commit `e6edf9a`: the bracket of each item's first line ("Weapon (any sword)", "Weapon (any axe or sword)", "Weapon (any sword that deals slashing damage)", "Armor (medium or heavy, but not hide)", "Armor (plate)"; in SRD 5.2.1 the named lists, "Any Melee Weapon", "Any Simple or Martial", "Any Light, Medium, or Heavy", "Half Plate Armor or Plate Armor"), and the bonus in each text. `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Shield +N, Shield of Missile Attraction and Ammunition +N: `magic.base` takes only `weapon` and `armor`, so they need a schema change (CONT-195).
+- Mithral Armor, whose effect has no place to go yet (CONT-196).
+- The parts of these items that are not a number on the sheet: Defender's move of the bonus to armor class, Holy Avenger's and Dragon Slayer's extra dice and Holy Avenger's aura, Luck Blade's +1 to saving throws, Berserker Axe's hit points, Demon Armor's Abyssal and claws, the extra damage and charges of the others, Armor of Resistance's and Vulnerability's damage types, Armor of Invulnerability of SRD 5.1 ("nonmagical damage"). As CONT-39 §9 left conditional damage.
+- The families' own rows ("Weapon", "Armor" and the like, whose bonus is the rarity's): no number to give; the +1 to +3 rows are the items.
+
+#### 10. Rake check
+
+- **Everything is data:** only files; no key in code.
+- **Missing is not broken:** a wrong base warns and the item counts as `gear`.
+- **Stored-shape change:** none.
+- **Golden values:** no expected value changed.
+- **The core names no game:** nothing outside `packages/content`.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` 1211 files, no fixes; `pnpm typecheck` clean; `pnpm test` 295 files, 3377 passed, 0 failed, 87.1 s, plus the speed project 2 passed, 0 failed; `pnpm e2e` not run, since `apps/web` is not touched.
+
+**Differences from §3:** none.
+
+**Found, not fixed:** Shield +N and Ammunition +N need the schema (CONT-195); Mithral Armor needs an effect on a base's numbers (CONT-196).
+
+**Changelog:** one line.
+
+---

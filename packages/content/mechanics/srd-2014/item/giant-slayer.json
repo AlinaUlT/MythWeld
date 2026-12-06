@@ -1,0 +1,19 @@
+{
+  "key": "giantSlayer",
+  "magic": {
+    "bonus": 1,
+    "base": {
+      "category": "weapon",
+      "of": [
+        "battleaxe",
+        "greataxe",
+        "handaxe",
+        "greatsword",
+        "longsword",
+        "rapier",
+        "scimitar",
+        "shortsword"
+      ]
+    }
+  }
+}

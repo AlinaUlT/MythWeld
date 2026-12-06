@@ -1,0 +1,18 @@
+{
+  "key": "adamantineArmor",
+  "magic": {
+    "base": {
+      "category": "armor",
+      "of": [
+        "chainShirt",
+        "scaleMail",
+        "breastplate",
+        "halfPlateArmor",
+        "ringMail",
+        "chainMail",
+        "splintArmor",
+        "plateArmor"
+      ]
+    }
+  }
+}

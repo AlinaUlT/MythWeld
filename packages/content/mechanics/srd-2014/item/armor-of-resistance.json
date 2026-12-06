@@ -1,0 +1,8 @@
+{
+  "key": "armorOfResistance",
+  "magic": {
+    "base": {
+      "category": "armor"
+    }
+  }
+}

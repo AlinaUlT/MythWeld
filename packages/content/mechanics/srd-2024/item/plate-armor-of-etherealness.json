@@ -1,0 +1,9 @@
+{
+  "key": "plateArmorOfEtherealness",
+  "magic": {
+    "base": {
+      "category": "armor",
+      "of": ["halfPlateArmor", "plateArmor"]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "key": "swordOfSharpness",
+  "magic": {
+    "base": {
+      "category": "weapon",
+      "of": ["glaive", "greatsword", "longsword", "scimitar"]
+    }
+  }
+}

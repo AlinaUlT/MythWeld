@@ -1,0 +1,9 @@
+{
+  "key": "swordOfLifeStealing",
+  "magic": {
+    "base": {
+      "category": "weapon",
+      "of": ["glaive", "greatsword", "longsword", "rapier", "scimitar", "shortsword"]
+    }
+  }
+}

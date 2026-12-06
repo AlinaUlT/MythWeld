@@ -1,0 +1,9 @@
+{
+  "key": "giantSlayer",
+  "magic": {
+    "bonus": 1,
+    "base": {
+      "category": "weapon"
+    }
+  }
+}

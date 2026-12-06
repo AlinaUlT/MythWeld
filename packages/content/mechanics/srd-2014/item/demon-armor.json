@@ -1,0 +1,10 @@
+{
+  "key": "demonArmor",
+  "magic": {
+    "bonus": 1,
+    "base": {
+      "category": "armor",
+      "of": ["plateArmor"]
+    }
+  }
+}
