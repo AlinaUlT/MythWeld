@@ -45,6 +45,10 @@ interface Options {
   current?: number;
 }
 
+/** The choices without one part. */
+const omit = (choices: Record<string, string[]>, part: string) =>
+  Object.fromEntries(Object.entries(choices).filter(([key]) => key !== part));
+
 /** Golden B (a fighter) as a member of `species`, at `level`, with its Constitution at 14. */
 function member(species: string, level: number, options: Options = {}): FifthEditionCharacter {
   const { lineage, picks, toggles, spent, current } = options;
@@ -54,7 +58,9 @@ function member(species: string, level: number, options: Options = {}): FifthEdi
     {
       abilities: { base: { ...goldenB.abilities.base, con: 14 } },
       choices: {
-        ...goldenB.choices,
+        // CONT-61: golden B's own Origin feat pick (Alert, CONT-117) is left out: these tests
+        // measure the species, and Alert would add the proficiency bonus to initiative.
+        ...omit(goldenB.choices, 'srd-2024:feature/versatile#origin-feat'),
         ...(lineage !== undefined && {
           [`${SPECIES(species)}#lineage`]: [`srd-2024:lineage/${lineage}`],
         }),

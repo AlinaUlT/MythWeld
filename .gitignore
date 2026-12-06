@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-fixture
 coverage
 *.log
 .DS_Store
@@ -8,3 +9,4 @@ playwright-report
 
 # CONT-01: the import source, fetched by `pnpm fetch-source` and never committed
 packages/content/.source
+dist-fixture

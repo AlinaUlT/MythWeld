@@ -81,7 +81,7 @@ async function makeGoldenB(page: Page) {
 
   await answerChoices(page, 8, async (panel) => {
     await pick(panel, 'srd-2024:feature/skillful#skills', 'Insight');
-    await pick(panel, 'srd-2024:feature/versatile#feat', 'Alert');
+    await pick(panel, 'srd-2024:feature/versatile#origin-feat', 'Alert');
     // Soldier: +2 to the first pick and +1 to the second, in the order picked.
     await pick(panel, 'srd-2024:background/soldier#ability-scores', 'Strength');
     await pick(panel, 'srd-2024:background/soldier#ability-scores', 'Constitution');

@@ -1,3 +1,4 @@
+import { FIXTURE_PACKS } from '@grimoire/content';
 import { describe, expect, it } from 'vitest';
 import { type AppEntity, installBuiltInPacks } from '../src/content/packs';
 import '../src/i18n';
@@ -7,7 +8,7 @@ import { topicDef } from '../src/library/topic';
 // CONT-48: the Feats topic. The mini-packs (SHEET-08) hold three SRD 5.2.1 feats: Alert and Savage
 // Attacker (origin) and Defense (fighting style). The categories' order is SPEC §3.1's.
 
-const { packs } = installBuiltInPacks();
+const { packs } = installBuiltInPacks(FIXTURE_PACKS);
 const def = topicDef('feats');
 const listed = listedFor(def, packs);
 const none: Choices = {

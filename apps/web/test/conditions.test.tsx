@@ -1,3 +1,4 @@
+import { FIXTURE_PACKS } from '@grimoire/content';
 import { compute } from '@grimoire/engine';
 import { fifthEditionCharacterSchema } from '@grimoire/system-5e';
 import type { ReactNode } from 'react';
@@ -17,7 +18,7 @@ import { type AppCharacter, sheetSystemOf } from '../src/systems';
 // condition does not fit. Others are made up and stored as the character's own.
 
 void i18n;
-const packs = installBuiltInPacks().packs;
+const packs = installBuiltInPacks(FIXTURE_PACKS).packs;
 const EXHAUSTION = 'srd-2024:condition/exhaustion';
 
 function sheetOf(

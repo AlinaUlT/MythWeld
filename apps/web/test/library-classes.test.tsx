@@ -1,3 +1,4 @@
+import { FIXTURE_PACKS } from '@grimoire/content';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { installBuiltInPacks } from '../src/content/packs';
@@ -12,7 +13,7 @@ import { ClassWindow } from '../src/library/windows/ClassWindow';
 // Paladin's slots, the Fighter's two columns, the proficiency bonus of SRD 5.1 and 5.2.1 (+2 at
 // level 1, one more at levels 5, 9, 13 and 17).
 
-const { packs } = installBuiltInPacks();
+const { packs } = installBuiltInPacks(FIXTURE_PACKS);
 const def = topicDef('classes');
 const listed = listedFor(def, packs);
 const find = (id: string): Listed => {

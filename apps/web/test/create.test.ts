@@ -1,3 +1,4 @@
+import { FIXTURE_PACKS } from '@grimoire/content';
 import { describe, expect, it } from 'vitest';
 import { contentOf, installBuiltInPacks } from '../src/content/packs';
 import {
@@ -21,7 +22,7 @@ import { MANUAL_FORM_SYSTEMS } from '../src/systems';
 
 // The built-in packs (SHEET-08) and golden B's inputs (SPEC §6.7). The id and time are test data.
 
-const { packs } = installBuiltInPacks();
+const { packs } = installBuiltInPacks(FIXTURE_PACKS);
 const [form] = MANUAL_FORM_SYSTEMS;
 if (form === undefined) throw new Error('No manual form system.');
 const made = { id: '3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f', at: '2026-10-29T12:00:00.000Z' };

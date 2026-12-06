@@ -393,7 +393,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-58 | A ruleset switch hides the other edition's entries | S | ✅ 2026-12-04 |
 | CONT-59 | The About screen shows both SRDs' attribution | S | ✅ 2026-12-04 |
 | CONT-60 | Every feature of levels 1 to 5 is mechanized or marked manual | S | ✅ 2026-12-05 |
-| CONT-61 | The built-in packs are the full SRDs | M | 🔲 |
+| CONT-61 | The built-in packs are the full SRDs | M | ✅ 2026-12-06 |
 | CONT-62 | The phase 3 gate is shown on the built packs | M | 🔲 |
 | CONT-63 | A spell grant takes its casting stat from the person's pick | S | ✅ 2026-12-02 |
 | CONT-64 | A choice's filter keeps what the character is proficient with | S | ✅ 2026-12-02 |
@@ -510,6 +510,9 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-188 | Colossus Slayer adds 1d8 to a hit on a creature below its hit point maximum, once a turn | S | 🔲 |
 | CONT-189 | The 33 mechanized features no test names get a test of their own | M | 🔲 |
 | CONT-190 | A number in the roll dialog's "On a hit" line opens its breakdown | S | 🔲 |
+| CONT-191 | The e2e specs that count list entries run on the full SRD packs, and the second build goes | M | 🔲 |
+| CONT-192 | The two built packs load apart from the first screen, so the first frame is not held by 4 MB of JSON | M | 🔲 |
+| CONT-193 | SRD 5.1's OGL 1.0a notice and Section 15, if the owner gets the publisher's OGL file | S | 🔲 |
 | CONT-185 | A spell's school or class the entry's own pack lacks is named by another installed pack | M | ✅ 2026-12-05 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
@@ -541,13 +544,13 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-188** — found by CONT-60: Colossus Slayer (SRD 5.1's Hunter) adds 1d8 damage to a weapon hit on a creature below its hit point maximum, once per turn. It carries only a use label. CONT-151 built the hit's chips for Sneak Attack and Divine Smite; this row gives Colossus Slayer the same kind of chip and the condition. When it closes it takes the id out of `LABEL_ONLY` in the check.
 - **CONT-189** — found by CONT-60: no test names these 33 mechanized features by id, slug, family or name: SRD 5.1's four Song of Rest dice, the two Flexible Casting options and nine Eldritch Invocations; SRD 5.2.1's five Draconic Breath Weapons, five Draconic Resistances, five Giant Ancestry options and three Fiendish Legacy resistances. The row writes a test for each, with the values read from the SRD text. When it closes it empties `UNTESTED` in `packages/content/test/cont-60-check.test.ts`.
 - **CONT-190** — found by CONT-152: the "On a hit" line of the roll dialog says "Constitution saving throw, DC 13", and `hit.dc.cunningStrike` has a breakdown, but the dialog shows the DC as plain words: nothing opens the breakdown from it (the roll dialog is a sheet over the sheet). The row decides how a number inside a dialog opens its breakdown, and edits `apps/web/src/shared/RollDialog.tsx`.
+- **CONT-191** — found by CONT-61: 32 e2e specs count the mini-packs' entries (2 spells, 3 classes, 86 and 78 rows), so CONT-61 runs them on a second build whose built-in packs are the mini-packs (`GRIMOIRE_FIXTURE_PACKS=1`, `dist-fixture`, port 4174) and adds `real-packs.spec.ts` for the full packs. The row rewrites each spec for the full SRDs and removes the second build. Measured on the full packs: golden A's choices badge reads `!10`, not `!4`, and golden B's `!11`, not `!8`, because the real import adds the starting-equipment choices and the Soldier's languages the mini-packs lack; the create form's manual gear step and those choices overlap, which is the owner's to decide before the specs are rewritten. SHEET-39's initiative formula reads `2d20kl1 + 3`, not `1d20 + 3`, and SHEET-68's speed reads `30 ft` on the full packs; the causes were not measured.
+- **CONT-192** — found by CONT-61: with the packs in the main script, the build's main file is 4,943.46 kB (1,063.59 kB gzip), against 1,102.17 kB (328.97 kB) before; the cold first render moved from about 217 ms to about 564 ms (§11 of CONT-61). The row splits each pack into its own file loaded in parallel with the settings, or shows the first screen before the packs, and measures again.
+- **CONT-193** — found by CONT-61 (ADR 024): the publisher's SRD 5.1 document has no OGL text and no Section 15. If the owner gets the OGL file of SRD 5.1 from the publisher, the row adds both texts, read from it, to the pack's license metadata and the Sources screen.
 - **CONT-185** — the owner's yes (2026-12-05) to the question CONT-101 §9 left open: when a spell's own pack lacks its school or class, the name comes from the other installed packs, the own pack first. A key found nowhere still reads `Missing: <key>`. No schema change.
 - **CONT-183** — found by CONT-88: SRD 5.2.1's Warlock table has the column `eldritchInvocations` (1 at level 1, 3 at level 2, measured), but its import has no invocation entities (the feature is one text, with the list inside). The row writes each invocation as a `feature` with the tag `eldritch-invocation` and gives `srd-2024:feature/warlock-eldritch-invocations` the same choice by that tag and column.
 - **CONT-182** — found by CONT-121: `magic.base` and the row's `base` are built and used by Weapon +N, Armor +N, Flame Tongue, Frost Brand, Vorpal Sword and the 2024 Elven Chain, Dwarven Plate, Oathbow and Hammer of Thunderbolts. The magic items that name a base in the same way stay manual: Dancing Sword, Defender, Dragon Slayer, Giant Slayer, Holy Avenger, Luck Blade, Nine Lives Stealer, the Swords of Life Stealing, Sharpness and Wounding, Berserker Axe, Vicious Weapon, Weapon of Warning, Adamantine and Mithral Armor, Armor of Resistance, Armor of Vulnerability, Demon Armor, Plate Armor of Etherealness, Armor of Invulnerability, the "varies" rows of Weapon and Armor, and Shield +N and Ammunition +N. Each needs a file; no schema change. The rows whose number needs an effect (Holy Avenger, Dragon Slayer) say which part is left.
 - **CONT-128** — found by CONT-115: `main.tsx` calls `syncEntityIndex` with every installed pack, so the `entityIndex` rows of a book switched off on Sources are kept, and a switch changing later does not resync them. Pass the packs in use and resync when a switch changes. Nothing reads the rows yet.
-- **CONT-61** — replaces the mini-pack of SHEET-08 in `BUILT_IN_PACKS`. The goldens and `pnpm e2e`
-  stay green; the ids the sheet uses do not change; the build's size, the first frame and the
-  offline start (SETUP-07) are measured.
 - **CONT-62** — its §11 carries the proof of SPEC §12 stage 3 as ADR 000 and OPS-35 change it, and
   each screen's screenshot at 360×800 in the chat.
 - **CONT-63..67** — found by CONT-05 (§11 there). It made the fields; no engine code reads them yet,

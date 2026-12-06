@@ -9,8 +9,17 @@ import { FONT_PACKAGES } from './src/config/fonts.ts';
 
 const require = createRequire(import.meta.url);
 
+// CONT-61: `GRIMOIRE_FIXTURE_PACKS=1` builds the app a second time with the mini-packs as its
+// built-in packs, into `dist-fixture`, for the e2e tests that count list entries. Never published.
+const fixturePacks = process.env.GRIMOIRE_FIXTURE_PACKS === '1';
+
 export default defineConfig({
   base: APP_BASE_PATH,
+  build: { outDir: fixturePacks ? 'dist-fixture' : 'dist' },
+  define: { __GRIMOIRE_FIXTURE_PACKS__: JSON.stringify(fixturePacks) },
+  // CONT-61: a built pack file is a 2 MB JSON text. `stringify` makes the bundle carry it as one
+  // string for `JSON.parse`, which the browser reads faster than the same text as an object literal.
+  json: { stringify: true },
   plugins: [
     react(),
     tailwindcss(),
@@ -41,6 +50,9 @@ export default defineConfig({
         // to precache anything (add-to-cache-list-conflicting-entries).
         // SHEET-06: the fonts and their licences too, so text keeps its font offline.
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,txt}'],
+        // CONT-61: each built pack is a file of about 2 MB, over Workbox's default limit of 2 MiB
+        // once it is in a script; an uncached pack would not open offline. The limit is 8 MiB.
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         // ENG-38: a published pack schema is a file, not a page of the app. Without this, a
         // browser the worker controls gets index.html at the file's address.
         navigateFallbackDenylist: [new RegExp(`^${APP_BASE_PATH}schema/`)],

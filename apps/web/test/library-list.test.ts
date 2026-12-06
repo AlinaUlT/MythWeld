@@ -1,3 +1,4 @@
+import { FIXTURE_PACKS } from '@grimoire/content';
 import { describe, expect, it } from 'vitest';
 import { installBuiltInPacks } from '../src/content/packs';
 import {
@@ -19,7 +20,7 @@ import { libraryTopics } from '../src/shell/routes';
 // the expected lists are read from the pack files' entities (names, ids, categories) and put in
 // order by hand, never by the code under test.
 
-const { packs } = installBuiltInPacks();
+const { packs } = installBuiltInPacks(FIXTURE_PACKS);
 const base: Choices = {
   query: '',
   edition: '',

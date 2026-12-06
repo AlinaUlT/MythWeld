@@ -1,3 +1,4 @@
+import { FIXTURE_PACKS } from '@grimoire/content';
 import { compute } from '@grimoire/engine';
 import { fifthEditionCharacterSchema } from '@grimoire/system-5e';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -16,7 +17,7 @@ import { type AppCharacter, sheetSystemOf } from '../src/systems';
 // 1): a warhammer, +3 to hit, 1d8 +1 bludgeoning; no feature of its pack names a timing.
 
 void i18n;
-const packs = installBuiltInPacks().packs;
+const packs = installBuiltInPacks(FIXTURE_PACKS).packs;
 
 function drawn(golden: object): string {
   const character: AppCharacter = fifthEditionCharacterSchema.parse(golden);

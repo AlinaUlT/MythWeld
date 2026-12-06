@@ -1,3 +1,4 @@
+import { FIXTURE_PACKS } from '@grimoire/content';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { installBuiltInPacks } from '../src/content/packs';
@@ -9,7 +10,7 @@ import { EntryWindow } from '../src/library/windows/EntryWindow';
 // CONT-19: the entry's window. The built-in packs carry no text yet (CONT-61), so the text here is
 // invented, never rules text; the type line and the properties are a topic's, given by hand.
 
-const { packs } = installBuiltInPacks();
+const { packs } = installBuiltInPacks(FIXTURE_PACKS);
 const listed = listedFor(topicDef('spells'), packs);
 const bless = listed.find((each) => each.entity.id === 'srd-2014:spell/bless');
 if (bless === undefined) throw new Error('The SRD 5.1 mini-pack has no Bless.');

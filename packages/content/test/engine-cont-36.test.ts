@@ -30,7 +30,11 @@ const LANGUAGES = ['elvish', 'orc'];
 function personB(slug: string, scores: string[], extra: Record<string, string[]> = {}) {
   const background = `${B}/${slug}`;
   const choices = Object.fromEntries(
-    Object.entries(goldenB.choices).filter(([part]) => !part.startsWith(`${B}/`)),
+    // CONT-61: golden B's Origin feat pick (Alert) is left out too, so only the background's feat
+    // gives one.
+    Object.entries(goldenB.choices).filter(
+      ([part]) => !part.startsWith(`${B}/`) && part !== 'srd-2024:feature/versatile#origin-feat',
+    ),
   );
   const opened = openFifthEditionCharacter({
     ...goldenB,

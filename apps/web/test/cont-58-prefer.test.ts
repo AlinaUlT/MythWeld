@@ -1,3 +1,4 @@
+import { FIXTURE_PACKS } from '@grimoire/content';
 import { describe, expect, it } from 'vitest';
 import { installBuiltInPacks } from '../src/content/packs';
 import { listedFor, preferred } from '../src/library/list';
@@ -9,7 +10,7 @@ import { settingValues } from '../src/settings/settings';
 // 2014 has are Cleric, Wizard, Paladin; 2024 has Fighter, Wizard, Paladin. The expected lists are
 // put in order by hand from those pack files.
 
-const { packs } = installBuiltInPacks();
+const { packs } = installBuiltInPacks(FIXTURE_PACKS);
 const classes = listedFor(topicDef('classes'), packs);
 const ids = (listed: readonly { entity: { id: string } }[]) =>
   listed.map(({ entity }) => entity.id);

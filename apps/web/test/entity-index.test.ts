@@ -1,3 +1,4 @@
+import { FIXTURE_PACKS } from '@grimoire/content';
 import 'fake-indexeddb/auto';
 import { search } from '@grimoire/engine';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -7,7 +8,7 @@ import { GrimoireDb } from '../src/db/db';
 
 // CONT-41. Counts are SHEET-08 §7's: 86 entries in srd-2014, 78 in srd-2024. The first entry of
 // srd-2014 is the ability Strength, id `srd-2014:ability/str` (read from the pack file).
-const { packs } = installBuiltInPacks();
+const { packs } = installBuiltInPacks(FIXTURE_PACKS);
 const [p2014, p2024] = packs as [InstalledPack, InstalledPack];
 const opened: GrimoireDb[] = [];
 let n = 0;

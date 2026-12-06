@@ -1,3 +1,4 @@
+import { FIXTURE_PACKS } from '@grimoire/content';
 import { compute } from '@grimoire/engine';
 import { fifthEditionCharacterSchema } from '@grimoire/system-5e';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -24,7 +25,7 @@ import { type AppCharacter, sheetSystemOf } from '../src/systems';
 // own choice of Small or Medium is a pending key. The words are the packs' and the English locale's.
 
 void i18n;
-const packs = installBuiltInPacks().packs;
+const packs = installBuiltInPacks(FIXTURE_PACKS).packs;
 
 function sheetOf(change: object = {}): SheetValue {
   const character: AppCharacter = fifthEditionCharacterSchema.parse({ ...goldenB, ...change });

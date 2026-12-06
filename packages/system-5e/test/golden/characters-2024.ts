@@ -31,7 +31,7 @@ const core: Omit<CharacterInput, 'id' | 'name' | 'abilities' | 'choices' | 'syst
 /** Golden B's choices at fighter 1. The gaming set is test data. */
 const choicesB: CharacterInput['choices'] = {
   'srd-2024:feature/skillful#skills': ['insight'],
-  'srd-2024:feature/versatile#feat': ['srd-2024:feat/alert'],
+  'srd-2024:feature/versatile#origin-feat': ['srd-2024:feat/alert'],
   'srd-2024:background/soldier#ability-scores': ['str', 'con'],
   'srd-2024:background/soldier#tools': ['playingCards'],
   'srd-2024:class/fighter#skills': ['perception', 'survival'],

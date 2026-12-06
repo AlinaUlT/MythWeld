@@ -53,7 +53,15 @@ const plainIndex = importedIndex('2024', replacing).index;
 function open(level: number, picks: Record<string, string[]>) {
   const opened = openFifthEditionCharacter({
     ...goldenB,
-    choices: { ...goldenB.choices, ...picks },
+    // CONT-61: golden B's Origin feat pick (Alert) is left out: these tests add each feat alone.
+    choices: {
+      ...Object.fromEntries(
+        Object.entries(goldenB.choices).filter(
+          ([part]) => part !== 'srd-2024:feature/versatile#origin-feat',
+        ),
+      ),
+      ...picks,
+    },
     systemData: {
       ...goldenB.systemData,
       classes: [

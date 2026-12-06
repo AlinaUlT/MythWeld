@@ -1,3 +1,4 @@
+import { FIXTURE_PACKS } from '@grimoire/content';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
@@ -48,7 +49,7 @@ describe('CONT-53 the topic cards', () => {
 
   it('are none for packs with no topic', () => {
     expect(topicCards([])).toEqual([]);
-    expect(topicCards(installBuiltInPacks().packs)).toEqual([]);
+    expect(topicCards(installBuiltInPacks(FIXTURE_PACKS).packs)).toEqual([]);
   });
 });
 

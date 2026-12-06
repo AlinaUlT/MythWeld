@@ -1,3 +1,4 @@
+import { FIXTURE_PACKS } from '@grimoire/content';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { type AppEntity, installBuiltInPacks } from '../src/content/packs';
@@ -12,7 +13,7 @@ import { castersOf, SpellCasters } from '../src/library/windows/SpellCasters';
 // 2024 mini-pack holds no spells, so a 2024 Bless is made up here with the classes SRD 5.2.1's
 // Bless line names (Cleric, Paladin); its pack holds a Paladin and no Cleric.
 
-const { packs } = installBuiltInPacks();
+const { packs } = installBuiltInPacks(FIXTURE_PACKS);
 const listed = listedFor(topicDef('spells'), packs);
 const find = (id: string): Listed => {
   const found = listed.find((each) => each.entity.id === id);

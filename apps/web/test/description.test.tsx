@@ -1,3 +1,4 @@
+import { FIXTURE_PACKS } from '@grimoire/content';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -9,7 +10,7 @@ import { Description, DescriptionBody } from '../src/shared/Description';
 // The built-in packs carry no summary and no text (SHEET-31 §2), so their entries say the source
 // has none. The test pack's and the own entry's texts are invented here, never rules text.
 
-const builtIn = installBuiltInPacks().packs;
+const builtIn = installBuiltInPacks(FIXTURE_PACKS).packs;
 const srd2014 = builtIn.find((installed) => installed.pack.id === 'srd-2014');
 if (srd2014 === undefined) throw new Error('The built-in SRD 5.1 pack did not open.');
 const dwarf = srd2014.pack.entities.find((entity) => entity.id === 'srd-2014:species/dwarf');

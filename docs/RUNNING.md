@@ -109,7 +109,8 @@ pnpm fetch-source
 - It needs `git` and a network. It writes `packages/content/.source/5e-database/`, which git
   ignores: the files are not committed (their legal text is an MIT license for the code and a line
   putting the material under the OGL 1.0a, not the CC-BY-4.0 the packs carry, so the repository
-  carries the packs the importers write instead).
+  carries the packs the importers write instead; the owner's answer on that line is
+  [ADR 024](adr/024-the-built-packs-carry-the-srd-licenses-as-the-publisher-prints-them.md)).
 - The folder holds `2014/` and `2024/` (the English files only), the data package's `LICENSE.md`,
   and `SOURCE.json`: the repository, the commit, and each file's size and SHA-256.
 - Run again, it checks every file against `SOURCE.json` and fetches nothing when all are as they
@@ -117,6 +118,20 @@ pnpm fetch-source
   with other files and no `SOURCE.json` is refused and left alone.
 - Measured on 2026-11-11 in the cloud container: 50 files (24 for 2014, 25 for 2024, `LICENSE.md`),
   7,205,835 bytes; first fetch 3.0 s, second run 0.8 s.
+
+## The built packs
+
+The app's built-in packs are the two files `packages/content/built/srd-2014.json` and
+`srd-2024.json` (CONT-61): the import of the fetched source plus the hand-written mechanics,
+under the headers and license texts of `packages/content/src/packs/`. They are committed, so
+`pnpm build` needs no network.
+
+- When a mechanics file, an importer or the schema version changes, the test
+  `packages/content/test/built-packs.test.ts` fails until the files are written again:
+  `GRIMOIRE_WRITE_PACKS=1 pnpm vitest run --project unit packages/content/test/built-packs.test.ts`.
+  It needs the fetched source (`pnpm test` fetches it).
+- The mini-packs of SHEET-08 (`srd2014`, `srd2024`, `FIXTURE_PACKS`) stay as the headers and as
+  the small fixtures of the tests that count entries.
 
 ## Deploy
 

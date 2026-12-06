@@ -141,6 +141,8 @@ SRD 5.2.1 (2024) is CC-BY-4.0 only. The packs' license metadata is not changed b
 comes from the SRD PDFs, ADR 003). If the owner wants the source's own wording to count, that is
 hers to decide before CONT-61 puts the built packs in the public build. Written here and in the
 report; no row.
+**Answered (2026-12-06):** the owner delegated the choice to the safe option; the answer is
+[ADR 024](../../adr/024-the-built-packs-carry-the-srd-licenses-as-the-publisher-prints-them.md), cited by CONT-61 §11.
 
 **Changelog:** Nothing for the changelog.
 
@@ -11110,3 +11112,97 @@ The roll dialog, with a Cunning Strike chip on: a section "On a hit" under the c
 **Changelog:** one line.
 
 ---
+
+---
+
+### CONT-61 The built-in packs are the full SRDs
+
+**Hat:** Put the full SRD 5.1 and SRD 5.2.1 built packs in `BUILT_IN_PACKS`
+**Depends on:** CONT-16, CONT-60, ADR 003, ADR 024
+**Size:** M
+**Screen:** No new screen. The Library, Quick rules and Sources show the content; the boards are the existing ones
+**SPEC:** §3, §5.7, §6.8; ADR 003 items 7 and Part B, ADR 024
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/src/build/packs.ts` — new: builds each pack (the SHEET-08 header plus `buildEntities`) and writes it as a file, one entity to a line.
+`packages/content/built/srd-2014.json` and `srd-2024.json` — new, committed. `packages/content/src/index.ts` — `BUILT_IN_PACKS` is the two files; `FIXTURE_PACKS` and the mini-packs `srd2014`, `srd2024` stay. `apps/web/vite.config.ts`, `apps/web/playwright.config.ts`, `apps/web/e2e/real-packs.spec.ts` — the second build and the specs on the full packs. Golden keys: `characters-2024.ts`, `level-twenty.ts`, `gate.spec.ts`. `docs/adr/024-…` — the licence answer.
+
+#### 2. What is missing now
+
+`BUILT_IN_PACKS` is `[srd2014, srd2024]`, the mini-packs: 86 and 78 entities. The Library shows 2 spells and the Quick rules page says "No rules are installed yet." Measured on `main` at `0cd8018`: the build (CONT-16) makes 2058 and 2013 entities with 0 problems, and nothing writes them to a file.
+
+#### 3. What it should look like when done
+
+1. `BUILT_IN_PACKS` holds two files that open at the current versions, 2058 and 2013 entities, loading into one index with nothing refused or warned.
+2. Each pack's license metadata and attribution text are what SHEET-09 wrote, word for word; both are `redistributable: true` (ADR 024).
+3. A test fails when a file differs from a fresh build; `GRIMOIRE_WRITE_PACKS=1` rewrites the files.
+4. The golden values do not change; on the full packs every non-zero number the fixtures give a golden character is the same, and golden B has no pending Origin feat (CONT-117 covered).
+5. The size, the first frame and the offline start are measured with real commands (§11).
+
+#### 4. How to do it
+
+1. `packs.ts`: header from the mini-pack, entities from `buildEntities`, a problem fails; `packFileText` writes one entity to a line. Files are committed so the app's build needs no network; `built-packs.test.ts` compares them with a fresh build.
+2. `index.ts` imports the two files; `BUILT_IN_PACKS` is them. The tests that count mini-pack entries pass `FIXTURE_PACKS` to `installBuiltInPacks`.
+3. Rename the key `srd-2024:feature/versatile#feat` to `#origin-feat` in the golden characters (the key only), and give the mini-pack's Versatile the same part name.
+4. The e2e specs that count list entries run on a second build with the mini-packs; `real-packs.spec.ts` runs on the public build.
+5. Write ADR 024.
+
+#### 5. Stored data
+
+Nothing stored changes. The built packs are read at start; a person's characters name the same pack ids and entity ids.
+
+#### 6. What a person will see
+
+Not a new screen. The Library, Quick rules, Sources and the sheet read the full packs. Screenshots at 360×800 of the Quick rules topics, a topic window, a rule window, a spell window and the offline Library were sent in the chat.
+
+#### 7. Tests
+
+- `packages/content/test/built-packs.test.ts` — each file equals a fresh build.
+- `packages/content/test/built-in.test.ts` — opens as it is, 2058 + 2013, license text, own entities only, one index with nothing refused.
+- `packages/content/test/built-golden.test.ts` — golden A, B, B4, C 2014, C 2024 and D on the full packs; golden B has no pending `versatile` choice.
+- `apps/web/e2e/real-packs.spec.ts` — 4 tests: the index rows 2058 and 2013, Sources counts 319 and 339 spells and a spell opens, Quick rules topic and rule windows, the full packs open offline.
+- Control numbers from: the build's own counts (measured) and SPEC §6.7 golden values (unchanged).
+
+#### 8. Checked against the source
+
+- SRD 5.1 legal page (`SRD_CC_v5.1.pdf`, sha256 `2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0`, page 1): CC-BY-4.0 only, the attribution the pack carries, "Please do not include any other attribution regarding Wizards". A search of the whole document for Open Game, OGL, Section 15 and 1.0a finds nothing. SRD 5.2.1: `srd-5.2.1/LICENSE.md` equals the pack's text.
+- The OGL line is in the source repository's README only. ADR 024 records the owner's answer.
+
+#### 9. Not in this ticket
+
+- Rewriting the 32 e2e specs for the full packs: CONT-191. The first frame's cost: CONT-192. The OGL texts, if the owner gets them: CONT-193.
+- CONT-117's row is closed by the next chat; this row covers its key rename.
+
+#### 10. Rake check
+
+- **Golden values:** none changed; only a part name in the golden characters' choices.
+- **Licensing:** both packs keep the attribution text from the SRD legal pages; no pack with `redistributable: false`; no "D&D" or Wizards name added to the UI.
+- **Ids stable:** the built ids equal the mini-pack ids (the golden tests find every entity they name).
+- **Stored units, schema:** unchanged; no migration.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06 (after the rebase on CONT-152, 153, 161, 163, 174 and 129, which moved the schema to 30 and made the built files be written again):** `pnpm lint` 1166 files, no fixes; `pnpm typecheck` clean; `pnpm test` 290 files, 3315 passed, 0 failed, 90.0 s, then speed 2 passed; `pnpm e2e` 170 passed, 0 failed, 2.1 min (166 on the mini-pack build, 4 new on the full packs).
+
+**Measured, same machine and commands, before → after** (`pnpm --filter @grimoire/web build`, `vite preview`, Chromium Pixel 7 at 360×800, 3 runs each, the page's first element in `#root` and the first contentful paint):
+- `apps/web/dist`: 1,709,280 → 5,550,563 bytes. Main script: 1,102.17 kB (328.97 kB gzip) → 4,943.46 kB (1,063.59 kB gzip). Service worker precache: 22 entries, 1524.92 KiB → 5276.18 KiB. The packs' files: 2,216,946 and 1,916,174 bytes.
+- First frame, first visit: root drawn at 221, 198, 231 ms → 626, 547, 520 ms (mean 217 → 564 ms); first contentful paint mean 204 → 509 ms.
+- Second visit: root drawn mean 134 → 429 ms.
+- Offline start (service worker, network off, reload): root drawn mean 134 → 420 ms; the page loads from the worker (`fromServiceWorker()` true in `real-packs.spec.ts`) and the library lists 319 and 339 spells offline.
+
+**Differences from §3:** the first frame costs about 350 ms more on this machine (CONT-192). Workbox's 2 MiB file limit would have dropped the main script from the precache and the build refused; `maximumFileSizeToCacheInBytes` is 8 MiB and `json.stringify` is on.
+
+**The licence:** ADR 024 records the owner's answer (she delegated the choice to the safe option). The OGL text she asked to honour is not in the publisher's SRD 5.1, so none was written; CONT-193 holds it open.
+
+**CONT-117 covered:** the golden key `#feat` is `#origin-feat` in `characters-2024.ts`, `level-twenty.ts` and `gate.spec.ts` (keys only, no expected value); `built-golden.test.ts` shows golden B with no pending `versatile` choice. Golden B on the full packs still has three pending choices the mini-packs did not have: the Soldier's languages and two starting-equipment choices. The next chat closes CONT-117 with a note.
+
+**Changed tests of other rows:** 17 files of `apps/web/test` pass `FIXTURE_PACKS` (they count mini-pack entries). `engine-cont-35/36/37` leave golden B's Origin feat pick out of their baseline (it now finds Alert, which added +2 to initiative they measure without). `built-in.test.ts` counts the full packs.
+
+**Windows waiting for the built packs:** CONT-127's topic and rule windows, seen in a browser for the first time: they open on `quick-rules?topic=move` and `&rule=srd-2014:rule/movement-and-position`, screenshots sent. CONT-60's check reads the same build and still passes.
+
+**Found, not fixed:** CONT-191 (32 specs on mini-pack counts; real packs add pending choices; the initiative formula and speed differ in two specs, causes not measured), CONT-192 (the first frame), CONT-193 (the OGL texts).
+
+**Changelog:** one line.

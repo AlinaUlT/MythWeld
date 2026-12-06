@@ -1,3 +1,4 @@
+import { FIXTURE_PACKS } from '@grimoire/content';
 import 'fake-indexeddb/auto';
 import { compute } from '@grimoire/engine';
 import { fifthEditionCharacterSchema } from '@grimoire/system-5e';
@@ -28,7 +29,7 @@ const t = i18n.getFixedT('en', 'about');
 function drawn(character: AppCharacter, editing = false, drop?: string): string {
   const system = sheetSystemOf(character);
   if (system === undefined) throw new Error('no sheet');
-  const packs = installBuiltInPacks().packs;
+  const packs = installBuiltInPacks(FIXTURE_PACKS).packs;
   const content = contentOf(
     character,
     drop === undefined ? packs : packs.filter((each) => each.pack.id !== drop),

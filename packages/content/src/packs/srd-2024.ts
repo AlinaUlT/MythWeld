@@ -132,7 +132,7 @@ const humanTraits: Of<'feature'>[] = [
     ...named('versatile', 'Versatile'),
     grants: [
       {
-        id: 'feat',
+        id: 'origin-feat',
         kind: 'entity',
         choose: { count: 1, from: { type: 'feat', category: 'origin' } },
       },

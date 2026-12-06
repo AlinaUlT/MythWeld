@@ -122,7 +122,7 @@ export const levelTwenty = {
   abilities: { base: { str: 13, dex: 10, con: 12, int: 15, wis: 8, cha: 14 } },
   choices: {
     'srd-2024:feature/skillful#skills': ['insight'],
-    'srd-2024:feature/versatile#feat': ['srd-2024:feat/alert'],
+    'srd-2024:feature/versatile#origin-feat': ['srd-2024:feat/alert'],
     'srd-2024:background/soldier#ability-scores': ['str', 'con'],
     'srd-2024:background/soldier#tools': ['playingCards'],
     'srd-2024:class/fighter#skills': ['perception', 'survival'],

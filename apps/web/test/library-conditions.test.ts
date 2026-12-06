@@ -1,3 +1,4 @@
+import { FIXTURE_PACKS } from '@grimoire/content';
 import { describe, expect, it } from 'vitest';
 import { type AppEntity, installBuiltInPacks } from '../src/content/packs';
 import { listedFor } from '../src/library/list';
@@ -6,7 +7,7 @@ import { topicDef } from '../src/library/topic';
 // CONT-51: the Conditions topic. The built-in packs hold one condition, Exhaustion of SRD 5.2.1,
 // with `maxLevel: 6` (SRD 5.2.1's Exhaustion has levels 1 to 6).
 
-const { packs } = installBuiltInPacks();
+const { packs } = installBuiltInPacks(FIXTURE_PACKS);
 const def = topicDef('conditions');
 const condition = (extra: Record<string, unknown>): AppEntity =>
   ({

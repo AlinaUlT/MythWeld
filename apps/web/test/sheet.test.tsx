@@ -1,3 +1,4 @@
+import { FIXTURE_PACKS } from '@grimoire/content';
 import { compute } from '@grimoire/engine';
 import { fifthEditionCharacterSchema } from '@grimoire/system-5e';
 import type { ComponentType, ReactNode } from 'react';
@@ -40,7 +41,7 @@ import { type AppCharacter, sheetSystemOf } from '../src/systems';
 // speed 30, proficiency +2, passive Perception 13, 12 hit points), A a hill dwarf cleric 1
 // (Wisdom, spell save DC 13, spell attack +5), C wizard 3 then paladin 3.
 
-const packs = installBuiltInPacks().packs;
+const packs = installBuiltInPacks(FIXTURE_PACKS).packs;
 const t = i18n.getFixedT('en', 'sheet');
 
 function sheetOf(golden: object, editing = false): SheetValue {

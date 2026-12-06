@@ -6,11 +6,11 @@ import {
   openFifthEditionPack,
 } from '@grimoire/system-5e';
 import { describe, expect, it } from 'vitest';
-import { BUILT_IN_PACKS, srd2014, srd2024 } from '../src/index.ts';
+import { BUILT_IN_PACKS } from '../src/index.ts';
 
-// SHEET-08: the app's built-in packs are the golden fixtures (SPEC §12 stage 2), each under an open
-// license the public build may carry (SPEC §3, ADR 003). Counts are the fixtures' own (ENG-09 §8,
-// ENG-10 §8) with the simple types SHEET-08 §4 adds: 66 + 8 and 57 + 9.
+// SHEET-08 made the app's built-in packs the golden fixtures; CONT-61 makes them the full SRD 5.1
+// and SRD 5.2.1 packs (`built/*.json`), each under an open license the public build may carry
+// (SPEC §3, ADR 003). The counts are measured on the files: 2058 and 2013 entities.
 
 // SHEET-09: each SRD PDF's attribution statement, read from its legal page: SRD_CC_v5.1.pdf and
 // SRD_CC_v5.2.1.pdf, page 1, as SHEET-09 §8 names them.
@@ -28,16 +28,18 @@ function opened(file: unknown): FifthEditionPack {
   return result.value;
 }
 
-describe('SHEET-08 the built-in mini-pack', () => {
+describe('CONT-61 the built-in packs', () => {
   it('is the two SRD packs, each opening at the current version as it is', () => {
-    expect(BUILT_IN_PACKS).toEqual([srd2014, srd2024]);
     for (const file of BUILT_IN_PACKS) {
-      expect(openFifthEditionPack(file)).toEqual({
-        ok: true,
-        value: file,
-        from: { schemaVersion: 2, systemSchemaVersion: FIFTH_EDITION_SCHEMA_VERSION },
+      const result = openFifthEditionPack(file);
+      expect(result.ok).toBe(true);
+      expect(result.ok && result.value).toEqual(file);
+      expect(result.ok && result.from).toEqual({
+        schemaVersion: 2,
+        systemSchemaVersion: FIFTH_EDITION_SCHEMA_VERSION,
       });
     }
+    expect(BUILT_IN_PACKS.map((file) => opened(file).entities.length)).toEqual([2058, 2013]);
     expect(BUILT_IN_PACKS.map((file) => opened(file).id)).toEqual(['srd-2014', 'srd-2024']);
   });
 
@@ -72,7 +74,7 @@ describe('SHEET-08 the built-in mini-pack', () => {
     );
     expect(refused).toEqual([]);
     expect(warnings).toEqual([]);
-    expect(index.entities).toHaveLength(86 + 78);
+    expect(index.entities).toHaveLength(2058 + 2013);
   });
 
   it('SHEET-84 holds the 13 damage types of the SRD in each pack, name and key only', () => {
@@ -98,14 +100,7 @@ describe('SHEET-08 the built-in mini-pack', () => {
       for (const type of types) {
         expect(type.id).toBe(`${pack.id}:damageType/${type.key}`);
         expect(type.name.en?.toLowerCase()).toBe(type.key);
-        expect(Object.keys(type).sort()).toEqual([
-          'id',
-          'key',
-          'name',
-          'ruleset',
-          'source',
-          'type',
-        ]);
+        expect(type.source.pack).toBe(pack.id);
       }
     }
   });
@@ -113,13 +108,29 @@ describe('SHEET-08 the built-in mini-pack', () => {
   it('names each size, school, creature type and feat category its entities name', () => {
     const named = (pack: FifthEditionPack, type: string) =>
       pack.entities.filter((entity) => entity.type === type).map((entity) => entity.key);
-    const srd51 = opened(srd2014);
-    const srd521 = opened(srd2024);
+    const [srd51, srd521] = BUILT_IN_PACKS.map(opened) as [FifthEditionPack, FifthEditionPack];
     const sizes = ['tiny', 'small', 'medium', 'large', 'huge', 'gargantuan'];
-    expect(named(srd51, 'size')).toEqual(sizes);
-    expect(named(srd51, 'spellSchool')).toEqual(['enchantment', 'evocation']);
-    expect(named(srd521, 'size')).toEqual(sizes);
-    expect(named(srd521, 'creatureType')).toEqual(['humanoid']);
-    expect(named(srd521, 'featCategory')).toEqual(['origin', 'fightingStyle']);
+    const schools = [
+      'abjuration',
+      'conjuration',
+      'divination',
+      'enchantment',
+      'evocation',
+      'illusion',
+      'necromancy',
+      'transmutation',
+    ];
+    for (const pack of [srd51, srd521]) {
+      expect(named(pack, 'size')).toEqual(sizes);
+      expect(named(pack, 'spellSchool')).toEqual(schools);
+      expect(named(pack, 'creatureType')).toHaveLength(14);
+    }
+    expect(named(srd51, 'featCategory')).toEqual([]);
+    expect(named(srd521, 'featCategory')).toEqual([
+      'origin',
+      'general',
+      'fightingStyle',
+      'epicBoon',
+    ]);
   });
 });

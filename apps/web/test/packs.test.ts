@@ -1,4 +1,4 @@
-import { srd2014, srd2024 } from '@grimoire/content';
+import { FIXTURE_PACKS, srd2014, srd2024 } from '@grimoire/content';
 import { FIFTH_EDITION_SCHEMA_VERSION, FIFTH_EDITION_SYSTEM } from '@grimoire/system-5e';
 import { describe, expect, it } from 'vitest';
 import { goldenA } from '../../../packages/system-5e/test/golden/characters-2014.ts';
@@ -17,6 +17,11 @@ describe('SHEET-09 the built-in packs open at start', () => {
       ['builtIn', 'srd-2024'],
     ]);
     expect(unopened).toEqual([]);
+  });
+
+  it('CONT-61 carries the full SRD packs: 2058 and 2013 entities', () => {
+    const { packs } = installBuiltInPacks();
+    expect(packs.map(({ pack }) => pack.entities.length)).toEqual([2058, 2013]);
   });
 
   it('leaves out a file it cannot open and opens the rest', () => {
@@ -38,7 +43,8 @@ describe('SHEET-09 the built-in packs open at start', () => {
 });
 
 describe("SHEET-09 a character's content index", () => {
-  const { packs } = installBuiltInPacks();
+  // The mini-packs of SHEET-08: the counts below are theirs.
+  const { packs } = installBuiltInPacks(FIXTURE_PACKS);
 
   it("loads the pack golden A names and finds the golden's entries", () => {
     const content = contentOf(goldenA, packs);
@@ -63,7 +69,7 @@ describe("SHEET-09 a character's content index", () => {
     startPacks();
     const content = contentOf({ system: FIFTH_EDITION_SYSTEM, packs: ['srd-2024', 'srd-2014'] });
     expect(content.loaded).toEqual(['srd-2024', 'srd-2014']);
-    expect(content.index.entities).toHaveLength(78 + 86);
+    expect(content.index.entities).toHaveLength(2013 + 2058);
   });
 });
 
