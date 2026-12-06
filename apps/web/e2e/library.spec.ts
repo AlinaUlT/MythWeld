@@ -95,6 +95,8 @@ test('CONT-18 the picker opens another topic, and an empty topic says so', async
 
   // With both books switched off on the Sources page, a topic is empty and says so.
   await page.goto('sources');
+  // CONT-192: the rows are drawn once the packs are open; `evaluateAll` does not wait for them.
+  await expect(page.locator('li[data-pack]').first()).toBeVisible();
   const ids = await page
     .locator('li[data-pack]')
     .evaluateAll((rows) => rows.map((row) => row.getAttribute('data-pack') as string));

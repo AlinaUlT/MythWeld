@@ -14756,3 +14756,78 @@ SRD 5.1 and SRD 5.2.1 Shield of Missile Attraction text in the fetched 5e-databa
 **Found, not fixed:** nothing.
 
 **Changelog:** one line.
+
+### CONT-192 The two built packs load apart from the first screen, so the first frame is not held by 4 MB of JSON
+
+**Hat:** The built packs load as two files apart from the main script
+**Depends on:** CONT-61, CONT-191
+**Size:** M
+**Screen:** No (one line of text in the layout while the packs open; the screens themselves do not change)
+**SPEC:** §3, §8.2
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/src/load.ts` — new. `loadBuiltInPacks()` imports the two built files dynamically.
+`packages/content/package.json` — new export `./load`. `apps/web/src/content/packs.ts` — `startPacks(files)`, `setBuiltInPackFiles`, `usePacksReady`. `apps/web/src/main.tsx` — loads in parallel with the settings. `apps/web/src/shell/AppLayout.tsx` — a line in place of the page until the packs are open. `vitest.setup-web.ts`, `apps/web/test/setup-built-packs.ts` — web tests have the files at once.
+
+#### 2. What is missing now
+
+The app's main script holds both packs: 5,040.72 kB (1,082.75 kB gzip) on `main` at the start of this row. The first element of `#root` is drawn at a mean of 389 ms (5 runs, Chromium Pixel 7 at 360x800, first visit).
+
+#### 3. What it should look like when done
+
+1. The build writes each pack into its own script; the main script is about 1.1 MB.
+2. `#root` is drawn well before the packs are open; the start page is drawn no later than before.
+3. A screen that reads packs is drawn only after `startPacks` ran; before, the layout shows "Opening the rules…".
+4. Offline, the packs open from the service worker's precache (both files are in it).
+
+#### 4. How to do it
+
+`loadBuiltInPacks` returns the files of the packs that loaded; a failed one is reported and left out (SPEC §8.2). `main.tsx` starts it before the settings read, renders when the settings are read (not when the packs are), and calls `startPacks(files)` when they arrive; the search index follows. `installBuiltInPacks()` with no argument opens `setBuiltInPackFiles`'s files, which the tests set from the static `BUILT_IN_PACKS`. Chosen over splitting with `manualChunks`: a static import still runs before the main script does.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The first screen is a plain line, "Opening the rules…" (`common:openingRules`), for the time the packs take, then the page. Not a new screen.
+
+#### 7. Tests
+
+- `packages/content/test/load.test.ts` — the loader returns the two files in the order of `BUILT_IN_PACKS`, ids `srd-2014`, `srd-2024`.
+- `apps/web/test/cont-192-packs-load.test.tsx` — the layout shows the line before `startPacks`, the page after.
+- Control numbers: measured on the build (§11).
+
+#### 8. Checked against the source
+
+Nothing to check.
+
+#### 9. Not in this ticket
+
+- A per-pack progress line, or opening a screen that needs no packs (Start, Settings) before they load: the layout holds every page until both packs are open. Measured start page: not later than before (§11), so no row.
+
+#### 10. Rake check
+
+- **Missing is not broken:** a pack file that fails to load is logged and the app starts without it.
+- **Licensing:** the packs and their attribution are unchanged; both files stay in the precache.
+- **Golden values, schema:** unchanged.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06 (after the last rebase):** `pnpm lint` clean; `pnpm typecheck` clean; `pnpm test` 333 files, 3656 passed, 0 failed, 119.1 s, then speed 2 passed; `pnpm e2e` 179 passed, 1 failed, 3.5 min. The one failure is `resist-from.spec.ts` (CONT-212), run alone twice and run on `origin/main` without this row's change: it fails the same way, so it is not this row's (CONT-218).
+
+**Measured, same machine and commands, before → after** (`pnpm --filter @grimoire/web build`, `vite preview`, Chromium Pixel 7 at 360x800, service worker blocked, first visit, 5 runs each; the first element in `#root`, the start page's "Player" text, the first contentful paint):
+- Main script: 5,040.72 kB (1,082.75 kB gzip) → 1,121.23 kB (335.39 kB gzip). New files: `srd-2014` 2,088.28 kB (400.42 kB gzip), `srd-2024` 1,821.10 kB (344.48 kB gzip). Service worker precache: 22 entries, 5371.17 KiB → 24 entries, 5361.34 KiB (both files are in it).
+- **First frame (root drawn): 423, 365, 351, 419, 362 ms (mean 389) → 141, 143, 136, 140, 140 ms (mean 140).** The start page's text: mean 395 → 370 ms. First contentful paint: 432 ms (the only run that reported it) → mean 160 ms. So the first frame is 249 ms sooner and the start page is not later.
+
+**Differences from §3:** none. The layout holds every page, including the start page, until both packs are open; the start page needs no pack, but its time did not get worse, so it stays one rule.
+
+**Found by this row:** `e2e/library.spec.ts` (CONT-18 empty topic) read the pack rows of the Sources page with `evaluateAll`, which does not wait; with the line in place of the page it read none. It now waits for the first row. Any other spec that reads with `evaluateAll` right after `goto` would do the same; the other four uses (dice, sheet, theme) passed.
+
+**Found, not fixed:** CONT-218 — `e2e/resist-from.spec.ts` (CONT-212) fails without this row's change too: the Ranged guard switch is not on the hit points pad of golden B on the full packs (checked by running it on `origin/main`).
+
+**Changelog:** one line.
+

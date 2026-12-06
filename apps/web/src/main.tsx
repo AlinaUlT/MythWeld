@@ -3,9 +3,10 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import './i18n';
+import { loadBuiltInPacks } from '@grimoire/content/load';
 import { App } from './App';
 import { syncEntityIndex } from './content/entityIndex';
-import { installedPacks, startPacks } from './content/packs';
+import { startPacks } from './content/packs';
 import { db } from './db/db';
 import { requestPersistentStorage } from './db/persist';
 import { startSettings } from './settings/useSettings';
@@ -14,9 +15,14 @@ import { applyTheme, baseTheme } from './theme/theme';
 // The tokens are filled before the first render, so no frame shows without them.
 applyTheme(baseTheme);
 
-// The built-in packs are in the build, so they open before the first render too. One that does
-// not open is a build fault, logged; the app still starts without it (SPEC §8.2).
-for (const unopened of startPacks().unopened) console.error(unopened.message);
+// CONT-192: the built-in packs are two files of the build, fetched in parallel with the settings
+// and the first render. The layout draws a line in place of the page until they are open. One that
+// does not load or open is a build fault, logged; the app still starts without it (SPEC §8.2).
+const packsOpened = loadBuiltInPacks((error) => console.error(error)).then((files) => {
+  const { unopened, packs } = startPacks(files);
+  for (const each of unopened) console.error(each.message);
+  return packs;
+});
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root is missing from index.html');
@@ -35,7 +41,7 @@ startSettings().then(() =>
 // screen that explains it comes with the first data (phase 2).
 db.open().catch((error: unknown) => console.error(error));
 // CONT-41: the search index rows follow the packs; a failure is only logged.
-syncEntityIndex(installedPacks().packs).catch((error: unknown) => console.error(error));
+packsOpened.then((packs) => syncEntityIndex(packs)).catch((error: unknown) => console.error(error));
 requestPersistentStorage().catch((error: unknown) => console.error(error));
 
 // The service worker is registered after the first render too. Online, the app works without it.

@@ -16,6 +16,7 @@ export default defineConfig({
         test: {
           name: 'unit',
           globalSetup: ['./vitest.fetch-source.ts'],
+          setupFiles: ['./vitest.setup-web.ts'],
           include: ['packages/*/test/**/*.test.ts', 'apps/web/test/**/*.test.{ts,tsx}'],
           ...limits,
         },

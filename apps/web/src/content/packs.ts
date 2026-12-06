@@ -2,10 +2,14 @@
 // character's content index loads the ones the character names, in its order (ENG-25). A pack a
 // character names that is not on the device is named once, in `notInstalled`, so the sheet can say
 // which pack is missing, not only `Missing: <id>` on each of its entries (SPEC §8.2). Where a pack
-// came from is the app's to say, never the file's (ADR 003 item 7): built-in is `BUILT_IN_PACKS`.
-import { BUILT_IN_PACKS } from '@grimoire/content';
+// came from is the app's to say, never the file's (ADR 003 item 7): built-in is what
+// `loadBuiltInPacks` returns.
+// CONT-192: the built pack files are not in the main script. `startPacks` takes them once they
+// load (main.tsx), and `packsAreReady` tells the layout when to draw a screen that reads packs.
+
 import { type LoadedContent, loadContentIndex } from '@grimoire/engine';
 import type { Opened } from '@grimoire/schema';
+import { useSyncExternalStore } from 'react';
 import { type AppPack, packOpenerOf } from '../systems';
 
 /** Where an installed pack came from. Local and community packs come with their phases. */
@@ -60,8 +64,16 @@ function openPackFile(file: unknown): Opened<AppPack> | UnknownPackSystem {
   return open(file);
 }
 
+// The built pack files once loaded. The tests set them at once (`test/setup-built-packs.ts`).
+let builtInFiles: readonly unknown[] = [];
+
+/** Sets the files `installBuiltInPacks` opens when it is given none. */
+export function setBuiltInPackFiles(files: readonly unknown[]): void {
+  builtInFiles = files;
+}
+
 /** Opens the built-in pack files. Pure: the files are read, never changed. */
-export function installBuiltInPacks(files: readonly unknown[] = BUILT_IN_PACKS): InstalledPacks {
+export function installBuiltInPacks(files: readonly unknown[] = builtInFiles): InstalledPacks {
   const packs: InstalledPack[] = [];
   const unopened: UnopenedPack[] = [];
   for (const file of files) {
@@ -73,11 +85,36 @@ export function installBuiltInPacks(files: readonly unknown[] = BUILT_IN_PACKS):
 }
 
 let installed: InstalledPacks = { packs: [], unopened: [] };
+let ready = false;
+const listeners = new Set<() => void>();
 
-/** Opens the packs on the device; the app calls it once, at start. */
-export function startPacks(): InstalledPacks {
+/**
+ * Opens the packs on the device; the app calls it once, when the built files have loaded. Files
+ * that are not given are the ones `setBuiltInPackFiles` holds.
+ */
+export function startPacks(files?: readonly unknown[]): InstalledPacks {
+  if (files !== undefined) builtInFiles = files;
   installed = installBuiltInPacks();
+  ready = true;
+  for (const listener of listeners) listener();
   return installed;
+}
+
+/** True once `startPacks` has run: a screen that reads packs is drawn only after. */
+export function packsAreReady(): boolean {
+  return ready;
+}
+
+/** Reads `packsAreReady` and draws again when it changes. */
+export function usePacksReady(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    packsAreReady,
+    packsAreReady,
+  );
 }
 
 /** The packs `startPacks` opened. */
