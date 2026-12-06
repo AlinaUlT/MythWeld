@@ -4,11 +4,18 @@
 // uses, with the label of what comes back and when, and its switches. A use is one change with its
 // Undo toast; so is a switch. The groups are the module's (`system.features`); what a pack no
 // longer has is not gathered, so it is not here (SPEC §8.2).
-import { recoveryOf, resourceUses, useResource as spendResource } from '@grimoire/engine';
+import {
+  parseRoll,
+  recoveryOf,
+  resourceUses,
+  useResource as spendResource,
+} from '@grimoire/engine';
 import { Pencil, X } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { logRoll } from '../../db/rollLog';
 import { Description } from '../../shared/Description';
+import { panelDie, rollWith } from '../../shared/dice';
 import { Part } from '../../theme/Part';
 import { ActiveSpellsCard } from '../ActiveSpells';
 import { perform } from '../changes';
@@ -193,10 +200,41 @@ function Convert({ resource }: { resource: string }) {
 
 function Uses({ resource, name }: { resource: string; name?: string }) {
   const { t } = useTranslation('features');
-  const { character, computed } = useSheet();
+  const { character, computed, content, system } = useSheet();
+  const [healed, setHealed] = useState<string>();
   const uses = resourceUses(character, computed, resource);
   if (uses === undefined) return null;
   const max = Math.max(0, Math.floor(uses.max));
+  const heal = system.featureHealOf(computed, resource);
+  const formula = heal === undefined ? '' : system.healFormula(heal);
+  /** CONT-155: rolls the feature's heal, spends the use, and gives the hit points back. */
+  const healWithUse = async () => {
+    const parsed = parseRoll(formula);
+    if (!parsed.ok) return;
+    const label = name ?? t('healLabel', { resource });
+    const made = rollWith({
+      formula: parsed.formula,
+      read: (path) => (Object.hasOwn(computed.values, path) ? computed.values[path] : undefined),
+      die: panelDie(),
+      roller: { actorId: character.id, name: character.name },
+      id: crypto.randomUUID(),
+      now: new Date(),
+      label,
+    });
+    const logged = await logRoll(made.record);
+    if (!logged.ok) console.error(logged.message);
+    const spent = await perform(character, (stamp) =>
+      spendResource(character, computed, { key: resource, count: 1 }, stamp),
+    );
+    if (!spent.ok) return;
+    const total = Math.max(0, Math.trunc(made.record.total));
+    setHealed(t('healed', { total }));
+    if (total < 1) return;
+    // Already at the maximum: the use is spent and nothing is regained, so the refusal is not an error.
+    await perform(character, (stamp) =>
+      system.applyHealing(character, content.index, { amount: total }, stamp),
+    );
+  };
   const spend = () =>
     perform(character, (stamp) =>
       spendResource(character, computed, { key: resource, count: 1 }, stamp),
@@ -230,6 +268,28 @@ function Uses({ resource, name }: { resource: string; name?: string }) {
           {t('useButton')}
         </Part>
       </div>
+      {heal !== undefined && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Part
+            as="button"
+            type="button"
+            name="button-secondary"
+            disabled={uses.left === 0}
+            data-testid="use-heal"
+            onClick={() => {
+              healWithUse().catch((error: unknown) => console.error(error));
+            }}
+            className="flex h-control items-center px-4 text-14 font-semibold"
+          >
+            {t('healButton', { formula })}
+          </Part>
+          {healed !== undefined && (
+            <span className="text-14" data-testid="healed" role="status">
+              {healed}
+            </span>
+          )}
+        </div>
+      )}
       <SlotRegain resource={resource} spent={uses.spent} />
       <Convert resource={resource} />
     </div>

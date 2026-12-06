@@ -478,7 +478,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-152 | A hit's effect has a path: Cunning Strike's save and condition, Uncanny Dodge's halving, Steady Aim's Speed 0 | M | ✅ 2026-12-06 |
 | CONT-153 | SRD 5.2.1's Druidic Warrior is two Druid cantrips the Ranger learns instead of a fighting style feat | S | ✅ 2026-12-06 |
 | CONT-154 | A feature's "instead of" alternative is one choice, not two pending choices | S | 🔲 |
-| CONT-155 | A feature's use heals: Second Wind rolls 1d10 plus the Fighter level and the hit points come back | M | 🔲 |
+| CONT-155 | A feature's use heals: Second Wind rolls 1d10 plus the Fighter level and the hit points come back | M | ✅ 2026-12-06 |
 | CONT-156 | A feature lets the character move without provoking: Tactical Shift and Remarkable Athlete's half-Speed move | S | 🔲 |
 | CONT-157 | A choice of "another" proficiency leaves out what the character already has, without dropping its own pick (Primal Knowledge's skill) | S | 🔲 |
 | CONT-158 | The cast panel rolls a spell's damage options, its later damage and an option's growth, and the Library card lists them | M | 🔲 |
@@ -513,6 +513,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-191 | The e2e specs that count list entries run on the full SRD packs, and the second build goes | M | 🔲 |
 | CONT-192 | The two built packs load apart from the first screen, so the first frame is not held by 4 MB of JSON | M | 🔲 |
 | CONT-193 | SRD 5.1's OGL 1.0a notice and Section 15, if the owner gets the publisher's OGL file | S | 🔲 |
+| CONT-194 | A feature's heal honours "I roll myself": the Features tab's use-and-heal button counts the faces the person types | S | 🔲 |
 | CONT-185 | A spell's school or class the entry's own pack lacks is named by another installed pack | M | ✅ 2026-12-05 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
@@ -545,6 +546,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-191** — found by CONT-61: 32 e2e specs count the mini-packs' entries (2 spells, 3 classes, 86 and 78 rows), so CONT-61 runs them on a second build whose built-in packs are the mini-packs (`GRIMOIRE_FIXTURE_PACKS=1`, `dist-fixture`, port 4174) and adds `real-packs.spec.ts` for the full packs. The row rewrites each spec for the full SRDs and removes the second build. Measured on the full packs: golden A's choices badge reads `!10`, not `!4`, and golden B's `!11`, not `!8`, because the real import adds the starting-equipment choices and the Soldier's languages the mini-packs lack; the create form's manual gear step and those choices overlap, which is the owner's to decide before the specs are rewritten. SHEET-39's initiative formula reads `2d20kl1 + 3`, not `1d20 + 3`, and SHEET-68's speed reads `30 ft` on the full packs; the causes were not measured.
 - **CONT-192** — found by CONT-61: with the packs in the main script, the build's main file is 4,943.46 kB (1,063.59 kB gzip), against 1,102.17 kB (328.97 kB) before; the cold first render moved from about 217 ms to about 564 ms (§11 of CONT-61). The row splits each pack into its own file loaded in parallel with the settings, or shows the first screen before the packs, and measures again.
 - **CONT-193** — found by CONT-61 (ADR 024): the publisher's SRD 5.1 document has no OGL text and no Section 15. If the owner gets the OGL file of SRD 5.1 from the publisher, the row adds both texts, read from it, to the pack's license metadata and the Sources screen.
+- **CONT-194** — found by CONT-155: the Features tab's use-and-heal button rolls with the fair die always. With "I roll myself" on, the cast panel's healing counts the faces typed (SHEET-74); this button should too. The row adds the typed-faces fields to the use button.
 - **CONT-185** — the owner's yes (2026-12-05) to the question CONT-101 §9 left open: when a spell's own pack lacks its school or class, the name comes from the other installed packs, the own pack first. A key found nowhere still reads `Missing: <key>`. No schema change.
 - **CONT-183** — found by CONT-88: SRD 5.2.1's Warlock table has the column `eldritchInvocations` (1 at level 1, 3 at level 2, measured), but its import has no invocation entities (the feature is one text, with the list inside). The row writes each invocation as a `feature` with the tag `eldritch-invocation` and gives `srd-2024:feature/warlock-eldritch-invocations` the same choice by that tag and column.
 - **CONT-182** — found by CONT-121: `magic.base` and the row's `base` are built and used by Weapon +N, Armor +N, Flame Tongue, Frost Brand, Vorpal Sword and the 2024 Elven Chain, Dwarven Plate, Oathbow and Hammer of Thunderbolts. The magic items that name a base in the same way stay manual: Dancing Sword, Defender, Dragon Slayer, Giant Slayer, Holy Avenger, Luck Blade, Nine Lives Stealer, the Swords of Life Stealing, Sharpness and Wounding, Berserker Axe, Vicious Weapon, Weapon of Warning, Adamantine and Mithral Armor, Armor of Resistance, Armor of Vulnerability, Demon Armor, Plate Armor of Etherealness, Armor of Invulnerability, the "varies" rows of Weapon and Armor, and Shield +N and Ammunition +N. Each needs a file; no schema change. The rows whose number needs an effect (Holy Avenger, Dragon Slayer) say which part is left.
@@ -565,10 +567,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   - **CONT-154** — found by CONT-95: Blessed Warrior is "instead of" the Fighting Style feat, and the
     Paladin file gives two grants, so a Paladin of level 2 has both choices pending and may fill both.
     The row decides how a feature says "one of these two grants" (also Druidic Warrior).
-  - **CONT-155** — found by CONT-97: Second Wind (both SRDs) heals 1d10 plus the Fighter level. A
-    switch in the roll dialog cannot do it: nothing is rolled against a test. The row decides where
-    the heal rolls (the Features tab's use button, beside the spent use) and how the effect names
-    it, and writes both Second Wind files.
   - **CONT-156** — found by CONT-97: SRD 5.2.1's Tactical Shift and the Champion's Remarkable
     Athlete let the character move up to half the Speed without provoking opportunity attacks. No
     sheet number is that move. The row decides where the sheet says it and writes the files.

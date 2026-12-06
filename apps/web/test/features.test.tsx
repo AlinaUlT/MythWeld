@@ -74,6 +74,12 @@ describe('SHEET-48 golden B’s features', () => {
     expect(row).toContain('data-path="resources.secondWind.recovery.short"');
   });
 
+  it('CONT-155: offers "Use and heal 1d10 + 1" beside the use, for golden B at level 1', () => {
+    const row = rowOf(html, 'srd-2024:feature/fighter-second-wind');
+    expect(row).toContain('data-testid="use-heal"');
+    expect(text(row)).toContain('|Use and heal 1d10 + 1|');
+  });
+
   it('shows a use spent as an empty circle, and none left as a disabled button', () => {
     const spend = (spent: number) =>
       drawn({

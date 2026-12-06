@@ -27,6 +27,7 @@ export * from './entity-types';
 export * from './equipment';
 export * from './exhaustion';
 export * from './expanded-spells';
+export * from './feature-heal';
 export * from './hit-dice';
 export * from './hit-points';
 export * from './hit-rider';

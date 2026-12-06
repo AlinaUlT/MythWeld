@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { goldenB } from '../../../packages/system-5e/test/golden/characters-2024.ts';
+import { DB_NAME } from '../src/db/db';
 import { en } from '../src/i18n/namespaces';
 import { waitForServiceWorker } from './service-worker';
 
@@ -90,4 +92,56 @@ test('CONT-61 after the first visit the full packs open offline', async ({
   await expect(dialog.getByText('319 entries')).toBeVisible();
   await expect(dialog.getByText('339 entries')).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('offline-library.png') });
+});
+
+/** Waits for the app to make its database, then puts the golden character into its `characters` table. */
+async function saveCharacter(page: import('@playwright/test').Page, row: object) {
+  await page.goto('./');
+  await expect
+    .poll(() => page.evaluate(() => indexedDB.databases()))
+    .toContainEqual({ name: DB_NAME, version: 30 });
+  await page.evaluate(
+    ([name, toSave]) =>
+      new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open(name);
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const database = request.result;
+          const transaction = database.transaction('characters', 'readwrite');
+          transaction.objectStore('characters').put(toSave);
+          transaction.oncomplete = () => {
+            database.close();
+            resolve();
+          };
+          transaction.onerror = () => reject(transaction.error);
+        };
+      }),
+    [DB_NAME, row] as const,
+  );
+}
+
+test('CONT-155 Second Wind on the Features tab rolls 1d10 plus the Fighter level, spends the use and heals', async ({
+  page,
+}) => {
+  await saveCharacter(page, {
+    ...goldenB,
+    systemData: {
+      ...goldenB.systemData,
+      state: { ...goldenB.systemData.state, hp: { current: 1, temp: 0 } },
+    },
+  });
+  await page.goto(`characters/${goldenB.id}?tab=features`);
+  const wind = page
+    .getByRole('tabpanel')
+    .locator('[data-feature="srd-2024:feature/fighter-second-wind"]');
+  await expect(wind.getByTestId('use-heal')).toHaveText('Use and heal 1d10 + 1');
+  await wind.getByTestId('use-heal').click();
+  await expect(wind.getByTestId('uses-left')).toHaveText('1 of 2 left');
+  // 1 hit point + 1d10 + 1 (Fighter level 1): from 3 to 12, the maximum.
+  await expect
+    .poll(async () => {
+      const label = (await page.locator('[data-path="hp.max"]').getAttribute('aria-label')) ?? '';
+      return Number(/Hit points (\d+) of 12/.exec(label)?.[1] ?? 0);
+    })
+    .toBeGreaterThanOrEqual(3);
 });

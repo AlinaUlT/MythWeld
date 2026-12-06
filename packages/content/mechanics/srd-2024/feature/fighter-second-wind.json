@@ -11,5 +11,23 @@
         "recovery": [{ "on": "short", "amount": "1" }, { "on": "long", "amount": "all" }]
       }
     }
+  ],
+  "effects": [
+    {
+      "id": "heal-die",
+      "target": "heal.secondWind",
+      "op": "add",
+      "value": "1d10",
+      "label": { "en": "Second Wind" },
+      "situational": { "en": "Hit points regained with a use of Second Wind" }
+    },
+    {
+      "id": "heal-level",
+      "target": "heal.secondWind",
+      "op": "add",
+      "value": "@classes.fighter.level",
+      "label": { "en": "Fighter level" },
+      "situational": { "en": "Hit points regained with a use of Second Wind" }
+    }
   ]
 }

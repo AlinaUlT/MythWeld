@@ -8860,7 +8860,7 @@ Not a screen. The cast panel and the Library cards do not read the new fields ye
 #### 1. Where the code lives
 
 **Main files:** `packages/system-5e/src/attacks.ts` (`ATTACKS_PER_ACTION_PATH`, `BASE_ATTACKS_PER_ACTION`), `apps/web/src/systems.ts` (`attackCountPath`), `apps/web/src/sheet/sections/Attacks.tsx`, `apps/web/src/locales/en/attacks.json`, `apps/web/src/locales/en/breakdown.json`; 14 new files `packages/content/mechanics/srd-2014/feature/{barbarian,monk,paladin,ranger}-extra-attack.json`, `extra-attack-1/2/3.json` and `srd-2024/feature/{barbarian,fighter,monk,paladin,ranger}-extra-attack.json`, `fighter-two-extra-attacks.json`, `fighter-three-extra-attacks.json`.
-- `packages/content/test/engine-cont-89.test.ts` (new), `packages/system-5e/test/attacks.test.ts`, `packages/content/test/engine-cont-29.test.ts`, `apps/web/e2e/sheet.spec.ts` (updated).
+- `packages/content/test/engine-cont-89.test.ts` (new), `packages/system-5e/test/attacks.test.ts`, `packages/content/test/engine-cont-29.test.ts`, `apps/web/e2e/real-packs.spec.ts` (updated).
 
 #### 2. What is missing now
 
@@ -11360,5 +11360,79 @@ Everything is data; no string literal in a component (no component touched); no 
 **Found, not fixed:** nothing.
 
 **Changelog:** none; nothing a person sees.
+
+---
+
+### CONT-155 A feature's use heals: Second Wind rolls 1d10 plus the Fighter level and the hit points come back
+
+**Hat:** A feature's heal is data, and the Features tab's use button rolls it and applies it
+**Depends on:** CONT-97 (the split), CONT-26 (the Fighter's files), CONT-61 (the built packs)
+**Size:** M
+**Screen:** Yes, one new button on the Features tab (no new layout)
+**SPEC:** §5.4 (effects), §6.8 (mechanics); ADR 002
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/system-5e/src/feature-heal.ts` (new: `healPath`, `featureHealOf`, `healFormula`), `packages/system-5e/src/index.ts`, `apps/web/src/systems.ts`, `apps/web/src/sheet/sections/FeatureList.tsx` (`Uses`), `apps/web/src/locales/en/features.json`, `packages/content/mechanics/srd-2024/feature/fighter-second-wind.json`, `packages/content/mechanics/srd-2014/feature/second-wind.json`, `packages/content/built/*.json` (written again).
+- `packages/content/test/engine-cont-155.test.ts` (new), `apps/web/test/features.test.tsx` and `apps/web/e2e/real-packs.spec.ts` (updated).
+
+#### 2. What is missing now
+
+Measured on `2895958`: Second Wind had only its uses. Spending one changed the count and nothing else; the hit points came back by hand.
+
+#### 3. What it should look like when done
+
+1. Second Wind (both SRDs) has two effects on `heal.secondWind`: `1d10` and `@classes.fighter.level`.
+2. The Features tab shows "Use and heal 1d10 + N" beside the use button of a resource that has such effects.
+3. One press rolls the dice (the roll is logged), spends one use, and applies the total as healing, never past the maximum.
+
+#### 4. How to do it
+
+Technical choices (ADR 002):
+- **The heal is situational effects on `heal.<resource>`**, a path no sheet number reads and no roll offers. No schema change, so no version bump and no migration.
+- **Dice and numbers are separate effects**: a value with dice is rolled, any other is read from the sheet and summed. `featureHealOf` skips dormant and suppressed effects, as the roll dialog does.
+- **Two changes, each with its Undo**: the spent use, then the healing. A character at the maximum still spends the use; the healing refusal is not an error.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+On the Features tab of a Fighter, under Second Wind's uses: a button "Use and heal 1d10 + 1" (the number is the Fighter level) and, after it, "Healed N hit points".
+
+#### 7. Tests
+
+- `engine-cont-155.test.ts` — 5: the build has no problem; the formula is `1d10 + level` at levels 1, 5 and 11 (2024) and 4 (2014); a resource with no heal has none; no `heal.` path enters the sheet's numbers.
+- `features.test.tsx` — 1: the button text on golden B.
+- `real-packs.spec.ts` — 1: from 1 hit point, the press spends one use and the hit points reach at least 3.
+- Expected values come from the SRD words (§8).
+
+#### 8. Checked against the source
+
+- SRD 5.1 Second Wind: "you can use a bonus action to regain hit points equal to 1d10 + your fighter level."
+- SRD 5.2.1 Second Wind: "As a Bonus Action, you can use it to regain Hit Points equal to 1d10 plus your Fighter level." Both read from the fetched source's feature text.
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- "I roll myself" typed faces for this button: CONT-194.
+- Tactical Shift's and Remarkable Athlete's move: CONT-156.
+
+#### 10. Risks
+
+None found.
+
+#### 11. What was learned
+
+**Done:** 1 new source file, 6 edited, 1 new test file, the two built packs written again. The e2e is in `real-packs.spec.ts`: the other specs run on the mini-packs, which have no heal effects (they stay fixtures, CONT-61).
+
+**Gate, 2026-12-06:** `pnpm lint` 1170 files, no fixes; `pnpm typecheck` clean; `pnpm test` 293 files, 3360 passed, 0 failed, 89.8 s; `pnpm e2e` 171 passed, 0 failed, 2.1 m.
+
+**Found, not fixed:** CONT-194 ("I roll myself" is not honoured by the button).
+
+**Changelog:** one line.
 
 ---

@@ -51,6 +51,7 @@ import {
   type FifthEditionEntity,
   type FifthEditionPack,
   fatalLevelOf,
+  featureHealOf,
   fifthEditionAbout,
   fifthEditionAgainst,
   fifthEditionAttacks,
@@ -86,6 +87,7 @@ import {
   type HeaderNumber,
   type HitRider,
   halveOffered,
+  healFormula,
   type InspirationShown,
   knockOutOffered,
   type ListLinePart,
@@ -300,6 +302,9 @@ export interface SheetSystem {
   /** CONT-80: a slot spent to regain a use of a resource, and the resources a grant offers it for. */
   slotToUse: typeof slotToUse;
   slotRegainsOf: typeof slotRegainsOf;
+  /** CONT-155: what one use of a resource heals (Second Wind), when a feature says so. */
+  featureHealOf: typeof featureHealOf;
+  healFormula: typeof healFormula;
   /** CONT-92: sorcery points and slots for each other, points back, and what the sheet offers. */
   slotToResource: typeof slotToResource;
   resourceToSlot: typeof resourceToSlot;
@@ -460,6 +465,8 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     regainSlot,
     slotToUse,
     slotRegainsOf,
+    featureHealOf,
+    healFormula,
     slotToResource,
     resourceToSlot,
     resourceRestore,
