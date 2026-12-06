@@ -498,10 +498,29 @@ export function gather<E extends GatherableEntity>(
   const unmade: ReachedGrant<E>[] = [];
   // CONT-64: a filter's `proficient` reads what the grants gave, so what is checked against it
   // waits until the walk has gathered every proficiency.
+  // CONT-157: a choice's own proficiencies are left out while its options are read, so a pick that
+  // makes the character proficient does not drop out of the options that asked for "not proficient".
+  let ignoring: EntityPartId | undefined;
   const proficient =
     proficientWith === undefined
       ? undefined
-      : (entity: E, expert?: boolean) => proficientWith(entity, proficiencies, expert);
+      : (entity: E, expert?: boolean) =>
+          proficientWith(
+            entity,
+            ignoring === undefined
+              ? proficiencies
+              : proficiencies.filter((each) => each.from !== ignoring),
+            expert,
+          );
+  function ignoringOwn<T>(part: EntityPartId, read: () => T): T {
+    const before = ignoring;
+    ignoring = part;
+    try {
+      return read();
+    } finally {
+      ignoring = before;
+    }
+  }
   const later: (() => void)[] = [];
   const roots: Step[] = [
     ...named.map(
@@ -671,7 +690,10 @@ export function gather<E extends GatherableEntity>(
       (filters?.some((each) => each.proficient !== undefined || each.expertise !== undefined) ??
         false) &&
       proficient !== undefined;
-    const keysFound = filters === undefined ? undefined : keysMatching(filters, source, take);
+    const keysFound =
+      filters === undefined
+        ? undefined
+        : ignoringOwn(part, () => keysMatching(filters, source, take));
     const used: string[] = [];
     for (const item of stored.slice(0, countOf(choose))) {
       let offered: () => boolean;
@@ -684,14 +706,16 @@ export function gather<E extends GatherableEntity>(
         }
       } else if (takesKeys) {
         offered = () =>
-          (waits ? keysMatching(filters, source, take) : keysFound)?.has(item) ?? false;
+          (waits ? ignoringOwn(part, () => keysMatching(filters, source, take)) : keysFound)?.has(
+            item,
+          ) ?? false;
       } else {
         const found = find(item);
         if (found === undefined) {
           warnMissing(item, part);
           continue;
         }
-        offered = () => matchesAnyOf(found, filters, source, take);
+        offered = () => ignoringOwn(part, () => matchesAnyOf(found, filters, source, take));
       }
       const warnNotOffered = () => {
         if (offered()) return;
@@ -851,15 +875,16 @@ export function gather<E extends GatherableEntity>(
         return offered(item);
       });
     } else if (takesKeys) {
-      options = [...keysMatching(filters, source, take ?? 1)].filter(offered);
+      options = ignoringOwn(part, () => [...keysMatching(filters, source, take ?? 1)]).filter(
+        offered,
+      );
     } else {
-      options = everyEntry
-        .filter(
-          (entity) =>
-            usable(entity) &&
-            matchesAnyOf(entity, filters, source, take ?? 1) &&
-            offered(entity.id),
-        )
+      options = ignoringOwn(part, () =>
+        everyEntry.filter(
+          (entity) => usable(entity) && matchesAnyOf(entity, filters, source, take ?? 1),
+        ),
+      )
+        .filter((entity) => offered(entity.id))
         .map((entity) => entity.id);
     }
     const needed = countOf(choose) - chosen.length;

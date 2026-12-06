@@ -5,7 +5,7 @@
       "kind": "proficiency",
       "category": "skill",
       "level": 2,
-      "choose": { "count": 1, "from": { "type": "skill", "proficient": true } }
+      "choose": { "count": 1, "from": { "type": "skill", "proficient": true, "expertise": false } }
     },
     {
       "id": "languages",

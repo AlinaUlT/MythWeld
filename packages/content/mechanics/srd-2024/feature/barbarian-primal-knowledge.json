@@ -15,7 +15,8 @@
             "nature",
             "perception",
             "survival"
-          ]
+          ],
+          "proficient": false
         }
       }
     }

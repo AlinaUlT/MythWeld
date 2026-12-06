@@ -286,6 +286,17 @@ describe('CONT-29 the Ranger in SRD 5.2.1', () => {
       expect(result.values['skills.perception.total']).toBe(3 + 2);
     });
 
+    it('CONT-157: keeps its own Expertise pick without a warning', () => {
+      const result = ranger('2024', {
+        level: 2,
+        choices: { ...picks, 'feature/ranger-deft-explorer#expertise': ['stealth'] },
+      });
+      expect(result.warnings.filter((each) => 'part' in each && each.part === expertise)).toEqual(
+        [],
+      );
+      expect(tail(result, expertise)).toBeUndefined();
+    });
+
     it('asks for two languages', () => {
       const choice = tail(
         ranger('2024', { level: 2 }),

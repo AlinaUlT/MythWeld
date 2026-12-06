@@ -65,10 +65,13 @@ describe('CONT-98 Primal Knowledge', () => {
     expect(built.problems).toEqual([]);
   });
 
-  it("offers the Barbarian's six skills at level 3, none at level 2", () => {
+  it("offers the Barbarian's skills the character lacks at level 3, none at level 2", () => {
     const at = (level: number) => run(level).pendingChoices.find((each) => each.part === part);
     expect(at(2)).toBeUndefined();
-    expect([...(at(3)?.options ?? [])].sort()).toEqual(classList);
+    // CONT-157: the Soldier background of the golden character gives Athletics and Intimidation
+    // (fixtures-2024.test.ts), and "another skill" leaves those out.
+    const lacking = classList.filter((skill) => !['athletics', 'intimidation'].includes(skill));
+    expect([...(at(3)?.options ?? [])].sort()).toEqual(lacking);
   });
 
   it('takes a pick on the list and warns on one off it', () => {
@@ -82,6 +85,14 @@ describe('CONT-98 Primal Knowledge', () => {
         skill,
       ).toBe(true);
     }
+  });
+
+  it('CONT-157: offers no skill the character has, and keeps its own pick without a warning', () => {
+    const options = run(3).pendingChoices.find((each) => each.part === part)?.options ?? [];
+    expect(options.length).toBeGreaterThan(0);
+    const done = run(3, { [part]: [options[0] as string] });
+    expect(done.warnings.filter((each) => 'part' in each && each.part === part)).toEqual([]);
+    expect(done.pendingChoices.some((each) => each.part === part)).toBe(false);
   });
 
   it('turns the five skills to Strength only while the switch is on', () => {

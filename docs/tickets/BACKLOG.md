@@ -480,7 +480,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-154 | A feature's "instead of" alternative is one choice, not two pending choices | S | 🔲 |
 | CONT-155 | A feature's use heals: Second Wind rolls 1d10 plus the Fighter level and the hit points come back | M | ✅ 2026-12-06 |
 | CONT-156 | A feature lets the character move without provoking: Tactical Shift and Remarkable Athlete's half-Speed move | S | ✅ 2026-12-06 |
-| CONT-157 | A choice of "another" proficiency leaves out what the character already has, without dropping its own pick (Primal Knowledge's skill) | S | 🔲 |
+| CONT-157 | A choice of "another" proficiency leaves out what the character already has, without dropping its own pick (Primal Knowledge's skill) | S | ✅ 2026-12-06 |
 | CONT-158 | The cast panel rolls a spell's damage options, its later damage and an option's growth, and the Library card lists them | M | 🔲 |
 | CONT-159 | Elemental Affinity adds Charisma to damage of the character's chosen type (SRD 5.1's draconic ancestry, SRD 5.2.1's own choice) | M | 🔲 |
 | CONT-160 | A damage bonus follows a chosen cantrip or option: SRD 5.2.1's Agonizing Blast, Blessed Strikes and Elemental Fury | M | 🔲 |
@@ -562,14 +562,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   - **CONT-154** — found by CONT-95: Blessed Warrior is "instead of" the Fighting Style feat, and the
     Paladin file gives two grants, so a Paladin of level 2 has both choices pending and may fill both.
     The row decides how a feature says "one of these two grants" (also Druidic Warrior).
-  - **CONT-157** — found by CONT-98: SRD 5.2.1's Primal Knowledge gives "another skill" from the
-    Barbarian's list, so a skill the character already has should not be offered. The filter
-    `proficient: false` does that, but the pick makes the character proficient, so the pick then
-    drops out of the options and warns `notAnOption`. The row decides how a choice that grants
-    what it filters is read (the options before its own pick) and applies it to the file. CONT-90
-    added the filter `expertise: false`, which has the same trouble (a pick of Deft Explorer's
-    Expertise then has it), so the row also adds `"expertise": false` to
-    `srd-2024/feature/ranger-deft-explorer.json`.
   - **CONT-158** — found by CONT-78: a spell may now say `damageOptions` (one of several, picked by
     the caster, at random, or each in turn: Fire Shield, Arcane Hand, Prismatic Spray and Wall,
     SRD 5.2.1's Conjure Elemental) and `laterDamage` (Acid Arrow, Weird, Tsunami, Wall of Ice,

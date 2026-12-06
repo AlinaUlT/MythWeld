@@ -12190,6 +12190,61 @@ Not a screen. The numbers are on the computed character; the sheet's jump line i
 
 **Found, not fixed:** the jump line and the heavily-encumbered disadvantage have no screen or roll yet; written as CONT-201.
 
+### CONT-157 A choice of "another" proficiency leaves out what the character already has, without dropping its own pick (Primal Knowledge's skill) · S
+
+#### 1. Where the code lives
+
+**Main files:** `packages/engine/src/gather.ts` (`ignoringOwn`, `chosenFor`, the pending-choice options). Mechanics: `srd-2024/feature/barbarian-primal-knowledge.json`, `srd-2024/feature/ranger-deft-explorer.json`; `srd-2024.json` rewritten.
+
+#### 2. What is missing now
+
+A filter `proficient: false` is read after the walk, when the pick itself has made the character proficient, so the pick dropped out of its own options and warned `notAnOption`. `expertise: false` (CONT-90) had the same trouble.
+
+#### 3. What it should look like when done
+
+1. While a choice's options and its picks are checked, the proficiencies that same choice gave are left out of what the filters read.
+2. Primal Knowledge's skill filter says `proficient: false`; Deft Explorer's Expertise filter adds `expertise: false`.
+3. A skill the character already has is not offered; the pick made stays, with no warning.
+
+#### 4. How to do it
+
+Technical choices (ADR 002):
+- **No schema change.** The engine reads the options as they were before the choice's own pick; `ignoringOwn(part, read)` sets the part whose proficiencies the module's `proficientWith` does not see.
+- Other choices' proficiencies still count, so two such choices do not offer each other's picks twice.
+
+#### 5. Stored data
+
+None.
+
+#### 6. What a person will see
+
+Primal Knowledge's skill list is the Barbarian's list minus the skills held. After picking, the pick is shown with no warning.
+
+#### 7. Tests
+
+- `engine-cont-98.test.ts`: the options at level 3 leave out Athletics and Intimidation (given by the golden character's Soldier background); a pick has no warning and is no longer pending.
+- `engine-cont-29.test.ts`: Deft Explorer's Expertise pick has no warning.
+
+#### 8. Checked against the source
+
+SRD 5.2.1 Primal Knowledge: "You gain proficiency in another skill of your choice from the skill list available to Barbarians at level 1." The golden character's Soldier skills are named in `fixtures-2024.test.ts`.
+
+#### 9. Not in this ticket
+
+Nothing narrowed.
+
+#### 10. Rake check
+
+- No game named in the engine; golden values, ids, units: untouched.
+
+#### 11. What came out of it
+
+Gate: see the commit's closing line in the chat; lint and typecheck clean.
+
+**Differences from §3:** none.
+
+**Found, not fixed:** nothing.
+
 **Changelog:** one line.
 
 ---
