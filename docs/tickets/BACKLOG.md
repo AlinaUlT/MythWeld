@@ -531,7 +531,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-190 | A number in the roll dialog's "On a hit" line opens its breakdown | S | ✅ 2026-12-06 |
 | CONT-191 | The e2e specs that count list entries run on the full SRD packs, and the second build goes | M | ✅ 2026-12-06 |
 | CONT-192 | The two built packs load apart from the first screen, so the first frame is not held by 4 MB of JSON | M | ✅ 2026-12-06 |
-| CONT-218 | The Ranged guard e2e of CONT-212 finds its switch on the full packs | XS | 🔲 |
+| CONT-218 | The Ranged guard e2e of CONT-212 finds its switch on the full packs | XS | ✅ 2026-12-06 |
 | CONT-194 | A feature's heal honours "I roll myself": the Features tab's use-and-heal button counts the faces the person types | S | ✅ 2026-12-06 |
 | CONT-197 | A feature can cast one prepared spell without a slot, so the Druid's Natural Recovery (SRD 5.2.1) casts a circle spell free and recovers slots on a Short Rest | M | 🔲 |
 | CONT-207 | SRD 5.2.1's 28 Eldritch Invocation options have no mechanics: the spells they let a Warlock cast, Agonizing Blast's Charisma bonus, the Pact weapons and the other effects are text only | M | ✅ 2026-12-06 |
@@ -544,7 +544,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
-- **CONT-218** — found by CONT-192: `e2e/resist-from.spec.ts` (CONT-212) times out waiting for the switch "Ranged guard: this hit is a ranged weapon attack" on the hit points pad of golden B; it fails on `origin/main` without CONT-192's change too. The row finds why (the full packs, or the saved character) and fixes the spec or the data.
 - **CONT-192** — found by CONT-61: with the packs in the main script, the build's main file is 4,943.46 kB (1,063.59 kB gzip), against 1,102.17 kB (328.97 kB) before; the cold first render moved from about 217 ms to about 564 ms (§11 of CONT-61). The row splits each pack into its own file loaded in parallel with the settings, or shows the first screen before the packs, and measures again.
 - **CONT-219** — split from CONT-217: Pact of the Blade (Charisma for the pact weapon's attack and damage; a bond with one weapon, conjured or touched), Thirsting Blade and Devouring Blade (Extra Attack for the pact weapon only: one extra attack, two from level 12), Eldritch Smite (once per turn, 1d8 Force per slot level plus Prone) and Lifedrinker (once per turn, 1d6 and a Hit Point Die). Each needs a weapon bond the sheet can name, and the extra-damage ones a once-per-turn rider on a bond hit. Needs a schema edit (the bond), so it waits for the schema slot.
 - **CONT-220** — split from CONT-217: Eldritch Spear (range of one chosen damaging cantrip grows by 30 feet per Warlock level) and Repelling Blast (push a Large or smaller creature 10 feet when the chosen attack cantrip hits). Both are chosen per cantrip like Agonizing Blast (CONT-160), but no effect target changes a spell's range or adds a push; `spell-dice.ts` reads `range` only from the cantrip's own scaling steps.

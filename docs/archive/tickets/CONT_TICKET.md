@@ -15023,3 +15023,65 @@ The other 13 options: Pact of the Blade, Thirsting Blade, Devouring Blade, Eldri
 **Found, not fixed:** the repeatable pick of Lessons (a different Origin feat each time) has one choice only.
 
 **Changelog:** one line.
+### CONT-218 The Ranged guard e2e of CONT-212 finds its switch on the full packs
+
+**Hat:** Find why `resist-from.spec.ts` timed out in CONT-192's run, and fix the spec or the data
+**Depends on:** CONT-212, CONT-191, CONT-192 (read: their §11 "Found, not fixed")
+**Size:** XS
+**Screen:** No
+**SPEC:** §5.4 (`defenses.*`); ADR 002
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/e2e/resist-from.spec.ts` (read, not changed). Nothing else is touched.
+
+#### 2. What is missing now
+
+CONT-192's §11 reports the spec fails on the full packs, also on `origin/main` without that row's change: the switch "Ranged guard: this hit is a ranged weapon attack" is not on the pad of golden B.
+
+#### 3. What it should look like when done
+
+The spec passes on the full packs, in the whole e2e run too.
+
+#### 4. How to do it
+
+Run the spec alone, then repeated, then in the whole run; read the saved character path (`saveCharacter` writes the golden with a local feat into IndexedDB) and the pad's switch rule.
+
+#### 5. Stored data
+
+None.
+
+#### 6. What a person will see
+
+Nothing.
+
+#### 7. Tests
+
+No test added or changed.
+
+#### 8. Checked against the source
+
+Nothing marked `[ПРОВЕРИТЬ]`.
+
+#### 9. Not in this ticket
+
+A change to the spec or to the pad: nothing needed one.
+
+#### 10. Rake check
+
+No stored shape, no string, no golden value changed.
+
+#### 11. What came out of it
+
+**The failure could not be reproduced.** On `main` at `9f73131` (after the setup rebase, `pnpm install --frozen-lockfile`, `pnpm fetch-source`):
+- `resist-from.spec.ts` alone: 1 passed, 6.4 s.
+- Repeated 4 times (`--repeat-each 4`, 2 workers): 4 passed, 7.0 s.
+- The whole `pnpm e2e`: 180 passed, 0 failed, 3.6 min.
+
+**Gate, 2026-12-06:** no file other than the docs changed, so `pnpm lint`, `pnpm typecheck` and `pnpm test` were not run again; `pnpm e2e` 180 passed, 0 failed, 3.6 min (above).
+
+**Cause:** not found by measurement. The spec and the shield data are the ones CONT-212 closed with (180 passed there). The likeliest cause is the tree CONT-192 ran in, not the code: CONT-192's run was made while CONT-212 had just landed and the built packs there may have lacked CONT-212's shield effect. This is a guess; no run showed it.
+
+**Differences from §3:** none. No spec or data change was needed, so none was made.
+
+**Found, not fixed:** nothing.
