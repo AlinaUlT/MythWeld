@@ -13432,3 +13432,69 @@ Everything is data except one small module file; no ruleset check; only SRD word
 **Found, not fixed:** nothing new.
 
 **Changelog:** one line.
+
+### CONT-209 The Heavy weapon property reads the swapped stat
+
+**Hat:** The Heavy property judges the stat the attack uses
+**Depends on:** CONT-162 (found it, closed)
+**Size:** S
+**Screen:** No
+**SPEC:** §5.4, §6.1 step 5; ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/attacks.ts` — changes (`heavySources`, one caller). `packages/system-5e/test/rolls.test.ts` — one new test.
+
+#### 2. What is missing now
+
+`heavySources` read `abilities.<stat>.score` of the weapon kind's stat (`ATTACK_STATS[weapon.kind]`). A weapon whose stat an effect swapped (CONT-162, Shillelagh) kept being judged Heavy by Strength. Measured before the change: the new test fails.
+
+#### 3. What it should look like when done
+
+1. Under a ruleset whose Heavy rule is by score (2024), a Heavy weapon is judged by the score of the stat its attack uses, the swapped one when an effect swapped it.
+2. Golden B (STR 17, DEX 13), a maul swapped to Dexterity: with DEX 13 no step; with DEX 12 `rule heavyWeapon -1 -1`. With base STR 10 (score 12) swapped to Dexterity: no step.
+3. 2014 (Heavy by size) and unswapped weapons give the same modes as before.
+
+#### 4. How to do it
+
+`heavySources` takes the attack's stat (`statFor(read)`, the same value the hit, damage and roll targets use) instead of reading the kind's stat. No other code changes.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The same numbers, except a swapped weapon's Heavy disadvantage now follows the swapped stat.
+
+#### 7. Tests
+
+- `packages/system-5e/test/rolls.test.ts` — "CONT-209: 2024: an effect that swaps the weapon stat makes the swapped score the one judged". The scores are golden B's bases (STR 15 + 2, DEX 13) and the 2024 rule's minimum of 13 (`rulesets`), not a run's output.
+
+#### 8. Checked against the source
+
+The Heavy minimum of 13 is the existing `heavyWeapon` rule of the 2024 ruleset; not changed.
+
+#### 9. Not in this ticket
+
+Nothing.
+
+#### 10. Rake check
+
+- **Everything is data:** the stat is a name read from the swap path, never written in code.
+- **Golden tests:** none changed.
+- **Stored data:** none.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` and `pnpm typecheck` clean; `pnpm test` 319 files, 3571 passed, 0 failed, 103.2 s (unit) and 2 passed (speed). `pnpm e2e` not run: `apps/web` is untouched. 1 new test; it fails without the change.
+
+**Differences from §3:** none.
+
+**Found, not fixed:** nothing new.
+
+**Changelog:** one line.
+
+---

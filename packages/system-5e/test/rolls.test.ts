@@ -490,6 +490,35 @@ describe('ENG-34 roll modes', () => {
       expect(stepsOf(strong, 'attacks.arbalest.mode')).toEqual([]);
     });
 
+    it('CONT-209: 2024: an effect that swaps the weapon stat makes the swapped score the one judged', () => {
+      // Golden B: STR 17 (base 15 + 2), DEX 13 (base 13). The maul swapped to a stat is
+      // judged by that stat's score, not by Strength's.
+      const swap = (base: Record<string, number>, stat: string) => {
+        const maulOnly = withBase(goldenB, base);
+        return withCharm(
+          maulOnly,
+          [{ id: 'swap', target: `attack.weapon.key.maul.stat.${stat}`, op: 'add', value: 1 }],
+          {
+            localEntities: [maul],
+            systemData: { ...maulOnly.systemData, inventory: [row(2, maul.id)] },
+          },
+        );
+      };
+      // STR 12 is below 13, DEX 13 is enough: swapped to Dexterity, no disadvantage.
+      const toDex = swap({ str: 10 }, 'dex');
+      expect(valuesOf(toDex, ['abilities.str.score', 'abilities.dex.score'])).toEqual({
+        'abilities.str.score': 12,
+        'abilities.dex.score': 13,
+      });
+      expect(toDex.values['attacks.maul.mode']).toBe(0);
+      expect(stepsOf(toDex, 'attacks.maul.mode')).toEqual([]);
+      // STR 17 is enough, DEX 12 is not: swapped to Dexterity, disadvantage.
+      const lowDex = swap({ dex: 12 }, 'dex');
+      expect(lowDex.values['abilities.dex.score']).toBe(12);
+      expect(lowDex.values['attacks.maul.mode']).toBe(-1);
+      expect(stepsOf(lowDex, 'attacks.maul.mode')).toEqual(['rule heavyWeapon -1 -1']);
+    });
+
     it('2014: a Small creature, whatever its scores; a size not chosen gives none', () => {
       // Golden A is Medium: STR 8 makes no difference in 2014.
       expect(armed(goldenA, { str: 8 }).values['attacks.maul.mode']).toBe(0);

@@ -293,11 +293,12 @@ function masteryOf(sources: readonly Source[]): DerivedStep {
 
 /**
  * The Heavy property's disadvantage, when `weapon` has it: by `size`, the character's size is one
- * of the rule's; by `score`, the score of the weapon kind's stat is below the rule's. A size not
+ * of the rule's; by `score` (CONT-209), the score of the stat the attack uses (a swapped one counts) is below the rule's. A size not
  * chosen gives none.
  */
 function heavySources(
   weapon: Weapon,
+  stat: string,
   rule: HeavyWeaponRule,
   read: ValueReader,
   readKey: KeyReader,
@@ -308,7 +309,7 @@ function heavySources(
     const size = readKey(SIZE_PATH);
     return size !== undefined && rule.sizes.includes(size) ? [heavy] : [];
   }
-  return read(`abilities.${ATTACK_STATS[weapon.kind]}.score`) < rule.min ? [heavy] : [];
+  return read(`abilities.${stat}.score`) < rule.min ? [heavy] : [];
 }
 
 /** The paths of one weapon with a key: its proficiency, attack, roll mode, damage and mastery. */
@@ -357,7 +358,13 @@ function weaponSteps(
         effects,
         ROLL_TARGETS.weaponAttack(weapon.kind, statFor(read)),
         [
-          ...heavySources(weapon, rulesOf(input.character).heavyWeapon, read, readKey),
+          ...heavySources(
+            weapon,
+            statFor(read),
+            rulesOf(input.character).heavyWeapon,
+            read,
+            readKey,
+          ),
           ...trainingSources(untrained, statFor(read)),
         ],
         readBy,
