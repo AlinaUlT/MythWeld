@@ -1,3 +1,17 @@
 {
-  "activation": "reaction"
+  "activation": "reaction",
+  "effects": [
+    {
+      "id": "level",
+      "target": "damage.taken.reduce.slowFall",
+      "op": "add",
+      "value": "5 * @classes.monk.level",
+      "label": {
+        "en": "Five times Monk level"
+      },
+      "situational": {
+        "en": "Taken off falling damage"
+      }
+    }
+  ]
 }

@@ -11584,3 +11584,81 @@ The Gear tab's "Base item" pick (CONT-121) on these 37 items, and their attacks 
 **Changelog:** one line.
 
 ---
+
+---
+
+### CONT-186 A reaction takes a number off the damage the character takes (Deflect Missiles, Deflect Attacks, Slow Fall)
+
+**Hat:** A reduction of the damage taken is data the hit points pad rolls
+**Depends on:** CONT-152 (the pad's reaction switch), CONT-155 (a feature's roll as situational effects)
+**Size:** S
+**Screen:** Yes, one more row on the Damage pad (no new layout)
+**SPEC:** §5.4 (effects), §6.8 (mechanics); ADR 002
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/system-5e/src/damage-reduce.ts` (new), `packages/system-5e/src/hit-points.ts` (`DamageAsk.reduce`, `DamageOutcome.reduced`, refusal `reducedAway`), `apps/web/src/sheet/panels/NumberPad.tsx`, `apps/web/src/systems.ts`, `apps/web/src/locales/en/numberPad.json`.
+- Mechanics: `deflect-missiles.json`, `slow-fall.json` (SRD 5.1), `monk-deflect-attacks.json`, `monk-slow-fall.json` (SRD 5.2.1); the two built packs are written again.
+- Tests: `packages/content/test/engine-cont-186.test.ts` (new), `apps/web/e2e/roll-rider.spec.ts`, `packages/content/test/cont-60-check.test.ts` (the four ids leave `LABEL_ONLY`).
+- No schema edit.
+
+#### 2. What is missing now
+
+The four features carried only `activation: reaction`. No path said "damage taken is reduced by", and the pad could only halve a hit (Uncanny Dodge).
+
+#### 3. What it should look like when done
+
+1. A Monk of level 3 or more has a reduction `deflect` of `1d10 + Dexterity modifier + Monk level`; at level 4 or more also `slowFall` of five times the Monk level. Level 2 has neither.
+2. The Damage pad shows one button for each reduction; it rolls the formula, logs the roll, and takes the total off the typed damage before the halving and the defenses.
+3. A line says "Reduced by N: A becomes B." A reduction that leaves 0 is refused (`reducedAway`).
+4. No sheet number changes.
+
+#### 4. How to do it
+
+Technical choices (ADR 002):
+- **Situational `add` effects on `damage.taken.reduce.<key>`, as CONT-155's `heal.<resource>`.** One `<key>` is one reduction the person chooses on its own; no schema change.
+- **The pad rolls, the action stays pure.** The roll happens in the pad; `applyDamage` takes the total as `ask.reduce`.
+- **Reduction first, then the halving, then the defenses.** The SRDs do not order a reaction that reduces and one that halves; this order is the plain reading and is one place (`applyDamage`).
+- **Slow Fall is offered on every hit.** The pad has no fall damage type; the person uses it for a fall.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+On the Damage pad of a Monk: "Deflect Missiles: roll 1d10 + 6 and take it off" (and the same for Slow Fall); after a roll, "Reduced by N" with Clear, and the summary line shows the hit points after the reduction. Screenshot at 360 wide: `reduce.png` of the e2e (scroll width 360).
+
+#### 7. Tests
+
+- `engine-cont-186.test.ts` — 10, five for each SRD: the formula, five times the level, nothing at level 2 and no sheet number, the reduction applied, a reduction to 0 refused.
+- `roll-rider.spec.ts` — the pad rolls a reduction of 4 off 9 damage: 12/12 → 7/12.
+- Expected values come from the SRD words (§8) and the character's own Dexterity modifier, not from a run.
+
+#### 8. Checked against the source
+
+- SRD 5.1 Deflect Missiles (level 3): "the damage you take from the attack is reduced by 1d10 + your Dexterity modifier + your monk level." Slow Fall (level 4): "reduce any falling damage you take by an amount equal to five times your monk level."
+- SRD 5.2.1 Deflect Attacks: "The reduction equals 1d10 plus your Dexterity modifier and Monk level." Slow Fall: "reduce any damage you take from the fall by an amount equal to five times your Monk level."
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Catching the missile and the Focus Point redirect: not mechanized; they stay text.
+- Limiting Deflect to ranged attacks (SRD 5.1) or to a damage type (SRD 5.2.1): the pad does not know the attack.
+
+#### 10. Rake check
+
+Pure engine (no UI import); every string through i18next; no look in a component beyond the existing `Part` tokens; no rules text beyond the SRD.
+
+#### 11. What came out of it
+
+**Done:** as §3. 4 mechanics files, 1 new engine file, pad row, 1 test file, 1 e2e.
+
+**Gate, 2026-12-06:** `pnpm lint` clean (2 warnings, also on main); `pnpm typecheck` clean; `pnpm test` 296 files, 3387 passed, 0 failed, 87.3 s; `pnpm e2e` 172 passed, 0 failed, 2.0 m.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.
+

@@ -38,6 +38,14 @@ const feat = {
       value: 1,
       label: { en: 'Uncanny Dodge' },
     },
+    {
+      id: 'deflect',
+      target: 'damage.taken.reduce.deflect',
+      op: 'add',
+      value: '4',
+      label: { en: 'Deflect' },
+      situational: { en: 'Taken off one hit' },
+    },
   ],
 };
 
@@ -102,4 +110,20 @@ test('CONT-152 a hit says its save and its DC, and the pad halves one hit', asyn
   await expect(page.getByTestId('pad-halved')).toHaveText('Halved, rounded down: 9 becomes 4.');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   await page.screenshot({ path: testInfo.outputPath('halve.png') });
+});
+
+test('CONT-186 the pad rolls a reduction and takes it off the damage', async ({
+  page,
+}, testInfo) => {
+  await saveCharacter(page);
+  await page.goto(`characters/${goldenB.id}`);
+  await page.getByRole('button', { name: en.sheet.damage, exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: '9', exact: true }).click();
+  await expect(page.getByTestId('pad-summary')).toHaveText('12 / 12 → 3 / 12');
+  await page.getByTestId('pad-reduce-roll-deflect').click();
+  await expect(page.getByTestId('pad-reduced-deflect')).toHaveText('Reduced by 4');
+  await expect(page.getByTestId('pad-summary')).toHaveText('12 / 12 → 7 / 12');
+  await expect(page.getByTestId('pad-reduced')).toHaveText('Reduced by 4: 9 becomes 5.');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await page.screenshot({ path: testInfo.outputPath('reduce.png') });
 });

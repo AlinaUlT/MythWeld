@@ -10,11 +10,13 @@
 // says so. Damage takes a type, picked from the packs' damage types, and the defenses of SHEET-16
 // show what they make of it; at 0 hit points it takes a critical hit, which gives two death save
 // failures (SHEET-72). Board V3-Keypad draws neither: they follow its rows' look.
-import { finderOf } from '@grimoire/engine';
+import { finderOf, parseRoll } from '@grimoire/engine';
 import { Delete } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { logRoll } from '../../db/rollLog';
 import { BottomSheet } from '../../shared/BottomSheet';
+import { panelDie, rollWith } from '../../shared/dice';
 import { RollDialog } from '../../shared/RollDialog';
 import { Part } from '../../theme/Part';
 import { perform, playerStamp } from '../changes';
@@ -57,6 +59,7 @@ export function NumberPad({ mode: first, onClose }: NumberPadProps) {
   const [type, setType] = useState<string | undefined>(undefined);
   const [critical, setCritical] = useState(false);
   const [halve, setHalve] = useState(false);
+  const [rolled, setRolled] = useState<Readonly<Record<string, number>>>({});
 
   const amount = digits === '' ? 0 : Number(digits);
   const { current, temp, maxPath } = system.hitPoints(character);
@@ -72,6 +75,28 @@ export function NumberPad({ mode: first, onClose }: NumberPadProps) {
   // CONT-152: a reaction that halves one hit (Uncanny Dodge) is offered when the character has one.
   const halving = mode === 'damage' ? system.halveOffered(computed) : undefined;
   const halved = halving !== undefined && halve;
+  // CONT-186: the reductions of a hit (Deflect Missiles, Slow Fall): each is rolled once, and what
+  // was rolled is taken off the typed damage.
+  const reductions = mode === 'damage' ? system.damageReductionsOf(computed) : [];
+  const reduceBy = reductions.reduce((sum, each) => sum + (rolled[each.key] ?? 0), 0);
+  const rollReduction = async (key: string) => {
+    const each = reductions.find((one) => one.key === key);
+    if (each === undefined) return;
+    const parsed = parseRoll(system.reductionFormula(each));
+    if (!parsed.ok) return;
+    const made = rollWith({
+      formula: parsed.formula,
+      read: (path) => (Object.hasOwn(computed.values, path) ? computed.values[path] : undefined),
+      die: panelDie(),
+      roller: { actorId: character.id, name: character.name },
+      id: crypto.randomUUID(),
+      now: new Date(),
+      label: nameIn(each.label),
+    });
+    const logged = await logRoll(made.record);
+    if (!logged.ok) console.error(logged.message);
+    setRolled((was) => ({ ...was, [key]: Math.max(0, Math.trunc(made.record.total)) }));
+  };
   const knocking = offered && knockOut;
   const replacing = mode === 'temp' && temp > 0 && amount > 0 && amount < temp && replace;
 
@@ -85,6 +110,7 @@ export function NumberPad({ mode: first, onClose }: NumberPadProps) {
         knockOut: knocking,
         ...(type !== undefined && { type }),
         ...(criticalOffered && critical && { critical: true }),
+        ...(reduceBy > 0 && { reduce: reduceBy }),
         ...(halved && { halve: true }),
       },
       stamp,
@@ -296,6 +322,50 @@ export function NumberPad({ mode: first, onClose }: NumberPadProps) {
               </li>
             ))}
           </ul>
+        )}
+        {reductions.map((each) => (
+          <div
+            key={each.key}
+            className="flex flex-wrap items-center gap-3"
+            data-testid={`pad-reduce-${each.key}`}
+          >
+            <Part
+              as="button"
+              type="button"
+              name="button-secondary"
+              data-testid={`pad-reduce-roll-${each.key}`}
+              onClick={() => {
+                rollReduction(each.key).catch((error: unknown) => console.error(error));
+              }}
+              className="flex h-control items-center px-4 text-14 font-semibold"
+            >
+              {t('reduceRoll', {
+                name: nameIn(each.label),
+                formula: system.reductionFormula(each),
+              })}
+            </Part>
+            {rolled[each.key] !== undefined && (
+              <>
+                <span className="text-14" data-testid={`pad-reduced-${each.key}`} role="status">
+                  {t('reducedBy', { value: rolled[each.key] })}
+                </span>
+                <Part
+                  as="button"
+                  type="button"
+                  name="button-secondary"
+                  onClick={() => setRolled(({ [each.key]: _gone, ...rest }) => rest)}
+                  className="flex h-control items-center px-4 text-14"
+                >
+                  {t('reduceClear')}
+                </Part>
+              </>
+            )}
+          </div>
+        ))}
+        {damaged?.ok && damaged.outcome.reduced !== undefined && (
+          <p className="m-0 text-13" data-testid="pad-reduced">
+            {t('reduced', damaged.outcome.reduced)}
+          </p>
         )}
         {halving !== undefined && (
           <SwitchRow

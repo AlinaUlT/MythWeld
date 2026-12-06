@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-06 · CONT-186 · A Monk's Deflect Missiles (SRD 5.1), Deflect Attacks (SRD 5.2.1) and Slow Fall (both) are on the damage pad: a button rolls 1d10 plus the Dexterity modifier plus the Monk level (Slow Fall: five times the Monk level) and takes it off the damage typed, with a line that says what it was and what it became.
 - 2026-12-06 · CONT-155 · A Fighter's Second Wind on the Features tab has a "Use and heal 1d10 + N" button (N is the Fighter level, in both SRD 5.1 and SRD 5.2.1): it rolls the dice, spends the use and gives the hit points back, never past the maximum.
 - 2026-12-06 · CONT-172 · A Druid of SRD 5.2.1 is asked on the Features tab to pick a Primal Order: Magician (one more Druid cantrip, and Wisdom's modifier, at least +1, on Arcana and Nature checks) or Warden (Martial weapons and Medium armor).
 - 2026-12-06 · CONT-182 · Dancing Sword, Defender, Dragon Slayer, Giant Slayer, Holy Avenger, Luck Blade, Nine Lives Stealer, the Swords of Life Stealing, Sharpness and Wounding, Berserker Axe, Vicious Weapon, Weapon of Warning, Adamantine Armor, Armor of Resistance, Armor of Vulnerability, Armor of Invulnerability, Demon Armor and Plate Armor of Etherealness have a Base item pick on the Gear tab, as Weapon +1 has. The pick gives the attack or armor class of the base and the item's bonus; SRD 5.2.1's Armor of Invulnerability also gives resistance to bludgeoning, piercing and slashing damage.

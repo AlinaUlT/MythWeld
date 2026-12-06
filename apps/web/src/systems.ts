@@ -38,6 +38,7 @@ import {
   type DeathSaveOutcome,
   type DeathSavesShown,
   d20Formula,
+  damageReductionsOf,
   EDITION_RULES,
   type EditionTerms,
   editCustomFeature,
@@ -108,6 +109,7 @@ import {
   type RestLine,
   type RollTest,
   raiseMaxHp,
+  reductionFormula,
   regainSlot,
   removeConditionOf,
   removeCustomFeature,
@@ -338,6 +340,9 @@ export interface SheetSystem {
   knockOutOffered: typeof knockOutOffered;
   /** CONT-152: the reaction that halves one hit taken (Uncanny Dodge), when the character has it. */
   halveOffered: typeof halveOffered;
+  /** CONT-186: the reductions of the damage taken a character has, and one as a formula. */
+  damageReductionsOf: typeof damageReductionsOf;
+  reductionFormula: typeof reductionFormula;
   /** The path of the saving throw that keeps concentration after damage, or none. */
   concentrationSave: typeof concentrationSavePath;
   /** CONT-124: the spells with a switch on, each with its switches that are on (ADR 021). */
@@ -488,6 +493,8 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     endMaxRaise,
     knockOutOffered,
     halveOffered,
+    damageReductionsOf,
+    reductionFormula,
     concentrationSave: concentrationSavePath,
     activeSpells,
     concentration: concentrationOf,

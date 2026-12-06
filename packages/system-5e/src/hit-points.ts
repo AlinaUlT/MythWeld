@@ -28,6 +28,7 @@ import {
   type Unchanged,
 } from './actions';
 import { DEATH_SAVES, type FifthEditionCharacter } from './character';
+import { reducedDamage } from './damage-reduce';
 import { applyingFinderOf } from './dead';
 import { DAMAGE_TYPE, type DefendedDamage, defendedDamage, defensesOf } from './defenses';
 import type { FifthEditionEntity } from './entity-types';
@@ -66,6 +67,7 @@ export type HitPointRefusal = { message: string } & (
   | { code: 'badType'; type: string }
   | { code: 'noDamage'; defended: TypedDamage }
   | { code: 'halvedAway'; amount: number }
+  | { code: 'reducedAway'; amount: number }
   | { code: 'dead' }
   | { code: 'notDead' }
   | { code: 'noKnockOut' }
@@ -117,6 +119,11 @@ export interface DamageAsk {
    * before the defenses. Counted only for a character whose `damage.taken.halve` is above 0.
    */
   readonly halve?: boolean;
+  /**
+   * CONT-186: what a reduction the person rolled (Deflect Missiles, Slow Fall) takes off this hit,
+   * a whole number from 0, before the halving and the defenses.
+   */
+  readonly reduce?: number;
 }
 
 /** What damage did, beside its changes: what the screen tells or asks next. */
@@ -140,6 +147,8 @@ export interface DamageOutcome {
   defended?: TypedDamage;
   /** CONT-152: the damage before and after the reaction that halved it. */
   halved?: { from: number; to: number };
+  /** CONT-186: the damage before and after the reduction. */
+  reduced?: { from: number; by: number; to: number };
 }
 
 /** What damage gives: the changed character, its entry and the outcome, or why nothing changed. */
@@ -266,7 +275,13 @@ export function applyDamage(
   }
   const computed = compute(character, index, fifthEditionModule);
   const halving = ask.halve === true && numberOf(computed, HALVE_DAMAGE_PATH) > 0;
-  const dealt = halving ? halvedDamage(ask.amount) : ask.amount;
+  const reducedBy = Math.max(0, Math.trunc(ask.reduce ?? 0));
+  const reduced = reducedDamage(ask.amount, reducedBy);
+  if (reducedBy > 0 && reduced === 0) {
+    const message = `A reduction of ${reducedBy} leaves ${ask.amount} damage at 0: the character takes none.`;
+    return { ok: false, code: 'reducedAway', amount: ask.amount, message };
+  }
+  const dealt = halving ? halvedDamage(reduced) : reduced;
   if (dealt === 0) {
     const message = `Half of ${ask.amount} damage, rounded down, is 0: the character takes none.`;
     return { ok: false, code: 'halvedAway', amount: ask.amount, message };
@@ -322,7 +337,8 @@ export function applyDamage(
       !ends && { concentrationDc: concentrationDc(character, amount) }),
     ...(ends && { concentrationEnded: concentration }),
     ...(defended !== undefined && { defended }),
-    ...(halving && { halved: { from: ask.amount, to: dealt } }),
+    ...(reducedBy > 0 && { reduced: { from: ask.amount, by: reducedBy, to: reduced } }),
+    ...(halving && { halved: { from: reduced, to: dealt } }),
   };
   return { ...result, outcome };
 }

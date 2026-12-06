@@ -1,3 +1,41 @@
 {
-  "activation": "reaction"
+  "activation": "reaction",
+  "effects": [
+    {
+      "id": "die",
+      "target": "damage.taken.reduce.deflect",
+      "op": "add",
+      "value": "1d10",
+      "label": {
+        "en": "Deflect die"
+      },
+      "situational": {
+        "en": "Taken off the damage of one hit"
+      }
+    },
+    {
+      "id": "dex",
+      "target": "damage.taken.reduce.deflect",
+      "op": "add",
+      "value": "@abilities.dex.mod",
+      "label": {
+        "en": "Dexterity modifier"
+      },
+      "situational": {
+        "en": "Taken off the damage of one hit"
+      }
+    },
+    {
+      "id": "level",
+      "target": "damage.taken.reduce.deflect",
+      "op": "add",
+      "value": "@classes.monk.level",
+      "label": {
+        "en": "Monk level"
+      },
+      "situational": {
+        "en": "Taken off the damage of one hit"
+      }
+    }
+  ]
 }

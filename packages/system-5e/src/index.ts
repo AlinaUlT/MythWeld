@@ -20,6 +20,7 @@ export * from './coins';
 export * from './combat';
 export * from './conditions';
 export * from './custom';
+export * from './damage-reduce';
 export * from './dead';
 export * from './death-saves';
 export * from './defenses';
