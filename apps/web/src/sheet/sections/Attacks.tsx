@@ -1,6 +1,7 @@
 // SHEET-44: the Combat tab's attacks (SPEC §7.2, board V3-Sheet, BRIEF P4: "the greatsword attack
 // row"): each equipped weapon that has an attack, as a row. The name opens the weapon's description
-// in place (SHEET-31), with its dice, its damage bonus and type, and its mastery property
+// in place (SHEET-31), with its dice, its damage bonus and type, whether it is magical (CONT-205: a magic bonus, or an effect such as
+// Shillelagh made it so), and its mastery property
 // ("Mastery: Graze", or that the character has not mastered it). The attack bonus is a number: a
 // tap rolls it (SHEET-39), a long press opens its breakdown, as does the damage bonus. A character
 // with no weapon equipped is told where to equip one. CONT-89: when the Attack action makes more
@@ -42,7 +43,7 @@ export function Attacks() {
         <p className="px-4 py-2 text-15 text-muted">{t('none')}</p>
       ) : (
         <ul className="flex flex-col divide-y divide-line">
-          {attacks.map(({ item, key, kind, hit, damage, mastery }) => {
+          {attacks.map(({ item, key, kind, hit, damage, magical, mastery }) => {
             const weapon = find(item);
             if (weapon === undefined) return null;
             const type =
@@ -68,6 +69,7 @@ export function Attacks() {
                   <Description entity={weapon}>
                     {[
                       t(`kind.${kind}`),
+                      ...(magical === true ? [t('magical')] : []),
                       ...(mastery === undefined || masteryName === undefined
                         ? []
                         : [t(mastery.uses ? 'mastery' : 'notMastered', { name: masteryName })]),

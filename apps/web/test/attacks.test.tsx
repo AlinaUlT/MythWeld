@@ -18,7 +18,8 @@ import { type AppCharacter, sheetSystemOf } from '../src/systems';
 void i18n;
 const packs = installBuiltInPacks().packs;
 
-function drawn(golden: object, equipped = true): string {
+function drawn(source: object, equipped = true, change: object = {}): string {
+  const golden = { ...source, ...change };
   const base = golden as { systemData: { inventory: { equipped: boolean }[] } };
   const character: AppCharacter = fifthEditionCharacterSchema.parse({
     ...golden,
@@ -75,5 +76,47 @@ describe('SHEET-44 the Combat tab lists the attacks', () => {
 
   it('says where to equip a weapon when none is equipped', () => {
     expect(text(drawn(goldenB, false))).toContain('|No attack. Equip a weapon on the Gear tab.|');
+  });
+});
+
+// CONT-205: SRD 5.1 Shillelagh: "The weapon also becomes magical, if it isn't already." Golden A
+// (a 2014 cleric 1) with a club and the spell switched on: the club is marked Magical, its damage
+// is bludgeoning as before; with the spell off the club is not marked.
+describe('CONT-205 the Combat tab marks a magical weapon', () => {
+  const id = 'srd-2014:spell/shillelagh';
+  function club(on: boolean): string {
+    const base = goldenA as unknown as {
+      state: object;
+      systemData: { inventory: object[] };
+    };
+    const entity = packs
+      .flatMap((installed) => installed.pack.entities)
+      .find((each) => each.id === id);
+    const toggles = Object.fromEntries(
+      ((entity?.effects ?? []) as { id: string }[]).map((e) => [`${id}#${e.id}`, on]),
+    );
+    return drawn(goldenA, true, {
+      state: { ...base.state, toggles },
+      systemData: {
+        ...base.systemData,
+        spells: { 'srd-2014:class/cleric': { known: [id] } },
+        inventory: [
+          {
+            uid: '5f6a7b8c-9d0e-4f1a-8b2c-3d4e5f6a7b00',
+            itemId: 'srd-2014:item/club',
+            qty: 1,
+            equipped: true,
+            attuned: false,
+          },
+        ],
+      },
+    });
+  }
+
+  it('says Magical on the club while Shillelagh is on, and not otherwise', () => {
+    expect(text(club(true))).toContain('|Club|Melee · Magical|');
+    expect(text(club(true))).toContain('|Bludgeoning|');
+    expect(text(club(false))).toContain('|Club|Melee|');
+    expect(text(club(false))).not.toContain('Magical');
   });
 });

@@ -528,7 +528,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-197 | A feature can cast one prepared spell without a slot, so the Druid's Natural Recovery (SRD 5.2.1) casts a circle spell free and recovers slots on a Short Rest | M | 🔲 |
 | CONT-207 | SRD 5.2.1's 28 Eldritch Invocation options have no mechanics: the spells they let a Warlock cast, Agonizing Blast's Charisma bonus, the Pact weapons and the other effects are text only | M | 🔲 |
 | CONT-208 | SRD 5.2.1's Divine Strike and Primal Strike (extra 1d8 on a weapon hit) and the Improved Blessed Strikes and Improved Elemental Fury effects have mechanics; Agonizing Blast can be taken for a second cantrip | M | 🔲 |
-| CONT-205 | The Combat tab marks an attack whose weapon is magical (`AttackShown.magical`, Shillelagh in SRD 5.1) and names its damage type as the sheet computes it | XS | 🔲 |
+| CONT-205 | The Combat tab marks an attack whose weapon is magical (`AttackShown.magical`, Shillelagh in SRD 5.1) and names its damage type as the sheet computes it | XS | ✅ 2026-12-06 |
 | CONT-209 | The Heavy weapon property reads the swapped stat: a weapon whose attack stat an effect changed (Shillelagh) is judged Heavy by that stat, not the weapon kind's | S | ✅ 2026-12-06 |
 | CONT-210 | SRD 5.2.1's Agonizing Blast can be picked again for a different cantrip, and a pick is limited to cantrips the character knows | S | 🔲 |
 | CONT-211 | SRD 5.1's Superior Hunter's Defense (Hunter, level 15) has mechanics; it repeats Uncanny Dodge's text and is beyond the level 5 the mechanics reach | S | 🔲 |

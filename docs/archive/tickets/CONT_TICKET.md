@@ -13703,3 +13703,18 @@ Nothing to check.
 **Changelog:** one line.
 
 ---
+
+### CONT-205 The Combat tab marks a magical weapon · XS
+
+**Hat:** The Combat tab says "Magical" on an attack whose weapon the sheet computes as magical
+**Where:** `apps/web/src/sheet/sections/Attacks.tsx`, `apps/web/src/locales/en/attacks.json`
+**Depends on:** CONT-162 (closed: it computes `AttackShown.magical`)
+**Screen:** Yes, one word in an existing row: the weapon-kind line of the attack row on the Combat tab (BRIEF P4, "the greatsword attack row"); no new board.
+
+**What it should look like when done:**
+1. An attack with `magical: true` reads "Melee · Magical" (or "Ranged · Magical") in its row, before the mastery part.
+2. The damage type shown is the one the sheet computes (`damage.type`, already read from `attacks.<key>.damageType`), so Shillelagh's Force in SRD 5.2.1 shows as Force.
+3. An attack that is not magical shows no word.
+
+**Tests:** `apps/web/test/attacks.test.tsx` — Golden A (SRD 5.1 cleric 1) with a club and Shillelagh on shows `Club|Melee · Magical` and Bludgeoning; off shows `Club|Melee` and no "Magical". Control values: SRD 5.1 Shillelagh text ("The weapon also becomes magical, if it isn't already"), checked in CONT-162 §8.
+**What came out of it:** Damage type needed no change: the row already shows the computed type. The word goes in the kind line, as one more part joined by the existing separator, from a new `magical` key in `attacks.json`. Nothing stored changes. Found, not fixed: nothing. Phone-width screenshot: not taken, the row gains one word in an existing line.

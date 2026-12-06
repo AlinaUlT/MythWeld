@@ -8,6 +8,7 @@
     "melee": "Melee",
     "ranged": "Ranged"
   },
+  "magical": "Magical",
   "mastery": "Mastery: {{name}}",
   "notMastered": "{{name}}, not mastered",
   "separator": " · ",
