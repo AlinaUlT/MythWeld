@@ -14,6 +14,7 @@ import { useSettings } from '../../settings/useSettings';
 import { BottomSheet } from '../../shared/BottomSheet';
 import { DescriptionBody } from '../../shared/Description';
 import { type DiceField, diceFields, panelDie, rollWith, typedDie } from '../../shared/dice';
+import { optionName } from '../../shared/optionName';
 import { allFaces, TypedFaces, typedNumbers } from '../../shared/TypedFaces';
 import type { CastWarning, SpellDef } from '../../systems';
 import { Part } from '../../theme/Part';
@@ -64,6 +65,7 @@ function SpellCast({
   const { character, content, computed, system } = useSheet();
   const { rollMyself } = useSettings();
   const [damageTyped, setDamageTyped] = useState<string[]>([]);
+  const [laterTyped, setLaterTyped] = useState<string[]>([]);
   const [healingTyped, setHealingTyped] = useState<string[]>([]);
   const find = finderOf(character, content.index);
   const [slotKey, setSlotKey] = useState<string | undefined>(undefined);
@@ -72,6 +74,8 @@ function SpellCast({
   const [failed, setFailed] = useState<string | undefined>(undefined);
   const [rolled, setRolled] = useState<string | undefined>(undefined);
   const [pick, setPick] = useState<string | undefined>(undefined);
+  // CONT-158: the option of `damageOptions` the cast names.
+  const [option, setOption] = useState<string | undefined>(undefined);
 
   const columns = system
     .spells(character, computed)
@@ -127,6 +131,7 @@ function SpellCast({
     ...(!noSlot && picked !== undefined && spell.level > 0 && { slot: picked.level }),
     ...(stat !== undefined && { stat }),
     ...(pick !== undefined && { pick }),
+    ...(option !== undefined && { option }),
   });
   const pickTypes = spell.scaling?.pickOne === true ? (spell.scaling.damageTypes ?? []) : [];
   const pickedType = dice.scaled?.[0];
@@ -227,6 +232,7 @@ function SpellCast({
     });
     setRolled(t('rolled', { parts: parts.join(t('separator')) }));
     setDamageTyped([]);
+    setLaterTyped([]);
     setHealingTyped([]);
     return sum;
   };
@@ -258,6 +264,28 @@ function SpellCast({
     }),
   );
   const damageNamed = dice.damage.map(({ formula, type }) => ({ formula, name: typeName(type) }));
+  const later = dice.later ?? [];
+  const laterNamed = later.map(({ formula, type }) => ({ formula, name: typeName(type) }));
+  const laterFields = fieldsOf(laterNamed);
+  // CONT-158: a caster's pick or a random die is named with a chip; every option in turn is not.
+  const optionKeys = dice.options?.pick === 'each' ? [] : (dice.options?.keys ?? []);
+  const optionChosen = dice.options?.chosen[0];
+  const laterText = ({ formula, type, when, rounds, reducedBy }: (typeof later)[number]) => {
+    const key =
+      when !== 'round'
+        ? when
+        : rounds?.to === undefined
+          ? 'roundFrom'
+          : rounds.to === rounds.from
+            ? 'round'
+            : 'roundSpan';
+    return `${t(`later.${key}`, {
+      formula: shown(formula),
+      type: typeName(type),
+      from: rounds?.from ?? 0,
+      to: rounds?.to ?? 0,
+    })}${reducedBy === undefined ? '' : t('later.reducedBy', { formula: shown(reducedBy) })}`;
+  };
   const healingNamed = dice.healing === undefined ? [] : [{ formula: dice.healing.formula }];
   const damageFields = fieldsOf(damageNamed);
   const healingFields = fieldsOf(healingNamed);
@@ -316,11 +344,29 @@ function SpellCast({
         ))}
 
         {(dice.damage.length > 0 ||
+          later.length > 0 ||
           dice.healing !== undefined ||
           dice.healingEachTurn !== undefined ||
           grows !== undefined) && (
           <section className="flex flex-col gap-1" aria-label={t('diceHeading')}>
             <h3 className={`m-0 ${small}`}>{t('diceHeading')}</h3>
+            {optionKeys.length > 1 && (
+              <section className="flex flex-wrap gap-2" aria-label={t('optionHeading')}>
+                {optionKeys.map((key) => (
+                  <Part
+                    key={key}
+                    as="button"
+                    type="button"
+                    name="chip"
+                    aria-pressed={key === optionChosen}
+                    onClick={() => setOption(key)}
+                    className={`flex min-h-control items-center px-3 text-15 font-semibold ${key === optionChosen ? 'bg-strong text-on-strong' : 'bg-soft'}`}
+                  >
+                    {optionName(key)}
+                  </Part>
+                ))}
+              </section>
+            )}
             {dice.damage.map(({ formula, type }) => (
               <p key={`${formula}:${type}`} className="m-0 text-15" data-testid="cast-damage">
                 {t('damage', { formula: shown(formula), type: typeName(type) })}
@@ -344,6 +390,16 @@ function SpellCast({
               </section>
             )}
             <TypedFaces fields={damageFields} typed={damageTyped} onChange={setDamageTyped} />
+            {later.map((each) => (
+              <p
+                key={`${each.formula}:${each.type}:${each.when}:${each.rounds?.from ?? 0}`}
+                className="m-0 text-15"
+                data-testid="cast-later"
+              >
+                {laterText(each)}
+              </p>
+            ))}
+            <TypedFaces fields={laterFields} typed={laterTyped} onChange={setLaterTyped} />
             {dice.beams !== undefined && (
               <p className="m-0 text-15" data-testid="cast-beams">
                 {t('beams', { count: dice.beams })}
@@ -492,6 +548,21 @@ function SpellCast({
                 className={secondary}
               >
                 {t('rollDamage')}
+              </Part>
+            )}
+            {later.length > 0 && (
+              <Part
+                as="button"
+                type="button"
+                name="button-secondary"
+                disabled={!allFaces(laterFields, laterTyped)}
+                onClick={() =>
+                  roll(t('rolledLater', { name: nameIn(spell.name) }), laterNamed, laterTyped)
+                }
+                className={secondary}
+                data-testid="cast-roll-later"
+              >
+                {t('rollLater')}
               </Part>
             )}
             {dice.healing !== undefined && (

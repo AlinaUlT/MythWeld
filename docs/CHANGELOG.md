@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-06 · CONT-158 · The cast panel of a spell with options shows a chip for each one (Fire Shield's warm or chill shield, Arcane Hand's fist or hand, Prismatic Spray's color) and rolls the one pressed, with each option's own growth for a higher slot; Prismatic Wall rolls every layer. Damage that comes later (Acid Arrow, Weird, Tsunami, Storm of Vengeance) is listed with when it comes and has its own roll button. The Library's spell window lists a spell's damage, each option and its growth, and its later damage.
 - 2026-12-06 · CONT-173 · A pick that a long rest made swappable (the High Elf's cantrip, a Land Druid's land) is counted on the choices badge, and the "What needs choosing" panel has a "Swap this pick" button that reopens the pick. Prestidigitation is on the cantrip list, so a High Elf can pick it first. Saved files open unchanged.
 - 2026-12-06 · CONT-154 · A Paladin or Ranger of SRD 5.2.1 at level 2 who fills the Fighting Style feat no longer has Blessed Warrior or Druidic Warrior waiting, and one who picks the cantrips no longer has the feat waiting. The header's count of what needs choosing counts the pair once.
 - 2026-12-06 · CONT-149 · The short frame of the Rest panel has a "A friendly Bard sang" choice (No, or Yes with a d6, d8, d10 or d12 Song of Rest). After a hit die is spent, a character with no Song of Rest of their own can roll the extra die; with a die of their own, the larger of the two counts, once.

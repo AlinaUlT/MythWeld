@@ -70,7 +70,15 @@
     "range": "Range",
     "components": "Components",
     "materialCost": "Material cost",
-    "duration": "Duration"
+    "duration": "Duration",
+    "damage": "Damage",
+    "later": "Later damage",
+    "laterOption": "Later damage, {{option}}",
+    "option": {
+      "caster": "{{option}} (caster picks)",
+      "random": "{{option}} (random)",
+      "each": "{{option}} (each in turn)"
+    }
   },
   "range": {
     "self": "Self",
@@ -136,5 +144,26 @@
     }
   },
   "name": "{{name}}",
-  "missing": "Missing: {{id}}"
+  "missing": "Missing: {{id}}",
+  "damageLine": "{{formula}} {{type}}",
+  "optionLine": {
+    "growth": "{{formula}} {{type}}, +{{growth}} for each slot level above"
+  },
+  "later": {
+    "nextTurn": "Next turn: {{formula}} {{type}}",
+    "nextTurn_growth": "Next turn: {{formula}} {{type}}, +{{growth}} for each slot level above",
+    "eachTurn": "Each turn: {{formula}} {{type}}",
+    "eachTurn_growth": "Each turn: {{formula}} {{type}}, +{{growth}} for each slot level above",
+    "event": "When it triggers: {{formula}} {{type}}",
+    "event_growth": "When it triggers: {{formula}} {{type}}, +{{growth}} for each slot level above",
+    "round": "Round {{from}}: {{formula}} {{type}}",
+    "round_growth": "Round {{from}}: {{formula}} {{type}}, +{{growth}} for each slot level above",
+    "round_reduced": "Round {{from}}: {{formula}} {{type}}, less {{reduced}} each round",
+    "roundSpan": "Rounds {{from}} to {{to}}: {{formula}} {{type}}",
+    "roundSpan_growth": "Rounds {{from}} to {{to}}: {{formula}} {{type}}, +{{growth}} for each slot level above",
+    "roundSpan_reduced": "Rounds {{from}} to {{to}}: {{formula}} {{type}}, less {{reduced}} each round",
+    "roundFrom": "From round {{from}}: {{formula}} {{type}}",
+    "roundFrom_growth": "From round {{from}}: {{formula}} {{type}}, +{{growth}} for each slot level above",
+    "roundFrom_reduced": "From round {{from}}: {{formula}} {{type}}, less {{reduced}} each round"
+  }
 }

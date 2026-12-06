@@ -20,6 +20,7 @@ import {
   Wand,
 } from 'lucide-react';
 import type { AppEntity } from '../../content/packs';
+import { optionName } from '../../shared/optionName';
 import { nameOf } from '../list';
 import type { TopicDef, TopicFilterValue, TopicProperty, TopicText } from '../topic';
 import { keyOf, SpellCasters } from '../windows/SpellCasters';
@@ -44,7 +45,11 @@ const levelText = (level: number): TopicText =>
 type Pack = readonly AppEntity[];
 
 /** The name of the entity of `type` that has `key` in the pack, or `undefined` when it has none. */
-const nameIn = (pack: Pack, type: 'spellSchool' | 'class', key: string): string | undefined => {
+const nameIn = (
+  pack: Pack,
+  type: 'spellSchool' | 'class' | 'damageType',
+  key: string,
+): string | undefined => {
   const found = pack.find((entity) => entity.type === type && keyOf(entity) === key);
   return found === undefined ? undefined : nameOf(found);
 };
@@ -56,6 +61,81 @@ const named = (pack: Pack, type: 'spellSchool' | 'class', key: string): TopicTex
 };
 const schoolText = (pack: Pack, key: string) => named(pack, 'spellSchool', key);
 const classText = (pack: Pack, key: string) => named(pack, 'class', key);
+/** CONT-158: a damage type's name in the pack, or its key as it is where the pack lacks it. */
+const typeName = (pack: Pack, key: string): string => nameIn(pack, 'damageType', key) ?? key;
+
+const damageText = (
+  pack: Pack,
+  { formula, type }: { formula: string; type: string },
+): TopicText => ({
+  key: 'damageLine',
+  values: { formula, type: typeName(pack, type) },
+});
+
+type Later = NonNullable<Spell['laterDamage']>[number];
+
+/** CONT-158: a later damage, with its growth and its drop from round to round where it has them. */
+const laterText = (pack: Pack, later: Later): TopicText => {
+  const { when, rounds, growth, reducedBy } = later;
+  const variant =
+    when !== 'round'
+      ? when
+      : rounds?.to === undefined
+        ? 'roundFrom'
+        : rounds.to === rounds.from
+          ? 'round'
+          : 'roundSpan';
+  const context = growth !== undefined ? 'growth' : reducedBy !== undefined ? 'reduced' : undefined;
+  return {
+    key: `later.${variant}`,
+    values: {
+      formula: later.formula,
+      type: typeName(pack, later.type),
+      from: rounds?.from ?? 0,
+      to: rounds?.to ?? 0,
+      growth: growth ?? '',
+      reduced: reducedBy ?? '',
+      ...(context !== undefined && { context }),
+    },
+  };
+};
+
+/** CONT-158: the damage a spell lists: its own, each option's, and what comes later. */
+const damageRows = (spell: Spell, pack: Pack): TopicProperty[] => {
+  const rows: TopicProperty[] = (spell.damage ?? []).map((damage) => ({
+    label: { key: 'property.damage' },
+    value: damageText(pack, damage),
+  }));
+  const set = spell.damageOptions;
+  for (const option of set?.options ?? []) {
+    const name = optionName(option.key);
+    const grows = option.growth !== undefined;
+    for (const damage of option.damage ?? []) {
+      rows.push({
+        label: { key: `property.option.${set?.pick ?? 'caster'}`, values: { option: name } },
+        value: {
+          key: grows ? 'optionLine.growth' : 'damageLine',
+          values: {
+            formula: damage.formula,
+            type: typeName(pack, damage.type),
+            growth: option.growth ?? '',
+          },
+        },
+      });
+    }
+    for (const later of option.laterDamage ?? []) {
+      rows.push({
+        label: { key: 'property.laterOption', values: { option: name } },
+        value: laterText(pack, later),
+      });
+    }
+  }
+  for (const later of spell.laterDamage ?? []) {
+    rows.push({ label: { key: 'property.later' }, value: laterText(pack, later) });
+  }
+  return rows;
+};
+
 const timeText = (unit: string, count: number): TopicText => ({
   key: `time.${unit}`,
   values: { count },
@@ -129,7 +209,7 @@ export const topic: Partial<TopicDef> = {
       },
     };
   },
-  properties: (entity): readonly TopicProperty[] => {
+  properties: (entity, pack = []): readonly TopicProperty[] => {
     const spell = spellOf(entity);
     if (spell === undefined) return [];
     const { castingTime, components } = spell;
@@ -150,6 +230,7 @@ export const topic: Partial<TopicDef> = {
         },
       });
     }
+    rows.push(...damageRows(spell, pack));
     rows.push({ label: { key: 'property.duration' }, value: durationText(spell) });
     return rows;
   },

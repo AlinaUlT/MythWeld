@@ -11,7 +11,7 @@ import {
 } from '@grimoire/engine';
 import type { FifthEditionCharacter } from './character';
 import { zeroStep } from './checks';
-import type { FifthEditionEntity, SpellDef } from './entity-types';
+import type { FifthEditionEntity, SpellDef, SpellLaterDamage } from './entity-types';
 import type { HEALING_KINDS } from './system';
 
 // ENG-50: a spell's dice for the character's level (ADR 014 item 6). A spell's `scaling` formula
@@ -145,6 +145,12 @@ export interface SpellCast {
    * `scaling.damageTypes` when none is named, or when the name is not among them.
    */
   pick?: string;
+  /**
+   * CONT-158: the option of the spell's `damageOptions` the cast names: the shield the caster
+   * chose, or the color a random die gave. The first option when none is named, or when the name
+   * is not among them. Where every option applies in turn it is not read.
+   */
+  option?: string;
 }
 
 /**
@@ -196,8 +202,22 @@ export interface SpellDice {
    * them (`scaling.damageTypes`), and the picked one when the caster picks; none otherwise.
    */
   scaled?: string[];
+  /**
+   * CONT-158: the spell's `damageOptions` at this cast: who picks, every option's key, and the
+   * keys whose damage is in `damage` (one for a caster's pick or a random one, all for `each`).
+   */
+  options?: { pick: 'caster' | 'random' | 'each'; keys: string[]; chosen: string[] };
+  /**
+   * CONT-158: the damage that comes later (the spell's `laterDamage` and the chosen options'),
+   * each roll with its growth for the slots above the spell's own joined. Not given the bonuses of
+   * `damage`: they join the damage the spell does when it takes effect.
+   */
+  later?: SpellLater[];
   warnings: SpellDiceWarning[];
 }
+
+/** One later damage as it rolls now: `SpellLaterDamage` without its growth, which is joined. */
+export type SpellLater = Omit<SpellLaterDamage, 'growth'>;
 
 /**
  * How many times a spell's scaling joins: whole, 0 at least; 0 without a scaling. CONT-65: a slot
@@ -238,13 +258,23 @@ export function spellDice(
     SpellDef,
     'id' | 'level' | 'damage' | 'healing' | 'healingEachTurn' | 'scaling' | 'upgrades'
   > &
-    Partial<Pick<SpellDef, 'school' | 'classes'>>,
+    Partial<Pick<SpellDef, 'school' | 'classes' | 'damageOptions' | 'laterDamage'>>,
   values: Readonly<Record<string, FormulaValue>>,
   cast: SpellCast = {},
 ): SpellDice {
   const warnings: SpellDiceWarning[] = [];
   const times = timesOf(spell, values, cast.slot, warnings);
-  const damage = (spell.damage ?? []).map(({ formula, type }) => ({ formula, type }));
+  // CONT-158: slot levels above the spell's own, for the growth of an option and of a later damage.
+  const above =
+    cast.slot !== undefined && Number.isFinite(cast.slot) && spell.level > 0
+      ? Math.max(Math.floor(cast.slot - spell.level), 0)
+      : 0;
+  const optioned = optionsOf(spell, cast.option, above, warnings);
+  const damage = (optioned.damage ?? spell.damage ?? []).map(({ formula, type }) => ({
+    formula,
+    type,
+  }));
+  const later = laterOf([...(spell.laterDamage ?? []), ...optioned.later], above, spell, warnings);
   const healing = healingOf(spell.healing);
   const eachTurn = healingOf(spell.healingEachTurn);
   const upgraded = upgradesOf(spell, values, warnings);
@@ -253,7 +283,8 @@ export function spellDice(
 
   // The scaling joins the first damage and the healing (ENG-53 §8). CONT-65: where it names the
   // damage types that gain it, it joins those damages, or the picked one, and not the healing.
-  const scaling = spell.scaling;
+  // CONT-158: damage an option gave grew by the option's own growth, so the scaling is not joined.
+  const scaling = optioned.damage === undefined ? spell.scaling : undefined;
   const scaled = scaledTypes(scaling, cast.pick);
   if (scaling !== undefined) {
     const grown =
@@ -289,7 +320,7 @@ export function spellDice(
   // `@mod`: the modifier of the stat the spell is cast with, in every formula.
   const { stat } = cast;
   let unnamed = false;
-  for (const roll of [...damage, healing, eachTurn].flatMap((each) => each ?? [])) {
+  for (const roll of [...damage, ...later, healing, eachTurn].flatMap((each) => each ?? [])) {
     if (stat === undefined) {
       unnamed ||= readsCastingMod(roll.formula);
       continue;
@@ -326,7 +357,77 @@ export function spellDice(
     ...(die !== undefined && { die }),
     ...(range !== undefined && { range }),
     ...(scaled !== undefined && { scaled }),
+    ...(optioned.info !== undefined && { options: optioned.info }),
+    ...(later.length > 0 && { later }),
     warnings,
+  };
+}
+
+/** `formula` with `growth` joined `times` times; the formula itself when it cannot be joined. */
+function grown(
+  spell: Pick<SpellDef, 'id'>,
+  formula: string,
+  growth: string | undefined,
+  times: number,
+  warnings: SpellDiceWarning[],
+): string {
+  if (growth === undefined || times === 0) return formula;
+  const joined = addDice(formula, growth, times);
+  if (joined.ok) return joined.formula.text;
+  warnings.push({
+    code: 'scalingFormula',
+    spell: spell.id,
+    error: joined.error,
+    message: `${joined.error.message} ("${spell.id}": "${formula}" with its growth "${growth}" × ${times}; "${formula}" is used).`,
+  });
+  return formula;
+}
+
+/** The later damages with each growth joined; a formula that does not parse is kept as it is. */
+function laterOf(
+  list: readonly SpellLaterDamage[],
+  above: number,
+  spell: Pick<SpellDef, 'id'>,
+  warnings: SpellDiceWarning[],
+): SpellLater[] {
+  return list.map(({ growth, formula, ...rest }) => ({
+    ...rest,
+    formula: grown(spell, formula, growth, above, warnings),
+  }));
+}
+
+/**
+ * CONT-158: the options a cast uses. A caster's pick and a random one use the option the cast
+ * names (the first when none is, or the name is not among them); `each` uses all of them. The
+ * damage is the used options' damages, each option's first with its own `growth` joined; none when
+ * no used option has damage, so the spell's own `damage` stays.
+ */
+function optionsOf(
+  spell: Pick<SpellDef, 'id'> & Partial<Pick<SpellDef, 'damageOptions'>>,
+  named: string | undefined,
+  above: number,
+  warnings: SpellDiceWarning[],
+): {
+  info?: NonNullable<SpellDice['options']>;
+  damage?: SpellDamage[];
+  later: SpellLaterDamage[];
+} {
+  const set = spell.damageOptions;
+  if (set === undefined) return { later: [] };
+  const keys = set.options.map(({ key }) => key);
+  const one = named !== undefined && keys.includes(named) ? named : keys[0];
+  const chosen = set.pick === 'each' ? keys : one === undefined ? [] : [one];
+  const used = set.options.filter(({ key }) => chosen.includes(key));
+  const damages = used.flatMap(({ damage, growth }) =>
+    (damage ?? []).map(({ formula, type }, at) => ({
+      formula: at === 0 ? grown(spell, formula, growth, above, warnings) : formula,
+      type,
+    })),
+  );
+  return {
+    info: { pick: set.pick, keys, chosen },
+    ...(damages.length > 0 && { damage: damages }),
+    later: used.flatMap((option) => option.laterDamage ?? []),
   };
 }
 

@@ -481,7 +481,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-155 | A feature's use heals: Second Wind rolls 1d10 plus the Fighter level and the hit points come back | M | ✅ 2026-12-06 |
 | CONT-156 | A feature lets the character move without provoking: Tactical Shift and Remarkable Athlete's half-Speed move | S | ✅ 2026-12-06 |
 | CONT-157 | A choice of "another" proficiency leaves out what the character already has, without dropping its own pick (Primal Knowledge's skill) | S | ✅ 2026-12-06 |
-| CONT-158 | The cast panel rolls a spell's damage options, its later damage and an option's growth, and the Library card lists them | M | 🔲 |
+| CONT-158 | The cast panel rolls a spell's damage options, its later damage and an option's growth, and the Library card lists them | M | ✅ 2026-12-06 |
+| CONT-202 | The spell window lists a spell's growth by slot level (its `scaling`) beside its damage rows | S | 🔲 |
 | CONT-159 | Elemental Affinity adds Charisma to damage of the character's chosen type (SRD 5.1's draconic ancestry, SRD 5.2.1's own choice) | M | 🔲 |
 | CONT-160 | A damage bonus follows a chosen cantrip or option: SRD 5.2.1's Agonizing Blast, Blessed Strikes and Elemental Fury | M | 🔲 |
 | CONT-161 | SRD 5.2.1's Two-Weapon Fighting feat adds the ability modifier to the off-hand attack's damage | XS | ✅ 2026-12-06 |
@@ -551,14 +552,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-63..67** — found by CONT-05 (§11 there). It made the fields; no engine code reads them yet,
   and a field the engine ignores gives a quiet wrong number, so each row is wave 2 and comes before
   the mechanics row that writes data in its field (CONT-22 to 33, 37, 38).
-  - **CONT-158** — found by CONT-78: a spell may now say `damageOptions` (one of several, picked by
-    the caster, at random, or each in turn: Fire Shield, Arcane Hand, Prismatic Spray and Wall,
-    SRD 5.2.1's Conjure Elemental) and `laterDamage` (Acid Arrow, Weird, Tsunami, Wall of Ice,
-    Storm of Vengeance), each with a growth per slot level. `spellDice` and the cast panel read
-    only `damage` and `scaling`, so Prismatic Spray rolls nothing (it rolled acid alone) and Fire
-    Shield rolls fire only. The row makes `spellDice` return the option picked and each growth
-    joined, lets the cast name the option, rolls the later damage as its own roll with its when,
-    and lists all of it on the Library card.
   - **CONT-159** — found by CONT-86: Elemental Affinity (Sorcerer, level 6 in SRD 5.1, a Draconic
     Sorcery feature in SRD 5.2.1) adds Charisma to one damage roll of a spell whose type is the
     character's. CONT-86 added `damage.spell.type.<type>.bonus`, but the type is not data yet: SRD

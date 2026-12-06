@@ -27,6 +27,18 @@
   "die": "Damage die: {{die}}",
   "range": "Range: {{feet}} feet",
   "pickHeading": "Damage that grows",
+  "optionHeading": "Which one",
+  "later": {
+    "nextTurn": "Next turn: {{formula}} {{type}}",
+    "eachTurn": "Each turn: {{formula}} {{type}}",
+    "event": "When it triggers: {{formula}} {{type}}",
+    "round": "Round {{from}}: {{formula}} {{type}}",
+    "roundSpan": "Rounds {{from}} to {{to}}: {{formula}} {{type}}",
+    "roundFrom": "From round {{from}}: {{formula}} {{type}}",
+    "reducedBy": ", less {{formula}} each round"
+  },
+  "rollLater": "Later damage",
+  "rolledLater": "{{name}} later damage",
   "rollDamage": "Damage",
   "rollHealing": "Healing",
   "raiseMax": "Raise maximum",

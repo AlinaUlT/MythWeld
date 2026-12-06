@@ -156,7 +156,9 @@ describe('CONT-100 every built-in spell', () => {
     expect(spells.length).toBe(319 + 339);
     for (const each of spells) {
       const said = rows(each);
-      expect([4, 5]).toContain(said.length);
+      // CONT-158: the damage rows come beside these; they are judged by the loop below as well.
+      const base = new Set(['Casting time', 'Range', 'Components', 'Material cost', 'Duration']);
+      expect([4, 5]).toContain(said.filter(([label]) => base.has(label ?? '')).length);
       for (const [label, value] of said) {
         expect(`${each.id} ${label}`).not.toMatch(/\b(property|range|duration|components)\./);
         expect(value, `${each.id} ${label}`).not.toBe('');

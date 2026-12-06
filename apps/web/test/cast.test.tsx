@@ -194,6 +194,60 @@ describe('CONT-65 the cast panel reads growth and healing fields', () => {
   });
 });
 
+// CONT-158: made-up spells in the character's own entities, after SRD 5.1's Prismatic Spray (10d6
+// for each of five colors, one at random), Arcane Hand and Acid Arrow. Golden C is level 6.
+const colors = {
+  ...flicker,
+  id: 'character:spell/colors',
+  level: 7,
+  damageOptions: {
+    pick: 'random',
+    options: [
+      { key: 'red', damage: [{ formula: '10d6', type: 'fire' }] },
+      { key: 'blue', damage: [{ formula: '10d6', type: 'cold' }] },
+    ],
+  },
+} as const;
+const fist = {
+  ...flicker,
+  id: 'character:spell/fist',
+  level: 5,
+  damageOptions: {
+    pick: 'caster',
+    options: [{ key: 'clenchedFist', damage: [{ formula: '4d8', type: 'force' }], growth: '2d8' }],
+  },
+} as const;
+const arrow = {
+  ...flicker,
+  id: 'character:spell/arrow',
+  level: 2,
+  damage: [{ formula: '4d4', type: 'acid' }],
+  laterDamage: [{ formula: '2d4', type: 'acid', when: 'nextTurn', growth: '1d4' }],
+} as const;
+
+describe('CONT-158 the cast panel reads damage options and later damage', () => {
+  it('draws a chip for each option of a random pick, the first pressed, and its damage', () => {
+    const html = drawn(colors.id, { localEntities: [colors] });
+    expect(html).toContain('aria-label="Which one"');
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Red</);
+    expect(html).toMatch(/aria-pressed="false"[^>]*>Blue</);
+    expect(text(html)).toContain('|Damage: 10d6 Fire|');
+  });
+
+  it("joins an option's growth for each slot level above the spell's own", () => {
+    // Golden C's slot chips start at the lowest open slot: the 5th, so no growth yet.
+    const html = text(drawn(fist.id, { localEntities: [fist] }));
+    expect(html).toContain('|Damage: 4d8 Force|');
+    expect(html).not.toContain('aria-label="Which one"');
+  });
+
+  it('lists the later damage with its roll and when, and a button to roll it', () => {
+    const html = drawn(arrow.id, { localEntities: [arrow] });
+    expect(text(html)).toContain('|Next turn: 2d4 Acid|');
+    expect(html).toContain('data-testid="cast-roll-later"');
+  });
+});
+
 // CONT-76: a made-up spell whose healing raises the maximum shows the button that stores it.
 const lasting = {
   ...flicker,

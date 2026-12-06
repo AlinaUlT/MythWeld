@@ -12755,3 +12755,86 @@ From CONT-119's §8, 5e-database `e6edf9a`: Staff of Healing "cure wounds (1 cha
 - The cast panel has no level pick (new row CONT-202).
 
 **Changelog:** nothing; the built-in packs show no screen change.
+
+### CONT-158 The cast panel rolls a spell's damage options, its later damage and an option's growth, and the Library card lists them
+
+**Hat:** The cast panel and the Library read a spell's `damageOptions` and `laterDamage`
+**Depends on:** CONT-78 (the fields), CONT-65 (the cast panel)
+**Size:** M
+**Screen:** Yes (the cast panel and the spell window)
+**SPEC:** §5.7, §6.8, §7.3; ADR 002, ADR 010, ADR 015
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/spell-dice.ts` — `spellDice` reads the two fields.
+- `apps/web/src/sheet/panels/CastPanel.tsx`, `apps/web/src/locales/en/cast.json` — the option chips, the later lines and their roll.
+- `apps/web/src/library/topics/spells.ts`, `apps/web/src/locales/en/libSpells.json` — the damage rows of the window.
+- `apps/web/src/shared/optionName.ts` (new) — an option's key as words.
+- Tests: `packages/content/test/spell-dice-cont-158.test.ts` (new), `apps/web/test/cont-158-spell-damage.test.ts` (new), `apps/web/test/cast.test.tsx`, `apps/web/test/cont-100-spell-properties.test.ts`.
+
+#### 2. What is missing now
+
+Measured on `f649990`: `spellDice` reads `damage` and `scaling` only. Prismatic Spray has no `damage`, so its cast panel rolls nothing; Fire Shield rolls fire only; Acid Arrow's later 2d4 and Arcane Hand's two growths are nowhere. The Library window lists no damage at all.
+
+#### 3. What it should look like when done
+
+1. `SpellCast` takes `option`; `SpellDice` gives `options` (who picks, every key, the keys used) and `later`.
+2. A caster's pick and a random one use the option the cast names (the first when none, or an unknown name); `each` uses every option.
+3. An option's `damage` replaces the spell's `damage`; its `growth` joins its first damage once for each slot level above the spell's own.
+4. `laterDamage` of the spell and of the used options come back with their `growth` joined the same way, and `@mod` written in.
+5. The cast panel shows a chip for each option (not for `each`, not for one option), the later lines, and a "Later damage" roll button, which counts typed faces as the other rolls do.
+6. The Library window lists the spell's damage, each option (with who picks and its growth) and its later damage.
+
+#### 4. How to do it
+
+Technical choices (ADR 002):
+- **The spell's `scaling` is not joined when an option gave the damage**: the option's own growth already grows it, and a second growth would count twice (Conjure Elemental of SRD 5.2.1).
+- **The later damage does not take `damage.spell.bonus`**: those bonuses join the damage the spell does when it takes effect (CONT-86 §8).
+- **An option has no name, only a key**, so its words are the key split at capitals (`optionName`); a pack's own key reads the same way.
+- **Growth counts slot levels above the spell's own whole, with no `every`**, as the fields' words say "for each slot level"; a cantrip and a cast with no slot grow 0.
+
+#### 5. Stored data
+
+Nothing. No `schemaVersion` bump.
+
+#### 6. What a person will see
+
+The cast panel of Prismatic Spray, Fire Shield, Arcane Hand, Acid Arrow and the like rolls what the words say. The spell window of the Library has damage rows.
+
+#### 7. Tests
+
+- `spell-dice-cont-158.test.ts` — 8, on the real imported spells: the random color named, an unknown name, each layer of the Wall, the shield, Arcane Hand's two growths in both editions, Conjure Elemental's two dice, Acid Arrow, Weird, Vitriolic Sphere, Tsunami, a spell with neither field.
+- `cont-158-spell-damage.test.ts` — 3: the window rows of Arcane Hand, the Prismatic pair, Acid Arrow, Tsunami, Storm of Vengeance.
+- `cast.test.tsx` — 3: chips of a random pick, one option draws no chips, later line and button.
+- `cont-100-spell-properties.test.ts` — the count of four or five rows now counts the base rows only.
+- Control values are the spells' words (CONT-78 §8): Arcane Hand 4d8 at 5th, +2d8 for each level, `@mod + 2d6` with +2d6; Acid Arrow 2d4 +1d4; Prismatic 10d6 and 12d6.
+
+#### 8. Checked against the source
+
+The fields' rolls, types and growths are CONT-78 §8's. No `[ПРОВЕРИТЬ]` involved.
+
+#### 9. Not in this ticket
+
+- A screenshot and a browser test of the new lines: the built-in mini-packs of the e2e run hold two spells (Bless, Cure Wounds), none with the fields. The render is covered by `cast.test.tsx` and the rows by the topic test.
+- Bestow Curse's other curses.
+
+#### 10. Rake check
+
+- **No look in a component:** the chips use the existing `chip` part and tokens.
+- **No string literal:** every line is an i18next key.
+- **Missing is not broken:** an unknown option name reads the first; a formula that does not parse is kept as written, with a warning.
+- **Golden tests:** none touched.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` 1236 files, 0 errors (5 warnings in other files); `pnpm typecheck` clean; `pnpm test` 309 files, 3465 passed, 0 failed (unit) and 2 passed (speed), 98.1 s; `pnpm e2e` 177 passed, 0 failed, 2.2 m. 14 new tests.
+
+**Differences from §3:** none.
+
+**Found, not fixed:** the damage rows of the window do not show the spell's `scaling` (a growth by slot level of `damage`), and the window shows no browser test with a real spell until a mini-pack holds one. New row CONT-202 for the growth rows.
+
+**Changelog:** one line.
+
+---
