@@ -1,0 +1,16 @@
+{
+  "effects": [
+    {
+      "id": "resistance",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "fire",
+      "toggle": {
+        "label": {
+          "en": "Drunk: its effect lasts 1 hour"
+        },
+        "default": false
+      }
+    }
+  ]
+}

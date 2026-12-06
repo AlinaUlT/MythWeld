@@ -34,6 +34,7 @@ export * from './hit-points';
 export * from './hit-rider';
 export * from './inspiration';
 export * from './inventory';
+export * from './item-switches';
 export * from './knock-out';
 export * from './languages';
 export * from './level-up';

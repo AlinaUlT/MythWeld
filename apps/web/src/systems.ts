@@ -91,6 +91,7 @@ import {
   halveOffered,
   healFormula,
   type InspirationShown,
+  itemSwitches,
   knockOutOffered,
   type ListLinePart,
   longRest,
@@ -127,6 +128,7 @@ import {
   type SpellDef,
   type SpellsShown,
   setConditionLevel,
+  setItemSwitch,
   setRowAttuned,
   setRowBase,
   setRowContainer,
@@ -355,6 +357,9 @@ export interface SheetSystem {
   concentrationSave: typeof concentrationSavePath;
   /** CONT-124: the spells with a switch on, each with its switches that are on (ADR 021). */
   activeSpells: typeof activeSpells;
+  /** CONT-179: the switches of the carried items (a drunk potion), and the action that sets one. */
+  itemSwitches: typeof itemSwitches;
+  setItemSwitch: typeof setItemSwitch;
   /** The spell the character concentrates on, or none (SHEET-41). */
   concentration: typeof concentrationOf;
   endConcentration: typeof endConcentration;
@@ -507,6 +512,8 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     reductionFormula,
     concentrationSave: concentrationSavePath,
     activeSpells,
+    itemSwitches,
+    setItemSwitch,
     concentration: concentrationOf,
     endConcentration,
     setRowEquipped,

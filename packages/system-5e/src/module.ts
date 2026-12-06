@@ -27,6 +27,7 @@ import { baseWarnings, equipmentOf } from './equipment';
 import { hitDiceSteps } from './hit-dice';
 import { hitRiderSteps } from './hit-rider';
 import { inspirationSteps } from './inspiration';
+import { switchedItems } from './item-switches';
 import { jumpSteps } from './jump';
 import {
   isLanguageGrant,
@@ -192,6 +193,8 @@ export const fifthEditionModule: SystemModule<FifthEditionCharacter, FifthEditio
       ...equipmentOf(character, find).named,
       // CONT-123: a listed spell whose switch is on is had (ADR 021 item 1).
       ...switchedSpells(character, find),
+      // CONT-179: a carried item whose switch is on (a drunk potion) is had.
+      ...switchedItems(character, find),
       // The condition the 0 hit points, or a knock-out, give (ENG-62, ENG-65).
       ...unconsciousNamed(character, find, findKey, without),
     ];

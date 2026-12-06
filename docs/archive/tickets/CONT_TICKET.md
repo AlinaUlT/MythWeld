@@ -13230,6 +13230,15 @@ SRD 5.2.1 PDF (`8974902`, CC-BY-4.0, the pin the fetch already checks): the opti
 **Size:** M
 **Screen:** No new screen: the generic choice panel lists the picks
 **SPEC:** §5.4, §5.5, §6.8; ADR 002, ADR 021
+---
+
+### CONT-179 The kinds of SRD 5.2.1's Potion of Giant Strength and Potion of Resistance are items, and a drunk potion's effect lasts its hour
+
+**Hat:** The two potion families have kinds and a drunk potion's effect ends
+**Depends on:** CONT-122 (closed, read), CONT-124 (ADR 021, closed, read)
+**Size:** M
+**Screen:** Yes — one switch on a Gear tab row (board V3-Sheet; the same `SwitchRow` as "Worn")
+**SPEC:** §5.4 (`toggle`), §6.8 (mechanics); ADR 002, ADR 004, ADR 021
 
 ---
 
@@ -13366,3 +13375,60 @@ Everything is data (the three classes are in the file); a missing pick or class 
 **Changelog:** one line.
 
 ---
+**Main files:** `packages/content/src/import/magicItemKinds.ts` (two more families), `packages/system-5e/src/item-switches.ts` (new), `module.ts` (one line in `entities`), `rests.ts` (both rests), `apps/web/src/sheet/sections/Items.tsx`, `apps/web/src/systems.ts`.
+Mechanics: `srd-2014/item/` and `srd-2024/item/`, 16 new files each (6 `potion-of-giant-strength-<giant>`, 10 `potion-of-resistance-<type>`). `packages/content/built/` regenerated.
+Tests: `packages/content/test/engine-cont-179.test.ts`, `apps/web/test/cont-179-potion-switch.test.tsx`, `import-counts.test.ts` (16 more items).
+
+#### 2. What is missing now
+
+SRD 5.2.1 has the two potions as one entity each with a table, so a character cannot say which kind it carries. No potion of either ruleset has mechanics: no path says an item's effect ends after an hour.
+
+#### 3. What it should look like when done
+
+1. The import makes 6 potions of giant strength (hill to storm) and 10 potions of resistance (Acid to Thunder) of SRD 5.2.1, `variantOf` the entity, with the table's rarity.
+2. All 32 potions (both rulesets) have a toggled effect: the Strength score (and its maximum) at the giant's score, or resistance to the type. Not drunk, nothing.
+3. A carried potion has a switch on the Gear tab, off at first. Turning it on is the drink.
+4. A short rest or a long rest switches it off.
+
+#### 4. How to do it
+
+Technical choices (ADR 002; no schema change, `toggle` and `state.toggles` exist):
+- **The effect is a switch, as a spell's is (ADR 021).** A carried item whose switch is on is had (`switchedItems`, named in `entities`); an equipped one is named by `equipmentOf` already and is not named twice.
+- **The end is a rest.** Both SRDs make a short rest at least an hour, so the effect of a one-hour potion is over at any rest. A person can also end it by hand. No round counting (ADR 021 item 4).
+- **Drinking does not take the potion from the row.** The quantity is the person's, one tap, as before; one change per tap keeps Undo simple.
+- The giant potions' maximum follows the score by `with: "str"`, so one switch turns both on.
+
+#### 5. Stored data
+
+Nothing stored changes: `state.toggles` already holds the switches.
+
+#### 6. What a person will see
+
+A row of a potion in the Gear tab gets a switch "Drunk: its effect lasts 1 hour". The label is the item's data.
+
+#### 7. Tests
+
+- `engine-cont-179.test.ts` — 15 (golden B STR 17, maximum 20; golden A STR 13): the build and kinds; six scores and the maximum drunk or not; 20 raised to 21 and two potions giving the larger; ten resistances in both rulesets; the switch listed, drunk, undone, refused; both rests end it; a worn potion named once.
+- `cont-179-potion-switch.test.tsx` — 2: the switch off and on.
+
+#### 8. Checked against the source
+
+5e-database `e6edf9a`, both rulesets: SRD 5.2.1 "your Strength score changes for 1 hour … no effect on you if your Strength is equal to or greater than that score"; "Resistance to one type of damage for 1 hour"; the table's scores 21, 23, 25, 27, 29 and ten damage types. SRD 5.1's ten potions of resistance and six of giant strength are items already. `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+Taking a potion out of the row when it is drunk; counting the hour in minutes.
+
+#### 10. Rake check
+
+Everything is data except one small module file; no ruleset check; only SRD words; no string literal in a component (the label is data); no golden value changed.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` 1295 files, no fixes; `pnpm typecheck` clean; `pnpm test` 319 files, 3570 passed, 0 failed, 101.2 s, plus the speed project 2 passed; `pnpm e2e` 178 passed, 0 failed, 2.1 min (the first run had one `real-packs` count to move: SRD 5.2.1 now has 2071 entities). The counts in `built-in.test.ts`, `packs.test.ts` and `import-counts.test.ts` moved by the 16 kinds (a count, never a golden value).
+
+**Differences from §3:** none.
+
+**Found, not fixed:** nothing new.
+
+**Changelog:** one line.

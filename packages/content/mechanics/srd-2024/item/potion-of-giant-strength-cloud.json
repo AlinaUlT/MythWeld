@@ -1,0 +1,23 @@
+{
+  "effects": [
+    {
+      "id": "str",
+      "target": "abilities.str.score",
+      "op": "max",
+      "value": 27,
+      "toggle": {
+        "label": {
+          "en": "Drunk: its effect lasts 1 hour"
+        },
+        "default": false
+      }
+    },
+    {
+      "id": "str-max",
+      "target": "abilities.str.max",
+      "op": "max",
+      "value": 27,
+      "with": "str"
+    }
+  ]
+}

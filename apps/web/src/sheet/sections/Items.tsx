@@ -32,6 +32,7 @@ export function Items() {
   const [edited, setEdited] = useState<string | undefined>(undefined);
   const find = finderOf(character, content.index);
   const gear = system.gear(character, computed, find);
+  const switches = system.itemSwitches(character, find);
   const weightOf = (pounds: number) => {
     const shown = shownWeight(pounds, unit);
     return t(`weight.${shown.unit}`, { value: shown.value });
@@ -159,6 +160,20 @@ export function Items() {
                     }
                   />
                 )}
+                {switches
+                  .filter((each) => each.id === row.itemId)
+                  .map((each) => (
+                    <SwitchRow
+                      key={each.part}
+                      label={nameIn(each.label)}
+                      on={each.on}
+                      onChange={(on) =>
+                        run((stamp) =>
+                          system.setItemSwitch(character, find, { part: each.part, on }, stamp),
+                        )
+                      }
+                    />
+                  ))}
                 {(row.asksAttunement || row.attuned) && (
                   <SwitchRow
                     label={t('attuned')}

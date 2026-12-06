@@ -34,6 +34,7 @@ import { applyingFinderOf } from './dead';
 import type { FifthEditionEntity } from './entity-types';
 import { hitDicePath } from './hit-dice';
 import { INSPIRATION_LONG_REST_PATH, inspirationGiven } from './inspiration';
+import { itemSwitchesOffAtRest } from './item-switches';
 import { fifthEditionModule } from './module';
 import { rulesOf } from './rulesets';
 import { SHORT_REST_BONUS_DIE_PATH, shortRestBonusDie } from './short-rest-bonus';
@@ -283,6 +284,8 @@ export function shortRest(
       changeTo(character, PACT_SPENT_PATH, 0),
       ...recovered.changes,
       ...eased.changes,
+      // CONT-179: a rest lasts at least an hour, so a drunk potion's effect has ended.
+      ...itemSwitchesOffAtRest(character, finderOf(character, index)),
       ...knockOutRested(character, current),
     ],
     { hitDice: spent, ...(bonus && { bonus }), warnings: eased.warnings },
@@ -362,6 +365,7 @@ export function longRest(
         ? concentrationEnded(character)
         : []),
       ...spellSwitchesOffAtRest(character, finderOf(character, index)),
+      ...itemSwitchesOffAtRest(character, finderOf(character, index)),
       ...swapMarkedAtRest(character, computed.grants),
       ...knockOutRested(character, current),
     ],

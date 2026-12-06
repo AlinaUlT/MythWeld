@@ -1,8 +1,8 @@
 import { type Importer, type ImportInput, type SourceEntry, slugOf, textOf } from './frame.ts';
 import { attunementOf, rarityOf } from './magicItems.ts';
 
-// CONT-122: the kinds of the magic items that SRD 5.2.1 writes as one entity with the kinds in a
-// table or in paragraphs. It is its own importer, after `magicItems`, so that one's one item for
+// CONT-122, CONT-179: the kinds of the magic items that SRD 5.2.1 writes as one entity with the
+// kinds in a table or in paragraphs. It is its own importer, after `magicItems`, so that one's one item for
 // each entry of the source stays true. What a kind does is the mechanics rows' (CONT-122).
 
 /** One kind of an SRD 5.2.1 item that is one entity with the kinds in its words. */
@@ -57,6 +57,13 @@ function beltKinds(lines: readonly string[]): Kind[] {
   });
 }
 
+/** Potion of Resistance: a row is `1 | Acid`, the die's face and the damage type. */
+function potionResistanceKinds(lines: readonly string[]): Kind[] {
+  return rowsOf(lines).flatMap(([, type]) =>
+    type === undefined ? [] : [{ label: type, lines: [`Damage type: ${type}.`] }],
+  );
+}
+
 /** Dragon Scale Mail: a row is `Black | Acid`. */
 function scaleMailKinds(lines: readonly string[]): Kind[] {
   return rowsOf(lines).map(([dragon, resistance]) => ({
@@ -96,6 +103,17 @@ const FAMILIES: Readonly<Record<string, Family>> = {
   'dragon-scale-mail': {
     kinds: scaleMailKinds,
     nameOf: (label) => `Dragon Scale Mail (${label})`,
+    general: beforeTable,
+  },
+  // CONT-179: a potion's row is the belt's, `Potion of Giant Strength (hill) | 21 | Uncommon`.
+  'potion-of-giant-strength': {
+    kinds: beltKinds,
+    nameOf: (label) => `Potion of Giant Strength (${capitalized(label)})`,
+    general: beforeTable,
+  },
+  'potion-of-resistance': {
+    kinds: potionResistanceKinds,
+    nameOf: (label) => `Potion of Resistance (${label})`,
     general: beforeTable,
   },
   'ioun-stone': {
