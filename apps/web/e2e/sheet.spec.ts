@@ -2843,3 +2843,44 @@ test('CONT-124 casting a spell switches it on, Active shows on Features, the swi
   await expect(card).toHaveCount(0);
   await expect(number(page, 'ac.total').first()).toHaveText(before);
 });
+
+test('CONT-177 a spell raises the maximum from the cast panel, the header says so, and the pad ends it', async ({
+  page,
+}, testInfo) => {
+  // A made-up spell whose healing raises the maximum by 5, as Aid does at a level 2 slot (SRD 5.1).
+  const lasting = {
+    ...haze,
+    id: 'character:spell/lasting',
+    name: { en: 'Lasting' },
+    concentration: false,
+    healing: { formula: '5', kind: 'maxHp' },
+  };
+  const base = caster();
+  await saveRows(page, [
+    {
+      ...base,
+      localEntities: [lasting],
+      systemData: {
+        ...base.systemData,
+        spells: { 'srd-2014:class/wizard': { prepared: [lasting.id] } },
+      },
+    },
+  ]);
+  await page.goto(`characters/${goldenC2014.id}?tab=spells`);
+  const hp = page.getByTestId('hp-raised');
+  await expect(hp).toHaveCount(0);
+  await spellRow(page, 'character:spell/lasting').click();
+  const panel = page.getByRole('dialog');
+  await panel.getByTestId('cast-raise-max').click();
+  await page.keyboard.press('Escape');
+  await expect(hp).toHaveText('(+5 max)');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await page.screenshot({ path: testInfo.outputPath('raised-header-dark.png') });
+
+  await page.getByRole('button', { name: en.sheet.damage, exact: true }).click();
+  const pad = page.getByRole('dialog');
+  await expect(pad.getByTestId('pad-raised')).toContainText('raised by 5');
+  await page.screenshot({ path: testInfo.outputPath('raised-pad-dark.png') });
+  await pad.getByTestId('pad-end-raise').click();
+  await expect(page.getByTestId('hp-raised')).toHaveCount(0);
+});

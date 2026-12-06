@@ -33,7 +33,7 @@ export function barShares(current: number, max: number, temp: number) {
 function HitPoints() {
   const { t } = useTranslation('sheet');
   const sheet = useSheet();
-  const { current, temp, maxPath } = sheet.system.hitPoints(sheet.character);
+  const { current, temp, maxPath, raised } = sheet.system.hitPoints(sheet.character);
   const max = numberAt(sheet.computed, maxPath);
   const shares = barShares(current, max ?? 0, temp);
   const press = usePress(undefined, () => sheet.breakdown(maxPath));
@@ -41,7 +41,10 @@ function HitPoints() {
     <button
       type="button"
       data-path={maxPath}
-      aria-label={t('hp.summary', { current, max: max ?? t('noValue'), temp })}
+      aria-label={
+        t('hp.summary', { current, max: max ?? t('noValue'), temp }) +
+        (raised === undefined ? '' : t('hp.raisedSummary', { value: raised }))
+      }
       className="min-w-0 grow text-left select-none"
       {...press}
     >
@@ -52,6 +55,11 @@ function HitPoints() {
           <span className="text-13 font-medium text-muted">
             {t('hp.max', { value: max ?? t('noValue') })}
           </span>
+          {raised !== undefined && (
+            <span className="text-12 font-semibold text-strong" data-testid="hp-raised">
+              {t('hp.raised', { value: raised })}
+            </span>
+          )}
           {temp > 0 && <span className="text-temp">{t('hp.temp', { value: temp })}</span>}
         </span>
       </span>

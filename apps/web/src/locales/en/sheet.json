@@ -49,6 +49,8 @@
     "label": "Hit points",
     "max": "/ {{value}}",
     "temp": "+{{value}}",
+    "raised": "(+{{value}} max)",
+    "raisedSummary": ", maximum raised by {{value}}",
     "summary": "Hit points {{current}} of {{max}}, temporary {{temp}}"
   },
   "damage": "Damage",

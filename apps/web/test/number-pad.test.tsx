@@ -22,13 +22,17 @@ function drawn(
   temp = 0,
   current = 12,
   localEntities: readonly object[] = [],
+  raised?: number,
 ): string {
   const character: AppCharacter = fifthEditionCharacterSchema.parse({
     ...goldenB,
     localEntities,
     systemData: {
       ...goldenB.systemData,
-      state: { ...goldenB.systemData.state, hp: { current, temp } },
+      state: {
+        ...goldenB.systemData.state,
+        hp: { current, temp, ...(raised !== undefined && { raised }) },
+      },
     },
   });
   const system = sheetSystemOf(character);
@@ -146,5 +150,12 @@ describe('SHEET-72 the number pad’s damage type and critical hit', () => {
     expect(drawn('damage', 0, 12)).not.toContain(switchText);
     expect(drawn('damage', 0, 5)).not.toContain(switchText);
     expect(drawn('heal', 0, 0)).not.toContain(switchText);
+  });
+
+  it('CONT-177 offers "End the raise" only when a spell raised the maximum', () => {
+    const raised = drawn('damage', 0, 17, [], 5);
+    expect(raised).toContain('data-testid="pad-end-raise"');
+    expect(text(raised)).toContain('The maximum is raised by 5 by a spell.');
+    expect(drawn('damage')).not.toContain('pad-end-raise');
   });
 });

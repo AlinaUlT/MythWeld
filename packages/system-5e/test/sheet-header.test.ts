@@ -125,4 +125,21 @@ describe('SHEET-30 the sheet header', () => {
     expect(hp).toEqual({ current: 12, temp: 0, maxPath: 'hp.max' });
     expect(computed.values[hp.maxPath]).toBe(12);
   });
+
+  it('CONT-177 carries the raised amount only when a spell raised the maximum', () => {
+    const { character } = sheetOf(goldenB);
+    const raised = {
+      ...character,
+      systemData: {
+        ...character.systemData,
+        state: { ...character.systemData.state, hp: { current: 17, temp: 0, raised: 5 } },
+      },
+    };
+    expect(fifthEditionHitPoints(raised)).toEqual({
+      current: 17,
+      temp: 0,
+      maxPath: 'hp.max',
+      raised: 5,
+    });
+  });
 });

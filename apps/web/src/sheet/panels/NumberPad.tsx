@@ -62,7 +62,7 @@ export function NumberPad({ mode: first, onClose }: NumberPadProps) {
   const [rolled, setRolled] = useState<Readonly<Record<string, number>>>({});
 
   const amount = digits === '' ? 0 : Number(digits);
-  const { current, temp, maxPath } = system.hitPoints(character);
+  const { current, temp, maxPath, raised } = system.hitPoints(character);
   const max = numberAt(computed, maxPath);
   const offered = mode === 'damage' && system.knockOutOffered(character, amount);
   const types = Object.entries(computed.byKey.damageType ?? {});
@@ -385,6 +385,25 @@ export function NumberPad({ mode: first, onClose }: NumberPadProps) {
         )}
         {mode === 'temp' && temp > 0 && amount > 0 && amount < temp && (
           <SwitchRow label={t('replace', { temp })} on={replace} onChange={setReplace} />
+        )}
+        {raised !== undefined && (
+          <div className="flex flex-wrap items-center gap-3" data-testid="pad-raised">
+            <span className="text-14">{t('raised', { value: raised })}</span>
+            <Part
+              as="button"
+              type="button"
+              name="button-secondary"
+              data-testid="pad-end-raise"
+              onClick={() =>
+                perform(character, (stamp) => system.endMaxRaise(character, content.index, stamp))
+                  .then(onClose)
+                  .catch((error: unknown) => console.error(error))
+              }
+              className="flex h-control items-center px-4 text-14 font-semibold"
+            >
+              {t('endRaise')}
+            </Part>
+          </div>
         )}
         {refusal !== undefined && (
           <p className="text-13 text-warn-text" role="alert">

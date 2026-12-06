@@ -498,7 +498,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-174 | The Druid's Nature's Ward and the Monk's Purity of Body (SRD 5.1) give their immunities: disease as a note, poison as a damage and a condition immunity | S | ✅ 2026-12-06 |
 | CONT-175 | A pick of an `entity` grant can be swapped after a long rest (SRD 5.2.1's Circle of the Land Spells picks a land again at each long rest) | S | ✅ 2026-12-06 |
 | CONT-176 | The Circle of the Land's lands give their spells of Druid levels 7 and 9, and Natural Recovery has its once-per-long-rest use | S | ✅ 2026-12-06 |
-| CONT-177 | A raised hit point maximum can be ended by hand, and the sheet says it is raised | S | 🔲 |
+| CONT-177 | A raised hit point maximum can be ended by hand, and the sheet says it is raised | S | ✅ 2026-12-06 |
 | CONT-178 | The Ioun Stones of Awareness and Mastery have effects in both rulesets | S | ✅ 2026-12-06 |
 | CONT-179 | The kinds of SRD 5.2.1's Potion of Giant Strength and Potion of Resistance are items, and a drunk potion's effect lasts its hour | M | 🔲 |
 | CONT-180 | A Pact slot can pay a hit's added dice (Divine Smite of a Paladin who is also a Warlock) | S | 🔲 |
@@ -534,10 +534,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-170** — found by CONT-119: the Staff of Healing's Cure Wounds costs "1 charge per spell level, up to 4th", and the Staff of Power's Fireball and Lightning Bolt are "the 5th-level version" that may go higher for one more charge each. The staffs' grants hold one cost for each spell (Cure Wounds 1, Fireball and Lightning Bolt 5), and the cast has no level to scale it by. The row decides how a cost follows the level cast.
 - **CONT-171** — found by CONT-119: a staff's recovery is a roll ("1d6 + 4" at dawn). The engine has `regainByRoll` (the person enters the total) and shows the roll's average; no button on the sheet rolls it or takes a typed total, the Features tab and the spell list show the average instead of "1d6 + 4" (`recoveryOf` gives `roll`), and nothing asks for the d20 that destroys a staff when its last charge goes (1 on the d20, or a 1 on the Staff of Power's, 20 for 1d8 + 2 charges).
 - **CONT-173** — found by CONT-104: a long rest marks a pick that a grant's `swap` lets change (`state.swapReady`), and `swapChoice` reopens it, but no screen starts the swap or says a pick can be swapped. SRD 5.2.1's High Elf also knows Prestidigitation to begin with; the grant is now a choice with no default.
-- **CONT-177** — found by CONT-76: `endMaxRaise` takes a spell's raised maximum away before a long
-  rest does, and the cast panel's "Raise maximum" stores it, but no screen has a button for the
-  first, and the hit point header does not say the maximum is raised. The row adds the button with
-  the raised amount on it, and an e2e test that raises the maximum from the cast panel.
 - **CONT-179** — found by CONT-122: SRD 5.2.1's Potion of Giant Strength (a table of six giants) and Potion of Resistance (a table of ten damage types) are one entity each, and no potion of either ruleset has mechanics, because its effect lasts one hour and no path says an item's effect ends. The row makes an item of each kind, as CONT-122 did for the belts, and decides how a drunk potion's effect ends (a duration, a rest).
 - **CONT-180** — found by CONT-151: a hit's chip that names a slot level lists only the ordinary slots (`spendsSlot` is a level 1 to 9), so a Paladin who is also a Warlock cannot pay Divine Smite with a Pact slot. The row decides how an effect names a Pact slot and edits CONT-151's files.
 - **CONT-181** — found by CONT-151: a damage roll with added radiant dice is one formula and one total, so the result and the roll log do not say how much of it is radiant. The row decides whether the dice are rolled and listed by type, and edits CONT-151's files.

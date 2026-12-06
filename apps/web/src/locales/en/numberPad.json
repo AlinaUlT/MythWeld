@@ -9,6 +9,8 @@
   "summary": "{{current}} / {{max}} → {{after}} / {{max}}",
   "temp": "+{{value}}",
   "noMax": "?",
+  "raised": "The maximum is raised by {{value}} by a spell.",
+  "endRaise": "End the raise",
   "apply": {
     "damage": "Take {{amount}} damage",
     "heal": "Heal {{amount}}",

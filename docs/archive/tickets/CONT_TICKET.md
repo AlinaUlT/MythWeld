@@ -12265,6 +12265,15 @@ Gate: see the commit's closing line in the chat; lint and typecheck clean.
 **Size:** S
 **Screen:** No new screen: the existing choices panel lists the options
 **SPEC:** §5.5 (grants), §6.1 (gathering); ADR 023
+---
+
+### CONT-177 A raised hit point maximum can be ended by hand, and the sheet says it is raised
+
+**Hat:** The sheet shows and ends a raised maximum
+**Depends on:** CONT-76
+**Size:** S
+**Screen:** Yes. A marker on the hit point bar in the dock and one row on the hit point pad (boards V3-Sheet and V3-Keypad, `docs/design/BRIEF.md` Part 5, P4 and P6 rows); both reuse existing looks.
+**SPEC:** §6.1 (breakdown), §7.2
 
 ---
 
@@ -12375,3 +12384,50 @@ Core names no game; only open content; no golden value changed.
 **Changelog:** one line.
 
 ---
+`packages/system-5e/src/sheet-header.ts` (`HeaderHitPoints.raised`), `apps/web/src/sheet/SheetDock.tsx`, `apps/web/src/sheet/panels/NumberPad.tsx`, `apps/web/src/locales/en/sheet.json` and `numberPad.json`.
+
+#### 2. What is missing now
+
+`endMaxRaise` (CONT-76) has no button, and nothing on the sheet says the maximum is raised.
+
+#### 3. What it should look like when done
+
+1. The dock's hit point bar shows "(+N max)" next to the maximum while `state.hp.raised` is set, and its spoken label says the same.
+2. The hit point pad shows "The maximum is raised by N by a spell." and an "End the raise" button; the button runs `endMaxRaise` as one change with its Undo toast and closes the pad.
+3. Neither shows when nothing is raised.
+
+#### 4. How to do it
+
+`fifthEditionHitPoints` returns `raised` only when stored. The screens read it from `system.hitPoints`; no hit point rule is in a component.
+
+#### 5. Stored data
+
+None. No schema edit, no migration.
+
+#### 6. What a person will see
+
+Dock (360x800): "12 / 17 (+5 max)". Pad: one text line and a secondary button above the keys. i18n: `sheet.hp.raised`, `sheet.hp.raisedSummary`, `numberPad.raised`, `numberPad.endRaise`.
+
+#### 7. Tests
+
+- `sheet-header.test.ts`: 1, the amount is carried only when stored.
+- `number-pad.test.tsx`: 1, the row and the button show only when raised.
+- `e2e/sheet.spec.ts`: 1, raise from the cast panel, the marker, end it from the pad.
+
+#### 8. Checked against the source
+
+CONT-76 §8: neither SRD says what happens to the hit points when it ends; the cut to the old maximum stays. Nothing is marked `[ПРОВЕРИТЬ]`.
+
+#### 9. Not in this ticket
+
+A duration in hours: ADR 021 item 4.
+
+#### 10. Rake check
+
+No look in a component (existing tokens and parts); no string literal; no rule in a component; no stored-shape change.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` 1231 files, no fixes; `pnpm typecheck` clean; `pnpm test` 305 files, 3439 passed, 0 failed, 92.5 s (plus 2 passed in the second suite); `pnpm e2e` 176 passed, 0 failed, 2.1 min.
+
+**Difference from the row:** the end button is on the hit point pad, not the cast panel, since the raise outlives the cast panel. **Found, not fixed:** nothing. The e2e test uses a made-up spell with Aid's healing, since a level 3 Paladin has no level 2 slot.

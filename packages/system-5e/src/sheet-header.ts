@@ -93,11 +93,13 @@ export interface HeaderHitPoints {
   current: number;
   temp: number;
   maxPath: string;
+  /** CONT-177: the hit points a spell added to the maximum; absent when none did. */
+  raised?: number;
 }
 
 export function fifthEditionHitPoints({
   systemData,
 }: Pick<FifthEditionCharacter, 'systemData'>): HeaderHitPoints {
-  const { current, temp } = systemData.state.hp;
-  return { current, temp, maxPath: 'hp.max' };
+  const { current, temp, raised } = systemData.state.hp;
+  return { current, temp, maxPath: 'hp.max', ...(raised !== undefined && { raised }) };
 }
