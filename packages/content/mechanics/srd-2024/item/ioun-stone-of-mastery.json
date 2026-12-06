@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "proficiency-bonus",
+      "target": "prof",
+      "op": "add",
+      "value": 1
+    }
+  ]
+}

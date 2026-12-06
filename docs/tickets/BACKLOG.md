@@ -499,7 +499,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-175 | A pick of an `entity` grant can be swapped after a long rest (SRD 5.2.1's Circle of the Land Spells picks a land again at each long rest) | S | ✅ 2026-12-06 |
 | CONT-176 | The Circle of the Land's lands give their spells of Druid levels 7 and 9, and Natural Recovery has its once-per-long-rest use | S | ✅ 2026-12-06 |
 | CONT-177 | A raised hit point maximum can be ended by hand, and the sheet says it is raised | S | 🔲 |
-| CONT-178 | The Ioun Stones of Awareness and Mastery have effects in both rulesets | S | 🔲 |
+| CONT-178 | The Ioun Stones of Awareness and Mastery have effects in both rulesets | S | ✅ 2026-12-06 |
 | CONT-179 | The kinds of SRD 5.2.1's Potion of Giant Strength and Potion of Resistance are items, and a drunk potion's effect lasts its hour | M | 🔲 |
 | CONT-180 | A Pact slot can pay a hit's added dice (Divine Smite of a Paladin who is also a Warlock) | S | 🔲 |
 | CONT-181 | The damage result lists the dice of a hit by damage type | S | 🔲 |
@@ -508,6 +508,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-196 | Mithral Armor takes away the Strength requirement and the stealth disadvantage of the armor it is made of | S | 🔲 |
 | CONT-198 | The roll log shows the faces a reroll replaced (CONT-165 keeps them in the record) | XS | 🔲 |
 | CONT-199 | The sheet shows the move without provoking (`speed.shift`, CONT-156) beside the Speed for a character that has it | S | 🔲 |
+| CONT-200 | SRD 5.1's Ioun Stone of Awareness (you can't be surprised) has an effect | S | 🔲 |
 | CONT-183 | SRD 5.2.1's Eldritch Invocations are entities, and the Warlock's pick lists them | M | 🔲 |
 | CONT-186 | A reaction takes a number off the damage the character takes (Deflect Missiles, Deflect Attacks, Slow Fall) | S | ✅ 2026-12-06 |
 | CONT-187 | Preserve Life's pool of hit points is divided among the creatures it heals | S | ✅ 2026-12-06 |
@@ -540,7 +541,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   first, and the hit point header does not say the maximum is raised. The row adds the button with
   the raised amount on it, and an e2e test that raises the maximum from the cast panel.
 - **CONT-131** — found by CONT-120: the Boots of Striding and Springing also let the wearer jump three times as far (2014) or 30 feet for 10 feet of movement (2024), and their speed is not reduced by an encumbered load. No path computes a jump, and the app counts no carried weight against a speed. The row adds the paths the Boots, the Jump spell and Longstrider-like rules can write to.
-- **CONT-178** — found by CONT-122: the Ioun Stone of Awareness (advantage on Initiative rolls and Wisdom (Perception) checks) and of Mastery (the Proficiency Bonus rises by 1) have no effect, in SRD 5.1 or SRD 5.2.1. Awareness has the `roll.init` and `roll.skill.perception` paths; Mastery needs a path for the Proficiency Bonus, which the row looks for before it writes.
 - **CONT-179** — found by CONT-122: SRD 5.2.1's Potion of Giant Strength (a table of six giants) and Potion of Resistance (a table of ten damage types) are one entity each, and no potion of either ruleset has mechanics, because its effect lasts one hour and no path says an item's effect ends. The row makes an item of each kind, as CONT-122 did for the belts, and decides how a drunk potion's effect ends (a duration, a rest).
 - **CONT-180** — found by CONT-151: a hit's chip that names a slot level lists only the ordinary slots (`spendsSlot` is a level 1 to 9), so a Paladin who is also a Warlock cannot pay Divine Smite with a Pact slot. The row decides how an effect names a Pact slot and edits CONT-151's files.
 - **CONT-181** — found by CONT-151: a damage roll with added radiant dice is one formula and one total, so the result and the roll log do not say how much of it is radiant. The row decides whether the dice are rolled and listed by type, and edits CONT-151's files.
@@ -603,6 +603,7 @@ Rows the owner has frozen until the app is launched. No phase gate waits for the
 | CONT-184 | The About screen's support links are set to the owner's URLs | XS | 🔲 after launch |
 
 - **CONT-184** — split off CONT-139, found by CONT-114: `apps/web/src/config/support.ts` holds `patreon` and `tips`, both unset because the owner has no Patreon yet (her answer, 2026-12-05: the links can be added after launch). The row sets the URLs she gives (a stop for her) and changes nothing else: CONT-139 built the "Coming soon" line and CONT-114 the link, and `cont-139-support-coming-soon.test.tsx` already proves a set URL opens in a new tab.
+- **CONT-200** — found by CONT-178: SRD 5.1's Ioun Stone of Awareness says "You can't be surprised"; no path says a character cannot be surprised, so the stone stays manual. The row decides the path (or leaves it manual with a note).
 
 ---
 

@@ -11987,3 +11987,59 @@ Unit: 3407 passed, 0 failed, 89.9 s (300 files, after the last rebase); e2e: 172
 **Found, not fixed:** nothing.
 
 **Changelog:** one line.
+
+### CONT-178 The Ioun Stones of Awareness and Mastery have effects in both rulesets
+
+**Hat:** Give the Ioun Stones of Awareness and Mastery their mechanics
+**Depends on:** CONT-122
+**Size:** S
+**Screen:** No
+**SPEC:** §5.6 (effects), §6.5 (roll modes)
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/content/mechanics/srd-2024/item/ioun-stone-of-awareness.json` (new), `.../srd-2024/item/ioun-stone-of-mastery.json` (new), `.../srd-2014/item/ioun-stone-of-mastery.json` (new). `packages/content/built/srd-2014.json` and `srd-2024.json` are rebuilt. `packages/content/test/engine-cont-122.test.ts` changes one test (Awareness is no longer manual).
+
+#### 2. What it does
+
+- **Awareness (SRD 5.2.1)**: `roll.init` and `roll.skill.perception` advantage effects, no schema change.
+- **Mastery (both SRDs)**: an `add 1` effect on the existing `prof` path.
+
+#### 5. Stored data
+
+None.
+
+#### 6. What a person will see
+
+An attuned Ioun Stone of Mastery shows Proficiency Bonus +3 at level 1; an attuned Ioun Stone of Awareness (SRD 5.2.1) shows advantage on Initiative and Perception.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-178.test.ts`: Proficiency Bonus 2 → 3 attuned, 2 not attuned, both rulesets; `init.mode` and `skills.perception.mode` 1 attuned, 0 otherwise; no problem in either build.
+- `engine-cont-122.test.ts`: Awareness leaves the manual list; Absorption and Greater Absorption stay on it.
+
+#### 8. Checked against the source
+
+SRD 5.2.1: "you have Advantage on Initiative rolls and Wisdom (Perception) checks"; "Your Proficiency Bonus increases by 1". SRD 5.1: Mastery reads "Your proficiency bonus increases by 1".
+
+#### 9. Not in this ticket
+
+- SRD 5.1's Awareness is "You can't be surprised", not advantage as the row said. No path says a character cannot be surprised, so it stays manual.
+
+#### 10. Rake check
+
+Everything is data: effects on existing paths. No stored shape changes.
+
+#### 11. What came out of it
+
+Gate: 3412 passed, 0 failed, 93.2 s (unit); lint and typecheck clean; no e2e (apps/web untouched).
+
+**Differences from §3:** the row said Awareness has an effect in both rulesets; SRD 5.1's text is different (cannot be surprised), so only SRD 5.2.1's has one.
+
+**Found, not fixed:** SRD 5.1's Awareness (can't be surprised) has no path; filed as a new row.
+
+**Changelog:** one line.
+
+---

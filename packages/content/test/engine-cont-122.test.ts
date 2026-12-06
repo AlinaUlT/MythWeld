@@ -123,7 +123,8 @@ describe('CONT-122 the build', () => {
   });
 
   it('leaves the stones whose words the engine cannot carry manual', () => {
-    for (const slug of STONES.filter((s) => s !== 'agility' && s !== 'fortitude')) {
+    // CONT-178 gave Awareness a mechanic; Absorption and Greater Absorption stay manual.
+    for (const slug of ['absorption', 'greater-absorption']) {
       expect(entity('2024', `ioun-stone-of-${slug}`)?.meta?.manual, slug).toBe(true);
     }
     expect(entity('2024', 'ioun-stone-of-agility')?.meta?.manual).toBeUndefined();

@@ -1,0 +1,16 @@
+{
+  "effects": [
+    {
+      "id": "initiative",
+      "target": "roll.init",
+      "op": "advantage",
+      "value": true
+    },
+    {
+      "id": "perception",
+      "target": "roll.skill.perception",
+      "op": "advantage",
+      "value": true
+    }
+  ]
+}
