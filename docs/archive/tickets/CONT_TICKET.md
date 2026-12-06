@@ -12043,3 +12043,74 @@ Gate: 3412 passed, 0 failed, 93.2 s (unit); lint and typecheck clean; no e2e (ap
 **Changelog:** one line.
 
 ---
+
+### CONT-164 SRD 5.2.1's Great Weapon Fighting feat treats a 1 or 2 on a two-handed or versatile melee weapon's damage die as a 3
+
+**Hat:** A weapon's damage path can name a floor, and the feat's file uses it
+**Depends on:** CONT-150 (the reroll), CONT-165 (the property path and `replaced`)
+**Size:** S
+**Screen:** No new layout: one more switch in the existing roll dialog
+**SPEC:** §5.4 (`situational`), §6.5
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/system-5e/src/{attacks,sheet-roll}.ts` (`damageFloorPath`, `isFloorPath`, `SituationalFloor`), `apps/web/src/sheet/roll.ts` (`situationalFloor`, `flooringDie`), `apps/web/src/shared/RollDialog.tsx`, `apps/web/src/locales/en/roll.json`. Mechanics: `srd-2024/feat/great-weapon-fighting.json`; `srd-2024.json` rewritten.
+
+#### 2. What is missing now
+
+The feat had no mechanics file (it was `manual`). Its rule is not a reroll, so CONT-150's path did not fit.
+
+#### 3. What it should look like when done
+
+1. The feat has two effects, for the two-handed and the versatile property, on `damage.weapon.melee.<property>.floor`, op `max`, value `3`.
+2. A melee weapon with either property is offered the switch; no other weapon is.
+3. Switched on, a face below 3 on the weapon's own dice counts as 3, with no second roll. The record keeps the face that stood and, in `replaced`, the face it was; the dialog lists "Counted as a higher face: ...".
+
+#### 4. How to do it
+
+Technical choices (ADR 002):
+- **A floor is a path, not an op**: no schema change. `damage.weapon.<kind>[.<property>].floor`, read only by the roll dialog, as `.reroll` is.
+- **`flooringDie` wraps the die source** beside `rerollingDie`; the faces it raised use CONT-165's `Rerolls` shape, so `withReplaced` writes them.
+- **The SRD text says "a 1 or 2"**; the row's title said "a 1". The text is the source, so the floor is 3.
+
+#### 5. Stored data
+
+None.
+
+#### 6. What a person will see
+
+The roll dialog of a greatsword's damage lists "With a two-handed or versatile melee weapon held in two hands: a die below 3 counts as 3". After the roll, "Counted as a higher face: 1".
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-164.test.ts`: offered with `twoHanded` or `versatile`; not with finesse and light, no property, ranged, or no feat; no sheet number moves; builds with no manual mark.
+- `apps/web/test/roll.test.tsx`: `flooringDie` raises 1 and 2 to 3 on the first N dice only, keeps the faces in `replaced`, passes the schema; `situationalFloor`.
+- `packages/system-5e/test/sheet-roll.test.ts`: the greatsword's targets list its floor paths.
+- `apps/web/e2e/roll-reroll.spec.ts`: the switch turns on and the damage is 9 at least (2d6 + 3), page 360 wide.
+- `engine-cont-37.test.ts`: the feat moves from the manual list to the mechanized list (16 feats).
+
+#### 8. Checked against the source
+
+Built pack text of SRD 5.2.1: "When you roll damage for an attack you make with a Melee weapon that you are holding with two hands, you can treat any 1 or 2 on a damage die as a 3. The weapon must have the Two-Handed or Versatile property to gain this benefit."
+
+#### 9. Not in this ticket
+
+"Held in two hands" for a versatile weapon stays the person's word, as in CONT-150.
+
+#### 10. Rake check
+
+- Everything is data: one file; the code names no feat. Golden values, ids, units: untouched.
+
+#### 11. What came out of it
+
+Gate: 3413 passed, 0 failed, 91.0 s (unit); 174 passed (e2e, 2.0 m); lint and typecheck clean.
+
+**Differences from §3:** the row's title said a 1; the SRD text says a 1 or 2, and the row is built to the text.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.
+
+---

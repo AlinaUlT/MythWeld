@@ -1,0 +1,22 @@
+{
+  "effects": [
+    {
+      "id": "floor-two-handed",
+      "target": "damage.weapon.melee.twoHanded.floor",
+      "op": "max",
+      "value": 3,
+      "situational": {
+        "en": "With a two-handed melee weapon held in two hands"
+      }
+    },
+    {
+      "id": "floor-versatile",
+      "target": "damage.weapon.melee.versatile.floor",
+      "op": "max",
+      "value": 3,
+      "situational": {
+        "en": "With a versatile melee weapon held in two hands"
+      }
+    }
+  ]
+}

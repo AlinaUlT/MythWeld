@@ -16,6 +16,7 @@ import {
   damageFormula,
   damageText,
   firstDice,
+  flooringDie,
   hitRiders,
   joinDice,
   keptFace,
@@ -27,6 +28,7 @@ import {
   signsOf,
   situationalBonus,
   situationalDice,
+  situationalFloor,
   situationalReroll,
   slotSpentBy,
   withReplaced,
@@ -471,6 +473,13 @@ describe('CONT-150 the dice a switched-on effect rolls again', () => {
     expect(situationalReroll(offered, { ...NO_SWITCHES, situational: ['a#gwf'] })).toBe(2);
   });
 
+  it('the floor is the highest switched-on one, and 0 while nothing is on (CONT-164)', () => {
+    const floors = [{ ...offered[0], reroll: undefined, floor: 3 }] as never;
+    expect(situationalFloor(floors, NO_SWITCHES)).toBe(0);
+    expect(situationalFloor(floors, { ...NO_SWITCHES, situational: ['a#gwf'] })).toBe(3);
+    expect(situationalFloor(offered, { ...NO_SWITCHES, situational: ['a#gwf'] })).toBe(0);
+  });
+
   it('rolls a 1 or 2 of the weapon dice again, once, and keeps the new face', () => {
     // 2d6 of the weapon, then 2d8 added by a hit. Drawn: 1 (then 6 again), 5, then 2 and 1.
     const faces = [1, 6, 5, 2, 1];
@@ -517,6 +526,45 @@ describe('CONT-150 the dice a switched-on effect rolls again', () => {
     expect(rerolls.faces).toEqual([1]);
     const plain: DieSource = () => 1;
     expect(rerollingDie(plain, 0, 1, rerolls)).toBe(plain);
+  });
+
+  it('counts a low face as the floor on the weapon dice, with no second roll (CONT-164)', () => {
+    const parsed = parseRoll('2d6 + 1d8 + 4');
+    if (!parsed.ok) throw new Error('parse');
+    const faces = [1, 2, 1];
+    const raised: Rerolls = { faces: [], dice: [] };
+    const die = flooringDie(() => faces.shift() as number, 3, 2, raised);
+    const made = rollWith({
+      formula: parsed.formula,
+      read: readNothing,
+      die,
+      roller: { name: 'Wren' },
+      id: '6ba7b810-9dad-41d1-80b4-00c04fd430c8',
+      now: new Date('2026-10-01T18:30:00Z'),
+    });
+    // The 1 and the 2 of the weapon's 2d6 count as 3 each; the added 1d8 keeps its 1.
+    expect(made.record.total).toBe(3 + 3 + 1 + 4);
+    expect(raised.faces).toEqual([1, 2]);
+    expect(raised.dice).toEqual([0, 1]);
+    const record = withReplaced(made.record, raised);
+    expect(record.breakdown[0]?.dice.map((term) => term.replaced)).toEqual([
+      [
+        { die: 0, face: 1 },
+        { die: 1, face: 2 },
+      ],
+      undefined,
+    ]);
+    expect(rollRecordSchema.safeParse(record).success).toBe(true);
+  });
+
+  it('leaves a face at the floor or above, and does nothing with no floor on', () => {
+    const raised: Rerolls = { faces: [], dice: [] };
+    const faces = [3, 6];
+    const die = flooringDie(() => faces.shift() as number, 3, 2, raised);
+    expect([die(6), die(6)]).toEqual([3, 6]);
+    expect(raised.faces).toEqual([]);
+    const plain: DieSource = () => 1;
+    expect(flooringDie(plain, 0, 1, raised)).toBe(plain);
   });
 
   it('counts the dice of the weapon terms of a formula', () => {

@@ -20,6 +20,7 @@ import {
   damageText,
   failsOf,
   firstDice,
+  flooringDie,
   hitRiders,
   joinDice,
   modeSources,
@@ -33,6 +34,7 @@ import {
   signsOf,
   situationalBonus,
   situationalDice,
+  situationalFloor,
   situationalReroll,
   slotSpentBy,
   withReplaced,
@@ -125,6 +127,8 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
     total: number;
     record: RolledTest['record'];
     rerolled: number[];
+    /** CONT-164: the faces a floor counted as a higher one. */
+    raised: number[];
   }>();
   const [failed, setFailed] = useState(false);
   const [saved, setSaved] = useState<Saved>();
@@ -275,15 +279,17 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
     const rerolls: Rerolls = { faces: [], dice: [] };
     const base = die ?? (typing ? typedDie(typedNumbers(damageFields, damageTyped)) : panelDie());
     const weapon = parseRoll(test.damage.dice);
-    const rerolling =
+    const raised: Rerolls = { faces: [], dice: [] };
+    const weaponDice = weapon.ok ? firstDice(formula, diceOf(weapon.formula).length) : 0;
+    // CONT-164: a floor counts a low face as a higher one on the same dice; no die is rolled again.
+    const flooring =
       typing || !weapon.ok
         ? base
-        : rerollingDie(
-            base,
-            situationalReroll(offered, on),
-            firstDice(formula, diceOf(weapon.formula).length),
-            rerolls,
-          );
+        : flooringDie(base, situationalFloor(offered, on), weaponDice, raised);
+    const rerolling =
+      typing || !weapon.ok
+        ? flooring
+        : rerollingDie(flooring, situationalReroll(offered, on), weaponDice, rerolls);
     const made = rollWith({
       formula,
       read: readNothing,
@@ -294,8 +300,11 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
       label: t('damage'),
       path: test.damage.path,
     });
-    const record = withReplaced(made.record, rerolls);
-    setDamage({ total: record.total, record, rerolled: rerolls.faces });
+    const record = withReplaced(made.record, {
+      faces: [...rerolls.faces, ...raised.faces],
+      dice: [...rerolls.dice, ...raised.dice],
+    });
+    setDamage({ total: record.total, record, rerolled: rerolls.faces, raised: raised.faces });
     setDamageTyped([]);
     // CONT-151: a hit's added dice that spend a slot spend it with the damage roll, once.
     const spending = slotSpentBy(offered, on);
@@ -399,7 +408,12 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
                               situation: nameIn(each.situation),
                               faces: each.reroll,
                             })
-                          : nameIn(each.situation)
+                          : 'floor' in each
+                            ? t('floorHint', {
+                                situation: nameIn(each.situation),
+                                face: each.floor,
+                              })
+                            : nameIn(each.situation)
                   }
                   on={on.situational.includes(each.part)}
                   onChange={(next) => {
@@ -554,6 +568,11 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
                     <output data-testid="damage-total" className="text-24 font-bold">
                       {t('damageTotal', { total: damage.total })}
                     </output>
+                    {damage.raised.length > 0 && (
+                      <span className="text-13 text-muted" data-testid="damage-raised">
+                        {t('raised', { faces: damage.raised.join(', ') })}
+                      </span>
+                    )}
                     {damage.rerolled.length > 0 && (
                       <span className="text-13 text-muted" data-testid="damage-rerolled">
                         {t('rerolled', { faces: damage.rerolled.join(', ') })}

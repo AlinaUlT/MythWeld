@@ -115,6 +115,9 @@ describe('SHEET-39 the test a number is', () => {
           'damage.weapon.melee.reroll',
           'damage.weapon.melee.heavy.reroll',
           'damage.weapon.melee.twoHanded.reroll',
+          'damage.weapon.melee.floor',
+          'damage.weapon.melee.heavy.floor',
+          'damage.weapon.melee.twoHanded.floor',
         ],
       },
     });

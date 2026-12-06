@@ -150,6 +150,41 @@ export function situationalReroll(offered: readonly Situational[], on: RollSwitc
   );
 }
 
+/**
+ * CONT-164: the lowest face the switched-on situational effects count the weapon's damage dice as
+ * (SRD 5.2.1's Great Weapon Fighting's 3), or 0 when none is on. The highest one wins.
+ */
+export function situationalFloor(offered: readonly Situational[], on: RollSwitches): number {
+  return offered.reduce(
+    (most, each) =>
+      'floor' in each && on.situational.includes(each.part) ? Math.max(most, each.floor) : most,
+    0,
+  );
+}
+
+/**
+ * CONT-164: a die source that counts a face below `floor` as `floor` for the first `dice` dice it
+ * is asked for; no die is rolled again. The faces it raised are put in `raised`, as `rerollingDie`
+ * does for the faces it rolled again.
+ */
+export function flooringDie(
+  die: DieSource,
+  floor: number,
+  dice: number,
+  raised: Rerolls,
+): DieSource {
+  if (floor < 2) return die;
+  let seen = 0;
+  return (faces) => {
+    const face = die(faces);
+    seen += 1;
+    if (seen > dice || face < 1 || face >= floor || face >= faces) return face;
+    raised.faces.push(face);
+    raised.dice.push(seen - 1);
+    return floor;
+  };
+}
+
 /** The faces a die source rerolled, in the order it rolled them: what each one showed first. */
 export interface Rerolls {
   faces: number[];

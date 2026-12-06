@@ -11,10 +11,12 @@ import {
   CRIT_RANGE_PATH,
   damageBonusPath,
   damageDicePath,
+  damageFloorPath,
   damagePropertyDicePath,
   damageRerollPath,
   damageStatBonusPath,
   FINESSE,
+  isFloorPath,
   isRerollPath,
   statOf,
   type WeaponKind,
@@ -237,6 +239,10 @@ export function fifthEditionRollTest(
               ...(weapon.weapon.properties ?? []).map((property) =>
                 damageRerollPath(kind, property),
               ),
+              damageFloorPath(kind),
+              ...(weapon.weapon.properties ?? []).map((property) =>
+                damageFloorPath(kind, property),
+              ),
               ...(weapon.weapon.properties ?? [])
                 .filter((property) => property === FINESSE)
                 .map(damagePropertyDicePath),
@@ -307,7 +313,21 @@ export interface SituationalReroll extends SituationalBase {
   to: 'damage';
 }
 
-export type Situational = SituationalMode | SituationalBonus | SituationalDice | SituationalReroll;
+/**
+ * CONT-164: a situational `max` on a weapon's floor path: the lowest face a die of the weapon's own
+ * damage dice counts as when switched on (SRD 5.2.1's Great Weapon Fighting counts a 1 or 2 as a 3).
+ */
+export interface SituationalFloor extends SituationalBase {
+  floor: number;
+  to: 'damage';
+}
+
+export type Situational =
+  | SituationalMode
+  | SituationalBonus
+  | SituationalDice
+  | SituationalReroll
+  | SituationalFloor;
 
 /** Whether a formula's text has a dice term (`2d8`, `1d6 + 2`). */
 function hasDice(text: string): boolean {
@@ -375,9 +395,14 @@ export function fifthEditionSituational(
         continue;
       }
       if (effect.op === 'max' && damageTargets.includes(effect.target)) {
-        if (!isRerollPath(effect.target)) continue;
+        const isFloor = isFloorPath(effect.target);
+        if (!isFloor && !isRerollPath(effect.target)) continue;
         const { value } = evaluateNumber(String(effect.value), (at) => computed.values[at]);
-        found.push({ ...base, reroll: Math.trunc(value), to: 'damage' });
+        found.push(
+          isFloor
+            ? { ...base, floor: Math.trunc(value), to: 'damage' }
+            : { ...base, reroll: Math.trunc(value), to: 'damage' },
+        );
         continue;
       }
       if (effect.op !== 'add') continue;

@@ -27,6 +27,8 @@
   "riderFail": "A failed save: {{condition}}.",
   "rerollHint": "{{situation}}: reroll a {{faces}} or lower on the weapon's dice",
   "rerolled": "Rerolled: {{faces}}",
+  "floorHint": "{{situation}}: a die below {{face}} counts as {{face}}",
+  "raised": "Counted as a higher face: {{faces}}",
   "roll": "Roll",
   "again": "Roll again",
   "done": "Done",

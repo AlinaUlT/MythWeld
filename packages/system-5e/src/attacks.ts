@@ -141,6 +141,27 @@ export function damageRerollPath(kind: WeaponKind, property?: string): string {
     : `damage.weapon.${kind}.${property}.reroll`;
 }
 
+/**
+ * CONT-164: the path a situational effect names to count low damage dice of one kind of weapon as a
+ * higher face (SRD 5.2.1's Great Weapon Fighting). Its value is the lowest face a die counts as: `3`
+ * counts a 1 or a 2 as a 3. No die is rolled again. The property works as it does in
+ * `damageRerollPath`. No sheet number reads it; only a situational `max` can sit on it.
+ */
+export function damageFloorPath(kind: WeaponKind, property?: string): string {
+  return property === undefined
+    ? `damage.weapon.${kind}.floor`
+    : `damage.weapon.${kind}.${property}.floor`;
+}
+
+/** CONT-164: whether `path` is a floor path, of one kind of weapon or of one kind with a property. */
+export function isFloorPath(path: string): boolean {
+  return WEAPON_KINDS.some(
+    (kind) =>
+      damageFloorPath(kind) === path ||
+      (path.startsWith(`damage.weapon.${kind}.`) && path.endsWith('.floor')),
+  );
+}
+
 /** CONT-150: whether `path` is a reroll path, of one kind of weapon or of one kind with a property. */
 export function isRerollPath(path: string): boolean {
   return (
