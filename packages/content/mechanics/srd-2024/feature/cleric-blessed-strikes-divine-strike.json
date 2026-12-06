@@ -1,0 +1,57 @@
+{
+  "activation": "oncePerTurn",
+  "effects": [
+    {
+      "id": "dice-melee-radiant",
+      "target": "damage.weapon.melee.dice",
+      "op": "add",
+      "value": "{@classes.cleric.level >= 14 ? 2 : 1}d8",
+      "label": {
+        "en": "Divine Strike"
+      },
+      "situational": {
+        "en": "Once on each of your turns, on a weapon hit: Radiant damage"
+      },
+      "damageType": "radiant"
+    },
+    {
+      "id": "dice-melee-necrotic",
+      "target": "damage.weapon.melee.dice",
+      "op": "add",
+      "value": "{@classes.cleric.level >= 14 ? 2 : 1}d8",
+      "label": {
+        "en": "Divine Strike"
+      },
+      "situational": {
+        "en": "Once on each of your turns, on a weapon hit: Necrotic damage"
+      },
+      "damageType": "necrotic"
+    },
+    {
+      "id": "dice-ranged-radiant",
+      "target": "damage.weapon.ranged.dice",
+      "op": "add",
+      "value": "{@classes.cleric.level >= 14 ? 2 : 1}d8",
+      "label": {
+        "en": "Divine Strike"
+      },
+      "situational": {
+        "en": "Once on each of your turns, on a weapon hit: Radiant damage"
+      },
+      "damageType": "radiant"
+    },
+    {
+      "id": "dice-ranged-necrotic",
+      "target": "damage.weapon.ranged.dice",
+      "op": "add",
+      "value": "{@classes.cleric.level >= 14 ? 2 : 1}d8",
+      "label": {
+        "en": "Divine Strike"
+      },
+      "situational": {
+        "en": "Once on each of your turns, on a weapon hit: Necrotic damage"
+      },
+      "damageType": "necrotic"
+    }
+  ]
+}

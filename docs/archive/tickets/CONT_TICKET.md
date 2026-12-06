@@ -15085,3 +15085,67 @@ No stored shape, no string, no golden value changed.
 **Differences from §3:** none. No spec or data change was needed, so none was made.
 
 **Found, not fixed:** nothing.
+
+---
+
+### CONT-208 SRD 5.2.1's Divine Strike and Primal Strike have mechanics
+
+**Hat:** Give the two extra-damage options of Blessed Strikes and Elemental Fury their weapon-hit dice
+**Depends on:** CONT-160 (the options as entities), CONT-210 (Agonizing Blast repeat, closed)
+**Size:** M
+**Screen:** No: the roll dialog's situational list (CONT-151) offers the dice
+**SPEC:** §5.4, §6.8; ADR 002, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/srd-2024/feature/cleric-blessed-strikes-divine-strike.json` and `druid-elemental-fury-primal-strike.json` (new). `packages/content/built/srd-2024.json` written again. Test: `packages/content/test/engine-cont-208.test.ts` (new, 7).
+
+#### 2. What is missing now
+
+Measured on `19c9666`: both options were `meta.manual` (text only). The Improved Blessed Strikes and Improved Elemental Fury features, and Agonizing Blast's second cantrip, were in the row too.
+
+#### 3. What it should look like when done
+
+1. A Cleric with the Divine Strike pick is offered, on a melee and on a ranged weapon hit, 1d8 Radiant and 1d8 Necrotic, once per turn; 2d8 from Cleric level 14.
+2. A Druid with the Primal Strike pick is offered 1d8 Cold, Fire, Lightning and Thunder, once per turn; 2d8 from Druid level 15.
+3. The Potent Spellcasting pick, and no pick, offer nothing.
+
+#### 4. How to do it
+
+Sneak Attack's pattern (CONT-110): `damage.weapon.melee.dice` and `damage.weapon.ranged.dice` effects with `situational` and `damageType`, one per type, `activation: oncePerTurn`. Technical choices (ADR 002): the Improved step is read from the class level in the dice formula (`{@classes.cleric.level >= 14 ? 2 : 1}d8`), because the Improved feature has no pick of its own and the SRD makes it grow the chosen option; no code or schema change.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen: the existing roll dialog lists the dice, no new key.
+
+#### 7. Tests
+
+`engine-cont-208.test.ts`, 7: builds and lists both features as mechanized; per class, 1d8 per type on both weapon kinds one level before the Improved level; 2d8 at it; nothing with the other pick or no pick. Control numbers from the SRD text (1d8, 2d8, the types, levels 14 and 15 read from the class's feature grants in the built pack).
+
+#### 8. Checked against the source
+
+SRD 5.2.1 (`5e-SRD-Features.json` at `e6edf9a`, as built): Divine Strike "Once on each of your turns when you hit a creature with an attack roll using a weapon ... extra 1d8 Necrotic or Radiant damage"; Primal Strike the same with "Cold, Fire, Lightning, or Thunder"; Improved Blessed Strikes (level 14) and Improved Elemental Fury (level 15) make it 2d8. `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+The temporary hit points of Improved Blessed Strikes and the range of Improved Elemental Fury (CONT-222). A Beast form's attack in Wild Shape also triggers Primal Strike: the dice are offered for weapon hits only.
+
+#### 10. Rake check
+
+Everything is data; no golden value changed; no string in a component; SRD 5.1 untouched.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` and `pnpm typecheck` clean; `pnpm test` 336 files, 3673 passed, 0 failed, 114.2 s (plus 2 passed in the second suite). `pnpm e2e` not run: `apps/web` is untouched.
+
+**Differences from the row:** (1) Agonizing Blast's second cantrip and the "known cantrips" prerequisite were already done by CONT-210. (2) The row's hat is split: the temporary hit points (twice the Wisdom modifier, on a cantrip hit) and the +300 feet of range have no path in the engine (no effect gives hit points on a cast; a spell's range comes from the spell alone). They are CONT-222, written in the row too.
+
+**Found, not fixed:** nothing beyond CONT-222.
+
+**Changelog:** one line.

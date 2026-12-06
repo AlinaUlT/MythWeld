@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-06 · CONT-208 · A Cleric of SRD 5.2.1 with Divine Strike and a Druid with Primal Strike are offered the extra 1d8 (2d8 from Cleric level 14 and Druid level 15) in the roll dialog of a weapon hit, once per turn, in each damage type the SRD names.
 - 2026-12-06 · CONT-215 · Elemental Affinity's resistance switch of SRD 5.1 now spends 1 sorcery point when it is turned on (it refuses when none is left) and turns itself off after 1 hour. The Features tab shows "Ends at" the time while it is on.
 - 2026-12-06 · CONT-217 · A Warlock of SRD 5.2.1 who picks Devil's Sight sees Darkvision 120 feet on the sheet; Lessons of the First Ones asks for one Origin feat, and the feat's effects apply.
 - 2026-12-06 · CONT-192 · The app draws its first screen about 250 ms sooner on a first visit: the two rulebooks load as separate files beside it, and the page shows "Opening the rules…" until they are open.

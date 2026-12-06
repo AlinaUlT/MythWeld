@@ -1,0 +1,109 @@
+{
+  "activation": "oncePerTurn",
+  "effects": [
+    {
+      "id": "dice-melee-cold",
+      "target": "damage.weapon.melee.dice",
+      "op": "add",
+      "value": "{@classes.druid.level >= 15 ? 2 : 1}d8",
+      "label": {
+        "en": "Primal Strike"
+      },
+      "situational": {
+        "en": "Once on each of your turns, on a weapon hit: Cold damage"
+      },
+      "damageType": "cold"
+    },
+    {
+      "id": "dice-melee-fire",
+      "target": "damage.weapon.melee.dice",
+      "op": "add",
+      "value": "{@classes.druid.level >= 15 ? 2 : 1}d8",
+      "label": {
+        "en": "Primal Strike"
+      },
+      "situational": {
+        "en": "Once on each of your turns, on a weapon hit: Fire damage"
+      },
+      "damageType": "fire"
+    },
+    {
+      "id": "dice-melee-lightning",
+      "target": "damage.weapon.melee.dice",
+      "op": "add",
+      "value": "{@classes.druid.level >= 15 ? 2 : 1}d8",
+      "label": {
+        "en": "Primal Strike"
+      },
+      "situational": {
+        "en": "Once on each of your turns, on a weapon hit: Lightning damage"
+      },
+      "damageType": "lightning"
+    },
+    {
+      "id": "dice-melee-thunder",
+      "target": "damage.weapon.melee.dice",
+      "op": "add",
+      "value": "{@classes.druid.level >= 15 ? 2 : 1}d8",
+      "label": {
+        "en": "Primal Strike"
+      },
+      "situational": {
+        "en": "Once on each of your turns, on a weapon hit: Thunder damage"
+      },
+      "damageType": "thunder"
+    },
+    {
+      "id": "dice-ranged-cold",
+      "target": "damage.weapon.ranged.dice",
+      "op": "add",
+      "value": "{@classes.druid.level >= 15 ? 2 : 1}d8",
+      "label": {
+        "en": "Primal Strike"
+      },
+      "situational": {
+        "en": "Once on each of your turns, on a weapon hit: Cold damage"
+      },
+      "damageType": "cold"
+    },
+    {
+      "id": "dice-ranged-fire",
+      "target": "damage.weapon.ranged.dice",
+      "op": "add",
+      "value": "{@classes.druid.level >= 15 ? 2 : 1}d8",
+      "label": {
+        "en": "Primal Strike"
+      },
+      "situational": {
+        "en": "Once on each of your turns, on a weapon hit: Fire damage"
+      },
+      "damageType": "fire"
+    },
+    {
+      "id": "dice-ranged-lightning",
+      "target": "damage.weapon.ranged.dice",
+      "op": "add",
+      "value": "{@classes.druid.level >= 15 ? 2 : 1}d8",
+      "label": {
+        "en": "Primal Strike"
+      },
+      "situational": {
+        "en": "Once on each of your turns, on a weapon hit: Lightning damage"
+      },
+      "damageType": "lightning"
+    },
+    {
+      "id": "dice-ranged-thunder",
+      "target": "damage.weapon.ranged.dice",
+      "op": "add",
+      "value": "{@classes.druid.level >= 15 ? 2 : 1}d8",
+      "label": {
+        "en": "Primal Strike"
+      },
+      "situational": {
+        "en": "Once on each of your turns, on a weapon hit: Thunder damage"
+      },
+      "damageType": "thunder"
+    }
+  ]
+}
