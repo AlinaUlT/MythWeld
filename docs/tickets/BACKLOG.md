@@ -528,6 +528,9 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-207 | SRD 5.2.1's 28 Eldritch Invocation options have no mechanics: the spells they let a Warlock cast, Agonizing Blast's Charisma bonus, the Pact weapons and the other effects are text only | M | 🔲 |
 | CONT-208 | SRD 5.2.1's Divine Strike and Primal Strike (extra 1d8 on a weapon hit) and the Improved Blessed Strikes and Improved Elemental Fury effects have mechanics; Agonizing Blast can be taken for a second cantrip | M | 🔲 |
 | CONT-205 | The Combat tab marks an attack whose weapon is magical (`AttackShown.magical`, Shillelagh in SRD 5.1) and names its damage type as the sheet computes it | XS | 🔲 |
+| CONT-209 | The Heavy weapon property reads the swapped stat: a weapon whose attack stat an effect changed (Shillelagh) is judged Heavy by that stat, not the weapon kind's | S | 🔲 |
+| CONT-210 | SRD 5.2.1's Agonizing Blast can be picked again for a different cantrip, and a pick is limited to cantrips the character knows | S | 🔲 |
+| CONT-211 | SRD 5.1's Superior Hunter's Defense (Hunter, level 15) has mechanics; it repeats Uncanny Dodge's text and is beyond the level 5 the mechanics reach | S | 🔲 |
 | CONT-185 | A spell's school or class the entry's own pack lacks is named by another installed pack | M | ✅ 2026-12-05 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
@@ -563,6 +566,9 @@ Rows the owner has frozen until the app is launched. No phase gate waits for the
 - **CONT-184** — split off CONT-139, found by CONT-114: `apps/web/src/config/support.ts` holds `patreon` and `tips`, both unset because the owner has no Patreon yet (her answer, 2026-12-05: the links can be added after launch). The row sets the URLs she gives (a stop for her) and changes nothing else: CONT-139 built the "Coming soon" line and CONT-114 the link, and `cont-139-support-coming-soon.test.tsx` already proves a set URL opens in a new tab.
 - **CONT-200** — found by CONT-178: SRD 5.1's Ioun Stone of Awareness says "You can't be surprised"; no path says a character cannot be surprised, so the stone stays manual. The row decides the path (or leaves it manual with a note).
 - **CONT-201** — found by CONT-131: the computed character has `jump.long`, `jump.high`, `jump.leap` and `speed.loadReduction`, but no sheet line shows a jump and no roll gives disadvantage when heavily encumbered (SRD 5.1 variant). The row builds both, from a board in `docs/design/mockups/`.
+- **CONT-209** — found by CONT-162: the Heavy weapon property still reads the weapon kind's stat, not a swapped one. A weapon whose stat an effect changed keeps the property's check on the kind's stat.
+- **CONT-210** — found by CONT-160: SRD 5.2.1's Agonizing Blast is repeatable (a different cantrip each time), but an invocation is picked once, so a second cantrip is not modelled; and the pick is not limited to cantrips the character knows.
+- **CONT-211** — found by CONT-152: SRD 5.1's Hunter feature Superior Hunter's Defense (level 15) repeats Uncanny Dodge's text; it is beyond the level 5 the mechanics reach and had no row.
 
 ---
 
@@ -740,3 +746,4 @@ Three things can change this order, and all are the owner's decision (SPEC §14)
 | OPS-37 | Lint is green on main after the phase 3 rows | XS | ✅ 2026-12-04 |
 | OPS-38 | Duplicate ticket ids in the backlog get distinct ids | XS | ✅ 2026-12-04 |
 | OPS-39 | A prompt runs the rest of phase 3 through sub-chats in lanes | XS | ✅ 2026-12-04 |
+| OPS-40 | ADR 025 records two source decisions of phase 3, and three missing rows are filed | XS | ✅ 2026-12-06 |

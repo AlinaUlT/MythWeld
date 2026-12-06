@@ -1392,6 +1392,27 @@ left a multi-line `cases` array that the formatter wants on one line (format err
 
 ---
 
+### OPS-40 ADR 025 records two source decisions of phase 3, and three missing rows are filed · XS
+
+**Hat:** ADR 025 records two source decisions of phase 3, and three missing rows are filed
+**Where:** `docs/adr/025-two-source-decisions-of-phase-3.md` — new; `docs/tickets/BACKLOG.md` — changed
+**Depends on:** Nothing
+**Screen:** No
+
+The owner delegated two source questions to the director on 2026-12-06 ("decide optimally"): CONT-164's
+Great Weapon Fighting (the row said a 1, the SRD text says a 1 or 2) and CONT-183's invocation options
+(only in the pinned PDF, so its page range grew). Three things found by closed rows had no row.
+
+**What it should look like when done:**
+1. ADR 025 records both decisions, with commits `496d487` and `cc6d7a8`. ADR 024 was taken, so the number is 025.
+2. `BACKLOG.md` has CONT-209 (Heavy reads the swapped stat, found by CONT-162), CONT-210 (Agonizing Blast repeatable and limited to known cantrips, found by CONT-160) and CONT-211 (SRD 5.1's Superior Hunter's Defense, found by CONT-152), with their found-by notes.
+3. Nothing else changes: no code, no schema, no existing row.
+
+**Tests:** none; only documents changed.
+**What came out of it:** Documents only, 2026-12-06: no code touched, so the gate was not run; `git diff --stat` lists only files under `docs/`. Found, not fixed: nothing. No changelog line (nothing a person can see).
+
+---
+
 ### OPS-39 A prompt runs the rest of phase 3 through sub-chats in lanes · XS
 
 **Hat:** A prompt directs the rest of phase 3 through sub-chats, lane by lane
