@@ -497,7 +497,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-173 | A pick that a long rest made swappable has a button to swap it, and a High Elf can start with Prestidigitation | S | 🔲 |
 | CONT-174 | The Druid's Nature's Ward and the Monk's Purity of Body (SRD 5.1) give their immunities: disease as a note, poison as a damage and a condition immunity | S | ✅ 2026-12-06 |
 | CONT-175 | A pick of an `entity` grant can be swapped after a long rest (SRD 5.2.1's Circle of the Land Spells picks a land again at each long rest) | S | 🔲 |
-| CONT-176 | The Circle of the Land's lands give their spells of Druid levels 7 and 9, and Natural Recovery reads the prepared circle spells | S | 🔲 |
+| CONT-176 | The Circle of the Land's lands give their spells of Druid levels 7 and 9, and Natural Recovery has its once-per-long-rest use | S | ✅ 2026-12-06 |
 | CONT-177 | A raised hit point maximum can be ended by hand, and the sheet says it is raised | S | 🔲 |
 | CONT-178 | The Ioun Stones of Awareness and Mastery have effects in both rulesets | S | 🔲 |
 | CONT-179 | The kinds of SRD 5.2.1's Potion of Giant Strength and Potion of Resistance are items, and a drunk potion's effect lasts its hour | M | 🔲 |
