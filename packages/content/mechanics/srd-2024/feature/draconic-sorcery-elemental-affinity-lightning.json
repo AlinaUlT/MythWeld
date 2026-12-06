@@ -1,0 +1,16 @@
+{
+  "effects": [
+    {
+      "id": "resistance",
+      "target": "defenses.resist",
+      "op": "append",
+      "value": "lightning"
+    },
+    {
+      "id": "damage",
+      "target": "damage.spell.type.lightning.bonus",
+      "op": "add",
+      "value": "@abilities.cha.mod"
+    }
+  ]
+}

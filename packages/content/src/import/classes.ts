@@ -688,6 +688,8 @@ function featurePrerequisites(input: ImportInput, entry: SourceEntry): Record<st
  * `<feature>-<name>`, named "<feature>: <name>", holding its sentences of the text; the feature
  * gets a one-of choice among them (the grant `order`). What a bundle does is the mechanics rows'.
  * CONT-172: SRD 5.2.1's Druid Primal Order is the same shape (Magician and Warden).
+ * CONT-159: SRD 5.2.1's Elemental Affinity offers five damage types; each type's text is the line
+ * "You have Resistance to that damage type, and ..." with the type's name put in for "that type".
  */
 type BundleSet = {
   /** The id of the `entity` grant that offers the bundles. */
@@ -695,7 +697,7 @@ type BundleSet = {
   /** CONT-175: the pick may be made again after this rest. */
   readonly swap?: 'long';
   /** How the bundle's text sits in the feature's: a line "<Name>. ", or a block under "<Name> Land". */
-  readonly text: 'line' | 'land';
+  readonly text: 'line' | 'land' | 'type';
   readonly names: readonly string[];
 };
 
@@ -708,6 +710,12 @@ const BUNDLES: Readonly<Record<string, BundleSet>> = {
     swap: 'long',
     text: 'land',
     names: ['Arid', 'Polar', 'Temperate', 'Tropical'],
+  },
+  // CONT-159: the five damage types of SRD 5.2.1's Draconic Sorcery Elemental Affinity.
+  'draconic-sorcery-elemental-affinity': {
+    grant: 'type',
+    text: 'type',
+    names: ['Acid', 'Cold', 'Fire', 'Lightning', 'Poison'],
   },
 };
 
@@ -726,6 +734,15 @@ function bundleText(feature: SourceEntry, name: string, style: BundleSet['text']
       .slice(start, end === -1 ? undefined : end)
       .map((each) => each.trim())
       .join('\n');
+  }
+  if (style === 'type') {
+    const own = lines.find((each) => each.startsWith('You have Resistance to that damage type'));
+    const typed = own
+      ?.replace('to that damage type', `to ${name.toLowerCase()} damage`)
+      .replace('damage of that type', `${name.toLowerCase()} damage`);
+    if (own === undefined || typed === own || !typed?.includes(`deals ${name.toLowerCase()}`))
+      throw new Error(`"${feature.index}" has no line to put the type "${name}" in.`);
+    return typed;
   }
   const line = lines.map((each) => each.trim()).find((each) => each.startsWith(`${name}. `));
   if (line === undefined) throw new Error(`"${feature.index}" has no bundle "${name}".`);

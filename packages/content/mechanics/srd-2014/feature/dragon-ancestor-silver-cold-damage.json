@@ -1,0 +1,11 @@
+{
+  "effects": [
+    {
+      "id": "elemental-affinity",
+      "target": "damage.spell.type.cold.bonus",
+      "op": "add",
+      "value": "@abilities.cha.mod",
+      "when": "@classes.sorcerer.level >= 6"
+    }
+  ]
+}

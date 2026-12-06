@@ -94,10 +94,10 @@ function expectedCounts(ruleset: Ruleset): Record<string, number> {
     expected[type] = count(ruleset, file);
   // Class features, species and subspecies traits, the one background feature of SRD 5.1, and the
   // two bundles of SRD 5.2.1's Divine Order (CONT-77), the two of its Primal Order (CONT-172) and its four lands of the Circle of the
-  // Land Spells (CONT-83), which the importer makes entities of.
+  // Land Spells (CONT-83) and the five damage types of its Elemental Affinity (CONT-159), which the importer makes entities of.
   expected.feature =
     count(ruleset, 'Features') +
-    (ruleset === '2024' ? 2 + 2 + 4 : 0) +
+    (ruleset === '2024' ? 2 + 2 + 4 + 5 : 0) +
     count(ruleset, 'Traits') +
     read(ruleset, 'Backgrounds').filter((entry) => entry.feature !== undefined).length;
   // Gear, magic items, and the poisons of SRD 5.2.1. CONT-122: SRD 5.2.1 writes three items as one

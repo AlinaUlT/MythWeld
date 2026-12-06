@@ -483,7 +483,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-157 | A choice of "another" proficiency leaves out what the character already has, without dropping its own pick (Primal Knowledge's skill) | S | ✅ 2026-12-06 |
 | CONT-158 | The cast panel rolls a spell's damage options, its later damage and an option's growth, and the Library card lists them | M | ✅ 2026-12-06 |
 | CONT-203 | The spell window lists a spell's growth by slot level (its `scaling`) beside its damage rows | S | 🔲 |
-| CONT-159 | Elemental Affinity adds Charisma to damage of the character's chosen type (SRD 5.1's draconic ancestry, SRD 5.2.1's own choice) | M | 🔲 |
+| CONT-159 | Elemental Affinity adds Charisma to damage of the character's chosen type (SRD 5.1's draconic ancestry, SRD 5.2.1's own choice) | M | ✅ 2026-12-06 |
+| CONT-204 | Elemental Affinity of SRD 5.1 can be switched on for 1 sorcery point: resistance to the ancestor's damage type for 1 hour | S | 🔲 |
 | CONT-160 | A damage bonus follows a chosen cantrip or option: SRD 5.2.1's Agonizing Blast, Blessed Strikes and Elemental Fury | M | 🔲 |
 | CONT-161 | SRD 5.2.1's Two-Weapon Fighting feat adds the ability modifier to the off-hand attack's damage | XS | ✅ 2026-12-06 |
 | CONT-162 | A spell can make a weapon magical and change a weapon roll's stat in its mode and its Rage bonus (Shillelagh's rest) | S | 🔲 |
@@ -552,13 +553,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-63..67** — found by CONT-05 (§11 there). It made the fields; no engine code reads them yet,
   and a field the engine ignores gives a quiet wrong number, so each row is wave 2 and comes before
   the mechanics row that writes data in its field (CONT-22 to 33, 37, 38).
-  - **CONT-159** — found by CONT-86: Elemental Affinity (Sorcerer, level 6 in SRD 5.1, a Draconic
-    Sorcery feature in SRD 5.2.1) adds Charisma to one damage roll of a spell whose type is the
-    character's. CONT-86 added `damage.spell.type.<type>.bonus`, but the type is not data yet: SRD
-    5.1's feature points at the draconic ancestry (a Sorcerer's trait, `draconic-ancestry-<color>`,
-    which none of the Sorcerer's files reads), SRD 5.2.1's asks for a choice of five types, and
-    neither pack has an entity for it. The row gives the type a place in the pack, and writes the
-    two files.
   - **CONT-160** — found by CONT-86: SRD 5.2.1's Agonizing Blast adds Charisma to one chosen
     Warlock cantrip, and its Blessed Strikes (Cleric) and Elemental Fury (Druid) add Wisdom to
     all of a class's cantrips by one of two options. The pack has the invocations only as one

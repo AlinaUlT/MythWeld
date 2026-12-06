@@ -12838,3 +12838,88 @@ The fields' rolls, types and growths are CONT-78 §8's. No `[ПРОВЕРИТЬ]
 **Changelog:** one line.
 
 ---
+
+---
+
+### CONT-159 Elemental Affinity adds Charisma to damage of the character's chosen type
+
+**Hat:** Elemental Affinity adds Charisma to the damage of the type the character picked
+**Depends on:** CONT-86 (`damage.spell.type.<type>.bonus`), CONT-77 (the bundle entities)
+**Size:** M
+**Screen:** No
+**SPEC:** §5.4, §6.8; ADR 002, ADR 021
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/src/import/classes.ts` — changes: `BUNDLES` gets the five damage types of SRD 5.2.1's Elemental Affinity, and `bundleText` a third text style, `type`.
+- `packages/content/mechanics/srd-2014/feature/dragon-ancestor-<color>-<type>-damage.json` (10 new) and `srd-2024/feature/draconic-sorcery-elemental-affinity-<type>.json` (5 new).
+- `packages/content/built/srd-2014.json`, `srd-2024.json` — written again.
+- Tests: `packages/content/test/engine-cont-159.test.ts` (new), `import-counts.test.ts` (five more features in SRD 5.2.1).
+
+#### 2. What is missing now
+
+Measured on `ac588ce`: a Sorcerer's `damage.spell.type.<type>.bonus` is 0 for every type. SRD 5.1's Dragon Ancestor already offers ten sub-features (the pick), but none has an effect. SRD 5.2.1's Elemental Affinity offers no choice: the five types are in one sentence of its text.
+
+#### 3. What it should look like when done
+
+1. SRD 5.1: with a Draconic Sorcerer of level 6 or more who picked an ancestor, `damage.spell.type.<type>.bonus` is the Charisma modifier for that dragon's type and 0 for the other four; at level 5, or before the pick, it is 0.
+2. SRD 5.2.1: Elemental Affinity offers a one-of choice among five features (Acid, Cold, Fire, Lightning, Poison); the picked one gives resistance to its type and the Charisma modifier as `damage.spell.type.<type>.bonus`.
+3. A spell of that type has the bonus in its first damage of the type (CONT-86).
+4. The quality gate is green.
+
+#### 4. How to do it
+
+1. Read both features in the fetched source (§8).
+2. Add the five types to `BUNDLES` with the `type` text style; write the 15 mechanics files; write the built packs again.
+3. Test on the built packs, with a level 6 Sorcerer made from a golden character.
+
+Technical choices (ADR 002):
+- **SRD 5.1 puts the effect on the ancestor sub-feature, gated by `@classes.sorcerer.level >= 6`.** The type is only known there, and the level gate stands for the level at which the Elemental Affinity feature itself arrives. The feature `elemental-affinity` stays without a file.
+- **SRD 5.2.1 puts both numbers on the type feature.** Its text says the pick gives resistance and the bonus together.
+- **SRD 5.1's resistance is not written.** It costs 1 sorcery point for 1 hour; a timed, paid effect has no row yet.
+
+#### 5. Stored data
+
+No stored shape changes. Nothing to migrate. A character that has Elemental Affinity of SRD 5.2.1 has a new pending choice (`srd-2024:feature/draconic-sorcery-elemental-affinity#type`); it is not an error.
+
+#### 6. What a person will see
+
+Not a screen. The Features tab lists the choice with the generic choice panel.
+
+#### 7. Tests
+
+- `engine-cont-159.test.ts` — 21, on the built packs: each of the ten ancestors gives +1 (golden A's Charisma 12) to its own type only at level 6; level 5 and no pick give 0; Fireball's first fire damage carries the bonus; the ten ancestors are mechanized; the five options are offered as one pick; each type gives its resistance and the Charisma modifier to its own type only, at least +2 (golden C 2024's Charisma 14); no pick gives 0; the option's words name the type.
+- `import-counts.test.ts` — SRD 5.2.1 has 2020 entities, five more.
+- Expected values come from the golden scores (SPEC §6.7) and the dragon table of the SRD, not from a run.
+
+#### 8. Checked against the source
+
+- SRD 5.1 (fetched `5e-SRD-Features.json`, `e6edf9a`): Elemental Affinity, "Starting at 6th level, when you cast a spell that deals damage of the type associated with your draconic ancestry, you can add your Charisma modifier to one damage roll of that spell"; the damage type of each dragon is in the names of the ten Dragon Ancestor sub-features (black acid, blue lightning, brass fire, bronze lightning, copper acid, gold fire, green poison, red fire, silver cold, white cold).
+- SRD 5.2.1 (fetched `5e-SRD-Features.json`): "Choose one of those types: Acid, Cold, Fire, Lightning, or Poison. You have Resistance to that damage type, and ... add your Charisma modifier to one damage roll of that spell."
+- `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- SRD 5.1's resistance for 1 sorcery point (a timed, paid effect): written in §11.
+- "One damage roll of that spell": the first damage of the type, as CONT-86 chose.
+- SRD 5.2.1's Agonizing Blast, Blessed Strikes and Elemental Fury (CONT-160).
+
+#### 10. Rake check
+
+- **Everything is data:** the type is a key in a path and an id in a file, never a name in code.
+- **Missing is not broken:** an unmade pick is a pending choice and adds nothing.
+- **Golden tests:** none touched; the golden characters are used with a new class by hand, in the test only.
+- **Licensing:** only SRD text; the option's words are the SRD line with the type's name in it.
+- **Stored data:** none.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` and `pnpm typecheck` clean; `pnpm test` 312 files, 3500 passed, 0 failed, 101.8 s (unit) and 2 passed (speed); `pnpm e2e` 177 passed, 0 failed, 2.1 min. 21 new tests. The tests that count the entities of SRD 5.2.1 (`import-counts`, `built-in`, `apps/web/test/packs`, `real-packs.spec`) moved from 2015 to 2020: the five types.
+
+**Differences from §3:** none.
+
+**Found, not fixed:** SRD 5.1's sorcery-point resistance of Elemental Affinity is not an effect yet (§4); filed as CONT-204. Flame Strike-like spells with two damages of one type take the first, as CONT-86 found.
+
+**Changelog:** one line.
