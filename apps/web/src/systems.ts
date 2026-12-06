@@ -77,6 +77,7 @@ import {
   fifthEditionRestLines,
   fifthEditionRollTest,
   fifthEditionSenses,
+  fifthEditionShift,
   fifthEditionSituational,
   fifthEditionSpells,
   fifthEditionTurn,
@@ -436,6 +437,8 @@ export interface SheetSystem {
   checks(computed: AppComputed): ChecksShown;
   /** CONT-141: the senses the character has, for the Main tab. */
   senses: typeof fifthEditionSenses;
+  /** CONT-199: the path of the move without provoking, when the character has one. */
+  shift: typeof fifthEditionShift;
   /** SHEET-79: the key path behind a number, a skill's stat, when it has one. */
   keyOf: typeof fifthEditionKeyOf;
   /** The inspiration held, its stars and the edition's own maximum (ADR 009 item 5, SHEET-55). */
@@ -461,6 +464,7 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     hitPoints: fifthEditionHitPoints,
     checks: fifthEditionChecks,
     senses: fifthEditionSenses,
+    shift: fifthEditionShift,
     keyOf: fifthEditionKeyOf,
     features: fifthEditionFeatures,
     conditions: fifthEditionConditions,

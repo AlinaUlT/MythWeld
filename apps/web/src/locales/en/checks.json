@@ -5,6 +5,8 @@
   "skills": "Skills",
   "passives": "Passive checks",
   "passive": "Passive {{skill}}",
+  "movement": "Movement",
+  "shift": "Move without provoking",
   "senses": "Senses",
   "sense": {
     "darkvision": "Darkvision",

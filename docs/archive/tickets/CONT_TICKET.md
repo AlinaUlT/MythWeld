@@ -13501,6 +13501,71 @@ Nothing.
 
 ---
 
+### CONT-199 The sheet shows the move without provoking (`speed.shift`, CONT-156) beside the Speed for a character that has it
+
+**Hat:** The Main tab names the move without provoking when the character has one
+**Depends on:** CONT-156 (computes `speed.shift`, closed)
+**Size:** S
+**Screen:** Yes, one chip on the Main tab (BRIEF Part 5, P4, sheet 1; the chip is the senses chip's, CONT-141)
+**SPEC:** §6.1 (breakdown), §9
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/system-5e/src/sheet-shift.ts` (`fifthEditionShift`), `apps/web/src/sheet/sections/Shift.tsx`, `apps/web/src/sheet/tabs.ts`, `apps/web/src/systems.ts`, `apps/web/src/locales/en/checks.json` (`movement`, `shift`).
+
+#### 2. What is missing now
+
+CONT-156 computes `speed.shift` with a breakdown, and no screen shows it.
+
+#### 3. What it should look like when done
+
+1. A character with `speed.shift` above 0 sees a "Movement" section on the Main tab, with one chip "Move without provoking" and the distance. A long press opens the breakdown.
+2. A character with 0 sees no section.
+
+#### 4. How to do it
+
+Technical choices (ADR 002):
+- **A Main-tab section after the Skills, before the Senses, not a sixth header cell.** The header's stats row is five fixed cells on the board `V3-Sheet`; a sixth for a number most characters lack would crowd every character's header. The chip is the senses chip's, the same `SheetNumber`.
+- **A module function names the path** (`fifthEditionShift`, in its own file), as `fifthEditionSenses` does, so the web code asks no rule.
+- No schema change, no migration.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Two new keys, `checks` namespace: `movement`, `shift`. No new look: the section reuses the senses chip's parts and tokens. No screenshot: no built-in character has the number (it needs Fighter 5 or Champion 3); the markup is checked by a test.
+
+#### 7. Tests
+
+- `packages/system-5e/test/cont-199.test.ts` (2): the path at 15; nothing at 0 or when missing.
+- `apps/web/test/cont-199-shift.test.tsx` (2): golden B draws nothing; with `speed.shift` set to 15 by a manual edit (30-foot Speed halved, SRD 5.2.1 Tactical Shift), "Movement", "Move without provoking", "15 ft" and `data-path="speed.shift"`.
+
+#### 8. Checked against the source
+
+Nothing new: no rules fact beyond CONT-156's.
+
+#### 9. Not in this ticket
+
+- A line of the move on the Turn tab: not asked.
+
+#### 10. Rake check
+
+- No string literal in a component; no look written in it; no rule in it. No stored shape changed.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` 0 errors (5 warnings in other rows' files); `pnpm typecheck` clean; `pnpm test` 323 files, 3587 passed, 0 failed, 105.2 s, plus the speed project 2 passed; `pnpm e2e` 178 passed, 0 failed, 2.1 min. `sheet.test.tsx` counted the Main-tab section files (15); it counts 16 now, one new section.
+
+**Differences from §3:** none.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.
+
 ### CONT-198 The roll log shows the faces a reroll replaced
 
 **Hat:** The dice of a roll show the face a reroll replaced

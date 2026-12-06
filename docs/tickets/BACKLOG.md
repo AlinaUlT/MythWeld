@@ -513,7 +513,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-212 | A damage resistance can name the kind of attack it holds against, and Shield of Missile Attraction gives its resistance to ranged weapon attacks | S | 🔲 |
 | CONT-213 | An ammunition's bonus counts in the attack of the weapon that fires it: Ammunition +1 to +3 | S | 🔲 |
 | CONT-198 | The roll log shows the faces a reroll replaced (CONT-165 keeps them in the record) | XS | ✅ 2026-12-06 |
-| CONT-199 | The sheet shows the move without provoking (`speed.shift`, CONT-156) beside the Speed for a character that has it | S | 🔲 |
+| CONT-199 | The sheet shows the move without provoking (`speed.shift`, CONT-156) beside the Speed for a character that has it | S | ✅ 2026-12-06 |
 | CONT-200 | SRD 5.1's Ioun Stone of Awareness (you can't be surprised) has an effect | S | 🔲 |
 | CONT-201 | The sheet shows a jump line (long, high, the 30-foot leap) and the heavily-encumbered disadvantage is rolled | S | 🔲 |
 | CONT-183 | SRD 5.2.1's Eldritch Invocations are entities, and the Warlock's pick lists them | M | ✅ 2026-12-06 |

@@ -234,11 +234,11 @@ describe('SHEET-30 tabs', () => {
 
   it('creates every section and panel empty, for the rows that fill them', () => {
     const sheet = sheetOf(goldenB);
-    // Fifteen files; Conditions stands on two tabs.
+    // Sixteen files; Conditions stands on two tabs.
     const sections: ComponentType[] = [
       ...new Set(SHEET_TABS.flatMap(({ sections }) => sections as readonly ComponentType[])),
     ];
-    expect(sections).toHaveLength(15);
+    expect(sections).toHaveLength(16);
     // A row that fills a section takes it from this list; its own test draws it.
     const filled: ComponentType[] = [
       NotesText,
