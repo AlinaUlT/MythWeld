@@ -15290,3 +15290,77 @@ Everything is data; no ruleset check in code; missing is not broken; no golden v
 **Found, not fixed:** nothing.
 
 **Changelog:** one line.
+
+---
+
+### CONT-222 SRD 5.2.1's Improved Blessed Strikes and Improved Elemental Fury have effects on Potent Spellcasting
+
+**Hat:** Give a class's cantrips a temporary-hit-points offer and a range bonus, and the two Potent Spellcasting effects
+**Depends on:** CONT-208 (§11 split this row off), CONT-220 (the range target)
+**Size:** M
+**Screen:** Two lines in the cast panel
+**SPEC:** §5.4, §5.5, §6.8; ADR 002, ADR 004, ADR 025
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/spell-dice.ts`: the targets `spell.cantrip.<class>.range` and `spell.cantrip.<class>.tempHp` (zero until an effect names them); `spellDice` adds the range to a cantrip's own and returns `tempHp`.
+- `packages/content/mechanics/srd-2024/feature/cleric-blessed-strikes-potent-spellcasting.json` and `druid-elemental-fury-potent-spellcasting.json`: one effect each.
+- `apps/web/src/sheet/panels/CastPanel.tsx`, `locales/en/cast.json`: the offer line.
+- `packages/content/built/srd-2024.json` written again.
+- Test: `packages/content/test/engine-cont-222.test.ts` (new, 10).
+
+#### 2. What is missing now
+
+Measured on `b41e1d3`: Potent Spellcasting adds the Wisdom modifier to damage only. No target gives temporary hit points on a cast, and the range targets of CONT-220 name one spell each.
+
+#### 3. What it should look like when done
+
+1. A Cleric of level 14 with the Potent Spellcasting pick sees, on a Cleric cantrip that deals damage, the offer of temporary hit points equal to twice the Wisdom modifier (none for a modifier of 0 or less).
+2. A Druid of level 15 with the Potent Spellcasting pick has +300 feet on the range of a Druid cantrip with a distance range of 10 feet or more.
+3. The Divine Strike and Primal Strike picks, and no pick, change nothing. SRD 5.1 is untouched.
+
+#### 4. How to do it
+
+Technical choices (ADR 002):
+- **Class-wide targets, not one per cantrip.** `spell.cantrip.<class>.<what>` read by the classes of the cantrip, as `damage.spell.cantrip.<class>.bonus` is, so a Druid or Cleric cantrip added later (a pack, homebrew) is covered with no edit.
+- **The 10-foot floor and the damage condition sit in the engine**, with the target: a `range` target reaches only a distance range of 10 feet or more (after the cantrip's own upgrades); `tempHp` only a cantrip with damage.
+- **The Improved level is read in the effect value** (`@classes.cleric.level >= 14`), as CONT-208 did, because the Improved feature has no pick of its own.
+- **The engine only offers.** `tempHp` is a number the cast panel shows; nothing is given to the character, as the push of CONT-220 moves nothing. No schema change.
+
+#### 5. Stored data
+
+No stored shape changes.
+
+#### 6. What a person will see
+
+In the cast panel: "When it damages a creature, you can give yourself or a creature within 60 feet N temporary hit points", and a longer "Range: N feet".
+
+#### 7. Tests
+
+`engine-cont-222.test.ts`, 10: the pack builds clean; Cleric level 14 and Wisdom 18 (+4) offers 8 on Sacred Flame; level 13, Wisdom 8, Divine Strike and no pick offer none; Thaumaturgy and Guidance (no damage) offer none; Druid level 15 gets Poison Spray 30+300, Message 120+420, Starry Wisp 60+300, Spare the Dying 60 (its level-11 step)+300; Guidance (Touch) and Produce Flame (Self) get none; a Cleric cantrip gets no Druid range; level 14, Primal Strike and no pick add none.
+
+#### 8. Checked against the source
+
+SRD 5.2.1 PDF (pinned, ADR 025): Improved Blessed Strikes, Potent Spellcasting: "When you cast a Cleric cantrip and deal damage to a creature with it, you can give vitality to yourself or another creature within 60 feet of yourself, granting a number of Temporary Hit Points equal to twice your Wisdom modifier." Improved Elemental Fury, Potent Spellcasting: "When you cast a Druid cantrip with a range of 10 feet or greater, the spell's range increases by 300 feet." `[ПРОВЕРИТЬ]`: none.
+
+#### 9. Not in this ticket
+
+Giving the temporary hit points to a sheet is not done: the panel shows the offer, the player enters them (a cast has no target). Produce Flame has range Self in the pack (its thrown attack is 60 feet in the text), so it gets no range.
+
+#### 10. Rake check
+
+Everything is data; no ruleset check in code; missing is not broken; no golden value changed; the new line goes through an i18next key; SRD 5.1 untouched.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` 0 errors; `pnpm typecheck` clean; `pnpm test` 339 files, 3702 passed, 0 failed, 189.3 s (+ 2 passed in the second suite); `pnpm e2e` 180 passed, 0 failed, 4.6 min.
+
+**Counts moved:** none (no entity added).
+
+**Differences from the row:** the row said "a path in the engine for a cantrip-range bonus and a temporary-hit-points offer": both are class-wide targets in `spell-dice.ts`, not an effect that gives hit points.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.

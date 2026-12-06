@@ -5,6 +5,15 @@
       "target": "damage.spell.cantrip.cleric.bonus",
       "op": "add",
       "value": "@abilities.wis.mod"
+    },
+    {
+      "id": "temp-hp",
+      "target": "spell.cantrip.cleric.tempHp",
+      "op": "add",
+      "value": "@classes.cleric.level >= 14 ? max(2 * @abilities.wis.mod, 0) : 0",
+      "label": {
+        "en": "Improved Blessed Strikes"
+      }
     }
   ]
 }

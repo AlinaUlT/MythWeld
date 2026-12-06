@@ -5,6 +5,15 @@
       "target": "damage.spell.cantrip.druid.bonus",
       "op": "add",
       "value": "@abilities.wis.mod"
+    },
+    {
+      "id": "range",
+      "target": "spell.cantrip.druid.range",
+      "op": "add",
+      "value": "@classes.druid.level >= 15 ? 300 : 0",
+      "label": {
+        "en": "Improved Elemental Fury"
+      }
     }
   ]
 }

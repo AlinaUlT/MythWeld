@@ -59,12 +59,28 @@ const AIMED_BONUS = /^damage\.spell\.(id|school|type|cantrip)\.[a-z][A-Za-z0-9]*
 export const SPELL_RIDERS = ['range', 'push'] as const;
 export type SpellRider = (typeof SPELL_RIDERS)[number];
 
+// CONT-222: what an option does to the cantrips of one class, `spell.cantrip.<class>.<what>`:
+// `range` is feet added to the range of a cantrip with a distance range of 10 feet or more (SRD
+// 5.2.1's Improved Elemental Fury), `tempHp` is the temporary hit points offered when a cantrip
+// that damages a creature is cast (Improved Blessed Strikes). Read by the class keys of the spell.
+export const CANTRIP_RIDERS = ['range', 'tempHp'] as const;
+export type CantripRider = (typeof CANTRIP_RIDERS)[number];
+
+/** The path of what an option adds to the cantrips of the class `key`. */
+export function cantripRiderPath(key: string, rider: CantripRider): string {
+  return `spell.cantrip.${key}.${rider}`;
+}
+
+/** The shortest range, in feet, a class-wide `range` rider reaches (Potent Spellcasting). */
+export const CANTRIP_RIDER_MIN_RANGE = 10;
+
 /** The path of what an option adds to one spell: `rider` of the spell `key` names. */
 export function spellRiderPath(key: string, rider: SpellRider): string {
   return `spell.id.${key}.${rider}`;
 }
 
 const SPELL_RIDER = /^spell\.id\.[a-z][A-Za-z0-9]*\.(range|push)$/;
+const CANTRIP_RIDER = /^spell\.cantrip\.[a-z][A-Za-z0-9]*\.(range|tempHp)$/;
 
 /** A spell's id as a step of a path: its slug in camelCase, `srd-2014:spell/eldritch-blast` is `eldritchBlast`. */
 export function spellPathKey(id: string): string {
@@ -79,7 +95,10 @@ export function aimedBonusSteps(
   const paths = input.gathered.entities.flatMap(({ entity }) =>
     (entity.effects ?? [])
       .map(({ target }) => target)
-      .filter((target) => AIMED_BONUS.test(target) || SPELL_RIDER.test(target)),
+      .filter(
+        (target) =>
+          AIMED_BONUS.test(target) || SPELL_RIDER.test(target) || CANTRIP_RIDER.test(target),
+      ),
   );
   return Object.fromEntries([...new Set(paths)].map((path) => [path, zeroStep]));
 }
@@ -104,7 +123,10 @@ export const DAMAGE_SPELL_BONUS_PATH = 'damage.spell.bonus';
  * once, `perLevel` once per level the spell is cast at. In the order they are written.
  */
 export const HEALING_BONUS_PATHS = {
-  spell: { bonus: 'healing.spell.bonus', perLevel: 'healing.spell.bonusPerLevel' },
+  spell: {
+    bonus: 'healing.spell.bonus',
+    perLevel: 'healing.spell.bonusPerLevel',
+  },
   slot: { bonus: 'healing.slot.bonus', perLevel: 'healing.slot.bonusPerLevel' },
 } as const;
 
@@ -121,7 +143,10 @@ export function spellDiceSteps(): Record<string, DerivedStep> {
     [CANTRIP_UPGRADES_PATH]: (read) => {
       const level = read(LEVEL_PATH);
       const value = cantripUpgrades(level);
-      return { value, steps: [{ kind: 'path', path: LEVEL_PATH, value: level, change: value }] };
+      return {
+        value,
+        steps: [{ kind: 'path', path: LEVEL_PATH, value: level, change: value }],
+      };
     },
     [DAMAGE_SPELL_BONUS_PATH]: zeroStep,
     ...Object.fromEntries(healing),
@@ -186,7 +211,12 @@ export type SpellDiceWarning = { message: string } & (
   | { code: 'damageBonusFormula'; spell: string; error: FormulaError }
   | { code: 'healingBonusFormula'; spell: string; error: FormulaError }
   | { code: 'noCastingStat'; spell: string }
-  | { code: 'castingStatFormula'; spell: string; stat: string; error: FormulaError }
+  | {
+      code: 'castingStatFormula';
+      spell: string;
+      stat: string;
+      error: FormulaError;
+    }
 );
 
 /** A spell's dice now, and how they were made. */
@@ -219,6 +249,12 @@ export interface SpellDice {
   /** CONT-220: the feet a hit pushes a creature, from `spell.id.<spell>.push`; none when it is 0. */
   push?: number;
   /**
+   * CONT-222: the temporary hit points offered when this cantrip damages a creature, the sum of
+   * `spell.cantrip.<class>.tempHp` over the spell's classes; none when it is 0 or the cantrip
+   * deals no damage. The engine gives nothing: the panel offers them.
+   */
+  tempHp?: number;
+  /**
    * CONT-65: the damage types of the first damage that gained the scaling when the spell names
    * them (`scaling.damageTypes`), and the picked one when the caster picks; none otherwise.
    */
@@ -227,7 +263,11 @@ export interface SpellDice {
    * CONT-158: the spell's `damageOptions` at this cast: who picks, every option's key, and the
    * keys whose damage is in `damage` (one for a caster's pick or a random one, all for `each`).
    */
-  options?: { pick: 'caster' | 'random' | 'each'; keys: string[]; chosen: string[] };
+  options?: {
+    pick: 'caster' | 'random' | 'each';
+    keys: string[];
+    chosen: string[];
+  };
   /**
    * CONT-158: the damage that comes later (the spell's `laterDamage` and the chosen options'),
    * each roll with its growth for the slots above the spell's own joined. Not given the bonuses of
@@ -371,6 +411,7 @@ export function spellDice(
   const { beams, die } = upgraded;
   const riders = ridersOf(spell, upgraded.range, values, warnings);
   const { range } = riders;
+  const tempHp = cantripTempHp(spell, values, warnings);
   return {
     times,
     damage,
@@ -380,6 +421,7 @@ export function spellDice(
     ...(die !== undefined && { die }),
     ...(range !== undefined && { range }),
     ...(riders.push !== undefined && { push: riders.push }),
+    ...(tempHp > 0 && { tempHp }),
     ...(scaled !== undefined && { scaled }),
     ...(optioned.info !== undefined && { options: optioned.info }),
     ...(later.length > 0 && { later }),
@@ -482,7 +524,7 @@ function scaledTypes(scaling: SpellDef['scaling'], pick: string | undefined): st
  * a value that is not a number warns and adds nothing.
  */
 function ridersOf(
-  spell: Pick<SpellDef, 'id'> & Partial<Pick<SpellDef, 'range'>>,
+  spell: Pick<SpellDef, 'id' | 'level'> & Partial<Pick<SpellDef, 'range' | 'classes'>>,
   upgradedRange: number | undefined,
   values: Readonly<Record<string, FormulaValue>>,
   warnings: SpellDiceWarning[],
@@ -500,12 +542,63 @@ function ridersOf(
     });
     return 0;
   };
-  const added = feet('range');
   const own =
     upgradedRange ?? (spell.range?.kind === 'distance' ? spell.range.distance : undefined);
+  const added = feet('range') + cantripFeet(spell, own, values, warnings);
   const range = added > 0 && own !== undefined ? own + added : upgradedRange;
   const push = feet('push');
   return { range, ...(push > 0 && { push }) };
+}
+
+/** The number at a rider path; 0 when no effect names it, and 0 with a warning when it is no number. */
+function riderValue(
+  spell: Pick<SpellDef, 'id'>,
+  path: string,
+  values: Readonly<Record<string, FormulaValue>>,
+  warnings: SpellDiceWarning[],
+): number {
+  const value = values[path];
+  if (value === undefined) return 0;
+  if (typeof value === 'number' && Number.isFinite(value)) return Math.max(value, 0);
+  warnings.push({
+    code: 'missingPath',
+    path,
+    message: `Missing: @${path}; "${spell.id}" adds nothing for it.`,
+  });
+  return 0;
+}
+
+/**
+ * CONT-222: the feet the class-wide range riders add to a cantrip whose own range is a distance of
+ * `CANTRIP_RIDER_MIN_RANGE` feet or more, summed over the spell's classes.
+ */
+function cantripFeet(
+  spell: Pick<SpellDef, 'id' | 'level'> & Partial<Pick<SpellDef, 'classes'>>,
+  own: number | undefined,
+  values: Readonly<Record<string, FormulaValue>>,
+  warnings: SpellDiceWarning[],
+): number {
+  if (spell.level !== 0 || own === undefined || own < CANTRIP_RIDER_MIN_RANGE) return 0;
+  return (spell.classes ?? []).reduce(
+    (sum, key) => sum + riderValue(spell, cantripRiderPath(key, 'range'), values, warnings),
+    0,
+  );
+}
+
+/**
+ * CONT-222: the temporary hit points the class-wide riders offer for a cantrip that deals damage,
+ * summed over the spell's classes.
+ */
+function cantripTempHp(
+  spell: Pick<SpellDef, 'id' | 'level' | 'damage'> & Partial<Pick<SpellDef, 'classes'>>,
+  values: Readonly<Record<string, FormulaValue>>,
+  warnings: SpellDiceWarning[],
+): number {
+  if (spell.level !== 0 || (spell.damage ?? []).length === 0) return 0;
+  return (spell.classes ?? []).reduce(
+    (sum, key) => sum + riderValue(spell, cantripRiderPath(key, 'tempHp'), values, warnings),
+    0,
+  );
 }
 
 /** What a cantrip's `upgrades` have given at the character's level. */
