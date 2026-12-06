@@ -490,7 +490,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-164 | SRD 5.2.1's Great Weapon Fighting feat treats a 1 or 2 on a two-handed or versatile melee weapon's damage die as a 3 | S | ✅ 2026-12-06 |
 | CONT-165 | A roll record keeps the faces a reroll replaced, and a switch is offered only for a weapon with the property it names | M | ✅ 2026-12-06 |
 | CONT-166 | Magic Initiate's two cantrips come from one list, and a second take names a different list | S | 🔲 |
-| CONT-167 | A feat's choice can be a skill or a tool proficiency (SRD 5.2.1's Skilled) | S | 🔲 |
+| CONT-167 | A feat's choice can be a skill or a tool proficiency (SRD 5.2.1's Skilled) | S | ✅ 2026-12-06 |
 | CONT-170 | A staff's charge cost can grow with the level a spell is cast at (Cure Wounds, the upcast Fireball) | S | 🔲 |
 | CONT-171 | The sheet rolls a staff's dawn recovery, shows its roll, and rolls the d20 when the last charge goes | M | 🔲 |
 | CONT-172 | The Druid's Primal Order (SRD 5.2.1) is a choice between two bundles | S | ✅ 2026-12-06 |
@@ -531,8 +531,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   but the second cantrip does not read the first, so a Cleric cantrip and a Wizard cantrip are both
   accepted. The feat also says a repeated take must name a different list, which nothing checks. The
   row decides where the list is chosen once.
-- **CONT-167** — found by CONT-107: Skilled (SRD 5.2.1) gives "proficiency in any combination of three skills or tools"; its grant is one category, `skill`,
-  so tools cannot be picked. The row decides how a choice spans two categories.
 - **CONT-170** — found by CONT-119: the Staff of Healing's Cure Wounds costs "1 charge per spell level, up to 4th", and the Staff of Power's Fireball and Lightning Bolt are "the 5th-level version" that may go higher for one more charge each. The staffs' grants hold one cost for each spell (Cure Wounds 1, Fireball and Lightning Bolt 5), and the cast has no level to scale it by. The row decides how a cost follows the level cast.
 - **CONT-171** — found by CONT-119: a staff's recovery is a roll ("1d6 + 4" at dawn). The engine has `regainByRoll` (the person enters the total) and shows the roll's average; no button on the sheet rolls it or takes a typed total, the Features tab and the spell list show the average instead of "1d6 + 4" (`recoveryOf` gives `roll`), and nothing asks for the d20 that destroys a staff when its last charge goes (1 on the d20, or a 1 on the Staff of Power's, 20 for 1d8 + 2 charges).
 - **CONT-173** — found by CONT-104: a long rest marks a pick that a grant's `swap` lets change (`state.swapReady`), and `swapChoice` reopens it, but no screen starts the swap or says a pick can be swapped. SRD 5.2.1's High Elf also knows Prestidigitation to begin with; the grant is now a choice with no default.

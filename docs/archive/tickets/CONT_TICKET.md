@@ -12256,6 +12256,15 @@ Gate: see the commit's closing line in the chat; lint and typecheck clean.
 **Size:** S
 **Screen:** Yes — the Rest panel, short frame (board V3-Rest in `docs/design/mockups/G-Rest.dc.html`; `docs/design/BRIEF.md` Part 5, row P6)
 **SPEC:** §6.4 (rests), §9 (strings); ADR 004
+---
+
+### CONT-167 A feat's choice can be a skill or a tool proficiency (SRD 5.2.1's Skilled)
+
+**Hat:** Skilled's choice offers skills and tools together
+**Depends on:** CONT-111 (a choice's `from` is a list of filters with `givesAs`)
+**Size:** S
+**Screen:** No new screen: the existing choices panel lists the options
+**SPEC:** §5.5 (grants), §6.1 (gathering); ADR 023
 
 ---
 
@@ -12313,6 +12322,53 @@ The table link carrying the Bard's die: not built (owner's to say). Two Bards do
 Gate: see the commit message and the report; lint and typecheck clean.
 
 **Differences from §3:** none.
+**Main files:** `packages/content/mechanics/srd-2024/feat/skilled.json`.
+
+#### 2. What is missing now
+
+Measured on `282c783`: Skilled's grant `skills` had one filter, `{ "type": "skill" }`, so the 18 skills were offered and no tool. The SRD text says "proficiency in any combination of three skills or tools of your choice".
+
+#### 3. What it should look like when done
+
+1. Skilled offers the 18 skills and the 37 tool kinds of SRD 5.2.1's pack.
+2. Three picks, in any mix. A skill is given as `skill`, a tool as `tool`.
+
+#### 4. How to do it
+
+**Technical choices (ADR 002):**
+- **No schema change:** CONT-111's list of filters with `givesAs` already spans two categories. Skilled's `from` becomes `[{ "type": "skill" }, { "type": "toolKind", "givesAs": "tool" }]`. No `proficient` filter, as the feat gives new proficiencies.
+- **No stored-shape version bump and no migration:** no stored value changes shape.
+
+#### 5. Stored data
+
+Nothing stored changes. A saved Skilled pick of skills opens unchanged.
+
+#### 6. What a person will see
+
+Skilled's choice lists tools after the skills.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-167.test.ts` — 3, on the real built pack: builds with no problem; 18 + 37 options; a mix of two skills and Thieves' Tools is given in its own categories with no warning.
+- `engine-cont-37.test.ts` (Skilled twice) stays green.
+
+#### 8. Checked against the source
+
+SRD 5.2.1, Skilled: "proficiency in any combination of three skills or tools of your choice". Counts from the built pack.
+
+#### 9. Not in this ticket
+
+Nothing.
+
+#### 10. Rake check
+
+Core names no game; only open content; no golden value changed.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` and `pnpm typecheck` clean; `pnpm test` 305 files, 3437 passed, 0 failed, 96.0 s, plus the speed project 2 passed; `pnpm e2e` not run (apps/web untouched). `packages/content/built/srd-2024.json` regenerated.
+
+**Differences from the row:** none. The row asked how a choice spans two categories: CONT-111's list of filters already does; only the feat's data changed. The schema slot was not used.
 
 **Found, not fixed:** nothing.
 

@@ -7,6 +7,7 @@ Format:
 
 ```
 - 2026-12-06 · CONT-149 · The short frame of the Rest panel has a "A friendly Bard sang" choice (No, or Yes with a d6, d8, d10 or d12 Song of Rest). After a hit die is spent, a character with no Song of Rest of their own can roll the extra die; with a die of their own, the larger of the two counts, once.
+- 2026-12-06 · CONT-167 · A character with the Skilled feat of SRD 5.2.1 is offered the 18 skills and the 37 tools together and picks three in any mix; a skill is given as a skill proficiency and a tool as a tool proficiency. Saved files open unchanged.
 - 2026-12-06 · CONT-131 · The sheet's rules now know how far a character jumps (a long jump of the Strength score in feet, a high jump of 3 plus the Strength modifier) and what multiplies it: the Boots of Striding and Springing and the Jump spell of SRD 5.1 (tripled), a Monk's Step of the Wind switch (doubled), and the 30-foot leap for 10 feet of movement of the SRD 5.2.1 Boots and Jump spell. With the house rule "variant encumbrance", a load above 5 times Strength takes 10 feet of speed and above 10 times takes 20; the Boots spare the speed from it.
 
 - 2026-12-06 · CONT-157 · A Barbarian's Primal Knowledge (SRD 5.2.1) no longer offers a skill the character already has, and the skill picked stays picked without a warning. A Ranger's Deft Explorer Expertise no longer offers a skill that already has Expertise.

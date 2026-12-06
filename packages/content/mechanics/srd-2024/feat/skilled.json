@@ -6,9 +6,7 @@
       "category": "skill",
       "choose": {
         "count": 3,
-        "from": {
-          "type": "skill"
-        }
+        "from": [{ "type": "skill" }, { "type": "toolKind", "givesAs": "tool" }]
       }
     }
   ]
