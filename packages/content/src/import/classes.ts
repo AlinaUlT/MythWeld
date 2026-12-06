@@ -700,6 +700,8 @@ type BundleSet = {
   readonly text: 'line' | 'land' | 'type' | 'spell';
   /** CONT-160: only this ruleset's import has the bundles (an index that both rulesets share). */
   readonly ruleset?: '2014' | '2024';
+  /** CONT-220: a `spell` text puts the name in for this phrase of the sentence (default: that spell's). */
+  readonly phrase?: string;
   /** CONT-210: the feature may be picked again (a different bundle each take). */
   readonly repeatable?: true;
   readonly names: readonly string[];
@@ -741,6 +743,24 @@ const BUNDLES: Readonly<Record<string, BundleSet>> = {
     text: 'spell',
     names: ['Chill Touch', 'Eldritch Blast', 'Poison Spray'],
   },
+  // CONT-220: Eldritch Spear: a Warlock cantrip that deals damage and has a range of 10+ feet
+  // (Chill Touch's range is Touch); Repelling Blast: a Warlock cantrip with an attack roll.
+  'eldritch-invocation-eldritch-spear': {
+    grant: 'cantrip',
+    ruleset: '2024',
+    repeatable: true,
+    text: 'spell',
+    phrase: 'that spell',
+    names: ['Eldritch Blast', 'Poison Spray'],
+  },
+  'eldritch-invocation-repelling-blast': {
+    grant: 'cantrip',
+    ruleset: '2024',
+    repeatable: true,
+    text: 'spell',
+    phrase: 'that cantrip',
+    names: ['Chill Touch', 'Eldritch Blast', 'Poison Spray'],
+  },
 };
 
 /** The bundles a feature of this import offers, if any. */
@@ -755,7 +775,12 @@ function bundleSet(input: ImportInput, index: string): BundleSet | undefined {
 const slugOf = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 /** The sentences of one bundle in its feature's text: the line that starts "<Name>. ". */
-function bundleText(feature: SourceEntry, name: string, style: BundleSet['text']): string {
+function bundleText(
+  feature: SourceEntry,
+  name: string,
+  style: BundleSet['text'],
+  phrase = 'that spell’s',
+): string {
   const raw = feature.description ?? feature.desc;
   const lines = (typeof raw === 'string' ? [raw] : (raw ?? [])).flatMap((text) => text.split('\n'));
   if (style === 'land') {
@@ -781,9 +806,9 @@ function bundleText(feature: SourceEntry, name: string, style: BundleSet['text']
       .map((each) => each.trim())
       .find((each) => each.startsWith('Choose one of your known'));
     const sentence = own?.slice(own.indexOf('. ') + 2);
-    if (sentence === undefined || !sentence.includes('that spell’s'))
+    if (sentence === undefined || !sentence.includes(phrase))
       throw new Error(`"${feature.index}" has no sentence to put the spell "${name}" in.`);
-    return sentence.replace('that spell’s', `${name}’s`);
+    return sentence.replace(phrase, phrase.endsWith('’s') ? `${name}’s` : name);
   }
   const line = lines.map((each) => each.trim()).find((each) => each.startsWith(`${name}. `));
   if (line === undefined) throw new Error(`"${feature.index}" has no bundle "${name}".`);
@@ -806,7 +831,7 @@ function bundlesOf(input: ImportInput): Map<string, ReturnType<typeof baseOf>[]>
         ...baseOf(input, 'feature', {
           index: `${feature.index}-${slugOf(name)}`,
           name: `${feature.name}: ${name}`,
-          description: bundleText(feature, name, text),
+          description: bundleText(feature, name, text, set.phrase),
         }),
         // CONT-210: a spell bundle names a cantrip the character should know; a cantrip it does
         // not know is a warning, as any prerequisite is, and the pick still applies.

@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "range",
+      "target": "spell.id.eldritchBlast.range",
+      "op": "add",
+      "value": "30 * @classes.warlock.level"
+    }
+  ]
+}

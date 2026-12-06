@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "push",
+      "target": "spell.id.chillTouch.push",
+      "op": "add",
+      "value": "10"
+    }
+  ]
+}

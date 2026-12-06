@@ -53,6 +53,19 @@ export function aimedBonusPath(aim: DamageBonusAim, key: string): string {
 
 const AIMED_BONUS = /^damage\.spell\.(id|school|type|cantrip)\.[a-z][A-Za-z0-9]*\.bonus$/;
 
+// CONT-220: what an option does to one chosen spell besides its damage, `spell.id.<spell>.<what>`:
+// `range` is feet added to the spell's range (SRD 5.2.1's Eldritch Spear), `push` is the feet a
+// hit pushes a creature (Repelling Blast). Read for one spell by its camelCase id, as the bonuses.
+export const SPELL_RIDERS = ['range', 'push'] as const;
+export type SpellRider = (typeof SPELL_RIDERS)[number];
+
+/** The path of what an option adds to one spell: `rider` of the spell `key` names. */
+export function spellRiderPath(key: string, rider: SpellRider): string {
+  return `spell.id.${key}.${rider}`;
+}
+
+const SPELL_RIDER = /^spell\.id\.[a-z][A-Za-z0-9]*\.(range|push)$/;
+
 /** A spell's id as a step of a path: its slug in camelCase, `srd-2014:spell/eldritch-blast` is `eldritchBlast`. */
 export function spellPathKey(id: string): string {
   const slug = id.slice(id.lastIndexOf('/') + 1);
@@ -64,7 +77,9 @@ export function aimedBonusSteps(
   input: Pick<DeriveInput<FifthEditionCharacter, FifthEditionEntity>, 'gathered'>,
 ): Record<string, DerivedStep> {
   const paths = input.gathered.entities.flatMap(({ entity }) =>
-    (entity.effects ?? []).map(({ target }) => target).filter((target) => AIMED_BONUS.test(target)),
+    (entity.effects ?? [])
+      .map(({ target }) => target)
+      .filter((target) => AIMED_BONUS.test(target) || SPELL_RIDER.test(target)),
   );
   return Object.fromEntries([...new Set(paths)].map((path) => [path, zeroStep]));
 }
@@ -195,8 +210,14 @@ export interface SpellDice {
   beams?: number;
   /** CONT-65: the die that replaces its damage die, from the last step reached with `die`. */
   die?: string;
-  /** CONT-65: its range in feet, from the last step reached with `range`. */
+  /**
+   * CONT-65: its range in feet, from the last step reached with `range`. CONT-220: with the feet
+   * an option adds to this spell's range (`spell.id.<spell>.range`) joined, when the spell has a
+   * distance range.
+   */
   range?: number;
+  /** CONT-220: the feet a hit pushes a creature, from `spell.id.<spell>.push`; none when it is 0. */
+  push?: number;
   /**
    * CONT-65: the damage types of the first damage that gained the scaling when the spell names
    * them (`scaling.damageTypes`), and the picked one when the caster picks; none otherwise.
@@ -258,7 +279,7 @@ export function spellDice(
     SpellDef,
     'id' | 'level' | 'damage' | 'healing' | 'healingEachTurn' | 'scaling' | 'upgrades'
   > &
-    Partial<Pick<SpellDef, 'school' | 'classes' | 'damageOptions' | 'laterDamage'>>,
+    Partial<Pick<SpellDef, 'school' | 'classes' | 'damageOptions' | 'laterDamage' | 'range'>>,
   values: Readonly<Record<string, FormulaValue>>,
   cast: SpellCast = {},
 ): SpellDice {
@@ -347,7 +368,9 @@ export function spellDice(
       message: `"${spell.id}" reads @${CASTING_MOD_PATH} and is cast with no stat; @${CASTING_MOD_PATH} stays.`,
     });
   }
-  const { beams, die, range } = upgraded;
+  const { beams, die } = upgraded;
+  const riders = ridersOf(spell, upgraded.range, values, warnings);
+  const { range } = riders;
   return {
     times,
     damage,
@@ -356,6 +379,7 @@ export function spellDice(
     ...(beams !== undefined && { beams }),
     ...(die !== undefined && { die }),
     ...(range !== undefined && { range }),
+    ...(riders.push !== undefined && { push: riders.push }),
     ...(scaled !== undefined && { scaled }),
     ...(optioned.info !== undefined && { options: optioned.info }),
     ...(later.length > 0 && { later }),
@@ -449,6 +473,39 @@ function scaledTypes(scaling: SpellDef['scaling'], pick: string | undefined): st
   if (scaling?.pickOne !== true) return [...types];
   const chosen = pick !== undefined && types.includes(pick) ? pick : types[0];
   return chosen === undefined ? [] : [chosen];
+}
+
+/**
+ * CONT-220: the range and the push one chosen spell has from options. The range is the spell's own
+ * (or its upgraded one) plus the feet added, only when the spell has a distance range and feet are
+ * added; the push is the feet, when above 0. A path no effect names has no value and adds nothing;
+ * a value that is not a number warns and adds nothing.
+ */
+function ridersOf(
+  spell: Pick<SpellDef, 'id'> & Partial<Pick<SpellDef, 'range'>>,
+  upgradedRange: number | undefined,
+  values: Readonly<Record<string, FormulaValue>>,
+  warnings: SpellDiceWarning[],
+): { range: number | undefined; push?: number } {
+  const key = spellPathKey(spell.id);
+  const feet = (rider: SpellRider): number => {
+    const path = spellRiderPath(key, rider);
+    const value = values[path];
+    if (value === undefined) return 0;
+    if (typeof value === 'number' && Number.isFinite(value)) return Math.max(value, 0);
+    warnings.push({
+      code: 'missingPath',
+      path,
+      message: `Missing: @${path}; "${spell.id}" adds no ${rider} for it.`,
+    });
+    return 0;
+  };
+  const added = feet('range');
+  const own =
+    upgradedRange ?? (spell.range?.kind === 'distance' ? spell.range.distance : undefined);
+  const range = added > 0 && own !== undefined ? own + added : upgradedRange;
+  const push = feet('push');
+  return { range, ...(push > 0 && { push }) };
 }
 
 /** What a cantrip's `upgrades` have given at the character's level. */

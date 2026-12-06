@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "push",
+      "target": "spell.id.poisonSpray.push",
+      "op": "add",
+      "value": "10"
+    }
+  ]
+}

@@ -15215,3 +15215,78 @@ Everything is data (the effect and its target in the file); `compute()` untouche
 **Differences from the row:** none. No screenshot: the existing roll window lists one more switch.
 
 **Found, not fixed:** nothing new.
+---
+
+### CONT-220 SRD 5.2.1's Eldritch Spear and Repelling Blast act on one chosen cantrip: a longer range, a push
+
+**Hat:** Eldritch Spear and Repelling Blast act on the cantrip the character picks
+**Depends on:** CONT-160 (the cantrip bundles), CONT-210 (a repeatable pick), CONT-217 (split this row off)
+**Size:** S
+**Screen:** One line in the cast panel (CONT-65's range line, and a push line beside it)
+**SPEC:** §5.4, §5.5, §6.8; ADR 002, ADR 021, ADR 025
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/spell-dice.ts`: the targets `spell.id.<spell>.range` and `spell.id.<spell>.push` (zero until an effect names them); `spellDice` joins the added range to the spell's range and returns `push`.
+- `packages/content/src/import/classes.ts`: two more bundle sets (`phrase` says which words of the sentence take the cantrip's name).
+- `packages/content/mechanics/srd-2024/feature/eldritch-invocation-{eldritch-spear,repelling-blast}-<cantrip>.json` (5 new).
+- `apps/web/src/sheet/panels/CastPanel.tsx`, `locales/en/cast.json`: the push line.
+- `packages/content/built/srd-2024.json` written again.
+- Tests: `packages/content/test/engine-cont-220.test.ts` (new, 16); counts in `import-counts`, `built-in`, `apps/web/test/packs.test.ts`, `apps/web/e2e/storage.spec.ts`.
+
+#### 2. What is missing now
+
+Measured on `19c9666`: both invocations are text. No effect target changes a spell's range or adds a push.
+
+#### 3. What it should look like when done
+
+1. Eldritch Spear offers a one-of choice among the Warlock cantrips that deal damage and have a range of 10+ feet; the picked cantrip's range grows by 30 feet times the Warlock level.
+2. Repelling Blast offers the Warlock cantrips that need an attack roll; the picked cantrip's panel says a hit pushes a Large or smaller creature up to 10 feet.
+3. Both can be taken again with a different cantrip. SRD 5.1 is untouched.
+
+#### 4. How to do it
+
+Technical choices (ADR 002):
+- **Bundles as CONT-160.** Each option is a feature entity made by the importer; the effect sits on it.
+- **The range is a target in feet, added to the spell's own range** (or its upgraded one), only for a spell with a distance range. The effect value is `30 * @classes.warlock.level`.
+- **The push is a target in feet**, shown as a line; the engine does not move anything.
+- **No schema change:** an effect target is a free path; the zero steps come from the effects the character has, as the aimed damage bonuses do.
+- **Eligible lists are read from the pack:** Spear gets Eldritch Blast (120 ft) and Poison Spray (30 ft); Chill Touch is Touch, so it is not offered. Repelling Blast gets all three (each has an attack roll in the source).
+
+#### 5. Stored data
+
+No stored shape changes.
+
+#### 6. What a person will see
+
+The cast panel of the picked cantrip: a longer "Range: N feet" for Spear, a push line for Repelling Blast.
+
+#### 7. Tests
+
+`engine-cont-220.test.ts`: the eligible lists against the pack, each cantrip's range at Warlock level 5 (Eldritch Blast 120 + 150, Poison Spray 30 + 150), the other cantrip unchanged, nothing before a pick or without the invocation, Chill Touch alone, the push of 10 on its cantrip only, the sentence of each option. Expected values come from the SRD text.
+
+#### 8. Checked against the source
+
+SRD 5.2.1 pages 73 and 74 (derived invocation file, `8974902`): "its range increases by a number of feet equal to 30 times your Warlock level"; "push the creature up to 10 feet straight away from you". Spell ranges and attack kinds from the 2024 spells file. `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+The pick is not limited to cantrips the character knows (as CONT-160). The size limit of the push is text only.
+
+#### 10. Rake check
+
+Everything is data; no ruleset check in code; missing is not broken; no golden value changed; the new line goes through an i18next key.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` 0 errors; `pnpm typecheck` clean; `pnpm test` 338 files, 3692 passed, 0 failed, 116.9 s (+ 2 passed in the second suite); `pnpm e2e` 180 passed, 0 failed, 3.5 min.
+
+**Counts moved:** the 2024 pack 2071 to 2076 entities.
+
+**Differences from the row:** none.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.

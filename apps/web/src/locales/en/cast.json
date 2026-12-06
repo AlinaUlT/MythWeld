@@ -31,6 +31,7 @@
   "healingMaxEachTurn": "Each turn, hit point maximum and hit points: {{formula}}",
   "die": "Damage die: {{die}}",
   "range": "Range: {{feet}} feet",
+  "push": "A hit pushes a Large or smaller creature up to {{feet}} feet",
   "pickHeading": "Damage that grows",
   "optionHeading": "Which one",
   "later": {

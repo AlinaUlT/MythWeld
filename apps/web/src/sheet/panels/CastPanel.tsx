@@ -319,7 +319,7 @@ function SpellCast({
     kind === 'tempHp' ? 'healingTemp' : kind === 'maxHp' ? 'healingMax' : 'healing';
   const hitDiceNote = (hitDice: number | undefined) =>
     hitDice === undefined ? '' : t('healingHitDice', { count: hitDice });
-  const grows = dice.beams ?? dice.die ?? dice.range;
+  const grows = dice.beams ?? dice.die ?? dice.range ?? dice.push;
 
   return (
     <BottomSheet title={nameIn(spell.name)} onClose={onClose}>
@@ -439,6 +439,11 @@ function SpellCast({
             {dice.range !== undefined && (
               <p className="m-0 text-15" data-testid="cast-range">
                 {t('range', { feet: dice.range })}
+              </p>
+            )}
+            {dice.push !== undefined && (
+              <p className="m-0 text-15" data-testid="cast-push">
+                {t('push', { feet: dice.push })}
               </p>
             )}
             {dice.healing !== undefined && (

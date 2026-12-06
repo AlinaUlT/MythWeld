@@ -169,7 +169,7 @@ function countIndexRows() {
   });
 }
 
-// The counts of the built packs (`packages/content/built/*.json`): 2058 entities in srd-2014, 2071
+// The counts of the built packs (`packages/content/built/*.json`): 2058 entities in srd-2014, 2076
 // in srd-2024 (CONT-61 measured them; CONT-191 moved the check here from the fixture build).
 test('CONT-41 the app writes the search index rows of both SRD packs at start', async ({
   page,
@@ -177,5 +177,5 @@ test('CONT-41 the app writes the search index rows of both SRD packs at start', 
   await page.goto('./');
   await expect
     .poll(() => page.evaluate(countIndexRows))
-    .toEqual({ 'srd-2014': 2058, 'srd-2024': 2071 });
+    .toEqual({ 'srd-2014': 2058, 'srd-2024': 2076 });
 });

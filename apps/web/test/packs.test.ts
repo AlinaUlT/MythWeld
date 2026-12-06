@@ -19,9 +19,9 @@ describe('SHEET-09 the built-in packs open at start', () => {
     expect(unopened).toEqual([]);
   });
 
-  it('CONT-61 carries the full SRD packs: 2058 and 2071 entities', () => {
+  it('CONT-61 carries the full SRD packs: 2058 and 2076 entities', () => {
     const { packs } = installBuiltInPacks();
-    expect(packs.map(({ pack }) => pack.entities.length)).toEqual([2058, 2071]);
+    expect(packs.map(({ pack }) => pack.entities.length)).toEqual([2058, 2076]);
   });
 
   it('leaves out a file it cannot open and opens the rest', () => {
@@ -69,7 +69,7 @@ describe("SHEET-09 a character's content index", () => {
     startPacks();
     const content = contentOf({ system: FIFTH_EDITION_SYSTEM, packs: ['srd-2024', 'srd-2014'] });
     expect(content.loaded).toEqual(['srd-2024', 'srd-2014']);
-    expect(content.index.entities).toHaveLength(2071 + 2058);
+    expect(content.index.entities).toHaveLength(2076 + 2058);
   });
 });
 
