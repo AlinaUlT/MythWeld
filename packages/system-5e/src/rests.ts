@@ -62,6 +62,8 @@ import { isDead } from './unconscious';
 // concentration switches off the spell held (`concentrationEnded`).
 // CONT-79: a short rest adds the extra roll `ask.bonusRoll` (SRD 5.1's Song of Rest) once, when
 // `rest.shortBonusDie` is above 0 and at least one hit die was spent.
+// CONT-149: `ask.partyBonusDie` is the die of a friendly Bard who is not on the sheet; the rest uses
+// the larger of it and the sheet's own die (the extra roll is one, not one for each Bard).
 
 /**
  * The recovery events each rest triggers, in order: a long rest gives back what comes back on a
@@ -115,6 +117,7 @@ export type RestRefusal = { message: string } & (
   | { code: 'noBonusDie' }
   | { code: 'noHitDieSpent' }
   | { code: 'badBonusRoll'; die: number; roll: number }
+  | { code: 'badPartyDie'; die: number }
   | { code: 'tooFewHitPoints'; hp: number; min: number }
   | { code: 'dead' }
 );
@@ -195,10 +198,19 @@ function rested(
 export function shortRest(
   character: FifthEditionCharacter,
   index: ContentIndex<FifthEditionEntity>,
-  ask: { readonly hitDice?: readonly HitDieAsk[]; readonly bonusRoll?: number },
+  ask: {
+    readonly hitDice?: readonly HitDieAsk[];
+    readonly bonusRoll?: number;
+    /** CONT-149: the faces of the extra die of a friendly Bard who sang; this rest only. */
+    readonly partyBonusDie?: number;
+  },
   stamp: LogStamp,
 ): RestResult {
-  const { hitDice = [], bonusRoll } = ask;
+  const { hitDice = [], bonusRoll, partyBonusDie } = ask;
+  if (partyBonusDie !== undefined && !isWhole(partyBonusDie, 1)) {
+    const message = `A d${partyBonusDie} is not a die.`;
+    return { ok: false, code: 'badPartyDie', die: partyBonusDie, message };
+  }
   for (const { die, roll } of hitDice) {
     if (!(HIT_DIE_SIZES as readonly number[]).includes(die)) {
       return { ok: false, code: 'badDie', die, message: `d${die} is not a hit die.` };
@@ -233,7 +245,10 @@ export function shortRest(
 
   let bonus: { die: number; roll: number } | undefined;
   if (bonusRoll !== undefined) {
-    const die = shortRestBonusDie(computed.values[SHORT_REST_BONUS_DIE_PATH]);
+    const die = Math.max(
+      shortRestBonusDie(computed.values[SHORT_REST_BONUS_DIE_PATH]),
+      partyBonusDie ?? 0,
+    );
     if (die === 0) {
       const message = 'Nothing the character has gives an extra roll at a short rest.';
       return { ok: false, code: 'noBonusDie', message };

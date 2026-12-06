@@ -6,7 +6,7 @@
 // the module's rest action run on a copy (`restLines`), so no rest rule is written here; Confirm
 // runs the same action for real: one change with its "Undo" toast (ENG-21).
 import { finderOf, parseRoll } from '@grimoire/engine';
-import type { HitDieAsk } from '@grimoire/system-5e';
+import { type HitDieAsk, PARTY_BONUS_DIE_FACES } from '@grimoire/system-5e';
 import { Clock, Moon } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -37,6 +37,8 @@ export function RestPanel({ onClose }: PanelProps) {
   const [dice, setDice] = useState<HitDieAsk[]>([]);
   // CONT-148: the extra roll (Song of Rest), rolled after a hit die is spent; none until then.
   const [extra, setExtra] = useState<number | undefined>(undefined);
+  // CONT-149: the faces of the extra die of a friendly Bard who sang and is not on the sheet; 0 for none.
+  const [party, setParty] = useState(0);
   const [failed, setFailed] = useState<string | undefined>(undefined);
   const find = finderOf(character, content.index);
 
@@ -51,7 +53,11 @@ export function RestPanel({ onClose }: PanelProps) {
       ? system.shortRest(
           character,
           content.index,
-          { hitDice: ask, ...(bonusRoll !== undefined && { bonusRoll }) },
+          {
+            hitDice: ask,
+            ...(bonusRoll !== undefined && { bonusRoll }),
+            ...(party > 0 && { partyBonusDie: party }),
+          },
           stamp,
         )
       : system.longRest(character, content.index, stamp);
@@ -199,7 +205,7 @@ export function RestPanel({ onClose }: PanelProps) {
   };
 
   const hitDice = system.restDice(character, computed);
-  const bonusDie = system.restBonusDie(computed);
+  const bonusDie = system.restBonusDie(computed, party);
   // "I roll myself": one field for each kind of hit die the character has (SHEET-74).
   const fields: DiceField[] = rollMyself
     ? [
@@ -249,6 +255,7 @@ export function RestPanel({ onClose }: PanelProps) {
                 onClick={() => {
                   setDice([]);
                   setExtra(undefined);
+                  setParty(0);
                   setFailed(undefined);
                   setFrame(kind);
                 }}
@@ -325,6 +332,32 @@ export function RestPanel({ onClose }: PanelProps) {
                 </Part>
               </div>
             ))}
+            <div className="flex items-center gap-2">
+              <label htmlFor="rest-party-die" className="grow text-15">
+                {t('party.label')}
+              </label>
+              <Part
+                as="select"
+                id="rest-party-die"
+                name="field"
+                className="h-control bg-surface px-3 text-15 text-text"
+                value={String(party)}
+                onChange={(event: { target: { value: string } }) => {
+                  setParty(Number(event.target.value));
+                  setExtra(undefined);
+                  setTyped((now) =>
+                    now.map((face, place) => (place === hitDice.length ? '' : face)),
+                  );
+                }}
+              >
+                <option value="0">{t('party.none')}</option>
+                {PARTY_BONUS_DIE_FACES.map((faces) => (
+                  <option key={faces} value={faces}>
+                    {t('party.die', { die: `d${faces}` })}
+                  </option>
+                ))}
+              </Part>
+            </div>
             {bonusDie > 0 && dice.length > 0 && (
               <div className="flex items-center gap-3" data-testid="rest-bonus">
                 {bonus === undefined ? (

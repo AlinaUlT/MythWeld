@@ -2128,6 +2128,44 @@ test('CONT-148 the Rest panel asks for the Song of Rest roll after a hit die is 
   await expect(panel.getByTestId('rest-bonus')).toHaveCount(0);
 });
 
+test('CONT-149 a short rest takes the die of a friendly Bard who is not on the sheet', async ({
+  page,
+}, testInfo) => {
+  await page.addInitScript(() => {
+    crypto.getRandomValues = ((array: ArrayBufferView) => {
+      new Uint8Array(array.buffer, array.byteOffset, array.byteLength).fill(0);
+      return array;
+    }) as typeof crypto.getRandomValues;
+  });
+  const hurt = {
+    ...goldenB,
+    systemData: {
+      ...goldenB.systemData,
+      state: { ...goldenB.systemData.state, hitDiceSpent: {}, hp: { current: 5, temp: 0 } },
+    },
+  };
+  await saveRows(page, [hurt]);
+  await page.goto(`characters/${hurt.id}`);
+  await page.getByRole('button', { name: en.sheet.rest, exact: true }).click();
+  const panel = page.getByRole('dialog');
+  await panel.locator('[data-rest="short"]').getByRole('button', { name: 'Short rest' }).click();
+
+  // The sheet has no Song of Rest: no extra roll until a friendly Bard is named.
+  await panel.getByRole('button', { name: 'Spend a d10 hit die' }).click();
+  await expect(panel.getByTestId('rest-bonus')).toHaveCount(0);
+  await panel.getByLabel('A friendly Bard sang').selectOption('8');
+  await expect(panel.getByTestId('rest-bonus')).toContainText('Extra roll');
+  await panel.getByRole('button', { name: 'Roll the extra d8' }).click();
+  await expect(panel.getByTestId('rest-lines')).toContainText('Extra d8 rolled 1');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await page.screenshot({ path: testInfo.outputPath('rest-party-bard.png') });
+
+  // Naming no Bard again takes the roll away.
+  await panel.getByLabel('A friendly Bard sang').selectOption('0');
+  await expect(panel.getByTestId('rest-bonus')).toHaveCount(0);
+  await expect(panel.getByTestId('rest-lines')).not.toContainText('Extra d8');
+});
+
 test('SHEET-45 the 2014 long rest says food and drink for exhaustion', async ({ page }) => {
   const hurt = {
     ...goldenA,

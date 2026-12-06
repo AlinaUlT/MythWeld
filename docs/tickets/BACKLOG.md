@@ -472,7 +472,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-145 | The sheet shows what a condition does to attacks against the character, and a save or check that fails on its own | S | ✅ 2026-12-05 |
 | CONT-146 | Prone's attack rule has a switch for the attacker's distance | S | ✅ 2026-12-05 |
 | CONT-148 | The Rest panel asks for the Song of Rest roll and shows it | S | ✅ 2026-12-05 |
-| CONT-149 | A short rest takes the Song of Rest roll of a friendly Bard who is not on the sheet | S | 🔲 |
+| CONT-149 | A short rest takes the Song of Rest roll of a friendly Bard who is not on the sheet | S | ✅ 2026-12-06 |
 | CONT-150 | A feature rerolls low damage dice and spends a reaction to cut a hit (SRD 5.1's Great Weapon Fighting and Protection) | M | ✅ 2026-12-05 |
 | CONT-151 | A roll dialog's switch for a hit's added dice is shown only when the character can use it, names the damage type, and spends the slot | M | ✅ 2026-12-05 |
 | CONT-152 | A hit's effect has a path: Cunning Strike's save and condition, Uncanny Dodge's halving, Steady Aim's Speed 0 | M | ✅ 2026-12-06 |
@@ -526,7 +526,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
 - **CONT-162** — found by CONT-142: Shillelagh (SRD 5.1) also makes the weapon magical, and (SRD 5.2.1) lets its damage be Force. While it is on, the weapon's roll mode and Rage's bonus still read Strength. The row adds the paths those need.
-- **CONT-149** — found by CONT-79: Song of Rest helps every friendly creature that hears the Bard, but the extra roll is offered only to a character whose own sheet holds the feature. A character with no Bard of their own gets `noBonusDie`. The row decides how a sheet records the party Bard's die (a per-rest field, or a feature on the sheet) and lets the rest take it. How the table link carries it is for the owner to say if it needs one.
 - **CONT-166** — found by CONT-107: Magic Initiate (SRD 5.2.1) takes its two cantrips from one list
   and its level 1 spell from the same list; a choice reads the class its earlier pick names (CONT-107)
   but the second cantrip does not read the first, so a Cleric cantrip and a Wizard cantrip are both

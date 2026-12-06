@@ -21,3 +21,9 @@ export function shortRestBonusSteps(): Record<string, DerivedStep> {
 export function shortRestBonusDie(value: FormulaValue | undefined): number {
   return whole(value);
 }
+
+/**
+ * CONT-149: the faces a friendly Bard's Song of Rest die can have (SRD 5.1: 1d6, 1d8 at Bard level
+ * 9, 1d10 at 13, 1d12 at 17). The screen offers these when the Bard is not on the sheet.
+ */
+export const PARTY_BONUS_DIE_FACES = [6, 8, 10, 12] as const;

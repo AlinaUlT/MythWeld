@@ -59,11 +59,15 @@ export function fifthEditionRestDice(
     });
 }
 
-/** CONT-148: the faces of the extra die a short rest gives a creature that spent a hit die; 0 for none. */
+/**
+ * CONT-148: the faces of the extra die a short rest gives a creature that spent a hit die; 0 for
+ * none. CONT-149: `partyBonusDie` is a friendly Bard's die; the larger of the two counts.
+ */
 export function fifthEditionRestBonusDie(
   computed: Pick<Computed<FifthEditionEntity>, 'values'>,
+  partyBonusDie = 0,
 ): number {
-  return shortRestBonusDie(computed.values[SHORT_REST_BONUS_DIE_PATH]);
+  return Math.max(shortRestBonusDie(computed.values[SHORT_REST_BONUS_DIE_PATH]), partyBonusDie);
 }
 
 /** Whether the edition's long rest lowers exhaustion only with food and drink (SRD 5.1). */

@@ -19,6 +19,11 @@
   "bonusSpend": "Roll the extra {{die}}",
   "bonusRolled": "Extra {{die}} rolled {{roll}}",
   "bonusTakeBack": "Take back the extra {{die}} that rolled {{roll}}",
+  "party": {
+    "label": "A friendly Bard sang",
+    "none": "No",
+    "die": "Yes, a {{die}} Song of Rest"
+  },
   "noDice": "The character has no hit dice.",
   "willBack": "What comes back",
   "line": {

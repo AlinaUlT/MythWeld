@@ -12248,3 +12248,74 @@ Gate: see the commit's closing line in the chat; lint and typecheck clean.
 **Changelog:** one line.
 
 ---
+
+### CONT-149 A short rest takes the Song of Rest roll of a friendly Bard who is not on the sheet
+
+**Hat:** A short rest takes the extra die of a friendly Bard the person names
+**Depends on:** CONT-79 (`bonusRoll`, `rest.shortBonusDie`), CONT-148 (the panel's extra roll)
+**Size:** S
+**Screen:** Yes — the Rest panel, short frame (board V3-Rest in `docs/design/mockups/G-Rest.dc.html`; `docs/design/BRIEF.md` Part 5, row P6)
+**SPEC:** §6.4 (rests), §9 (strings); ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/rests.ts` — changes: `shortRest` takes `partyBonusDie`; refusal `badPartyDie`.
+`packages/system-5e/src/short-rest-bonus.ts` — changes: `PARTY_BONUS_DIE_FACES`.
+`packages/system-5e/src/sheet-rest.ts` — changes: `fifthEditionRestBonusDie` takes the party die.
+`apps/web/src/sheet/panels/RestPanel.tsx`, `apps/web/src/locales/en/rest.json` — the choice.
+`packages/content/test/engine-cont-149.test.ts` — new. `apps/web/e2e/sheet.spec.ts` — one new test.
+
+#### 2. What is missing now
+
+Song of Rest helps every friendly creature that hears the Bard, but `rest.shortBonusDie` is read only from the sheet's own features. A character with no Bard of their own got `noBonusDie` and no extra roll row.
+
+#### 3. What it should look like when done
+
+1. The short frame has a choice "A friendly Bard sang": No, or Yes with a d6, d8, d10 or d12 (the faces SRD 5.1 gives the die, 6 at Bard level 2, 8 at 9, 10 at 13, 12 at 17).
+2. With a die named and a hit die spent, the "Extra roll" row appears for any character, in both editions.
+3. The die used is the larger of the sheet's own and the named one; the extra roll is added once.
+4. `shortRest(..., { partyBonusDie })` refuses a die that is not a whole number of 1 or more as `badPartyDie`; the other refusals of CONT-79 are unchanged.
+5. Changing the choice takes back an extra roll already made.
+
+#### 4. How to do it
+
+**Technical choices (ADR 002):** the party Bard's die is part of the rest's ask, not stored on the sheet. It is true of one rest only (the Bard sings during that rest), so no stored field, no migration and no schema slot. The table link is not built: it carries nothing for this row, and the person names the die on the device that rests. If the owner wants the link to carry it, that is a later row.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The short frame at 360×800: the choice "A friendly Bard sang", then, with a die named and a hit die spent, "Extra roll" and "Roll the extra d8".
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-149.test.ts` — both editions with no own die (hand-worked: 12 + 6 + 5 = 23; 1 + 3 + 4 = 8), the larger die wins once, the refusals.
+- `apps/web/e2e/sheet.spec.ts` ("CONT-149 …") — golden B: no row, the choice, the roll, the line, 360 wide, the choice back to No.
+
+#### 8. Checked against the source
+
+SRD 5.1 Song of Rest, as read in CONT-79 §8: each creature that spends Hit Dice during the short rest "regains an extra 1d6 hit points", the die rising with Bard level. `[ПРОВЕРИТЬ]`: none.
+
+#### 9. Not in this ticket
+
+The table link carrying the Bard's die: not built (owner's to say). Two Bards do not add.
+
+#### 10. Rake check
+
+- Rules live in `system-5e`; the panel names no die but the module's list. Strings go through `rest` keys. No golden value changes.
+
+#### 11. What came out of it
+
+Gate: see the commit message and the report; lint and typecheck clean.
+
+**Differences from §3:** none.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.
+
+---
