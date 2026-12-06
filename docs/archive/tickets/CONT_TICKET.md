@@ -10900,3 +10900,69 @@ Not a screen.
 **Changelog:** nothing for the changelog; a person sees nothing yet.
 
 ---
+
+### CONT-153 SRD 5.2.1's Druidic Warrior is two Druid cantrips the Ranger learns instead of a fighting style feat
+
+**Hat:** The Ranger's Fighting Style file grants two Druid cantrips
+**Depends on:** CONT-95
+**Size:** S
+**Screen:** No
+**SPEC:** §5.5 (grants, choose)
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/srd-2024/feature/ranger-fighting-style.json` — changes: a second grant.
+- Test: `packages/content/test/engine-cont-153.test.ts` — new.
+
+#### 2. What is missing now
+
+The Ranger's Fighting Style (SRD 5.2.1) had only the feat choice. A Ranger of level 2 had no cantrip choice.
+
+#### 3. What it should look like when done
+
+1. A Ranger of SRD 5.2.1 at level 2 has a pending choice `srd-2024:feature/ranger-fighting-style#druidic-warrior` of two, offering the eleven Druid cantrips; at level 1 none.
+2. The grant is cast with Wisdom (`ability: wis`).
+3. Two picks leave no pending choice and no warning, and both are granted spells.
+
+#### 4. How to do it
+
+The grant has the shape of Blessed Warrior (CONT-95): `kind: spell`, `classList: "druid"`, `level: 0`.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. The Ranger's Features tab lists a second pending choice at level 2, Druidic Warrior.
+
+#### 7. Tests
+
+- `content/test/engine-cont-153.test.ts` (3): the build has no problem; eleven options at level 2, none at level 1; two picks give two granted spells and no pending choice.
+- Control values: the Druid's level 0 spells in `5e-SRD-Spells.json` (5e-database e6edf9a): druidcraft, elementalism, guidance, mending, message, poison-spray, produce-flame, resistance, shillelagh, spare-the-dying, starry-wisp.
+
+#### 8. Checked against the source
+
+SRD 5.2.1, Ranger, Fighting Style, read from `5e-SRD-Features.json` `ranger-fighting-style`: "Instead of choosing one of those feats, you can choose the option below. Druidic Warrior. You learn two Druid cantrips of your choice ... The chosen cantrips count as Ranger spells for you, and Wisdom is your spellcasting ability for them."
+
+#### 9. Not in this ticket
+
+- "Instead of": the choice is offered beside the feat, as for Blessed Warrior: CONT-154.
+- Replacing a cantrip at a Ranger level: editing the pick.
+
+#### 10. Rake check
+
+- Everything is data: class key, level and ability are in the file.
+- Missing is not broken: no new code path.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` and `pnpm typecheck` clean; `pnpm test` 286 files, 3281 passed, 0 failed, 64.2 s. `pnpm e2e` not run: `apps/web` is untouched.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.
+
+---

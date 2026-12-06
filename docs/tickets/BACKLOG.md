@@ -476,7 +476,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-150 | A feature rerolls low damage dice and spends a reaction to cut a hit (SRD 5.1's Great Weapon Fighting and Protection) | M | ✅ 2026-12-05 |
 | CONT-151 | A roll dialog's switch for a hit's added dice is shown only when the character can use it, names the damage type, and spends the slot | M | ✅ 2026-12-05 |
 | CONT-152 | A hit's effect has a path: Cunning Strike's save and condition, Uncanny Dodge's halving, Steady Aim's Speed 0 | M | 🔲 |
-| CONT-153 | SRD 5.2.1's Druidic Warrior is two Druid cantrips the Ranger learns instead of a fighting style feat | S | 🔲 |
+| CONT-153 | SRD 5.2.1's Druidic Warrior is two Druid cantrips the Ranger learns instead of a fighting style feat | S | ✅ 2026-12-06 |
 | CONT-154 | A feature's "instead of" alternative is one choice, not two pending choices | S | 🔲 |
 | CONT-155 | A feature's use heals: Second Wind rolls 1d10 plus the Fighter level and the hit points come back | M | 🔲 |
 | CONT-156 | A feature lets the character move without provoking: Tactical Shift and Remarkable Athlete's half-Speed move | S | 🔲 |
@@ -566,9 +566,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
     the packs; the row renames the key in the golden characters' choices (a key, never an expected
     value) and checks golden B computes with no pending choice on the full pack.
   - **CONT-152** — found by CONT-110: Sneak Attack's dice and Cunning Strike's die cost are dice on a hit (CONT-110). What the rest of those features do has no path: Cunning Strike's saving throw (DC 8 + Dexterity modifier + proficiency bonus) and its condition (Poisoned, Prone) or move, Uncanny Dodge's halving of a hit taken, Steady Aim's Speed 0 and its "you did not move" condition. Sneak Attack's chip is also shown for a melee weapon without Finesse, because the dialog's dice target is the weapon kind, not its properties. The row decides each and edits CONT-110's files.
-  - **CONT-153** — found by CONT-95: SRD 5.2.1's Druidic Warrior (the Ranger's Fighting Style alternative, level 2)
-    is two Druid cantrips cast with Wisdom, the same shape as Blessed Warrior. CONT-95 added the filter
-    (`classList`, `level`); the row writes the grant in `ranger-fighting-style.json`.
   - **CONT-154** — found by CONT-95: Blessed Warrior is "instead of" the Fighting Style feat, and the
     Paladin file gives two grants, so a Paladin of level 2 has both choices pending and may fill both.
     The row decides how a feature says "one of these two grants" (also Druidic Warrior).

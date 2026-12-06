@@ -4,6 +4,12 @@
       "id": "style",
       "kind": "entity",
       "choose": { "count": 1, "from": { "type": "feat", "category": "fightingStyle" } }
+    },
+    {
+      "id": "druidic-warrior",
+      "kind": "spell",
+      "choose": { "count": 2, "from": { "type": "spell", "classList": "druid", "level": 0 } },
+      "ability": "wis"
     }
   ]
 }
