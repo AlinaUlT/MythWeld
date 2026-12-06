@@ -12558,3 +12558,69 @@ Nothing else.
 **Found, not fixed:** nothing.
 
 ---
+
+### CONT-181 The damage result lists the dice of a hit by damage type
+
+**Hat:** A damage roll lists the dice of a hit by damage type
+**Depends on:** CONT-151 (the damage type of added dice), CONT-165 (the roll record)
+**Size:** S
+**Screen:** Yes, one line under the damage total (the Roll dialog; BRIEF Part 5, P5, sheet 1)
+**SPEC:** §5.4 (`situational`), §6.5
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `apps/web/src/sheet/roll.ts` (`damageDice`, `damageParts`, `withTypedDamage`), `apps/web/src/shared/RollDialog.tsx`, `apps/web/src/locales/en/roll.json` (two keys).
+
+#### 2. What is missing now
+
+A damage roll with Divine Smite's 2d8 radiant switched on rolled one formula (`2d6 + 2d8 + 3`) with one breakdown entry and one total. The result and the roll log did not say how much of it was radiant.
+
+#### 3. What it should look like when done
+
+1. The added dice that name a damage type sit side by side in the damage formula, after the weapon's dice and the untyped added dice, one group for each type.
+2. The roll record's breakdown has one entry for the weapon's damage (its dice, the untyped added dice, the bonus) and one entry for each damage type, labelled "Damage, radiant". The entries add up to the record's total.
+3. The result shows "Of it, 18 radiant" under the total, one line for each type. Nothing shows when no typed dice are on.
+
+#### 4. How to do it
+
+Technical choices (ADR 002): the dice are still rolled as one formula, so the reroll, the floor, the critical doubling and "I roll myself" work as before; the record is split after the roll. No stored shape changes, because a breakdown already holds any number of labelled entries. Dice that take dice away (a minus sign) stay with the weapon's.
+
+#### 5. Stored data
+
+Nothing stored changes. A roll log row of version 2 holds the split entries as it holds any entries.
+
+#### 6. What a person will see
+
+New keys, `roll` namespace: `damageOfType` "Of it, {{total}} {{type}}", `damageOfTypeLabel` "Damage, {{type}}". The built-in packs are not yet the full SRDs for a Paladin, as CONT-151 §6 says; no screenshot is made.
+
+#### 7. Tests
+
+- `apps/web/test/roll.test.tsx`, 4: the grouping and the formula order; the split's entries, values and total, checked by the record schema; a record with no typed dice is returned as it is; a critical hit keeps the number of dice terms.
+- Control numbers: faces typed by hand (2, 3, 4, 5, 6, 7, 2 and +3), so radiant is 5 + 6 + 7 = 18, fire 2, the weapon's 12.
+
+#### 8. Checked against the source
+
+Nothing to check: no rules fact.
+
+#### 9. Not in this ticket
+
+- The roll log screen listing the entries by type: the log keeps them; CONT-198 is the screen.
+- A damage type for the weapon's own damage: the weapon's entry is not typed.
+
+#### 10. Rake check
+
+- Everything is data: the type is the effect's `damageType`; the code names no type. No string literal in a component: two keys. No stored shape changed.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` 5 warnings (other rows' files), 0 errors; `pnpm typecheck` clean; `pnpm test` 307 files, 3455 passed, 0 failed, 98.6 s, plus the speed project 2 passed; `pnpm e2e` 177 passed, 0 failed, 2.2 min.
+
+**Differences from §3:** none.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.
+
+---

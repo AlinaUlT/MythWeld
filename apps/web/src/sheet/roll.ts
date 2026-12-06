@@ -100,6 +100,95 @@ export function situationalDice(
   );
 }
 
+/**
+ * CONT-181: the dice a hit adds to the damage, grouped by damage type. `plain` are the dice with no
+ * type (or that take dice away, which stay with the weapon's own); `typed` are one group for each
+ * type, in the order first switched on, so the dice of one type sit side by side in the formula.
+ */
+export interface DamageDice {
+  plain: string[];
+  typed: { type: string; dice: string[] }[];
+}
+
+export function damageDice(offered: readonly Situational[], on: RollSwitches): DamageDice {
+  const found: DamageDice = { plain: [], typed: [] };
+  for (const each of offered) {
+    if (!('dice' in each) || each.to !== 'damage' || !on.situational.includes(each.part)) continue;
+    if (each.damageType === undefined || each.dice.trimStart().startsWith('-')) {
+      found.plain.push(each.dice);
+      continue;
+    }
+    const group = found.typed.find(({ type }) => type === each.damageType);
+    if (group === undefined) found.typed.push({ type: each.damageType, dice: [each.dice] });
+    else group.dice.push(each.dice);
+  }
+  return found;
+}
+
+/** CONT-181: the damage formula's dice parts, in the order rolled: the weapon's, the plain, the typed. */
+export function damageParts(weapon: string, added: DamageDice): string[] {
+  return [weapon, ...added.plain, ...added.typed.flatMap(({ dice }) => dice)];
+}
+
+/** One damage type's share of a damage roll. */
+export interface TypedDamage {
+  type: string;
+  total: number;
+}
+
+/**
+ * CONT-181: `record` with its single damage entry split by damage type: one entry for the weapon's
+ * damage (its dice, the plain added dice and the bonus) and one for each type's dice. The entries
+ * add up to the same total. `plainTerms` is the number of dice terms before the first typed one;
+ * `label` names a type's entry. A record with no typed dice is returned as it is.
+ */
+export function withTypedDamage(
+  record: RollRecord,
+  plainTerms: number,
+  typed: readonly { type: string; terms: number; label: string }[],
+): { record: RollRecord; shares: TypedDamage[] } {
+  const [first, ...rest] = record.breakdown;
+  if (first === undefined || typed.length === 0 || plainTerms > first.dice.length)
+    return { record, shares: [] };
+  const entries: RollRecord['breakdown'] = [];
+  const shares: TypedDamage[] = [];
+  let start = plainTerms;
+  const lastEnd = first.dice.reduce((end, term) => Math.max(end, term.at + term.text.length), 0);
+  for (const group of typed) {
+    const terms = first.dice.slice(start, start + group.terms);
+    start += group.terms;
+    const from = terms[0]?.at;
+    const last = terms.at(-1);
+    if (from === undefined || last === undefined) continue;
+    const value = terms.reduce((sum, term) => {
+      const before = first.formula.slice(0, term.at).trimEnd();
+      return before.endsWith('-') ? sum - term.total : sum + term.total;
+    }, 0);
+    entries.push({
+      label: group.label,
+      formula: first.formula.slice(from, last.at + last.text.length),
+      value,
+      dice: terms.map((term) => ({ ...term, at: term.at - from })),
+      own: false,
+    });
+    shares.push({ type: group.type, total: value });
+  }
+  const typedTotal = entries.reduce((sum, entry) => sum + entry.value, 0);
+  const typedFrom = first.dice[plainTerms]?.at ?? lastEnd;
+  const prefix = first.formula.slice(0, typedFrom).replace(/\s*[+-]\s*$/, '');
+  const tail = first.formula.slice(lastEnd);
+  const plainFormula = `${prefix}${tail}`;
+  const plain = {
+    ...first,
+    // The entry is labelled by its own formula, as `recordRoll` labels one.
+    label: first.label === first.formula ? plainFormula : first.label,
+    formula: plainFormula,
+    value: first.value - typedTotal,
+    dice: first.dice.slice(0, plainTerms),
+  };
+  return { record: { ...record, breakdown: [plain, ...entries, ...rest] }, shares };
+}
+
 /** CONT-151: a spell slot column as the dialog needs it: its level, its count and the spent ones. */
 export interface SlotsLeft {
   slot: unknown;

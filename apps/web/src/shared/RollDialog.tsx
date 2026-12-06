@@ -16,7 +16,9 @@ import { perform } from '../sheet/changes';
 import { nameIn } from '../sheet/names';
 import {
   d20Text,
+  damageDice,
   damageFormula,
+  damageParts,
   damageText,
   failsOf,
   firstDice,
@@ -37,8 +39,10 @@ import {
   situationalFloor,
   situationalReroll,
   slotSpentBy,
+  type TypedDamage,
   withReplaced,
   withSlotLeft,
+  withTypedDamage,
 } from '../sheet/roll';
 import { useSheet } from '../sheet/SheetContext';
 import { numberAt } from '../sheet/SheetNumber';
@@ -129,6 +133,8 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
     rerolled: number[];
     /** CONT-164: the faces a floor counted as a higher one. */
     raised: number[];
+    /** CONT-181: how much of the damage each damage type of the added dice is. */
+    shares: TypedDamage[];
   }>();
   const [failed, setFailed] = useState(false);
   const [saved, setSaved] = useState<Saved>();
@@ -189,13 +195,14 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
   const d20Parsed = parseRoll(d20Text(system, mode, bonus, d20Dice));
   const d20Fields = typing && d20Parsed.ok ? diceFields(d20Parsed.formula) : [];
   const d20Ready = allFaces(d20Fields, d20Typed);
+  const added = damageDice(offered, on);
   const damageRoll =
     test.damage === undefined
       ? undefined
       : damageFormula(
           system,
           damageText(
-            joinDice([test.damage.dice, ...situationalDice(offered, on)]),
+            joinDice(damageParts(test.damage.dice, added)),
             (numberAt(computed, test.damage.bonus) ?? 0) + extraDamage,
           ),
           rolled?.outcome === 'criticalHit',
@@ -300,11 +307,32 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
       label: t('damage'),
       path: test.damage.path,
     });
-    const record = withReplaced(made.record, {
+    const replaced = withReplaced(made.record, {
       faces: [...rerolls.faces, ...raised.faces],
       dice: [...rerolls.dice, ...raised.dice],
     });
-    setDamage({ total: record.total, record, rerolled: rerolls.faces, raised: raised.faces });
+    // CONT-181: the dice of a damage type are listed by type, in the result and in the log.
+    const termsOf = (dice: string[]) => {
+      const parsed = damageFormula(system, joinDice(dice), rolled?.outcome === 'criticalHit');
+      return parsed === undefined ? 0 : diceOf(parsed).length;
+    };
+    const plainTerms = termsOf(damageParts(test.damage.dice, { ...added, typed: [] }));
+    const { record, shares } = withTypedDamage(
+      replaced,
+      plainTerms,
+      added.typed.map((group) => ({
+        type: group.type,
+        terms: termsOf(group.dice),
+        label: t('damageOfTypeLabel', { type: typeName(group.type) }),
+      })),
+    );
+    setDamage({
+      total: record.total,
+      record,
+      rerolled: rerolls.faces,
+      raised: raised.faces,
+      shares,
+    });
     setDamageTyped([]);
     // CONT-151: a hit's added dice that spend a slot spend it with the damage roll, once.
     const spending = slotSpentBy(offered, on);
@@ -568,6 +596,15 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
                     <output data-testid="damage-total" className="text-24 font-bold">
                       {t('damageTotal', { total: damage.total })}
                     </output>
+                    {damage.shares.map((share) => (
+                      <span
+                        key={share.type}
+                        className="text-13 text-muted"
+                        data-testid="damage-typed"
+                      >
+                        {t('damageOfType', { total: share.total, type: typeName(share.type) })}
+                      </span>
+                    ))}
                     {damage.raised.length > 0 && (
                       <span className="text-13 text-muted" data-testid="damage-raised">
                         {t('raised', { faces: damage.raised.join(', ') })}

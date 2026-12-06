@@ -43,6 +43,8 @@
   "rollDamage": "Roll damage",
   "rollCritical": "Roll critical damage",
   "damageTotal": "Damage {{total}}",
+  "damageOfType": "Of it, {{total}} {{type}}",
+  "damageOfTypeLabel": "Damage, {{type}}",
   "failed": "The roll could not be made.",
   "deathSave": "Death save",
   "deathResult": {

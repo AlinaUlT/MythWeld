@@ -1,4 +1,4 @@
-import { compute, type DieSource, parseRoll } from '@grimoire/engine';
+import { compute, type DieSource, diceOf, parseRoll } from '@grimoire/engine';
 import { rollRecordSchema } from '@grimoire/schema';
 import { fifthEditionCharacterSchema } from '@grimoire/system-5e';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -13,7 +13,9 @@ import { RollDialog } from '../src/shared/RollDialog';
 import { allFaces, isFace, typedNumbers } from '../src/shared/TypedFaces';
 import {
   d20Text,
+  damageDice,
   damageFormula,
+  damageParts,
   damageText,
   firstDice,
   flooringDie,
@@ -33,6 +35,7 @@ import {
   slotSpentBy,
   withReplaced,
   withSlotLeft,
+  withTypedDamage,
 } from '../src/sheet/roll';
 import { SheetContext, type SheetValue } from '../src/sheet/SheetContext';
 import { type AppCharacter, sheetSystemOf } from '../src/systems';
@@ -635,5 +638,95 @@ describe('CONT-152 what a hit does besides its damage', () => {
         (each) => each.onHit.save?.dc,
       ),
     ).toEqual([12]);
+  });
+});
+
+describe('CONT-181 the damage of a hit listed by damage type', () => {
+  const chip = (part: string, dice: string, damageType?: string) => ({
+    part,
+    label: { en: 'x' },
+    situation: { en: 'x' },
+    dice,
+    to: 'damage' as const,
+    ...(damageType !== undefined && { damageType }),
+  });
+  const offered = [
+    chip('a', '2d8', 'radiant'),
+    chip('b', '1d6'),
+    chip('c', '1d8', 'radiant'),
+    chip('d', '1d4', 'fire'),
+  ];
+  const on = { ...NO_SWITCHES, situational: ['a', 'b', 'c', 'd'] };
+
+  it('groups the added dice by type and keeps the plain ones with the weapon', () => {
+    const added = damageDice(offered, on);
+    expect(added.plain).toEqual(['1d6']);
+    expect(added.typed).toEqual([
+      { type: 'radiant', dice: ['2d8', '1d8'] },
+      { type: 'fire', dice: ['1d4'] },
+    ]);
+    expect(damageText(joinDice(damageParts('2d6', added)), 3)).toBe(
+      '2d6 + 1d6 + 2d8 + 1d8 + 1d4 + 3',
+    );
+    expect(damageDice(offered, NO_SWITCHES)).toEqual({ plain: [], typed: [] });
+  });
+
+  it('splits the one damage entry by type, adding up to the same total, and passes the schema', () => {
+    const added = damageDice(offered, on);
+    const formula = parseRoll(damageText(joinDice(damageParts('2d6', added)), 3));
+    if (!formula.ok) throw new Error('no formula');
+    // 2d6 (2, 3), 1d6 (4), 2d8 (5, 6), 1d8 (7), 1d4 (2): then + 3.
+    const made = rollWith({
+      formula: formula.formula,
+      read: readNothing,
+      die: typedDie([2, 3, 4, 5, 6, 7, 2]),
+      roller: { ...roller, actorId: stamp.id },
+      id: stamp.id,
+      now: stamp.now,
+      label: 'Damage',
+    });
+    expect(made.record.total).toBe(2 + 3 + 4 + 5 + 6 + 7 + 2 + 3);
+    const split = withTypedDamage(made.record, 2, [
+      { type: 'radiant', terms: 2, label: 'Damage, radiant' },
+      { type: 'fire', terms: 1, label: 'Damage, fire' },
+    ]);
+    expect(split.shares).toEqual([
+      { type: 'radiant', total: 18 },
+      { type: 'fire', total: 2 },
+    ]);
+    expect(split.record.total).toBe(made.record.total);
+    expect(
+      split.record.breakdown.map((entry) => [entry.label, entry.formula, entry.value]),
+    ).toEqual([
+      ['2d6 + 1d6 + 3', '2d6 + 1d6 + 3', 12],
+      ['Damage, radiant', '2d8 + 1d8', 18],
+      ['Damage, fire', '1d4', 2],
+    ]);
+    const checked = rollRecordSchema.safeParse(split.record);
+    expect(checked.success ? [] : checked.error.issues).toEqual([]);
+  });
+
+  it('gives a record with no typed dice back as it is', () => {
+    const formula = parseRoll('2d6 + 3');
+    if (!formula.ok) throw new Error('no formula');
+    const made = rollWith({
+      formula: formula.formula,
+      read: readNothing,
+      die: typedDie([1, 2]),
+      roller: { ...roller, actorId: stamp.id },
+      id: stamp.id,
+      now: stamp.now,
+    });
+    expect(withTypedDamage(made.record, 1, [])).toEqual({ record: made.record, shares: [] });
+  });
+});
+
+describe('CONT-181 a critical hit keeps the number of dice terms', () => {
+  it('doubles the dice of each term, not the terms the typed split counts', () => {
+    const b = sheetOf(goldenB);
+    const normal = damageFormula(b.system, '2d6 + 1d6 + 2d8 + 3', false);
+    const critical = damageFormula(b.system, '2d6 + 1d6 + 2d8 + 3', true);
+    if (normal === undefined || critical === undefined) throw new Error('no formula');
+    expect(diceOf(critical)).toHaveLength(diceOf(normal).length);
   });
 });
