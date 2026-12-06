@@ -18,7 +18,7 @@ const rows = (ruleset: '2014' | '2024', index: string) => {
   if (entity === undefined) throw new Error(`${index} is not imported`);
   return (def.properties?.(entity as unknown as AppEntity, []) ?? [])
     .map((row) => [say(row.label), say(row.value)])
-    .filter(([label]) => /damage|\(/i.test(label ?? ''));
+    .filter(([label]) => /damage|growth|\(/i.test(label ?? ''));
 };
 
 describe('CONT-158 the spell window lists a spell’s damage', () => {
@@ -52,5 +52,20 @@ describe('CONT-158 the spell window lists a spell’s damage', () => {
     expect(
       rows('2014', 'storm-of-vengeance').filter(([label]) => label === 'Later damage')[0],
     ).toEqual(['Later damage', 'Round 2: 1d6 acid']);
+  });
+});
+
+describe('CONT-203 the spell window lists a spell’s growth', () => {
+  const growth = (ruleset: '2014' | '2024', index: string) =>
+    rows(ruleset, index).filter(([label]) => label === 'Growth');
+
+  it('a slot spell reads its growth for each slot level above', () => {
+    expect(growth('2014', 'fireball')).toEqual([['Growth', '+1d6 for each slot level above']]);
+  });
+
+  it('a cantrip reads the character levels it grows at', () => {
+    expect(growth('2014', 'fire-bolt')).toEqual([
+      ['Growth', '+1d10 at character levels 5, 11 and 17'],
+    ]);
   });
 });

@@ -14005,3 +14005,67 @@ The Main tab's Jumping section (long jump 17 ft, high jump 6 ft on golden B). A 
 **Found, not fixed:** spell attacks ignore the heavy load (see §9).
 
 **Changelog:** one line.
+
+---
+
+### CONT-203 The spell window lists a spell's growth by slot level (its `scaling`) beside its damage rows
+
+**Hat:** The Library's spell window lists a spell's `scaling`
+**Depends on:** CONT-158 (the damage rows)
+**Size:** S
+**Screen:** Yes (the spell window)
+**SPEC:** §5.7, §7.3; ADR 010, ADR 015
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/library/topics/spells.ts` — `scalingRow`, called from `damageRows`.
+- `apps/web/src/locales/en/libSpells.json` — `property.growth` and the `growth.*` lines.
+- Test: `apps/web/test/cont-158-spell-damage.test.ts` (2 new tests).
+
+#### 2. What is missing now
+
+The window lists `damage`, options and later damage (CONT-158) but not the `scaling` that grows `damage`.
+
+#### 3. What it should look like when done
+
+A "Growth" row after the damage rows: `+1d6 for each slot level above`; a cantrip: `+1d10 at character levels 5, 11 and 17`; with `every` N: `for every N slot levels above`; with `damageTypes`: the types in brackets, or "your choice of" when `pickOne`.
+
+#### 4. How to do it
+
+Technical choice (ADR 002): the cantrip levels come from the engine's `CANTRIP_LEVELS` (exported by `system-5e`, already a dependency of `apps/web`), so the window and the roll cannot disagree.
+
+#### 5. Stored data
+
+Nothing. No `schemaVersion` bump.
+
+#### 6. What a person will see
+
+A Growth row in the spell window.
+
+#### 7. Tests
+
+2 new: Fireball (1d6 per slot level, SRD 5.1 words) and Fire Bolt (1d10 at levels 5, 11, 17).
+
+#### 8. Checked against the source
+
+Both spells' growth is the SRD text; no `[ПРОВЕРИТЬ]` involved.
+
+#### 9. Not in this ticket
+
+A browser test with a real spell (the e2e mini-packs hold no spell with `scaling`); the window needs one, as CONT-158 §11 said.
+
+#### 10. Rake check
+
+No look in a component; every string is an i18next key; no golden value touched.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** lint 0 errors; typecheck clean; `pnpm test` 325 files, 3605 passed, 0 failed, 106.3 s (and 2 passed, speed); `pnpm e2e` 180 passed, 0 failed, 2.2 m. 2 new tests.
+
+**Differences from the row:** the row says "by slot level"; the row also covers a cantrip's growth by character level, since `scaling` has both kinds.
+
+**Found, not fixed:** none.
+
+**Changelog:** one line.

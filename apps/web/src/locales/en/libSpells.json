@@ -72,6 +72,7 @@
     "materialCost": "Material cost",
     "duration": "Duration",
     "damage": "Damage",
+    "growth": "Growth",
     "later": "Later damage",
     "laterOption": "Later damage, {{option}}",
     "option": {
@@ -146,6 +147,17 @@
   "name": "{{name}}",
   "missing": "Missing: {{id}}",
   "damageLine": "{{formula}} {{type}}",
+  "growth": {
+    "cantrip": "+{{formula}} at character levels {{levels}} and {{last}}",
+    "cantrip_types": "+{{formula}} at character levels {{levels}} and {{last}} ({{types}})",
+    "cantrip_pick": "+{{formula}} at character levels {{levels}} and {{last}}, damage type your choice of {{types}}",
+    "slot": "+{{formula}} for each slot level above",
+    "slot_types": "+{{formula}} for each slot level above ({{types}})",
+    "slot_pick": "+{{formula}} for each slot level above, damage type your choice of {{types}}",
+    "every": "+{{formula}} for every {{every}} slot levels above",
+    "every_types": "+{{formula}} for every {{every}} slot levels above ({{types}})",
+    "every_pick": "+{{formula}} for every {{every}} slot levels above, damage type your choice of {{types}}"
+  },
   "optionLine": {
     "growth": "{{formula}} {{type}}, +{{growth}} for each slot level above"
   },

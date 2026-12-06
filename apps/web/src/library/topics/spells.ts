@@ -7,6 +7,7 @@
 // for the key (SPEC §8.2: one the pack lacks shows `Missing: <key>`), so a homebrew school reads well.
 // CONT-100: the window's properties box: casting time, range with its area, components with the
 // material's words, a material's cost, and the duration in words.
+import { CANTRIP_LEVELS } from '@grimoire/system-5e';
 import {
   Eye,
   Flame,
@@ -100,12 +101,38 @@ const laterText = (pack: Pack, later: Later): TopicText => {
   };
 };
 
+/**
+ * CONT-203: the growth of a spell's damage by character level (a cantrip) or by slot level (any
+ * other), with the types the caster picks among where the spell names them.
+ */
+const scalingRow = (pack: Pack, scaling: NonNullable<Spell['scaling']>): TopicProperty => {
+  const types = scaling.damageTypes?.map((type) => typeName(pack, type)).join(', ') ?? '';
+  const variant =
+    scaling.kind === 'cantrip' ? 'cantrip' : scaling.every !== undefined ? 'every' : 'slot';
+  const suffix = scaling.pickOne === true ? '_pick' : types !== '' ? '_types' : '';
+  return {
+    label: { key: 'property.growth' },
+    value: {
+      key: `growth.${variant}${suffix}`,
+      values: {
+        formula: scaling.formula,
+        every: scaling.every ?? 0,
+        levels: CANTRIP_LEVELS.slice(0, -1).join(', '),
+        last: CANTRIP_LEVELS.at(-1) ?? 0,
+        types,
+      },
+    },
+  };
+};
+
 /** CONT-158: the damage a spell lists: its own, each option's, and what comes later. */
 const damageRows = (spell: Spell, pack: Pack): TopicProperty[] => {
   const rows: TopicProperty[] = (spell.damage ?? []).map((damage) => ({
     label: { key: 'property.damage' },
     value: damageText(pack, damage),
   }));
+  const scaling = spell.scaling;
+  if (scaling !== undefined) rows.push(scalingRow(pack, scaling));
   const set = spell.damageOptions;
   for (const option of set?.options ?? []) {
     const name = optionName(option.key);
