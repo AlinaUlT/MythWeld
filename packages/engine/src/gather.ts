@@ -34,6 +34,8 @@ interface Step {
   from: Origin;
   paths?: OwnPaths;
   dormant?: boolean;
+  /** CONT-210: the item is listed again in the same choice: a repeatable entity is taken again. */
+  again?: boolean;
 }
 
 /** What a filter matches: every field it names (SPEC §5.5 `Choose`). */
@@ -575,7 +577,7 @@ export function gather<E extends GatherableEntity>(
     const { id, from } = step;
     const known = had.get(id) ?? withheld.get(id);
     if (known !== undefined) {
-      const another = !known.from.includes(from);
+      const another = step.again === true || !known.from.includes(from);
       if (another) known.from.push(from);
       // CONT-66: a repeatable entity given again from somewhere new is taken again: its grants
       // are reached once more, with parts of their own. Its effects and its entry stay single.
@@ -663,8 +665,15 @@ export function gather<E extends GatherableEntity>(
         unmade.push(reached);
       }
       if (isCoreKind(grant, 'entity')) {
+        const listed = new Set<string>();
         for (const each of [...(grant.fixed ?? []), ...chosen]) {
-          given.push({ id: each, level: step.level, from: part });
+          given.push({
+            id: each,
+            level: step.level,
+            from: part,
+            ...(listed.has(each) && { again: true }),
+          });
+          listed.add(each);
         }
       } else if (isCoreKind(grant, 'proficiency')) {
         for (const key of [...(grant.fixed ?? []), ...chosen]) {
@@ -924,6 +933,10 @@ export function gather<E extends GatherableEntity>(
       ? made
       : { ...made, insteadOf: partOf(source, instead, take ?? 1) };
   });
+  function isRepeatableId(id: string): boolean {
+    const found = find(id);
+    return found !== undefined && isRepeatable(found);
+  }
   function pendingOf(
     part: EntityPartId,
     grant: GrantOf<E>,
@@ -943,7 +956,10 @@ export function gather<E extends GatherableEntity>(
     }
     const takesKeys = isCoreKind(grant, 'proficiency');
     const givesEntities = isCoreKind(grant, 'entity');
-    const offered = (item: string) => !chosen.includes(item) && !(givesEntities && had.has(item));
+    // CONT-210: a repeatable entity stays on offer after it is picked or had.
+    const repeats = (item: string) => givesEntities && isRepeatableId(item);
+    const offered = (item: string) =>
+      repeats(item) || (!chosen.includes(item) && !(givesEntities && had.has(item)));
     let options: string[];
     const filters = filtersOf(choose.from);
     if (filters === undefined) {

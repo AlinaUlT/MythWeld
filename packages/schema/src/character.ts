@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { listWithUnique, listWithUniqueIds } from './entity-base';
-import { uniqueList } from './grant';
 import {
   computedPathSchema,
   entityIdSchema,
@@ -39,8 +38,12 @@ export const CHARACTER_PACK_ID = 'character';
 /** The actor kind a new character gets: a player's character (ADR 014 item 8). */
 export const DEFAULT_ACTOR_KIND = 'pc';
 
-/** What a person picked for one grant: keys or entity ids, at least one, none twice. */
-const choiceSchema = uniqueList(z.union([entityKeySchema, entityIdSchema]));
+/**
+ * What a person picked for one grant: keys or entity ids, at least one. CONT-210: an id may be in
+ * the list twice, for a repeatable entity picked again (SRD 5.2.1's Agonizing Blast); whether it
+ * may be is gathering's to say, with a warning, never the file's.
+ */
+const choiceSchema = z.array(z.union([entityKeySchema, entityIdSchema])).min(1);
 
 /** A number changed by hand on the sheet. It wins over every rule (SPEC §6.1 step 7). */
 const overrideSchema = z.strictObject({

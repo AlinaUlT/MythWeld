@@ -181,12 +181,12 @@ describe('ENG-06 character document', () => {
     expect(refused({ packs: ['Tales'] })).toEqual(['packs.0']);
   });
 
-  it('keys a choice by entity and grant, with at least one pick and none twice', () => {
+  it('keys a choice by entity and grant, with at least one pick; a pick may be listed twice (CONT-210)', () => {
     expect(refused({ choices: { 'tales-core:talent/night-warden': ['stars'] } })).toEqual([
       'choices.tales-core:talent/night-warden',
     ]);
     expect(refused({ choices: { [CHOICE]: [] } })).toEqual([`choices.${CHOICE}`]);
-    expect(refused({ choices: { [CHOICE]: ['stars', 'stars'] } })).toEqual([`choices.${CHOICE}`]);
+    expect(refused({ choices: { [CHOICE]: ['stars', 'stars'] } })).toEqual([]);
     expect(refused({ choices: { [CHOICE]: ['Old stars'] } })).toEqual([`choices.${CHOICE}.0`]);
   });
 

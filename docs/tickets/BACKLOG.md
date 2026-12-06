@@ -532,7 +532,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-208 | SRD 5.2.1's Divine Strike and Primal Strike (extra 1d8 on a weapon hit) and the Improved Blessed Strikes and Improved Elemental Fury effects have mechanics; Agonizing Blast can be taken for a second cantrip | M | 🔲 |
 | CONT-205 | The Combat tab marks an attack whose weapon is magical (`AttackShown.magical`, Shillelagh in SRD 5.1) and names its damage type as the sheet computes it | XS | ✅ 2026-12-06 |
 | CONT-209 | The Heavy weapon property reads the swapped stat: a weapon whose attack stat an effect changed (Shillelagh) is judged Heavy by that stat, not the weapon kind's | S | ✅ 2026-12-06 |
-| CONT-210 | SRD 5.2.1's Agonizing Blast can be picked again for a different cantrip, and a pick is limited to cantrips the character knows | S | 🔲 |
+| CONT-210 | SRD 5.2.1's Agonizing Blast can be picked again for a different cantrip, and a pick is limited to cantrips the character knows | S | ✅ 2026-12-06 |
 | CONT-211 | SRD 5.1's Superior Hunter's Defense (Hunter, level 15) has mechanics; it repeats Uncanny Dodge's text and is beyond the level 5 the mechanics reach | S | 🔲 |
 | CONT-185 | A spell's school or class the entry's own pack lacks is named by another installed pack | M | ✅ 2026-12-05 |
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
@@ -567,7 +567,6 @@ Rows the owner has frozen until the app is launched. No phase gate waits for the
 - **CONT-184** — split off CONT-139, found by CONT-114: `apps/web/src/config/support.ts` holds `patreon` and `tips`, both unset because the owner has no Patreon yet (her answer, 2026-12-05: the links can be added after launch). The row sets the URLs she gives (a stop for her) and changes nothing else: CONT-139 built the "Coming soon" line and CONT-114 the link, and `cont-139-support-coming-soon.test.tsx` already proves a set URL opens in a new tab.
 - **CONT-193** — found by CONT-61 (ADR 024): the publisher's SRD 5.1 document has no OGL text and no Section 15. If the owner gets the OGL file of SRD 5.1 from the publisher, the row adds both texts, read from it, to the pack's license metadata and the Sources screen. Moved here from phase 3 on the owner's answer (2026-12-06, "Move it after launch"), as CONT-139 moved CONT-184: it no longer holds phase 3 open. The row is moved, not cancelled.
 - **CONT-200** — found by CONT-178: SRD 5.1's Ioun Stone of Awareness says "You can't be surprised"; no path says a character cannot be surprised, so the stone stays manual. The row decides the path (or leaves it manual with a note).
-- **CONT-210** — found by CONT-160: SRD 5.2.1's Agonizing Blast is repeatable (a different cantrip each time), but an invocation is picked once, so a second cantrip is not modelled; and the pick is not limited to cantrips the character knows.
 - **CONT-211** — found by CONT-152: SRD 5.1's Hunter feature Superior Hunter's Defense (level 15) repeats Uncanny Dodge's text; it is beyond the level 5 the mechanics reach and had no row.
 
 ---

@@ -120,7 +120,9 @@ export function ChoicesPanel({ onClose }: PanelProps) {
               {stored.length > 0 && (
                 <ul className="flex flex-wrap gap-1.5" aria-label={t('picked')}>
                   {stored.map((pick, at) => (
-                    <li key={pick}>
+                    <li
+                      key={`${pick}#${stored.slice(0, at).filter((each) => each === pick).length}`}
+                    >
                       <Part
                         as="button"
                         type="button"

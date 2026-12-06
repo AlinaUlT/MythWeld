@@ -14202,3 +14202,80 @@ Everything is data (type in a file and a path); an unpicked ancestor adds nothin
 **Found, not fixed:** a switch cannot spend a resource or expire; filed as CONT-215.
 
 **Changelog:** one line.
+
+---
+
+### CONT-210 SRD 5.2.1's Agonizing Blast can be picked again for a different cantrip, and a pick is limited to cantrips the character knows
+
+**Hat:** A repeatable feature picked twice from one choice is taken twice
+**Depends on:** CONT-160 (the bundles), CONT-66 (takes), CONT-71 (`hasIds`)
+**Size:** S
+**Screen:** No new screen: the generic choice panel lists the picks
+**SPEC:** §5.5 (grants, choose), §5.8 (migrations); ADR 002, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/engine/src/gather.ts` (an item listed twice in one choice is a new take; a repeatable entity stays on offer).
+- `packages/schema/src/character.ts`: a stored choice may list an id twice.
+- `packages/system-5e/src/{entity-types,system,character,pack}.ts`: `repeatable` on a feature; `FIFTH_EDITION_SCHEMA_VERSION` 36 to 37 and the two steps.
+- `packages/content/src/import/classes.ts`: Agonizing Blast is `repeatable`; each cantrip bundle has the prerequisite "knows that spell".
+- `apps/web/src/sheet/panels/ChoicesPanel.tsx`: a pick listed twice has two chips with distinct keys.
+- `apps/web/public/schema/5e/pack.schema.json`, `packages/content/built/*.json`, the version in the fixtures: written again.
+- Tests: `packages/content/test/engine-cont-210.test.ts` (new, 6), `system-5e/test/character.test.ts` (the step), `schema/test/character.test.ts` (one expectation).
+
+#### 2. What is missing now
+
+Measured on `49bbb59`: a character's choice refused an id twice (`Holds an item twice`), so Agonizing Blast could be picked once, and a second cantrip was not modelled. The bundles did not say a cantrip must be known: any of the three could be picked.
+
+#### 3. What it should look like when done
+
+1. Agonizing Blast listed twice in the Eldritch Invocations choice is taken twice; the second take asks for its own cantrip (`...#cantrip-take-2`) and does not offer the cantrip of the first take.
+2. Each picked cantrip gets the Charisma bonus on its own spell; the effects stay single per bundle.
+3. A cantrip the character does not know gives an `unmetPrerequisite` warning and still applies.
+4. Taken once, one cantrip choice. SRD 5.1 is untouched.
+
+#### 4. How to do it
+
+Technical choices (ADR 002):
+- **A take is a new origin or a repeat in one list.** CONT-66 made a repeatable entity given from a new place a new take. The same grant listing the id twice is now the same: the step carries `again`.
+- **The choice file keeps no uniqueness rule.** Gathering says what is offered; the stored list is data. The panel offers a repeatable entity again after it is picked.
+- **"Limited to known cantrips" is a prerequisite, not a block** (CLAUDE.md: prerequisites warn, never block). The bundle's `entity` prerequisite reads `hasIds`, which holds the known and prepared spells (CONT-71). No new filter field was needed.
+- **`repeatable` on a feature**, as on a feat; optional.
+
+#### 5. Stored data
+
+`FIFTH_EDITION_SCHEMA_VERSION` 36 to 37: `repeatable` on a feature is optional and a choice may list an id twice, which only loosens a rule; both steps are `(file) => ({ ...file })`, tested in `character.test.ts`.
+
+#### 6. What a person will see
+
+The Features tab: after one Agonizing Blast is picked, it is offered again in the invocations choice; a second take asks for a different cantrip. A cantrip not known shows the prerequisite warning.
+
+#### 7. Tests
+
+`engine-cont-210.test.ts` (6): repeatable and the bundle prerequisite; Charisma on two cantrips (golden C 2024's modifier, SPEC §6.7) and 0 on the third; the second choice offers the other two; one take, one choice; the invocation offered again; an unknown cantrip warns and applies.
+
+#### 8. Checked against the source
+
+SRD 5.2.1, Agonizing Blast: "Choose one of your known Warlock cantrips that deals damage" and "Repeatable. You can select this invocation more than once. Each time, choose a different cantrip" (the pinned invocation file, CONT-183). `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+Offering only known cantrips in the list (the row gives a warning, as every prerequisite does); Divine Strike and Primal Strike (CONT-208).
+
+#### 10. Rake check
+
+Everything is data; missing is not broken (a cantrip not known warns); a stored-shape change has its version and steps; no golden value changed.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` and `pnpm typecheck` clean; `pnpm test` 3615 passed, 0 failed, 115.9 s (plus 2 passed in the second suite); `pnpm e2e` 180 passed, 0 failed, 2.4 min.
+
+**Existing tests edited:** version numbers 36 to 37 (fixtures, `character.test.ts`, `import-character.test.tsx`); `schema/test/character.test.ts` expected a refusal of a twice-listed pick and now expects it accepted (the rule changed on purpose).
+
+**Differences from the row:** "limited to cantrips the character knows" is a warning (prerequisite), not a hiding of options, by CLAUDE.md "Prerequisites warn; they never block".
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.

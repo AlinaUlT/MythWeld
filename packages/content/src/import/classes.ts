@@ -700,6 +700,8 @@ type BundleSet = {
   readonly text: 'line' | 'land' | 'type' | 'spell';
   /** CONT-160: only this ruleset's import has the bundles (an index that both rulesets share). */
   readonly ruleset?: '2014' | '2024';
+  /** CONT-210: the feature may be picked again (a different bundle each take). */
+  readonly repeatable?: true;
   readonly names: readonly string[];
 };
 
@@ -735,6 +737,7 @@ const BUNDLES: Readonly<Record<string, BundleSet>> = {
   'eldritch-invocation-agonizing-blast': {
     grant: 'cantrip',
     ruleset: '2024',
+    repeatable: true,
     text: 'spell',
     names: ['Chill Touch', 'Eldritch Blast', 'Poison Spray'],
   },
@@ -799,13 +802,18 @@ function bundlesOf(input: ImportInput): Map<string, ReturnType<typeof baseOf>[]>
     const { names, text } = set;
     found.set(
       feature.index,
-      names.map((name) =>
-        baseOf(input, 'feature', {
+      names.map((name) => ({
+        ...baseOf(input, 'feature', {
           index: `${feature.index}-${slugOf(name)}`,
           name: `${feature.name}: ${name}`,
           description: bundleText(feature, name, text),
         }),
-      ),
+        // CONT-210: a spell bundle names a cantrip the character should know; a cantrip it does
+        // not know is a warning, as any prerequisite is, and the pick still applies.
+        ...(text === 'spell' && {
+          prerequisites: [{ kind: 'entity', id: entityIdOf(input.packId, 'spell', slugOf(name)) }],
+        }),
+      })),
     );
   }
   return found;
@@ -863,6 +871,8 @@ function featuresOf(
         ...baseOf(input, 'feature', entry),
         // CONT-88: the invocations carry the tag the Eldritch Invocations choice lists them by.
         ...(entry.index.startsWith(INVOCATION_PREFIX) && { tags: [INVOCATION_TAG] }),
+        // CONT-210: a feature that may be picked again says so.
+        ...(bundleSet(input, entry.index)?.repeatable === true && { repeatable: true }),
         ...(prerequisites.length > 0 && { prerequisites }),
         ...(grants.length > 0 && { grants }),
       };

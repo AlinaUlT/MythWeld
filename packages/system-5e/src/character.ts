@@ -154,6 +154,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 35 → 36 (CONT-196): `magic.base.clears` is optional, in a character's own entities; a file of
   // version 35 has none, so it is kept as it is.
   (file) => ({ ...file }),
+  // 36 → 37 (CONT-210): a feature may say `repeatable`, in a character's own entities; a file of
+  // version 36 has none, so it is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */

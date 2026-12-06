@@ -20,7 +20,7 @@
     },
     "systemSchemaVersion": {
       "type": "number",
-      "const": 36
+      "const": 37
     },
     "title": {
       "$ref": "#/$defs/__schema2"
@@ -849,6 +849,9 @@
             },
             "meta": {
               "$ref": "#/$defs/__schema114"
+            },
+            "repeatable": {
+              "type": "boolean"
             },
             "activation": {
               "$ref": "#/$defs/__schema138"

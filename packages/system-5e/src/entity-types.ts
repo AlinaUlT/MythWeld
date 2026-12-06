@@ -205,6 +205,9 @@ export type FeatDef = z.infer<typeof featDefSchema>;
 /** A feature of a class, species, background, feat or item. Its uses are a `resource` grant. */
 export const featureDefSchema = base.safeExtend({
   type: z.literal('feature'),
+  // CONT-210: SRD 5.2.1's Agonizing Blast may be picked again, for another cantrip. A repeatable
+  // feature picked twice from one choice is taken twice, each take with choices of its own.
+  repeatable: z.boolean().optional(),
   activation: activationSchema.optional(),
 });
 export type FeatureDef = z.infer<typeof featureDefSchema>;
