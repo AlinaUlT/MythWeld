@@ -11776,7 +11776,7 @@ GATE_LINE
 
 **Differences from §3:** none.
 
-**Found, not fixed:** `packages/content/test/engine-cont-182.test.ts` has two unused imports that `pnpm lint` warns about (another row's file); the warnings do not fail the lint. A row for the log screen showing replaced faces is filed as CONT-197 in `BACKLOG.md`.
+**Found, not fixed:** `packages/content/test/engine-cont-182.test.ts` has two unused imports that `pnpm lint` warns about (another row's file); the warnings do not fail the lint. A row for the log screen showing replaced faces is filed as CONT-198 in `BACKLOG.md`.
 
 **Changelog:** one line.
 

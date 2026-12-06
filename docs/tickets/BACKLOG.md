@@ -506,7 +506,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-182 | The other magic weapons and armors that name a base item take the base the person picks | S | ✅ 2026-12-06 |
 | CONT-195 | Shield +N, Shield of Missile Attraction and Ammunition +N take the shield or ammunition the person picks | S | 🔲 |
 | CONT-196 | Mithral Armor takes away the Strength requirement and the stealth disadvantage of the armor it is made of | S | 🔲 |
-| CONT-197 | The roll log shows the faces a reroll replaced (CONT-165 keeps them in the record) | XS | 🔲 |
+| CONT-198 | The roll log shows the faces a reroll replaced (CONT-165 keeps them in the record) | XS | 🔲 |
 | CONT-183 | SRD 5.2.1's Eldritch Invocations are entities, and the Warlock's pick lists them | M | 🔲 |
 | CONT-186 | A reaction takes a number off the damage the character takes (Deflect Missiles, Deflect Attacks, Slow Fall) | S | ✅ 2026-12-06 |
 | CONT-187 | Preserve Life's pool of hit points is divided among the creatures it heals | S | 🔲 |
