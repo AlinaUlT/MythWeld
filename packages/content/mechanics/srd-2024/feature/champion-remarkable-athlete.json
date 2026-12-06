@@ -1,6 +1,7 @@
 {
   "effects": [
     { "id": "initiative", "target": "roll.init", "op": "advantage", "value": true },
-    { "id": "athletics", "target": "roll.skill.athletics", "op": "advantage", "value": true }
+    { "id": "athletics", "target": "roll.skill.athletics", "op": "advantage", "value": true },
+    { "id": "shift", "target": "speed.shift.grant", "op": "add", "value": 1 }
   ]
 }

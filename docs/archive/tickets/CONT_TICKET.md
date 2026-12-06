@@ -11363,6 +11363,75 @@ Everything is data; no string literal in a component (no component touched); no 
 
 ---
 
+### CONT-156 A feature lets the character move without provoking: Tactical Shift and Remarkable Athlete's half-Speed move
+
+**Hat:** The move without provoking opportunity attacks is a computed sheet number
+**Depends on:** CONT-97 (found it), CONT-26 (the Fighter's files), CONT-61 (the built packs)
+**Size:** S
+**Screen:** No (the number has a breakdown; showing it is CONT-199)
+**SPEC:** §5.4 (effects), §6.1 (breakdown); ADR 002
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/combat.ts` (`SHIFT_GRANT_PATH`, `SHIFT_PATH`, `shiftOf`).
+- `packages/content/mechanics/srd-2024/feature/fighter-tactical-shift.json` (new), `champion-remarkable-athlete.json` (edited), `packages/content/built/srd-2024.json` (written again), `apps/web/src/locales/en/breakdown.json` (labels).
+- Test: `packages/content/test/engine-cont-156.test.ts` (new).
+
+#### 2. What is missing now
+
+Tactical Shift had text only and `meta.manual`; Remarkable Athlete had only its two advantages. No sheet number was the move.
+
+#### 3. What it should look like when done
+
+1. `speed.shift` is 0 until a feature adds to `speed.shift.grant`, then half `speed.walk`, rounded down, with a breakdown (the walking speed, then the halving).
+2. Tactical Shift (Fighter 5) and Remarkable Athlete (Champion 3) each add 1 to the grant.
+
+#### 4. How to do it
+
+Technical choices (ADR 002):
+- **A derived number, not a roll or a note.** The two features say "up to half your Speed", which is a number that follows the Speed, so it belongs in `Computed` with a breakdown.
+- **The conditions (after Second Wind; after a critical hit) are not modelled.** The number is what the character may move when the condition holds.
+- No schema change, no migration.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Nothing new on the screen yet: the number is in the breakdown only (CONT-199 shows it).
+
+#### 7. Tests
+
+- `engine-cont-156.test.ts` (4): builds with no problem and both features mechanized; 0 at Fighter 4, 15 at Fighter 5 (Speed 30); 0 at Fighter 3 and 15 for a Champion 3; Speed 25 by override gives 12.
+- Control values: SRD text "move up to half your Speed"; 30 / 2 = 15 and 25 / 2 = 12.5 → 12 worked by hand.
+
+#### 8. Checked against the source
+
+SRD 5.2.1 Tactical Shift: "you can move up to half your Speed without provoking Opportunity Attacks." Remarkable Athlete: "immediately after you score a Critical Hit, you can move up to half your Speed without provoking Opportunity Attacks." Read from the built pack's text.
+
+#### 9. Not in this ticket
+
+- Showing the number on the sheet: CONT-199.
+
+#### 10. Risks
+
+None found.
+
+#### 11. What was learned
+
+**Done:** 1 source file edited, 2 mechanics files, the built pack written again, 1 locale file, 1 new test file.
+
+**Gate, 2026-12-06:** `pnpm lint` 1217 files, no fixes; `pnpm typecheck` clean; `pnpm test` 298 files, 3400 passed, 0 failed, 94.05 s, then speed 2 passed; `pnpm e2e` 172 passed, 0 failed, 2.1 m.
+
+**Found, not fixed:** CONT-199 (no screen shows `speed.shift`).
+
+**Changelog:** none; no person can see the change yet.
+
+---
+
 ### CONT-155 A feature's use heals: Second Wind rolls 1d10 plus the Fighter level and the hit points come back
 
 **Hat:** A feature's heal is data, and the Features tab's use button rolls it and applies it

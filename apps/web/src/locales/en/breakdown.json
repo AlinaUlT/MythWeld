@@ -72,6 +72,8 @@
     "max": "maximum",
     "speed": "Speed",
     "walk": "walking",
+    "shift": "move without provoking",
+    "grant": "granted",
     "d20": "d20",
     "size": "size",
     "senses": "",
@@ -99,6 +101,7 @@
     "hitPointsMultiplier": "Hit points multiplier",
     "speedFloor": "Speed cannot go below 0",
     "speedMultiplier": "Speed multiplier",
+    "speedHalf": "Half the Speed, rounded down",
     "carryingCapacity": "Carrying capacity per point of Strength",
     "untrainedArmor": "Armor worn without training",
     "untrainedShield": "Shield worn without training"

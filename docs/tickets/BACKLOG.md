@@ -479,7 +479,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-153 | SRD 5.2.1's Druidic Warrior is two Druid cantrips the Ranger learns instead of a fighting style feat | S | ✅ 2026-12-06 |
 | CONT-154 | A feature's "instead of" alternative is one choice, not two pending choices | S | 🔲 |
 | CONT-155 | A feature's use heals: Second Wind rolls 1d10 plus the Fighter level and the hit points come back | M | ✅ 2026-12-06 |
-| CONT-156 | A feature lets the character move without provoking: Tactical Shift and Remarkable Athlete's half-Speed move | S | 🔲 |
+| CONT-156 | A feature lets the character move without provoking: Tactical Shift and Remarkable Athlete's half-Speed move | S | ✅ 2026-12-06 |
 | CONT-157 | A choice of "another" proficiency leaves out what the character already has, without dropping its own pick (Primal Knowledge's skill) | S | 🔲 |
 | CONT-158 | The cast panel rolls a spell's damage options, its later damage and an option's growth, and the Library card lists them | M | 🔲 |
 | CONT-159 | Elemental Affinity adds Charisma to damage of the character's chosen type (SRD 5.1's draconic ancestry, SRD 5.2.1's own choice) | M | 🔲 |
@@ -507,6 +507,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-195 | Shield +N, Shield of Missile Attraction and Ammunition +N take the shield or ammunition the person picks | S | 🔲 |
 | CONT-196 | Mithral Armor takes away the Strength requirement and the stealth disadvantage of the armor it is made of | S | 🔲 |
 | CONT-198 | The roll log shows the faces a reroll replaced (CONT-165 keeps them in the record) | XS | 🔲 |
+| CONT-199 | The sheet shows the move without provoking (`speed.shift`, CONT-156) beside the Speed for a character that has it | S | 🔲 |
 | CONT-183 | SRD 5.2.1's Eldritch Invocations are entities, and the Warlock's pick lists them | M | 🔲 |
 | CONT-186 | A reaction takes a number off the damage the character takes (Deflect Missiles, Deflect Attacks, Slow Fall) | S | ✅ 2026-12-06 |
 | CONT-187 | Preserve Life's pool of hit points is divided among the creatures it heals | S | 🔲 |
@@ -566,9 +567,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   - **CONT-154** — found by CONT-95: Blessed Warrior is "instead of" the Fighting Style feat, and the
     Paladin file gives two grants, so a Paladin of level 2 has both choices pending and may fill both.
     The row decides how a feature says "one of these two grants" (also Druidic Warrior).
-  - **CONT-156** — found by CONT-97: SRD 5.2.1's Tactical Shift and the Champion's Remarkable
-    Athlete let the character move up to half the Speed without provoking opportunity attacks. No
-    sheet number is that move. The row decides where the sheet says it and writes the files.
   - **CONT-157** — found by CONT-98: SRD 5.2.1's Primal Knowledge gives "another skill" from the
     Barbarian's list, so a skill the character already has should not be offered. The filter
     `proficient: false` does that, but the pick makes the character proficient, so the pick then

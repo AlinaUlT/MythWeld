@@ -304,6 +304,25 @@ function speedSources({
   return species === undefined ? lineages : [...lineages, species];
 }
 
+/** CONT-156: a feature that lets the character move without provoking sets this above 0. */
+export const SHIFT_GRANT_PATH = 'speed.shift.grant';
+/** CONT-156: the move without provoking opportunity attacks: half the walking speed, rounded down. */
+export const SHIFT_PATH = 'speed.shift';
+
+/** The move a feature allows without provoking: 0 until a feature grants it. */
+const shiftOf: DerivedStep = (read) => {
+  if (read(SHIFT_GRANT_PATH) <= 0) return { value: 0, steps: [] };
+  const walk = read('speed.walk');
+  const value = Math.floor(walk / 2);
+  return {
+    value,
+    steps: [
+      { kind: 'path', path: 'speed.walk', value: walk, change: walk },
+      { kind: 'rule', rule: 'speedHalf', value: 0.5, change: value - walk },
+    ],
+  };
+};
+
 /**
  * A kind of speed: its source's (a lineage's own before the species'), − the armor's reduction, +
  * its bonus + every speed's, at least 0, × the multiplier rounded down. A speed the character
@@ -401,5 +420,7 @@ export function combatSteps(
     steps[`speed.${kind}.min`] = zero;
     steps[`speed.${kind}`] = speedOf(kind, sources);
   }
+  steps[SHIFT_GRANT_PATH] = zero;
+  steps[SHIFT_PATH] = shiftOf;
   return steps;
 }
