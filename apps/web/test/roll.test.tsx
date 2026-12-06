@@ -590,14 +590,27 @@ describe('CONT-151 the dice of a hit that spend a slot', () => {
   });
   const offered = [chip('s#slot-1', 1), chip('s#slot-2', 2)];
 
-  it('offers a chip only while a slot of its level is left, and never for a Pact slot', () => {
+  it('offers a chip only while a slot of its level is left', () => {
     const slots = [
       { slot: { level: 1 }, level: 1, max: 2, spent: 2 },
       { slot: { level: 2 }, level: 2, max: 2, spent: 1 },
-      { slot: 'pact', level: 1, max: 1, spent: 0 },
     ];
     expect(withSlotLeft(offered, slots).map(({ part }) => part)).toEqual(['s#slot-2']);
     expect(withSlotLeft(offered, [])).toEqual([]);
+  });
+
+  it('CONT-180 offers a chip of the Pact slot level while a Pact slot is left, and spends it last', () => {
+    const slots = [
+      { slot: { level: 1 }, level: 1, max: 2, spent: 2 },
+      { slot: 'pact', level: 1, max: 1, spent: 0 },
+      { slot: { level: 2 }, level: 2, max: 2, spent: 0 },
+    ];
+    expect(withSlotLeft(offered, slots).map(({ part }) => part)).toEqual(['s#slot-1', 's#slot-2']);
+    expect(withSlotLeft(offered, [{ slot: 'pact', level: 1, max: 1, spent: 1 }])).toEqual([]);
+    const one = { ...NO_SWITCHES, situational: ['s#slot-1'] };
+    expect(slotSpentBy(offered, one, slots)).toEqual({ part: 's#slot-1', level: 1, pact: true });
+    const two = { ...NO_SWITCHES, situational: ['s#slot-2'] };
+    expect(slotSpentBy(offered, two, slots)).toEqual({ part: 's#slot-2', level: 2 });
   });
 
   it('offers a chip that spends no slot whatever the slots', () => {

@@ -13079,3 +13079,72 @@ The Features tab at 360 x 800, under a resource's use row. Keys in `features.jso
 - The d20 stays offered at 0 left after a "destroyed" roll, and can be rolled again; the sheet has nowhere to store that it was rolled. Filed as CONT-206.
 
 **Changelog:** one line.
+
+---
+
+### CONT-180 A Pact slot can pay a hit's added dice (Divine Smite of a Paladin who is also a Warlock)
+
+**Hat:** A Pact slot pays the slot a hit's chip names
+**Depends on:** CONT-151
+**Size:** S
+**Screen:** Yes — the roll dialog's hit chips (no new element; the chips and their layout are CONT-151's)
+**SPEC:** §6.1, §9
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/sheet/roll.ts` — changes `withSlotLeft` and `slotSpentBy`.
+`apps/web/src/shared/RollDialog.tsx` — passes the slot rows to `slotSpentBy` and spends the Pact slot.
+`apps/web/test/roll.test.tsx` — the unit tests.
+
+#### 2. What is missing now
+
+`withSlotLeft` skipped every row whose `slot` was `'pact'`, so a chip with `spendsSlot: 1` to `5` was
+offered only while an ordinary slot of that level was left. A Paladin who is also a Warlock, with only
+Pact slots left, saw no Divine Smite chip.
+
+#### 3. What it should look like when done
+
+1. A chip naming level N is offered while an ordinary slot of level N or the Pact slot of level N is left.
+2. The roll spends the ordinary slot first; only with none of that level left does it spend the Pact slot.
+3. A chip whose level is not the Pact level is not paid by the Pact slot.
+
+#### 4. How to do it
+
+An effect names a slot by its level (`spendsSlot`, 1 to 9), and the Pact slot is a slot of one level
+(the Pact level). So no new way to name a Pact slot is needed: the chip of that level is paid by the Pact
+slot. `slotSpentBy` takes the slot rows and says `pact: true` when it must be the Pact slot; the dialog
+then asks `spendSlot` for `'pact'`, which already exists.
+
+#### 5. Stored data
+
+Nothing stored changes. The schema is not edited (`spendsSlot` stays 1 to 9).
+
+#### 6. What a person will see
+
+The same chips as CONT-151. No new key.
+
+#### 7. Tests
+
+- `apps/web/test/roll.test.tsx` — the Pact slot offers and pays the chip of its level, an ordinary slot
+  is spent first, the Pact slot of another level pays nothing, a spent Pact slot offers nothing.
+
+#### 8. Checked against the source
+
+Nothing to check.
+
+#### 9. Not in this ticket
+
+- Paying a chip of a level below the Pact level with a higher Pact slot (Divine Smite lets the person
+  spend a higher slot for more dice, and the 1st to 5th chips already cover each level).
+
+#### 10. Rake check
+
+No look and no string in a component changes. No rule is hardcoded for a class.
+
+#### 11. What came out of it
+
+Decision (technical, ADR 002): no schema edit, because naming the Pact slot by its level is enough.
+Result: lint and typecheck clean, 3518 passed, 0 failed, 101.0 s (unit), e2e 178 passed, 0 failed, 2.2 min. Found, not fixed: nothing.
+Changelog: one line.

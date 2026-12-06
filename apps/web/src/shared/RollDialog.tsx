@@ -158,9 +158,10 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
         ? nameIn(test.name)
         : breakdownOf(computed, system, path, tb).name;
   // CONT-151: an effect that spends a slot is offered while one of its level is left.
+  const slotsLeft = system.spells(character, computed).slots;
   const offered = withSlotLeft(
     system.situational(computed, test.targets, test.bonusTargets, test.damage?.bonusTargets),
-    system.spells(character, computed).slots,
+    slotsLeft,
   );
   /** CONT-151: the name of a damage type: its entity's, else its key in words. */
   const typeName = (key: string) => {
@@ -335,10 +336,15 @@ export function RollDialog({ path, onClose, die }: RollDialogProps) {
     });
     setDamageTyped([]);
     // CONT-151: a hit's added dice that spend a slot spend it with the damage roll, once.
-    const spending = slotSpentBy(offered, on);
+    const spending = slotSpentBy(offered, on, slotsLeft);
     if (spending !== undefined) {
       perform(character, (stamp) =>
-        system.spendSlot(character, content.index, { slot: { level: spending.level } }, stamp),
+        system.spendSlot(
+          character,
+          content.index,
+          { slot: spending.pact === true ? 'pact' : { level: spending.level } },
+          stamp,
+        ),
       ).catch((error: unknown) => console.error(error));
       set({ situational: on.situational.filter((part) => part !== spending.part) });
     }

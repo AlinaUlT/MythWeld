@@ -198,8 +198,8 @@ export interface SlotsLeft {
 }
 
 /**
- * CONT-151: the offered effects, less those whose roll spends a slot of a level with none left (a
- * Pact slot is its own column and never the level a hit's effect names).
+ * CONT-151: the offered effects, less those whose roll spends a slot of a level with none left.
+ * CONT-180: the Pact slot is its own column, and it pays an effect whose level is the Pact level.
  */
 export function withSlotLeft(
   offered: readonly Situational[],
@@ -208,21 +208,35 @@ export function withSlotLeft(
   return offered.filter(
     (each) =>
       !('spendsSlot' in each && each.spendsSlot !== undefined) ||
-      slots.some(
-        ({ slot, level, max, spent }) =>
-          slot !== 'pact' && level === each.spendsSlot && spent < max,
-      ),
+      slots.some(({ level, max, spent }) => level === each.spendsSlot && spent < max),
   );
 }
 
-/** CONT-151: the part and the slot level of the switched-on effect that spends a slot, if any. */
+/**
+ * CONT-151: the part and the slot level of the switched-on effect that spends a slot, if any.
+ * CONT-180: with the slots given, a level with no ordinary slot left is paid by the Pact slot
+ * (`pact: true`); an ordinary slot is spent first.
+ */
 export function slotSpentBy(
   offered: readonly Situational[],
   on: RollSwitches,
-): { part: string; level: number } | undefined {
+  slots: readonly SlotsLeft[] = [],
+): { part: string; level: number; pact?: true } | undefined {
   for (const each of offered) {
-    if ('spendsSlot' in each && each.spendsSlot !== undefined && on.situational.includes(each.part))
-      return { part: each.part, level: each.spendsSlot };
+    if (
+      'spendsSlot' in each &&
+      each.spendsSlot !== undefined &&
+      on.situational.includes(each.part)
+    ) {
+      const level = each.spendsSlot;
+      const ordinary = slots.some(
+        (row) => row.slot !== 'pact' && row.level === level && row.spent < row.max,
+      );
+      const pact = slots.some(
+        (row) => row.slot === 'pact' && row.level === level && row.spent < row.max,
+      );
+      return { part: each.part, level, ...(!ordinary && pact && { pact: true as const }) };
+    }
   }
   return undefined;
 }
