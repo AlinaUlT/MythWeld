@@ -130,6 +130,7 @@ describe('SHEET-15 defenses from effects', () => {
       immune: [],
       vuln: [],
       conditionImmune: [],
+      resistFrom: [],
     });
   });
 
@@ -148,6 +149,7 @@ describe('SHEET-15 defenses from effects', () => {
       immune: ['rust'],
       vuln: [],
       conditionImmune: ['dazed'],
+      resistFrom: [],
     });
   });
 

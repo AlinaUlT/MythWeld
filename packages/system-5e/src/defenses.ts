@@ -22,6 +22,8 @@ import type { FifthEditionEntity } from './entity-types';
 // `defenses.<list>.<key>`: 1 while an effect appending it applies, else 0, with a step for each
 // such effect, the first changing it by 1 ("multiple instances ... count as only one", SHEET-15
 // §8). So its breakdown names the sources, a formula reads it, and an override of 0 takes it away.
+// CONT-212: `resistFrom` holds the kinds of attack a resistance holds against (a shield's "damage
+// from ranged weapon attacks"); damage typed with the attack's kinds (`DamageAsk.from`) meets it.
 // A key no entry of its type has still counts, and warns `defenseMissing` (SPEC §8.2).
 
 /** The first step of every defense's path. */
@@ -36,6 +38,9 @@ export const DEFENSE_LISTS = {
   immune: DAMAGE_TYPE,
   vuln: DAMAGE_TYPE,
   conditionImmune: CONDITION_TYPE,
+  // CONT-212: resistance to the damage of a kind of attack, whatever its type. Its keys name no
+  // entity type: a key is any id an effect gives (`rangedWeapon`), and the damage names it.
+  resistFrom: null,
 } as const;
 export type DefenseList = keyof typeof DEFENSE_LISTS;
 
@@ -109,7 +114,7 @@ export function defenseSteps(
   const steps: Record<string, DerivedStep> = {};
   for (const [path, { list, key, effects }] of byPath) {
     const type = DEFENSE_LISTS[list];
-    const found = input.findKey(type, key) !== undefined;
+    const found = type === null || input.findKey(type, key) !== undefined;
     steps[path] = (_, readBy) => {
       const effectWarnings: EffectWarning[] = [];
       const parts: BreakdownStep[] = [];
@@ -175,6 +180,7 @@ export function defensesOf(values: Readonly<Record<string, FormulaValue>>): Defe
     immune: [],
     vuln: [],
     conditionImmune: [],
+    resistFrom: [],
   };
   for (const [path, value] of Object.entries(values)) {
     const [first, list, key, ...rest] = path.split('.');
@@ -203,6 +209,8 @@ export type DamageDefense = (typeof DAMAGE_DEFENSES)[number];
  */
 export interface DefenseStep {
   list: DamageDefense;
+  /** CONT-212: the kind of attack a resistance held against, when it is that kind's. */
+  from?: string;
   path: string;
   amount: number;
 }
@@ -219,14 +227,30 @@ export interface DefendedDamage {
   amount: number;
 }
 
-/** What `dealt` damage of `type` comes to against `defenses` (`defensesOf`). */
-export function defendedDamage(dealt: number, type: string, defenses: Defenses): DefendedDamage {
+/**
+ * What `dealt` damage of `type` comes to against `defenses` (`defensesOf`). CONT-212: `from` names
+ * the kinds of the attack that dealt it; a resistance to one of them halves the damage like a
+ * resistance to its type, and both together count once.
+ */
+export function defendedDamage(
+  dealt: number,
+  type: string,
+  defenses: Defenses,
+  from: readonly string[] = [],
+): DefendedDamage {
   const steps: DefenseStep[] = [];
   let amount = dealt;
+  const resistedFrom = from.find((kind) => defenses.resistFrom.includes(kind));
   for (const list of DAMAGE_DEFENSES) {
-    if (!defenses[list].includes(type)) continue;
+    const kind = list === 'resist' && !defenses.resist.includes(type) ? resistedFrom : undefined;
+    if (!defenses[list].includes(type) && kind === undefined) continue;
     amount = list === 'immune' ? 0 : list === 'resist' ? Math.floor(amount / 2) : amount * 2;
-    steps.push({ list, path: defensePath(list, type), amount });
+    steps.push({
+      list,
+      ...(kind !== undefined && { from: kind }),
+      path: kind === undefined ? defensePath(list, type) : defensePath('resistFrom', kind),
+      amount,
+    });
     if (amount === 0) break;
   }
   return { dealt, type, steps, amount };

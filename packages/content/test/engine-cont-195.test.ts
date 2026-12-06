@@ -73,7 +73,7 @@ describe('CONT-195 the build', () => {
     for (const slug of ['shield-1', 'shield-2', 'shield-3']) {
       expect(entity('2024', slug)?.meta?.manual, slug).toBeUndefined();
     }
-    // Resistance to ranged weapon damage and the curse have no effect to give: still manual.
+    // The curse has no effect to give (CONT-212 gave the resistance): still manual.
     expect(entity('2014', 'shield-of-missile-attraction')?.meta?.manual).toBe(true);
     expect(entity('2024', 'shield-of-missile-attraction')?.meta?.manual).toBe(true);
   });

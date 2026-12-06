@@ -14678,3 +14678,81 @@ Pact of the Blade (Charisma for the pact weapon, a weapon bond), Thirsting Blade
 **Found, not fixed:** CONT-217 (the options with no effect target). `cont-60-check` names an entity by its full slug, so the test uses the full `eldritch-invocation-<slug>` ids.
 
 **Changelog:** one line.
+
+---
+
+### CONT-212 A damage resistance can name the kind of attack it holds against
+
+**Hat:** A resistance names the kind of attack it holds against
+**Depends on:** CONT-195 (its §11 found the gap), SHEET-15, SHEET-16
+**Size:** S
+**Screen:** Yes, a switch on the hit points pad (CONT-152's pad); `docs/design/BRIEF.md` Part 5 has no new board, the row is the pad's existing damage mode.
+**SPEC:** §5.4 (`defenses.*`), §6.8 (mechanics); ADR 002, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/defenses.ts` — a fifth defense list `resistFrom`, and `defendedDamage` takes the kinds of the attack.
+- `packages/system-5e/src/hit-points.ts` — `DamageAsk.from`, passed to the defenses.
+- `packages/system-5e/src/sheet-hit-points.ts` — `attackKindsOffered`, the kinds the pad offers.
+- `apps/web/src/sheet/panels/NumberPad.tsx`, `systems.ts`, `locales/en/numberPad.json` — one switch per kind.
+- `packages/content/mechanics/srd-2014|2024/item/shield-of-missile-attraction.json` — the effect.
+- Tests: `packages/content/test/engine-cont-212.test.ts` (new), `apps/web/e2e/resist-from.spec.ts` (new).
+
+#### 2. What is missing now
+
+`defenses.resist` holds damage-type keys only. Both SRDs' Shield of Missile Attraction: "resistance to damage from ranged weapon attacks". No effect could say it; the file had only `magic.base`.
+
+#### 3. What it should look like when done
+
+1. An effect `defenses.resistFrom` + `append` + a key gives path `defenses.resistFrom.<key>` (1 or 0, with a breakdown step), like the other lists.
+2. Damage typed with `from: ['rangedWeapon']` against that path is halved, rounded down: 9 piercing becomes 4. Without `from`, or with another kind: 9.
+3. A resistance to the type and one to the kind count once: 10 becomes 5. With a vulnerability after the kind's resistance: 10 → 5 → 10. Immunity still takes it all.
+4. The shield gives it attuned, in both SRDs; not attuned: no change.
+5. The pad shows "<item>: this hit is a ranged weapon attack" for each kind the character resists, and the result line "Resistant to damage from a ranged weapon attack: 9 becomes 4."
+
+#### 4. How to do it
+
+A key of `resistFrom` names no entity type (`DEFENSE_LISTS.resistFrom` is `null`; no `defenseMissing` warning). The kinds are not a list in code: the pad offers the keys the character's own paths hold, and an i18n key `attackKind.<key>` names one (the key itself when none). Keys are camelCase (`entityKeySchema`), so `rangedWeapon`.
+
+#### 5. Stored data
+
+Nothing stored changes: the new list is an effect target string and the ask is not saved. No `schemaVersion` bump, no migration. The built packs are written again (`GRIMOIRE_WRITE_PACKS=1`).
+
+#### 6. What a person will see
+
+The damage pad, 360 px wide: a switch row per attack kind resisted, off by default; with it on and a damage type picked, the defended line. i18n keys `attackFrom`, `defenseFrom`, `attackKind.rangedWeapon`.
+
+#### 7. Tests
+
+- `engine-cont-212.test.ts` — 7 tests: the built shield of both SRDs (4 from 9; 9 without the kind, with another kind, or unattuned), the once-only halving, the vulnerability order, immunity.
+- `resist-from.spec.ts` — the pad switch, 9 → 4, 360 px.
+- Control numbers: SRD text (resistance halves, rounded down), worked by hand.
+
+#### 8. Checked against the source
+
+SRD 5.1 and SRD 5.2.1 Shield of Missile Attraction text in the fetched 5e-database: "While holding this shield, you have resistance to damage from ranged weapon attacks" (2024: "attacks made with Ranged weapons"). Resistance applies once, then vulnerability (SHEET-16 §8).
+
+#### 9. Not in this ticket
+
+- The curse (the attack is redirected to the wearer): still text; the files keep `meta.manual: true`.
+- Immunity or vulnerability to a kind of attack: no item needs it.
+- The pad does not know whether a hit was a ranged weapon attack: the person switches it.
+
+#### 10. Rake check
+
+- **Everything is data:** no list of attack kinds in code; keys come from effects.
+- **No user-facing string literal:** three i18n keys.
+- **Stored-shape change:** none.
+- **Never change a golden value:** none changed.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` 0 errors (9 warnings, none new); `pnpm typecheck` clean; `pnpm test` 331 files, 3654 passed, 0 failed, 107.9 s; `pnpm e2e` 180 passed, 0 failed, 3.6 min. `defenses.test.ts` gained `resistFrom: []` in two expected shapes (the list is new; no value changed).
+
+**Differences from §3:** none. A key such as `ranged-weapon` is refused (`defenseNotAKey`): keys are camelCase, so the key is `rangedWeapon`.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.

@@ -26,6 +26,11 @@
     "resist": "Resistant to {{type}}: {{from}} becomes {{to}}.",
     "vuln": "Vulnerable to {{type}}: {{from}} becomes {{to}}."
   },
+  "defenseFrom": "Resistant to damage from {{kind}}: {{from}} becomes {{to}}.",
+  "attackFrom": "{{name}}: this hit is {{kind}}",
+  "attackKind": {
+    "rangedWeapon": "a ranged weapon attack"
+  },
   "halve": "{{name}}: halve this hit (reaction)",
   "halved": "Halved, rounded down: {{from}} becomes {{to}}.",
   "reduceRoll": "{{name}}: roll {{formula}} and take it off",

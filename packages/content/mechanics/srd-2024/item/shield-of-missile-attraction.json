@@ -4,5 +4,13 @@
     "base": {
       "category": "shield"
     }
-  }
+  },
+  "effects": [
+    {
+      "id": "resistance",
+      "target": "defenses.resistFrom",
+      "op": "append",
+      "value": "rangedWeapon"
+    }
+  ]
 }

@@ -107,6 +107,12 @@ export interface DamageAsk {
    * vulnerability to the type apply to `amount`; without it, `amount` is the damage taken.
    */
   readonly type?: string;
+  /**
+   * CONT-212: the kinds of the attack that dealt the damage (`rangedWeapon`). With `type`, a
+   * resistance to one of them (`defenses.resistFrom.<kind>`) halves the damage like a resistance
+   * to its type.
+   */
+  readonly from?: readonly string[];
   /** The damage is a critical hit's: at 0 hit points it gives two failures, not one. */
   readonly critical?: boolean;
   /**
@@ -191,9 +197,10 @@ function typedDamage(
   computed: Computed<FifthEditionEntity>,
   amount: number,
   type: string,
+  from: readonly string[],
 ): TypedDamage | ({ ok: false } & HitPointRefusal) {
   const missing = keyFinderOf(character, index)(DAMAGE_TYPE, type) === undefined;
-  const defended = { ...defendedDamage(amount, type, defensesOf(computed.values)), missing };
+  const defended = { ...defendedDamage(amount, type, defensesOf(computed.values), from), missing };
   if (defended.amount > 0) return defended;
   const message = `The defenses leave ${amount} ${type} damage at 0: the character takes none.`;
   return { ok: false, code: 'noDamage', defended, message };
@@ -287,7 +294,9 @@ export function applyDamage(
     return { ok: false, code: 'halvedAway', amount: ask.amount, message };
   }
   const defended =
-    type === undefined ? undefined : typedDamage(character, index, computed, dealt, type);
+    type === undefined
+      ? undefined
+      : typedDamage(character, index, computed, dealt, type, ask.from ?? []);
   if (defended !== undefined && 'ok' in defended) return defended;
   const amount = defended?.amount ?? dealt;
   const { hp, deathSaves, concentration, knockedOut } = character.systemData.state;

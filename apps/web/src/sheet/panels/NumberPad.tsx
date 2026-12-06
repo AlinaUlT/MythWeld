@@ -59,6 +59,7 @@ export function NumberPad({ mode: first, onClose }: NumberPadProps) {
   const [type, setType] = useState<string | undefined>(undefined);
   const [critical, setCritical] = useState(false);
   const [halve, setHalve] = useState(false);
+  const [fromKinds, setFromKinds] = useState<readonly string[]>([]);
   const [rolled, setRolled] = useState<Readonly<Record<string, number>>>({});
 
   const amount = digits === '' ? 0 : Number(digits);
@@ -75,6 +76,11 @@ export function NumberPad({ mode: first, onClose }: NumberPadProps) {
   // CONT-152: a reaction that halves one hit (Uncanny Dodge) is offered when the character has one.
   const halving = mode === 'damage' ? system.halveOffered(computed) : undefined;
   const halved = halving !== undefined && halve;
+  // CONT-212: a resistance to a kind of attack (a shield's ranged weapon attacks) is switched on
+  // for the hit it holds against.
+  const kinds = mode === 'damage' ? system.attackKindsOffered(computed) : [];
+  const kindName = (key: string) => t(`attackKind.${key}`, key);
+  const fromOn = kinds.map(({ key }) => key).filter((key) => fromKinds.includes(key));
   // CONT-186: the reductions of a hit (Deflect Missiles, Slow Fall): each is rolled once, and what
   // was rolled is taken off the typed damage.
   const reductions = mode === 'damage' ? system.damageReductionsOf(computed) : [];
@@ -112,6 +118,7 @@ export function NumberPad({ mode: first, onClose }: NumberPadProps) {
         ...(criticalOffered && critical && { critical: true }),
         ...(reduceBy > 0 && { reduce: reduceBy }),
         ...(halved && { halve: true }),
+        ...(fromOn.length > 0 && { from: fromOn }),
       },
       stamp,
     );
@@ -314,8 +321,9 @@ export function NumberPad({ mode: first, onClose }: NumberPadProps) {
           >
             {defended.steps.map((step, at) => (
               <li key={step.list}>
-                {t(`defense.${step.list}`, {
+                {t(step.from === undefined ? `defense.${step.list}` : 'defenseFrom', {
                   type: typeName(defended.type),
+                  kind: kindName(step.from ?? ''),
                   from: at === 0 ? defended.dealt : (defended.steps[at - 1]?.amount ?? 0),
                   to: step.amount,
                 })}
@@ -379,6 +387,19 @@ export function NumberPad({ mode: first, onClose }: NumberPadProps) {
             {t('halved', damaged.outcome.halved)}
           </p>
         )}
+        {kinds.map(({ key, label }) => (
+          <SwitchRow
+            key={key}
+            label={t('attackFrom', {
+              kind: kindName(key),
+              name: nameIn(label),
+            })}
+            on={fromKinds.includes(key)}
+            onChange={(on) =>
+              setFromKinds((was) => (on ? [...was, key] : was.filter((each) => each !== key)))
+            }
+          />
+        ))}
         {offered && <SwitchRow label={t('knockOut')} on={knockOut} onChange={setKnockOut} />}
         {criticalOffered && (
           <SwitchRow label={t('critical')} on={critical} onChange={setCritical} />

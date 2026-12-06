@@ -19,6 +19,7 @@ import {
   addCustomItem,
   applyDamage,
   applyHealing,
+  attackKindsOffered,
   attackOutcome,
   type BonusGiverShown,
   type CastWarning,
@@ -351,6 +352,7 @@ export interface SheetSystem {
   /** The knock-out the pad offers for this much damage: the edition has it and it would drop to 0. */
   knockOutOffered: typeof knockOutOffered;
   /** CONT-152: the reaction that halves one hit taken (Uncanny Dodge), when the character has it. */
+  attackKindsOffered: typeof attackKindsOffered;
   halveOffered: typeof halveOffered;
   /** CONT-186: the reductions of the damage taken a character has, and one as a formula. */
   damageReductionsOf: typeof damageReductionsOf;
@@ -515,6 +517,7 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     raiseMaxHp,
     endMaxRaise,
     knockOutOffered,
+    attackKindsOffered,
     halveOffered,
     damageReductionsOf,
     reductionFormula,

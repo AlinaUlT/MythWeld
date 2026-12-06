@@ -1,6 +1,7 @@
 import type { Computed } from '@grimoire/engine';
 import type { L10n } from '@grimoire/schema';
 import type { FifthEditionCharacter } from './character';
+import { defensePath } from './defenses';
 import type { FifthEditionEntity } from './entity-types';
 import { HALVE_DAMAGE_PATH } from './hit-rider';
 import { rulesOf } from './rulesets';
@@ -50,4 +51,19 @@ export function halveOffered(
     if (step.kind === 'effect') return { label: step.label };
   }
   return undefined;
+}
+
+/**
+ * CONT-212: the kinds of attack the character resists the damage of (`defenses.resistFrom.<kind>`
+ * above 0), each with the label of the effect that gives it, for the pad to offer.
+ */
+export function attackKindsOffered(
+  computed: Pick<Computed<FifthEditionEntity>, 'values' | 'breakdown'>,
+): { key: string; label: L10n }[] {
+  const prefix = `${defensePath('resistFrom', '')}`;
+  return Object.entries(computed.values).flatMap(([path, value]) => {
+    if (!path.startsWith(prefix) || typeof value !== 'number' || value <= 0) return [];
+    const step = (computed.breakdown[path] ?? []).find((each) => each.kind === 'effect');
+    return step?.kind === 'effect' ? [{ key: path.slice(prefix.length), label: step.label }] : [];
+  });
 }
