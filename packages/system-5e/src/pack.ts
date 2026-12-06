@@ -93,6 +93,9 @@ export const FIFTH_EDITION_PACK_MIGRATIONS: readonly Migration[] = [
   // 31 → 32 (CONT-170): a spell grant may say `scaling`; it is optional, so a version 31 file is kept
   // as it is.
   (file) => ({ ...file }),
+  // 32 → 33 (CONT-171): a resource's uses may say `depletion`; it is optional, so a version 32 file
+  // is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** A fifth-edition content pack: its entities are fifth edition's union (ENG-32). */

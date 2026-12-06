@@ -494,7 +494,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-166 | Magic Initiate's two cantrips come from one list, and a second take names a different list | S | 🔲 |
 | CONT-167 | A feat's choice can be a skill or a tool proficiency (SRD 5.2.1's Skilled) | S | ✅ 2026-12-06 |
 | CONT-170 | A staff's charge cost can grow with the level a spell is cast at (Cure Wounds, the upcast Fireball) | S | ✅ 2026-12-06 |
-| CONT-171 | The sheet rolls a staff's dawn recovery, shows its roll, and rolls the d20 when the last charge goes | M | 🔲 |
+| CONT-171 | The sheet rolls a staff's dawn recovery, shows its roll, and rolls the d20 when the last charge goes | M | ✅ 2026-12-06 |
+| CONT-206 | A staff's last-charge die is rolled once: the sheet remembers it was rolled until a charge is back | S | 🔲 |
 | CONT-202 | The cast panel asks for the level of a staff's cast, and shows the charges it will cost (Cure Wounds 1 to 4, the upcast Fireball 5 to 9) | S | 🔲 |
 | CONT-172 | The Druid's Primal Order (SRD 5.2.1) is a choice between two bundles | S | ✅ 2026-12-06 |
 | CONT-173 | A pick that a long rest made swappable has a button to swap it, and a High Elf can start with Prestidigitation | S | ✅ 2026-12-06 |
@@ -534,7 +535,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
   but the second cantrip does not read the first, so a Cleric cantrip and a Wizard cantrip are both
   accepted. The feat also says a repeated take must name a different list, which nothing checks. The
   row decides where the list is chosen once.
-- **CONT-171** — found by CONT-119: a staff's recovery is a roll ("1d6 + 4" at dawn). The engine has `regainByRoll` (the person enters the total) and shows the roll's average; no button on the sheet rolls it or takes a typed total, the Features tab and the spell list show the average instead of "1d6 + 4" (`recoveryOf` gives `roll`), and nothing asks for the d20 that destroys a staff when its last charge goes (1 on the d20, or a 1 on the Staff of Power's, 20 for 1d8 + 2 charges).
+- **CONT-206** — found by CONT-171: the Features tab offers the last-use die while no use is left, and rolling it again is allowed; a rolled `destroyed` or `stripped` is not stored, so the button stays and the sheet cannot say the staff is gone. The row decides where the fact is kept (a character's own state) and what the sheet shows after it.
 - **CONT-202** — found by CONT-170: `castSpell` takes a `level` and spends a grant's scaled cost (`scaling` on a spell grant), but `CastPanel` sends none, so a staff cast always costs its base (Cure Wounds 1, Fireball 5). Needs a level pick in the panel when the grant has `scaling` (the range from `from` to `max`), the cost shown before the cast, and the `badCostLevel` refusal as a string.
 - **CONT-179** — found by CONT-122: SRD 5.2.1's Potion of Giant Strength (a table of six giants) and Potion of Resistance (a table of ten damage types) are one entity each, and no potion of either ruleset has mechanics, because its effect lasts one hour and no path says an item's effect ends. The row makes an item of each kind, as CONT-122 did for the belts, and decides how a drunk potion's effect ends (a duration, a rest).
 - **CONT-180** — found by CONT-151: a hit's chip that names a slot level lists only the ordinary slots (`spendsSlot` is a level 1 to 9), so a Paladin who is also a Warlock cannot pay Divine Smite with a Pact slot. The row decides how an effect names a Pact slot and edits CONT-151's files.

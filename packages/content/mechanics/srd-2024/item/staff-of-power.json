@@ -14,7 +14,21 @@
             "on": "dawn",
             "amount": "2d8 + 4"
           }
-        ]
+        ],
+        "depletion": {
+          "die": 20,
+          "outcomes": [
+            {
+              "on": 1,
+              "effect": "stripped"
+            },
+            {
+              "on": 20,
+              "effect": "regain",
+              "regain": "1d8 + 2"
+            }
+          ]
+        }
       }
     },
     {
@@ -31,7 +45,21 @@
             "on": "dawn",
             "amount": "2d8 + 4"
           }
-        ]
+        ],
+        "depletion": {
+          "die": 20,
+          "outcomes": [
+            {
+              "on": 1,
+              "effect": "stripped"
+            },
+            {
+              "on": 20,
+              "effect": "regain",
+              "regain": "1d8 + 2"
+            }
+          ]
+        }
       }
     },
     {
@@ -57,7 +85,21 @@
             "on": "dawn",
             "amount": "2d8 + 4"
           }
-        ]
+        ],
+        "depletion": {
+          "die": 20,
+          "outcomes": [
+            {
+              "on": 1,
+              "effect": "stripped"
+            },
+            {
+              "on": 20,
+              "effect": "regain",
+              "regain": "1d8 + 2"
+            }
+          ]
+        }
       }
     },
     {
@@ -74,7 +116,21 @@
             "on": "dawn",
             "amount": "2d8 + 4"
           }
-        ]
+        ],
+        "depletion": {
+          "die": 20,
+          "outcomes": [
+            {
+              "on": 1,
+              "effect": "stripped"
+            },
+            {
+              "on": 20,
+              "effect": "regain",
+              "regain": "1d8 + 2"
+            }
+          ]
+        }
       }
     }
   ],

@@ -330,3 +330,66 @@ describe('CONT-92 points and slots turn into each other on the Features tab', ()
     expect(gemmed({ gem: 3, again: 1 })).not.toContain('data-restore=');
   });
 });
+
+describe('CONT-171 a recovery that is a roll, and the die of the last use, on the Features tab', () => {
+  // Golden A with a made-up feat that has a staff's resource: 4 uses, "1d6 + 4" back at dawn, and
+  // when the last use goes a d20: a 1 loses it, a 20 gives back 1d8 + 2.
+  const feat = {
+    id: 'character:feat/wand',
+    type: 'feat',
+    ruleset: 'any',
+    name: { en: 'Wand' },
+    source: { pack: 'character' },
+    grants: [
+      {
+        id: 'charges',
+        kind: 'resource',
+        key: 'wand',
+        label: { en: 'Wand' },
+        uses: {
+          max: '4',
+          recovery: [{ on: 'dawn', amount: '1d6 + 4' }],
+          depletion: {
+            die: 20,
+            outcomes: [
+              { on: 1, effect: 'destroyed' },
+              { on: 20, effect: 'regain', regain: '1d8 + 2' },
+            ],
+          },
+        },
+      },
+    ],
+  };
+  const wand = (spent: number) =>
+    drawn({
+      ...goldenA,
+      localEntities: [feat],
+      state: { ...goldenA.state, resources: { wand: spent } },
+      systemData: { ...goldenA.systemData, feats: [{ id: feat.id }] },
+    });
+
+  it('shows "1d6 + 4 back at dawn", not the average 7.5', () => {
+    const html = wand(1);
+    expect(text(html)).toContain('|1d6 + 4 back at dawn|');
+    expect(html).not.toContain('7.5');
+  });
+
+  it('offers the roll and a field for a total while a use is spent', () => {
+    const html = wand(2);
+    expect(html).toContain('data-testid="recovery-roll"');
+    expect(text(html)).toContain('|Roll 1d6 + 4|');
+    expect(html).toContain('data-testid="recovery-total"');
+    expect(html).toContain('data-total-on="dawn"');
+  });
+
+  it('says nothing is spent when none is', () => {
+    expect(text(wand(0))).toContain('|No use is spent.|');
+  });
+
+  it('offers the d20 only when no use is left', () => {
+    expect(wand(3)).not.toContain('data-testid="depletion-roll"');
+    const none = wand(4);
+    expect(none).toContain('data-testid="depletion-roll"');
+    expect(text(none)).toContain('|Roll the d20 for the last use|');
+  });
+});

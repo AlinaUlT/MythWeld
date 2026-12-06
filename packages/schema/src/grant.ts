@@ -32,11 +32,40 @@ export function recoverySchemaOf<E extends z.ZodType<string>>(recoveryEvent: E) 
     .min(1);
 }
 
+/**
+ * CONT-171: what a roll made when the last use is spent does. `die` is its faces; each outcome
+ * names a face (`on`) and an `effect`: `destroyed` (the thing is lost), `stripped` (it keeps only
+ * part of what it was) or `regain` (it gets back the uses `regain` rolls). Faces are not repeated.
+ */
+export const depletionSchema = z
+  .strictObject({
+    die: z.int().min(2).max(100),
+    outcomes: z
+      .array(
+        z
+          .strictObject({
+            on: z.int().min(1).max(100),
+            effect: z.enum(['destroyed', 'stripped', 'regain']),
+            regain: formulaSchema.optional(),
+          })
+          .refine((o) => (o.effect === 'regain') === (o.regain !== undefined), {
+            message: 'An outcome says `regain` when, and only when, its effect is `regain`.',
+          }),
+      )
+      .min(1)
+      .refine((list) => new Set(list.map((o) => o.on)).size === list.length, 'Holds a face twice.'),
+  })
+  .refine((d) => d.outcomes.every((o) => o.on <= d.die), {
+    message: 'An outcome names a face the die does not have.',
+  });
+export type Depletion = z.infer<typeof depletionSchema>;
+
 /** `UsesDef` whose recovery events are checked by `recoveryEvent`. */
 export function usesDefSchemaOf<E extends z.ZodType<string>>(recoveryEvent: E) {
   return z.strictObject({
     max: formulaSchema,
     recovery: recoverySchemaOf(recoveryEvent),
+    depletion: depletionSchema.optional(),
   });
 }
 

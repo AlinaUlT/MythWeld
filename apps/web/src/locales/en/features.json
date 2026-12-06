@@ -59,12 +59,38 @@
       "manual": "back when you reset it",
       "revive": "back on coming back to life"
     },
-    "countOther": "back on {{event}}"
+    "countOther": "back on {{event}}",
+    "roll": {
+      "short": "{{roll}} on a short rest",
+      "long": "{{roll}} on a long rest",
+      "dawn": "{{roll}} back at dawn",
+      "turn": "{{roll}} back at the start of your turn",
+      "manual": "{{roll}} back when you reset it",
+      "revive": "{{roll}} back on coming back to life"
+    },
+    "rollOther": "{{roll}} back on {{event}}"
   },
   "edit": "Edit {{name}}",
   "remove": "Remove {{name}}",
   "active": {
     "title": "Active spells",
     "spell": "Active: {{name}}"
+  },
+  "rollLabel": "{{name}} recovery",
+  "rollButton": "Roll {{roll}}",
+  "rollTyped": "Or enter the total",
+  "rollUseTotal": "Use total",
+  "rollRegained": "{{total}} uses back",
+  "rollBad": "The dice give a total from {{min}} to {{max}}",
+  "rollNone": "No use is spent, so nothing comes back",
+  "rollNothingSpent": "No use is spent.",
+  "depletionLabel": "{{name}}: last use",
+  "depletionRegainLabel": "{{name}}: uses back",
+  "depletionButton": "Roll the d{{die}} for the last use",
+  "depletionNothing": "Rolled {{face}}: nothing happens",
+  "depletion": {
+    "destroyed": "Rolled {{face}}: {{name}} is destroyed. Remove it from the inventory.",
+    "stripped": "Rolled {{face}}: {{name}} keeps only its plain bonuses and loses its other properties.",
+    "regain": "Rolled {{face}}: {{total}} uses back"
   }
 }

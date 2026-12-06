@@ -142,6 +142,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 31 → 32 (CONT-170): a spell grant may say `scaling`; it is optional, so a version 31 file is kept
   // as it is.
   (file) => ({ ...file }),
+  // 32 → 33 (CONT-171): a resource's uses may say `depletion`; it is optional, so a version 32 file
+  // is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */

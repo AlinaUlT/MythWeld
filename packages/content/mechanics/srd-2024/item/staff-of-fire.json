@@ -14,7 +14,16 @@
             "on": "dawn",
             "amount": "1d6 + 4"
           }
-        ]
+        ],
+        "depletion": {
+          "die": 20,
+          "outcomes": [
+            {
+              "on": 1,
+              "effect": "destroyed"
+            }
+          ]
+        }
       }
     },
     {
@@ -31,7 +40,16 @@
             "on": "dawn",
             "amount": "1d6 + 4"
           }
-        ]
+        ],
+        "depletion": {
+          "die": 20,
+          "outcomes": [
+            {
+              "on": 1,
+              "effect": "destroyed"
+            }
+          ]
+        }
       }
     },
     {
@@ -48,7 +66,16 @@
             "on": "dawn",
             "amount": "1d6 + 4"
           }
-        ]
+        ],
+        "depletion": {
+          "die": 20,
+          "outcomes": [
+            {
+              "on": 1,
+              "effect": "destroyed"
+            }
+          ]
+        }
       }
     }
   ],

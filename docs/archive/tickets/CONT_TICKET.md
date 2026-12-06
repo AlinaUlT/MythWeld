@@ -12993,3 +12993,89 @@ The same numbers. Not a screen.
 **Found, not fixed:** the Combat tab does not show `magical` (CONT-205). The Heavy property still reads the weapon kind's stat, not a swapped one.
 
 **Changelog:** one line.
+
+---
+
+### CONT-171 The sheet rolls a staff's dawn recovery, shows its roll, and rolls the d20 when the last charge goes
+
+**Hat:** A resource's recovery roll and last-use die on the Features tab
+**Depends on:** CONT-119 (found it, closed), CONT-159 (the schema slot, closed)
+**Size:** M
+**Screen:** Yes, the Features tab (`docs/design/BRIEF.md` Part 5, the Features row); no new board, the controls sit under the use row
+**SPEC:** §5.3 (`UsesDef`), §5.8 (migrations), §6.4 (rests); ADR 002, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/sheet/sections/ResourceRolls.tsx` (new): the dawn roll and the last-use die.
+- `apps/web/src/sheet/sections/FeatureList.tsx`: the recovery line shows the roll; the two controls are drawn under the use row.
+- `packages/schema/src/grant.ts`: `depletion` on `UsesDef`. `packages/engine/src/trackers.ts`: `depletionOf`, `depletionOutcome`, `regainByDepletion`; `regainByRoll` shares one helper with it.
+- `packages/system-5e/src/{character,pack,system}.ts`: module version 32 to 33, a no-op step in each list.
+- `packages/content/mechanics/srd-{2014,2024}/item/staff-of-{fire,healing,power}.json`: the outcomes.
+- `apps/web/public/schema/5e/pack.schema.json` regenerated; `apps/web/src/locales/en/features.json` strings.
+
+#### 2. What is missing now
+
+Measured on `b946ce1`: `regainByRoll` exists but nothing on the sheet calls it. `Recovery` draws the computed average (7.5 floors to 7) as "7 back at dawn". No data says what the last charge's d20 does: `UsesDef` is `{ max, recovery }` only.
+
+#### 3. What it should look like when done
+
+1. The recovery line of a rolled recovery reads "1d6 + 4 back at dawn" (`recovery.roll.<event>`), not the average.
+2. Each rolled recovery has a "Roll 1d6 + 4" button, which rolls it, logs the roll and gives back that many uses, and a field with "Use total" for a total rolled at the table. A total the dice cannot make says "The dice give a total from 5 to 10" and changes nothing.
+3. `UsesDef.depletion` is `{ die, outcomes: [{ on, effect: destroyed | stripped | regain, regain? }] }`: a face at most once, never above the die, `regain` only with a roll.
+4. While no use is left, a "Roll the d20 for the last use" button rolls the die, logs it and says what happened. A face with `regain` also rolls its formula and gives those uses back. `destroyed` and `stripped` are said in words; the item is not removed (§9).
+5. Fire and Healing: 1 destroyed. Power: 1 stripped, 20 regains "1d8 + 2" (3 to 10). Both rulesets.
+
+#### 4. How to do it
+
+`depletion` is a field of the core's `UsesDef`, not of a module: it names a die and a face, no game. `regainByDepletion` checks the total against the outcome's own formula with the helper `regainByRoll` uses. The component rolls with `rollWith` as the heal button does, and calls the engine action through `perform`, so each change has its Undo.
+
+**Technical choices (ADR 002):**
+- **The die is offered while no use is left, not forced by the last spend,** so it works however the last charge went (a cast, a Use button, a typed edit).
+- **Nothing is removed from the inventory,** because a person's saved items are theirs; the sheet says so in words.
+
+#### 5. Stored data
+
+No stored field of a character changes; `depletion` is a new optional pack field. Module version 32 to 33; step `32 to 33` in both lists is a copy, tested in `cont-171.test.ts` with a frozen input.
+
+#### 6. What a person will see
+
+The Features tab at 360 x 800, under a resource's use row. Keys in `features.json`: `recovery.roll.*`, `rollButton` "Roll {{roll}}", `rollTyped` "Or enter the total", `rollUseTotal` "Use total", `rollBad`, `rollRegained`, `rollNone`, `rollNothingSpent`, `depletionButton` "Roll the d{{die}} for the last use", `depletion.destroyed|stripped|regain`, `depletionNothing`. The spell list shows events only, so it is unchanged.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-171.test.ts`, 6, on the real built entities: the outcomes of all three staffs in both rulesets, the outcome of a face, a regain of 7 from 20 spent in both rulesets, the bounds 3 and 10, no regain on faces 1 and 10 or on a staff without one, the dawn roll unchanged.
+- `packages/system-5e/test/cont-171.test.ts`, 4: the schema and the migration step.
+- `apps/web/test/features.test.tsx`, 4: the text "1d6 + 4 back at dawn", the buttons, the empty state, the d20 only at 0 left.
+- `apps/web/e2e/cont-171-roll-recovery.spec.ts`: 360 x 800; a total of 11 refused, 6 taken; the roll button gives all 3 back.
+- Control numbers worked out by hand: 1d8 + 2 is 3 to 10; 1d6 + 4 is 5 to 10; 20 spent less 7 is 13.
+
+#### 8. Checked against the source
+
+5e-database `e6edf9a`, `5e-SRD-Magic-Items.json`: Fire 2014 "On a 1, the staff blackens, crumbles into cinders, and is destroyed" (2024 the same in short); Healing "vanishes in a flash of light, lost forever"; Power "On a 1, the staff retains its +2 bonus to attack and damage rolls but loses all other properties. On a 20, the staff regains 1d8 + 2 charges", both rulesets. `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+- Removing a destroyed staff, or taking the powers off a stripped one, by itself: the sheet says it; the person edits the inventory.
+- The cast panel's level pick (CONT-202).
+
+#### 10. Rake check
+
+- **Everything is data:** the faces and formulas are in the pack files; no item named in code.
+- **`compute()` is pure:** the rolls are actions; the average stays the computed value.
+- **Stored shape:** version 33 with a tested step.
+- **No look in a component, no literal string:** classes are the existing tokens; every text is an i18n key.
+- **No ruleset checks:** the two rulesets have their own files.
+- **Only open content:** ids, faces and numbers.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` no errors; `pnpm typecheck` clean; `pnpm test` 314 files, 3517 passed, 0 failed, 95.6 s (plus 2 passed in the second suite); `pnpm e2e` 178 passed, 0 failed, 2.1 min. New tests: 6 in `engine-cont-171.test.ts`, 4 in `cont-171.test.ts`, 4 in `features.test.tsx`, 1 e2e; the version numbers of the fixtures and of the newer-file tests went up by one, and `built/` was written again (version only). `pack.schema.json` regenerated.
+
+**Differences from §3:** none. The engine has `Depletion` in the core schema instead of the module, as in §4.
+
+**Found, not fixed:**
+- The d20 stays offered at 0 left after a "destroyed" roll, and can be rolled again; the sheet has nowhere to store that it was rolled. Filed as CONT-206.
+
+**Changelog:** one line.

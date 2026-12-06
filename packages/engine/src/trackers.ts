@@ -1,4 +1,12 @@
-import type { EntityId, L10n, LogChange, LogEntry, Roller, UsesDef } from '@grimoire/schema';
+import type {
+  Depletion,
+  EntityId,
+  L10n,
+  LogChange,
+  LogEntry,
+  Roller,
+  UsesDef,
+} from '@grimoire/schema';
 import { type Computed, compute, type StoredPart, type SystemModule } from './compute';
 import type { ContentIndex, Lookup } from './content-index';
 import { recoveryPath } from './derived';
@@ -319,6 +327,21 @@ export function regainByRoll<C extends TrackedCharacter<E>, E extends Gatherable
   if (formula === undefined || formula === 'all') {
     return { ok: false, code: 'notARoll', key, on, message: `"${key}" has no roll on "${on}".` };
   }
+  return regainRolled(character, computed, { key, formula, roll }, stamp, 'regainByRoll');
+}
+
+/**
+ * CONT-171: gives back `roll` uses of `key`, a total of `formula`'s dice: refused as `badRoll`
+ * for a total the dice cannot make, and as `unchanged` when no use is spent.
+ */
+function regainRolled<C extends TrackedCharacter<E>, E extends GatherableEntity>(
+  character: C,
+  computed: Pick<Computed<E>, 'values' | 'resources'>,
+  ask: { key: string; formula: string; roll: number },
+  stamp: LogStamp,
+  action: string,
+): ActionResult<C> {
+  const { key, formula, roll } = ask;
   const read = readerOf(computed.values);
   const min = rollFormula(formula, read, () => 1).value;
   const max = rollFormula(formula, read, (faces) => faces).value;
@@ -332,11 +355,64 @@ export function regainByRoll<C extends TrackedCharacter<E>, E extends Gatherable
     return { ok: false, code: 'unchanged', message: `No use of "${key}" is spent.` };
   }
   return done(character, stamp, {
-    action: 'regainByRoll',
+    action,
     subject: key,
     label: resourceLabel(computed, key),
     changes: [changeTo(character, resourceSpentPath(key), after)],
   });
+}
+
+/** What a resource's grants say happens when its last use is spent (`UsesDef.depletion`), if any. */
+export function depletionOf<E extends GatherableEntity>(
+  computed: Pick<Computed<E>, 'resources'>,
+  key: string,
+): Depletion | undefined {
+  for (const resource of computed.resources) {
+    if (resource.key === key && resource.uses.depletion !== undefined)
+      return resource.uses.depletion;
+  }
+  return undefined;
+}
+
+/** The outcome a depletion die's face has, or `undefined` for a face that does nothing. */
+export function depletionOutcome(
+  depletion: Depletion,
+  face: number,
+): Depletion['outcomes'][number] | undefined {
+  return depletion.outcomes.find((outcome) => outcome.on === face);
+}
+
+/**
+ * CONT-171: gives back the uses a depletion's `regain` roll made (a Staff of Power's "On a 20, the
+ * staff regains 1d8 + 2 charges"). `face` is what the die showed and `roll` the total of the
+ * outcome's formula. Refused as `notARoll` when the resource has no depletion or its outcome on
+ * that face does not regain, and as `badRoll` and `unchanged` as `regainByRoll` is.
+ */
+export function regainByDepletion<C extends TrackedCharacter<E>, E extends GatherableEntity>(
+  character: C,
+  computed: Pick<Computed<E>, 'values' | 'resources'>,
+  ask: { key: string; face: number; roll: number },
+  stamp: LogStamp,
+): ActionResult<C> {
+  const { key, face, roll } = ask;
+  const depletion = depletionOf(computed, key);
+  const outcome = depletion === undefined ? undefined : depletionOutcome(depletion, face);
+  if (outcome?.effect !== 'regain' || outcome.regain === undefined) {
+    return {
+      ok: false,
+      code: 'notARoll',
+      key,
+      on: String(face),
+      message: `"${key}" regains nothing on a ${face}.`,
+    };
+  }
+  return regainRolled(
+    character,
+    computed,
+    { key, formula: outcome.regain, roll },
+    stamp,
+    'regainByDepletion',
+  );
 }
 
 /** The changes to the uses spent that `recoveredOn` gives. */

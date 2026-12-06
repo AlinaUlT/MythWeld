@@ -25,6 +25,7 @@ import { useSheet } from '../SheetContext';
 import { SheetNumber } from '../SheetNumber';
 import { ToggleSwitch as Switch } from '../ToggleSwitch';
 import { wordsOf } from './AboutList';
+import { DepletionRoll, RecoveryRoll } from './ResourceRolls';
 
 /** More uses than this are shown as the number alone. */
 const MOST_CIRCLES = 12;
@@ -53,6 +54,11 @@ export function Recovery({ resource }: { resource: string }) {
           <span key={part.on} className="inline-flex items-baseline">
             {part.amount === 'all' ? (
               t(`recovery.all.${part.on}`, { defaultValue: t('recovery.allOther', { event }) })
+            ) : part.roll !== undefined ? (
+              t(`recovery.roll.${part.on}`, {
+                roll: part.roll,
+                defaultValue: t('recovery.rollOther', { roll: part.roll, event }),
+              })
             ) : (
               <SheetNumber
                 path={part.path}
@@ -346,6 +352,8 @@ function Uses({ resource, name }: { resource: string; name?: string }) {
           )}
         </div>
       )}
+      <RecoveryRoll resource={resource} name={name ?? resource} spent={uses.spent} />
+      {uses.left === 0 && <DepletionRoll resource={resource} name={name ?? resource} />}
       <SlotRegain resource={resource} spent={uses.spent} />
       <Convert resource={resource} />
     </div>
