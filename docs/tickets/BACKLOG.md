@@ -495,7 +495,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-171 | The sheet rolls a staff's dawn recovery, shows its roll, and rolls the d20 when the last charge goes | M | 🔲 |
 | CONT-172 | The Druid's Primal Order (SRD 5.2.1) is a choice between two bundles | S | 🔲 |
 | CONT-173 | A pick that a long rest made swappable has a button to swap it, and a High Elf can start with Prestidigitation | S | 🔲 |
-| CONT-174 | The Druid's Nature's Ward and the Monk's Purity of Body (SRD 5.1) give their immunities: disease as a note, poison as a damage and a condition immunity | S | 🔲 |
+| CONT-174 | The Druid's Nature's Ward and the Monk's Purity of Body (SRD 5.1) give their immunities: disease as a note, poison as a damage and a condition immunity | S | ✅ 2026-12-06 |
 | CONT-175 | A pick of an `entity` grant can be swapped after a long rest (SRD 5.2.1's Circle of the Land Spells picks a land again at each long rest) | S | 🔲 |
 | CONT-176 | The Circle of the Land's lands give their spells of Druid levels 7 and 9, and Natural Recovery reads the prepared circle spells | S | 🔲 |
 | CONT-177 | A raised hit point maximum can be ended by hand, and the sheet says it is raised | S | 🔲 |
@@ -551,7 +551,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-63..67** — found by CONT-05 (§11 there). It made the fields; no engine code reads them yet,
   and a field the engine ignores gives a quiet wrong number, so each row is wave 2 and comes before
   the mechanics row that writes data in its field (CONT-22 to 33, 37, 38).
-  - **CONT-174** — found by CONT-96: SRD 5.1's Nature's Ward (Druid 10: immune to poison and disease, and not charmed or frightened by elementals or fey) and Purity of Body (Monk 10: immune to disease and poison) have no mechanics file. Disease is a note on `defenses.conditionImmune` as in Divine Health; poison is `defenses.immune.poison` and `defenses.conditionImmune.poisoned`, as the Periapt of Proof against Poison has them (CONT-39).
   - **CONT-175** — found by CONT-83: `swap` (CONT-104) exists on a `spell` grant only, and the Circle of
     the Land Spells' land is an `entity` grant. Its pick can be changed at any time now, though the
     SRD lets the person pick again only on finishing a Long Rest. The row adds `swap` to the `entity`

@@ -1,0 +1,24 @@
+{
+  "effects": [
+    {
+      "id": "poison-immunity",
+      "target": "defenses.immune",
+      "op": "append",
+      "value": "poison"
+    },
+    {
+      "id": "poisoned-immunity",
+      "target": "defenses.conditionImmune",
+      "op": "append",
+      "value": "poisoned"
+    },
+    {
+      "id": "disease-immunity",
+      "target": "defenses.conditionImmune",
+      "op": "note",
+      "value": {
+        "en": "Immune to disease"
+      }
+    }
+  ]
+}

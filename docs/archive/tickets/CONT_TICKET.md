@@ -10966,3 +10966,67 @@ SRD 5.2.1, Ranger, Fighting Style, read from `5e-SRD-Features.json` `ranger-figh
 **Changelog:** one line.
 
 ---
+
+### CONT-174 The Druid's Nature's Ward and the Monk's Purity of Body give their immunities
+
+**Hat:** Give two level 10 features their immunities
+**Depends on:** CONT-96 (found it), CONT-39 (the poison pattern)
+**Size:** S
+**Screen:** No
+**SPEC:** §5.4, §8.2
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/srd-2014/feature/natures-ward.json` and `purity-of-body.json` — new.
+`packages/content/test/engine-cont-174.test.ts` — new.
+
+#### 2. What is missing now
+
+Both features had no mechanics file: a Monk or Land Druid of level 10 had no poison immunity on the sheet.
+
+#### 3. What it should look like when done
+
+1. Purity of Body at level 10: `defenses.immune.poison` 1, `defenses.conditionImmune.poisoned` 1, and a note "Immune to disease".
+2. Nature's Ward at level 10: the same three, plus a note "Can't be charmed or frightened by elementals or fey".
+3. At level 9 neither feature is held and both values are 0.
+
+#### 4. How to do it
+
+Copy the shape of the Periapt of Proof against Poison (CONT-39) for poison, and of Divine Health (CONT-96) for the disease note.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-174.test.ts` — the effects of each feature, and the values at levels 9 and 10.
+- Control numbers from: the feature texts in 5e-database e6edf9a (SRD 5.1).
+
+#### 8. Checked against the source
+
+`5e-SRD-Features.json`, `natures-ward` (Druid, Land, level 10): "you can't be charmed or frightened by elementals or fey, and you are immune to poison and disease." `purity-of-body` (Monk, level 10): "immune to disease and poison."
+
+#### 9. Not in this ticket
+
+- The charmed and frightened immunity is a note, not a key: it holds only against elementals and fey.
+
+#### 10. Rake check
+
+- Everything is data: effects only, no code. Missing is not broken: no key is invented for disease.
+
+#### 11. What came out of it
+
+Both features work as in §3. The new test passes with 7 tests.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.
+
+---

@@ -1,0 +1,32 @@
+{
+  "effects": [
+    {
+      "id": "poison-immunity",
+      "target": "defenses.immune",
+      "op": "append",
+      "value": "poison"
+    },
+    {
+      "id": "poisoned-immunity",
+      "target": "defenses.conditionImmune",
+      "op": "append",
+      "value": "poisoned"
+    },
+    {
+      "id": "disease-immunity",
+      "target": "defenses.conditionImmune",
+      "op": "note",
+      "value": {
+        "en": "Immune to disease"
+      }
+    },
+    {
+      "id": "elemental-fey-immunity",
+      "target": "defenses.conditionImmune",
+      "op": "note",
+      "value": {
+        "en": "Can't be charmed or frightened by elementals or fey"
+      }
+    }
+  ]
+}
