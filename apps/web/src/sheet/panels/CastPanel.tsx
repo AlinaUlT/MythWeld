@@ -75,6 +75,7 @@ function SpellCast({
   const [rolled, setRolled] = useState<string | undefined>(undefined);
   const [pick, setPick] = useState<string | undefined>(undefined);
   // CONT-158: the option of `damageOptions` the cast names.
+  const [costLevel, setCostLevel] = useState<number | undefined>(undefined);
   const [option, setOption] = useState<string | undefined>(undefined);
 
   const columns = system
@@ -84,6 +85,19 @@ function SpellCast({
   const grantCast = system
     .spells(character, computed)
     .granted.find((each) => each.part === part)?.cast;
+  // CONT-202: a staff's cast costs `cost` uses, and more at a higher level when the grant scales.
+  const grantOf = system.spells(character, computed).granted.find((each) => each.part === part);
+  const scaling = grantOf?.scaling;
+  const costFrom = scaling === undefined ? undefined : (scaling.from ?? spell.level);
+  const costTop = scaling?.max ?? 9;
+  const costLevels =
+    costFrom === undefined
+      ? []
+      : Array.from({ length: Math.max(0, costTop - costFrom + 1) }, (_, i) => costFrom + i);
+  const castLevel = costLevel ?? costFrom;
+  const costAt = (level: number) =>
+    (grantOf?.cost ?? 1) + (level - (costFrom ?? level)) * (scaling?.perLevel ?? 1);
+  const spends = castLevel === undefined ? grantOf?.cost : costAt(castLevel);
   const grantHint =
     grantCast === 'atWill'
       ? 'noSlotHintAtWill'
@@ -102,7 +116,11 @@ function SpellCast({
   const ask =
     spell.level === 0 || noSlot
       ? part !== undefined && spell.level > 0
-        ? { spell: spell.id, grant: part }
+        ? {
+            spell: spell.id,
+            grant: part,
+            ...(castLevel !== undefined && { level: castLevel }),
+          }
         : { spell: spell.id }
       : picked === undefined
         ? undefined
@@ -115,7 +133,10 @@ function SpellCast({
   const refusal = preview !== undefined && !preview.ok && !unchanged ? preview : undefined;
 
   const refusalText = (result: { code: string; message: string }) =>
-    result.code === 'noSlotLeft' || result.code === 'noUseLeft' || result.code === 'slotTooLow'
+    result.code === 'noSlotLeft' ||
+    result.code === 'noUseLeft' ||
+    result.code === 'slotTooLow' ||
+    result.code === 'badCostLevel'
       ? t(`refused.${result.code}`)
       : result.message;
 
@@ -464,6 +485,35 @@ function SpellCast({
               </div>
             )}
           </section>
+        )}
+
+        {part !== undefined && noSlot && costLevels.length > 1 && (
+          <section className="flex flex-col gap-2" aria-label={t('costHeading')}>
+            <h3 className={`m-0 ${small}`}>{t('costHeading')}</h3>
+            <div className="flex flex-wrap gap-2">
+              {costLevels.map((level) => (
+                <Part
+                  key={level}
+                  as="button"
+                  type="button"
+                  name="chip"
+                  aria-pressed={level === castLevel}
+                  onClick={() => {
+                    setCostLevel(level);
+                    setConfirming(false);
+                  }}
+                  className={`flex min-h-control items-center px-3 text-15 font-semibold ${level === castLevel ? 'bg-strong text-on-strong' : 'bg-soft'}`}
+                >
+                  {t('costChip', { level, count: costAt(level) })}
+                </Part>
+              ))}
+            </div>
+          </section>
+        )}
+        {part !== undefined && noSlot && spends !== undefined && (
+          <p className="m-0 text-14" data-testid="cast-cost">
+            {t('costNow', { count: spends })}
+          </p>
         )}
 
         {spell.level > 0 && (

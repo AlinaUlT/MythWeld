@@ -346,3 +346,62 @@ describe('CONT-163 the hint of a spell a feature gives', () => {
     expect(shown).not.toContain('Pact slot');
   });
 });
+
+describe('CONT-202 the cast panel asks for the level of a staff cast and shows its cost', () => {
+  // Made up: a staff whose spell costs 1 charge at level 1, one more for each level, up to 4.
+  const level1 = (id: string) => ({ ...flicker, id: `character:spell/${id}`, level: 1 });
+  const staff = {
+    id: 'character:feat/staffy',
+    type: 'feat',
+    ruleset: 'any',
+    name: { en: 'Staffy' },
+    source,
+    grants: [
+      {
+        id: 'heal',
+        kind: 'spell',
+        fixed: ['character:spell/heal'],
+        key: 'staffyCharges',
+        uses: { max: '10', recovery: [{ on: 'long', amount: 'all' }] },
+        cost: 1,
+        scaling: { max: 4 },
+      },
+      {
+        id: 'bolt',
+        kind: 'spell',
+        fixed: ['character:spell/bolt'],
+        key: 'staffyBolt',
+        uses: { max: '10', recovery: [{ on: 'long', amount: 'all' }] },
+        cost: 5,
+        scaling: { from: 5, max: 7 },
+      },
+    ],
+  };
+  const extra = {
+    localEntities: [level1('heal'), { ...level1('bolt'), level: 3 }, staff],
+    systemData: { ...goldenA.systemData, feats: [{ id: staff.id }] },
+  };
+  const shown = (spell: string, grant: string) =>
+    text(drawn(`character:spell/${spell}`, extra, goldenA, grant));
+
+  it('lists the levels from the first to the last with the charges each costs', () => {
+    const html = shown('heal', 'heal');
+    for (const chip of [
+      'Level 1 · 1 charge',
+      'Level 2 · 2 charges',
+      'Level 3 · 3 charges',
+      'Level 4 · 4 charges',
+    ]) {
+      expect(html).toContain(chip);
+    }
+    expect(html).not.toContain('Level 5 · 5 charges');
+    expect(html).toContain('This cast spends 1 charge.');
+  });
+
+  it("starts at the grant's own first level when it names one", () => {
+    const html = shown('bolt', 'bolt');
+    expect(html).toContain('Level 5 · 5 charges');
+    expect(html).toContain('Level 7 · 7 charges');
+    expect(html).toContain('This cast spends 5 charges.');
+  });
+});

@@ -14069,3 +14069,71 @@ No look in a component; every string is an i18next key; no golden value touched.
 **Found, not fixed:** none.
 
 **Changelog:** one line.
+
+---
+
+### CONT-202 The cast panel asks for the level of a staff's cast and shows its charges
+
+**Hat:** Pick the level of a staff cast
+**Depends on:** CONT-170 (closed, read: §11 "Found, not fixed")
+**Size:** S
+**Screen:** Yes (a chip row and a line in the cast panel; no board of its own, see §11)
+**SPEC:** §6.4; ADR 010 item 10, ADR 011 item 2
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `apps/web/src/sheet/panels/CastPanel.tsx`, `packages/system-5e/src/sheet-spells.ts` (`GrantedSpell`), `apps/web/src/locales/en/cast.json`, `apps/web/test/cast.test.tsx`.
+
+#### 2. What is missing now
+
+`castSpell` takes a `level` and spends a grant's scaled cost, but the panel sends none: a staff cast always costs its base.
+
+#### 3. What it should look like when done
+
+1. A spell cast through a grant with `scaling` shows a "Cast at level" chip row from `scaling.from` (the spell's level when absent) to `scaling.max` (9 when absent); each chip reads "Level N · M charges".
+2. A line "This cast spends M charge(s)." shows the cost of the picked level before the cast, and for a grant with a `cost` and no scaling.
+3. The `badCostLevel` refusal reads as a string of the panel's locale.
+
+#### 4. How to do it
+
+`GrantedSpell` carries the grant's `cost` and `scaling`; the panel works the cost out the way `spendingUse` does (`cost + (level - from) * perLevel`) and sends `level` in the ask.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Cure Wounds from the Staff of Healing: levels 1 to 4, 1 to 4 charges. Fireball from the Staff of Power: levels 5 to 9, 5 to 9 charges.
+
+#### 7. Tests
+
+`apps/web/test/cast.test.tsx` — the chips and costs of a staff grant (1 to 4), of a grant with its own `from` (5 to 7), and the line for the base cost.
+
+#### 8. Checked against the source
+
+The cost rule is `spendingUse` in `packages/system-5e/src/casting.ts` (CONT-170); the chips repeat its range.
+
+#### 9. Not in this ticket
+
+The dice of the spell at the level picked (the panel's dice follow the slot level only).
+
+#### 10. Rake check
+
+- **Everything is data:** the range and the cost come from the grant.
+- **No user-facing literal in a component:** every string is an i18next key (with plural forms).
+- **No look in a component:** the chips are the slot chips (tokens, `Part`).
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` no fixes; `pnpm typecheck` clean; `pnpm test` 325 files, 3605 passed, 0 failed, 108.7 s; `pnpm e2e` 180 passed, 0 failed, 2.3 min.
+
+**Decisions (ADR 002):** `GrantedSpell` gets `cost` and `scaling` (a module type, not the stored schema, so no migration). The panel repeats the cost sum instead of asking the engine, because the preview needs it before a level is chosen. No board draws this row, so the slot chip row is reused; no 360x800 screenshot was taken.
+
+**Differences from the row:** none.
+
+**Found, not fixed:** the spell's dice in the panel do not follow the level picked for a staff cast (§9); filed as CONT-214 in the backlog.
+
+**Changelog:** one line.

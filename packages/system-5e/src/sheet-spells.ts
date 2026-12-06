@@ -41,6 +41,10 @@ export interface GrantedSpell {
   key?: string;
   /** How a cast of the grant is paid when it says so (CONT-87): at will, or with a Pact slot. */
   cast?: 'atWill' | 'pactSlot';
+  /** CONT-202: the uses one cast spends (a staff's charges), when the grant names it. */
+  cost?: number;
+  /** CONT-202: how that cost grows with the level a cast is made at (CONT-170), as the grant says it. */
+  scaling?: { from?: number; max?: number; perLevel?: number };
   alwaysPrepared: boolean;
 }
 
@@ -95,6 +99,8 @@ export function fifthEditionSpells(
         from: source,
         ...(grant.key !== undefined && { key: keyOfTake(grant.key, take) }),
         ...(grant.cast !== undefined && { cast: grant.cast }),
+        ...(grant.cost !== undefined && { cost: grant.cost }),
+        ...(grant.scaling !== undefined && { scaling: grant.scaling }),
         alwaysPrepared: grant.alwaysPrepared === true,
       }));
     },
