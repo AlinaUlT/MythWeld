@@ -1,7 +1,8 @@
 import { expect, type Page, test } from '@playwright/test';
 
-// CONT-46: the Species topic at 360×800, over the built-in packs: SRD 5.1 holds the dwarf (medium,
-// walks 25), SRD 5.2.1 the human (medium or small, walks 30, humanoid). The values are those of the
+// CONT-46: the Species topic at 360×800, over the built-in packs: SRD 5.1 holds nine races, with the dwarf
+// (medium, walks 25); SRD 5.2.1 holds nine species, with the human (medium or small, walks 30,
+// humanoid). The values are those of the
 // pack files, not read from the page.
 
 const main = (page: Page) => page.getByRole('main');
@@ -15,11 +16,11 @@ test('CONT-46 the list has a Races heading for 2014 and a Species heading for 20
     'Races (2014)',
     'Species (2024)',
   ]);
-  await expect(entries(page)).toHaveCount(2);
-  await expect(entries(page).nth(0)).toContainText('Dwarf');
-  await expect(entries(page).nth(0)).toContainText('Medium · 25 ft.');
-  await expect(entries(page).nth(1)).toContainText('Human');
-  await expect(entries(page).nth(1)).toContainText('Medium, Small · 30 ft.');
+  await expect(entries(page)).toHaveCount(18);
+  const dwarf = main(page).locator('[data-entry="srd-2014:species/dwarf"]');
+  await expect(dwarf).toContainText('Medium · 25 ft.');
+  const human = main(page).locator('[data-entry="srd-2024:species/human"]');
+  await expect(human).toContainText('Medium, Small · 30 ft.');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   await page.screenshot({ path: testInfo.outputPath('species-dark.png') });
   await page.evaluate(() => document.documentElement.classList.remove('dark'));
@@ -42,6 +43,7 @@ test('CONT-46 a species opens with its type line and its box', async ({ page }, 
 
 test('CONT-46 an edition in the address shows only its entries', async ({ page }) => {
   await page.goto('library/species?edition=2014');
-  await expect(entries(page)).toHaveCount(1);
-  await expect(entries(page).nth(0)).toContainText('Dwarf');
+  await expect(entries(page)).toHaveCount(9);
+  await expect(main(page).locator('[data-entry="srd-2014:species/dwarf"]')).toContainText('Dwarf');
+  await expect(main(page).locator('[data-entry^="srd-2024"]')).toHaveCount(0);
 });

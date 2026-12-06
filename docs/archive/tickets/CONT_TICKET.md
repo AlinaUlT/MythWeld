@@ -14536,3 +14536,76 @@ Nothing.
 
 **Changelog:** one line.
 
+
+---
+
+### CONT-191 The e2e specs that count list entries run on the full SRD packs, and the second build goes
+
+**Hat:** Rewrite the e2e counts for the full packs
+**Depends on:** CONT-61 (closed, read: §11 "Found, not fixed")
+**Size:** M
+**Screen:** No (tests and build configuration)
+**SPEC:** §3, §12 stage 3; ADR 003
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/playwright.config.ts` — one project, one build, one server (port 4173).
+- `apps/web/vite.config.ts` and `packages/content/src/index.ts` — the `GRIMOIRE_FIXTURE_PACKS` switch, `dist-fixture` and `__GRIMOIRE_FIXTURE_PACKS__` are gone; `FIXTURE_PACKS` stays for the unit tests.
+- `apps/web/e2e/`: `gate`, `library`, `library-backgrounds`, `library-conditions`, `library-entry`, `library-feats`, `library-prefer`, `library-species`, `library-spells`, `quick-rules`, `real-packs`, `sheet`, `storage` `.spec.ts`.
+
+#### 2. What is missing now
+
+32 specs count the mini-packs' entries and run on a second build with those packs.
+
+#### 3. What it should look like when done
+
+Every spec runs on the one build with the full SRD 5.1 and SRD 5.2.1 packs; `pnpm e2e` builds once. The owner's answer of 2026-12-06 stays: the SRD starting-equipment choices and the form's manual gear step both stay, and the specs expect both.
+
+#### 4. How to do it
+
+Ran the suite on the one build, took each failure, and wrote the expected value from the pack files (`packages/content/built/*.json`) or the SRD text. Where a spec needs an entry, it takes it by `data-entry` id, not by position.
+
+#### 5. Stored data
+
+None.
+
+#### 6. What a person will see
+
+Nothing.
+
+#### 7. Tests
+
+13 spec files rewritten; 32 failing tests fixed; the CONT-41 index count moved to storage.spec (2058 and 2071), and its duplicate in real-packs.spec is gone.
+
+#### 8. Checked against the source
+
+Counts measured on the built packs: 658 spells (319 + 339), 63 enchantment, 43 Paladin non-concentration, 241 Bard, 373 with a material component; 24 classes (12 each); 18 species; 5 backgrounds; 30 conditions; 18 feats (4 origin, 2 general, 4 fighting style, 7 epic boon, 1 without category); 18 distinct rule topic keys. SRD 5.2.1 Incapacitated: "If you're Incapacitated when you roll Initiative, you have Disadvantage on the roll."
+
+#### 9. Not in this ticket
+
+- The Turn tab's once-per-turn and always-on groups (CONT-216).
+
+#### 10. Rake check
+
+- **Never change a golden value:** none changed. The gate specs only answer the extra choices.
+- **Stored-shape change:** none.
+- **No rules text without a license:** none added.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` no errors (9 warnings, none in this ticket's files); `pnpm typecheck` clean; `pnpm test` 329 files, 3632 passed, 0 failed (+ the 2 speed tests); `pnpm e2e` 179 passed, 0 failed, 3.8 min, after the last rebase.
+
+**Measured causes the row's note left open:**
+- Golden A's badge: `!10` = the old 4 (dwarf subrace, tool, Acolyte languages, Cleric skills) and 6 more (the Acolyte's item choice and the Cleric's 5 starting-equipment slots). The gate picks them all.
+- Golden B's badge: `!11` = the old 8 and 3 more (Soldier languages, Soldier and Fighter starting-equipment choices). Soldier option A opens a second question, the gaming set. Gold and gear values of the SPEC stay as the golden shows them.
+- Tool names are now "Playing Cards" and "Mason's Tools" (the pack's), not the mini-pack's.
+- SHEET-39: the roll reads `2d20kl1 + 3` because the character at 0 hit points carries Incapacitated, and SRD 5.2.1's text gives Disadvantage on Initiative. Not a bug.
+- SHEET-68: speed read `30 ft` because the Settings choice is saved after it shows and the spec left at once (the CONT-132 race, slower with the full packs). The spec waits for the stored row.
+- A "Fighting Style" feat filter shows the 4 feats and also Grappler of SRD 5.1, which has no category: the filter keeps an entry with no value. Left as it is; the spec says so.
+- An empty topic no longer exists on the full packs; the "says so" check switches both books off on the Sources page.
+
+**Differences from §3:** none.
+
+**Found, not fixed:** the full pack's feats carry no `activation`, so the Turn tab shows no once-per-turn and no always-on group (CONT-216; SHEET-49 dropped those assertions, the unit test holds them).
+
+**Changelog:** none (no change a person sees).

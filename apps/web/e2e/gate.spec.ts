@@ -79,19 +79,29 @@ async function makeGoldenB(page: Page) {
   await page.getByRole('button', { name: c.create }).click();
   await expect(page).toHaveURL(/characters\/[0-9a-f-]{36}$/);
 
-  await answerChoices(page, 8, async (panel) => {
+  await answerChoices(page, 11, async (panel) => {
     await pick(panel, 'srd-2024:feature/skillful#skills', 'Insight');
     await pick(panel, 'srd-2024:feature/versatile#origin-feat', 'Alert');
     // Soldier: +2 to the first pick and +1 to the second, in the order picked.
     await pick(panel, 'srd-2024:background/soldier#ability-scores', 'Strength');
     await pick(panel, 'srd-2024:background/soldier#ability-scores', 'Constitution');
-    await pick(panel, 'srd-2024:background/soldier#tools', 'Playing cards');
+    await pick(panel, 'srd-2024:background/soldier#tools', 'Playing Cards');
+    await pick(panel, 'srd-2024:background/soldier#languages', 'Draconic');
+    await pick(panel, 'srd-2024:background/soldier#languages', 'Elvish');
     await pick(panel, 'srd-2024:class/fighter#skills', 'Perception');
     await pick(panel, 'srd-2024:class/fighter#skills', 'Survival');
     await pick(panel, 'srd-2024:feature/fighter-fighting-style#feat', 'Defense');
     await pick(panel, 'srd-2024:feature/fighter-weapon-mastery#kinds', 'Greatsword');
     await pick(panel, 'srd-2024:feature/fighter-weapon-mastery#kinds', 'Greataxe');
     await pick(panel, 'srd-2024:feature/fighter-weapon-mastery#kinds', 'Glaive');
+    // The SRD's own starting-equipment choices come beside the manual gear step (CONT-191).
+    await pick(panel, 'srd-2024:background/soldier#starting-equipment-choice', 'A');
+    // Option A holds a gaming set to pick; it asks its own question.
+    await panel
+      .locator('[data-part^="srd-2024:background/soldier#starting-equipment-choice"]')
+      .getByRole('button', { name: 'Pick Playing Cards', exact: true })
+      .click();
+    await pick(panel, 'srd-2024:class/fighter#starting-equipment-choice', 'A');
     await panel.getByRole('button', { name: 'Pick Medium', exact: true }).click();
   });
   await wearEverything(page, 2);
@@ -124,13 +134,18 @@ async function makeGoldenA(page: Page) {
   await page.getByRole('button', { name: c.create }).click();
   await expect(page).toHaveURL(/characters\/[0-9a-f-]{36}$/);
 
-  await answerChoices(page, 4, async (panel) => {
+  await answerChoices(page, 10, async (panel) => {
     await pick(panel, 'srd-2014:species/dwarf#subrace', 'Hill Dwarf');
-    await pick(panel, 'srd-2014:feature/tool-proficiency#tools', 'Masons tools');
+    await pick(panel, 'srd-2014:feature/tool-proficiency#tools', "Mason's Tools");
     await pick(panel, 'srd-2014:background/acolyte#languages', 'Celestial');
     await pick(panel, 'srd-2014:background/acolyte#languages', 'Elvish');
     await pick(panel, 'srd-2014:class/cleric#skills', 'Medicine');
     await pick(panel, 'srd-2014:class/cleric#skills', 'Persuasion');
+    await pick(panel, 'srd-2014:background/acolyte#equipment-choice', 'Amulet');
+    for (const at of [1, 2, 3, 4]) {
+      await pick(panel, `srd-2014:class/cleric#starting-equipment-choice-${at}`, 'A');
+    }
+    await pick(panel, 'srd-2014:class/cleric#starting-equipment-choice-5', 'Amulet');
   });
   await wearEverything(page, 3);
 }

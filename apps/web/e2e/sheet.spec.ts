@@ -199,6 +199,29 @@ test('SHEET-68 the sheet shows speed in squares once Settings picks them', async
   await page.goto('settings');
   await page.getByText(en.settings.units.sq, { exact: true }).tap();
   await expect(page.getByRole('radio', { name: en.settings.units.sq })).toBeChecked();
+  // The choice shows at once and is saved after (CONT-132): leave only when the row is stored.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        (name) =>
+          new Promise<unknown>((done, fail) => {
+            const open = indexedDB.open(name);
+            open.onerror = () => fail(open.error);
+            open.onsuccess = () => {
+              const read = open.result
+                .transaction('settings')
+                .objectStore('settings')
+                .get('distance');
+              read.onsuccess = () => {
+                open.result.close();
+                done((read.result as { value?: unknown } | undefined)?.value);
+              };
+            };
+          }),
+        DB_NAME,
+      ),
+    )
+    .toBe('sq');
   await page.goto(`characters/${goldenB.id}`);
   // Golden B's speed is 30 feet; SRD 5.2.1 "Playing on a Grid": 30 feet is 6 squares.
   await expect(number(page, 'speed.walk')).toHaveText('6 sqSpeed');
@@ -1029,7 +1052,9 @@ test('SHEET-39 rolling initiative interrupts a knock-out’s rest, with its Undo
   await saveRows(page, [resting]);
   await page.goto(`characters/${goldenB.id}`);
   await number(page, 'init.total').click();
-  await expect(page.getByTestId('roll-formula')).toHaveText('1d20 + 3 (Initiative)');
+  // At 0 hit points the character is Incapacitated, and SRD 5.2.1's Incapacitated gives
+  // Disadvantage on Initiative rolled while it lasts (CONT-191: the full pack carries that text).
+  await expect(page.getByTestId('roll-formula')).toHaveText('2d20kl1 + 3 (Initiative)');
   await page.getByRole('dialog').getByRole('button', { name: en.roll.roll, exact: true }).click();
   await expect(
     page.getByRole('status').filter({ hasText: en.toast.done.rollInitiative }),
@@ -1070,12 +1095,13 @@ test('SHEET-36 the choices badge opens every pending choice, each answered from 
   };
   await saveRows(page, [undecided]);
   await page.goto(`characters/${goldenB.id}`);
-  // Seven grants and the size are pending: golden B's own seven choices, taken out, and the size.
+  // Ten grants and the size are pending: golden B's own ten choices, taken out, and the size. The
+  // ten hold the Soldier's two languages and the two starting-equipment choices the SRD import adds.
   const badge = page.getByRole('banner').getByRole('button', { name: /choices to make/ });
-  await expect(badge).toHaveText('!8');
+  await expect(badge).toHaveText('!11');
   await badge.click();
   const panel = page.getByRole('dialog', { name: en.choices.title });
-  await expect(panel.getByRole('heading', { level: 3 })).toHaveCount(8);
+  await expect(panel.getByRole('heading', { level: 3 })).toHaveCount(11);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   await page.screenshot({ path: testInfo.outputPath('choices-dark.png') });
   await page.evaluate(() => document.documentElement.classList.remove('dark'));
@@ -1084,7 +1110,7 @@ test('SHEET-36 the choices badge opens every pending choice, each answered from 
   // The size: one pick answers it, and the badge counts one fewer.
   await panel.getByRole('button', { name: 'Pick Small' }).click();
   await expect(page.getByRole('status').filter({ hasText: en.toast.done.setChoice })).toBeVisible();
-  await expect(panel.getByRole('heading', { level: 3 })).toHaveCount(7);
+  await expect(panel.getByRole('heading', { level: 3 })).toHaveCount(10);
 
   // The fighter's two skills: the first pick leaves the choice open with a chip to take it back.
   const fighter = panel.locator('[data-part="srd-2024:class/fighter#skills"]');
@@ -1092,17 +1118,17 @@ test('SHEET-36 the choices badge opens every pending choice, each answered from 
   await expect(fighter).toContainText('choose 1 more');
   await expect(fighter.getByRole('button', { name: 'Take back Perception' })).toBeVisible();
   await fighter.getByRole('button', { name: 'Pick Survival' }).click();
-  await expect(panel.getByRole('heading', { level: 3 })).toHaveCount(6);
+  await expect(panel.getByRole('heading', { level: 3 })).toHaveCount(9);
 
   // The choice is on the sheet: Wisdom 12 gives +1 and, now proficient in Survival, the bonus +2 makes +3.
   await panel.getByRole('button', { name: en.common.close }).first().click();
-  await expect(badge).toHaveText('!6');
+  await expect(badge).toHaveText('!9');
   await expect(number(page, 'skills.survival.total')).toHaveText('Survival+3');
 
   // Undo takes the last pick back.
   await page.getByRole('button', { name: en.toast.undo }).click();
   await expect(number(page, 'skills.survival.total')).toHaveText('Survival+1');
-  await expect(badge).toHaveText('!7');
+  await expect(badge).toHaveText('!10');
 });
 
 /** Golden A as the form leaves it: the Hill Dwarf not picked yet (11 hit points at most). */
@@ -2326,22 +2352,10 @@ test('SHEET-49 the Turn tab lists the attack and the features by timing, each op
   await expect(wind.getByTestId('recovery')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 
-  // SHEET-76: Savage Attacker is once per turn; Alert and Defense are always on, with their numbers
-  // (SPEC §6.7: Initiative +3 is Dexterity +1 and Alert +2; AC 17 is chain mail 16 and Defense +1).
-  const once = tab.locator('[data-timing="oncePerTurn"]');
-  await expect(once.getByRole('heading', { name: 'Once per turn' })).toBeVisible();
-  await expect(once.locator('[data-turn-feature="srd-2024:feat/savage-attacker"]')).toBeVisible();
-  const always = tab.locator('[data-timing="passive"]');
-  await expect(always.getByRole('heading', { name: 'Always on' })).toBeVisible();
-  await expect(always.locator('[data-turn-feature="srd-2024:feat/alert"]')).toContainText(
-    'Initiative+2',
-  );
-  await expect(always.locator('[data-turn-feature="srd-2024:feat/defense"]')).toContainText('AC+1');
-  await always.scrollIntoViewIfNeeded();
+  // SHEET-76: the once-per-turn and always-on groups need a feat that says its `activation`; the
+  // full SRD 5.2.1 pack's feats say none (CONT-191 §11, new row), so those groups show nothing here
+  // and `test/turn.test.tsx` holds them. The screenshot is of the tab as it is.
   await page.screenshot({ path: testInfo.outputPath('turn-dark.png') });
-  await always.locator('[data-path="init.bonus"]').click();
-  await expect(page.getByTestId('breakdown-summary')).toHaveText('Initiative bonus +2 = Alert +2');
-  await page.keyboard.press('Escape');
 
   // A name opens its description in place; the attack's bonus still rolls.
   await wind.getByRole('button', { name: /Second Wind/ }).click();
@@ -2482,7 +2496,7 @@ test('SHEET-70 the header keeps the class line whole beside the choices badge', 
   await page.goto(`characters/${goldenB.id}`);
   const header = page.getByRole('banner');
   const badge = header.getByRole('button', { name: /choices to make/ });
-  await expect(badge).toHaveText('!8');
+  await expect(badge).toHaveText('!11');
   const classLine = header.getByText('Fighter 1', { exact: true });
   await expect(classLine).toBeVisible();
   // The class line is not cut, and nothing in the header's text column is cut or overlaps a button.
@@ -2503,7 +2517,18 @@ test('SHEET-70 the header keeps the class line whole beside the choices badge', 
 });
 
 test('SHEET-70 with no choices badge the header’s first row stays 64 px', async ({ page }) => {
-  await saveRows(page, [goldenB]);
+  // The full SRD adds the Soldier's two languages and the two starting-equipment choices (gold in
+  // place of items, so the gear stays as golden B has it); a character without them has a badge.
+  const answered = {
+    ...goldenB,
+    choices: {
+      ...goldenB.choices,
+      'srd-2024:background/soldier#languages': ['draconic', 'elvish'],
+      'srd-2024:background/soldier#starting-equipment-choice': ['b'],
+      'srd-2024:class/fighter#starting-equipment-choice': ['c'],
+    },
+  };
+  await saveRows(page, [answered]);
   await page.goto(`characters/${goldenB.id}`);
   const header = page.getByRole('banner');
   await expect(header.getByText('Fighter 1', { exact: true })).toBeVisible();

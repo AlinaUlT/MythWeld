@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
-// CONT-47: the Backgrounds topic at 360×800, over the built-in mini-packs (SHEET-08): SRD 5.1
-// holds the Acolyte (Insight and Religion, two languages to pick, Shelter of the Faithful); SRD
+// CONT-47: the Backgrounds topic at 360×800, over the built-in full packs: SRD 5.1 holds
+// one background, the Acolyte (Insight and Religion, two languages to pick, Shelter of the Faithful); SRD
 // 5.2.1 holds the Soldier (three abilities to spread, Savage Attacker, Athletics and Intimidation,
 // one tool to pick). The values are read from the pack files, not from the page.
 
@@ -11,7 +11,7 @@ const windowOf = (page: Page) => page.getByTestId('entry-window');
 
 test('CONT-47 the cards name the skills each background gives', async ({ page }, testInfo) => {
   await page.goto('library/backgrounds');
-  await expect(main(page).locator('[data-entry]')).toHaveCount(2);
+  await expect(main(page).locator('[data-entry]')).toHaveCount(5);
   await expect(entry(page, 'srd-2014:background/acolyte')).toContainText('Insight, Religion');
   await expect(entry(page, 'srd-2024:background/soldier')).toContainText('Athletics, Intimidation');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);

@@ -3,9 +3,9 @@ import { APP_BASE_PATH } from '../src/config/app';
 import { DB_NAME } from '../src/db/db';
 import { en } from '../src/i18n/namespaces';
 
-// CONT-18: the library page, in Chromium at 360×800, over the built-in mini-packs (SHEET-08): SRD 5.1
-// holds two spells and three items, three classes and a dwarf; SRD 5.2.1 holds three classes and
-// three feats. The names and counts are read from the pack files, not from the page.
+// CONT-18: the library page, in Chromium at 360×800, over the built-in full packs: SRD 5.1 holds
+// 319 spells and 12 classes, SRD 5.2.1 holds 339 spells and 12 classes. The counts are measured on
+// `packages/content/built/*.json`, not read from the page.
 
 const lib = en.library;
 const main = (page: Page) => page.getByRole('main');
@@ -56,12 +56,12 @@ test('CONT-18 the library opens the first topic, with the picker, search, Filter
     'page',
   );
 
-  // Two spells, both from SRD 5.1, each a card with its source badge.
-  await expect(entries(page)).toHaveCount(2);
-  await expect(entries(page).nth(0)).toContainText('Bless');
-  await expect(entries(page).nth(0)).toContainText('2014');
-  await expect(entries(page).nth(1)).toContainText('Cure Wounds');
-  await expect(main(page).getByText('2 entries')).toBeVisible();
+  // 319 + 339 spells, each a card with its source badge.
+  await expect(entries(page)).toHaveCount(658);
+  await expect(
+    entries(page).locator('xpath=self::*[@data-entry="srd-2014:spell/bless"]'),
+  ).toContainText('2014');
+  await expect(main(page).getByText('658 entries')).toBeVisible();
 
   for (const name of [lib.filter, lib.sources]) {
     const box = await main(page).getByRole('button', { name }).boundingBox();
@@ -88,18 +88,22 @@ test('CONT-18 the picker opens another topic, and an empty topic says so', async
   await picker.getByRole('link', { name: lib.topics.classes }).tap();
   await expect(page).toHaveURL('library/classes');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(lib.topics.classes);
-  // Cleric, Paladin and Wizard of SRD 5.1; Fighter, Paladin and Wizard of SRD 5.2.1.
-  await expect(entries(page)).toHaveText([
-    /Cleric/,
-    /Fighter/,
-    /Paladin/,
-    /Paladin/,
-    /Wizard/,
-    /Wizard/,
-  ]);
+  // The 12 classes of each SRD, the 2014 copy before the 2024 copy, by name.
+  await expect(entries(page)).toHaveCount(24);
+  await expect(entries(page).nth(0)).toContainText('Barbarian');
+  await expect(entries(page).nth(23)).toContainText('Wizard');
 
-  await picker.getByRole('link', { name: lib.topics.monsters }).tap();
-  await expect(page).toHaveURL('library/monsters');
+  // With both books switched off on the Sources page, a topic is empty and says so.
+  await page.goto('sources');
+  const ids = await page
+    .locator('li[data-pack]')
+    .evaluateAll((rows) => rows.map((row) => row.getAttribute('data-pack') as string));
+  for (const [at, id] of ids.entries()) {
+    await expect(page.getByRole('switch').nth(at)).toHaveAttribute('aria-checked', 'true');
+    await page.getByRole('switch').nth(at).click();
+    await expect.poll(() => storedInUse(page, id)).toBe(false);
+  }
+  await page.goto('library/monsters');
   await expect(entries(page)).toHaveCount(0);
   await expect(main(page).getByText(lib.noEntries)).toBeVisible();
 });
@@ -111,8 +115,8 @@ test('CONT-18 a search finds a name by a slip, says when nothing is found, and c
   const field = search(page, lib.topics.spells);
   await field.fill('blss');
   await expect(page).toHaveURL(/library\/spells\?q=blss/);
-  await expect(entries(page)).toHaveCount(1);
-  await expect(entries(page)).toContainText('Bless');
+  await expect(entries(page)).toHaveCount(6);
+  await expect(main(page).locator('[data-entry="srd-2014:spell/bless"]')).toContainText('Bless');
 
   await field.fill('zzzzzz');
   await expect(entries(page)).toHaveCount(0);
@@ -120,7 +124,7 @@ test('CONT-18 a search finds a name by a slip, says when nothing is found, and c
 
   await page.getByRole('button', { name: lib.clearSearch }).tap();
   await expect(field).toHaveValue('');
-  await expect(entries(page)).toHaveCount(2);
+  await expect(entries(page)).toHaveCount(658);
   await expect(page).toHaveURL('library/spells');
 });
 
@@ -133,20 +137,21 @@ test('CONT-18 Sources turns a book off; CONT-115 it is the Sources page switch',
   // Each pack with its number of entries in this topic.
   await expect(dialog.getByRole('checkbox')).toHaveCount(2);
   await expect(dialog.getByText('SRD 5.1')).toBeVisible();
-  await expect(dialog.getByText('3 entries')).toHaveCount(2);
+  await expect(dialog.getByText('12 entries')).toHaveCount(2);
 
   await dialog.getByRole('checkbox').nth(1).click();
   await expect(dialog.getByRole('checkbox').nth(1)).not.toBeChecked();
   // The counts stay: the sheet still shows what the book holds.
-  await expect(dialog.getByText('3 entries')).toHaveCount(2);
+  await expect(dialog.getByText('12 entries')).toHaveCount(2);
   await dialog.getByRole('button', { name: lib.done }).tap();
-  await expect(entries(page)).toHaveText([/Cleric/, /Paladin/, /Wizard/]);
+  await expect(entries(page)).toHaveCount(12);
+  await expect(main(page).locator('[data-entry^="srd-2014"]')).toHaveCount(12);
   // A book switched off is not a narrowing choice in the address, and not one the Filter counts.
   await expect(page).not.toHaveURL(/off=/);
 
   // The choice is the Sources page's switch, kept on the device.
   await page.reload();
-  await expect(entries(page)).toHaveCount(3);
+  await expect(entries(page)).toHaveCount(12);
   await page.goto('sources');
   await expect(page.getByRole('switch').nth(1)).toHaveAttribute('aria-checked', 'false');
   // The page shows the switch at once and stores it a moment later: leaving before the row holds the
@@ -156,7 +161,7 @@ test('CONT-18 Sources turns a book off; CONT-115 it is the Sources page switch',
   await page.getByRole('switch').nth(1).click();
   await expect.poll(() => storedInUse(page, packId as string)).toBe(true);
   await page.goto('library/classes');
-  await expect(entries(page)).toHaveCount(6);
+  await expect(entries(page)).toHaveCount(24);
 });
 
 test('CONT-115 a book switched off on the Sources page leaves the library list and its search', async ({
@@ -169,9 +174,10 @@ test('CONT-115 a book switched off on the Sources page leaves the library list a
   await expect(page.getByRole('switch').first()).toHaveAttribute('aria-checked', 'false');
   await expect.poll(() => storedInUse(page, firstId as string)).toBe(false);
   await page.goto('library/classes');
-  await expect(entries(page)).toHaveCount(3);
+  await expect(entries(page)).toHaveCount(12);
   await search(page, lib.topics.classes).fill('cleric');
-  await expect(entries(page)).toHaveCount(0);
+  await expect(entries(page)).toHaveCount(1);
+  await expect(entries(page)).toHaveAttribute('data-entry', 'srd-2024:class/cleric');
   await page.goto('library/classes?q=fighter');
   await expect(entries(page)).toHaveCount(1);
   await page.goto('sources');
@@ -182,7 +188,7 @@ test('CONT-115 a book switched off on the Sources page leaves the library list a
   await expect(page.getByRole('switch').first()).toHaveAttribute('aria-checked', 'true');
   await expect.poll(() => storedInUse(page, firstId as string)).toBe(true);
   await page.goto('library/classes');
-  await expect(entries(page)).toHaveCount(6);
+  await expect(entries(page)).toHaveCount(24);
 });
 
 test('CONT-18 Filter keeps one edition, and "Show everything" brings the rest back', async ({
@@ -193,10 +199,11 @@ test('CONT-18 Filter keeps one edition, and "Show everything" brings the rest ba
   const dialog = page.getByRole('dialog', { name: lib.filterTitle });
   await dialog.getByText('2024', { exact: true }).tap();
   await expect(page).toHaveURL(/edition=2024/);
-  await expect(entries(page)).toHaveText([/Fighter/, /Paladin/, /Wizard/]);
+  await expect(entries(page)).toHaveCount(12);
+  await expect(main(page).locator('[data-entry^="srd-2024"]')).toHaveCount(12);
 
   await dialog.getByRole('button', { name: lib.reset }).tap();
-  await expect(entries(page)).toHaveCount(6);
+  await expect(entries(page)).toHaveCount(24);
   await expect(page).toHaveURL('library/classes');
 });
 
@@ -209,7 +216,7 @@ test('CONT-18 Group and Sort re-order the list; a search ranks and leaves them o
   await expect(main(page).getByRole('heading', { level: 2 })).toHaveText(['SRD 5.1', 'SRD 5.2.1']);
 
   await page.getByLabel(lib.sort).selectOption({ label: lib.sorts.source });
-  await expect(entries(page).first()).toContainText('Cleric');
+  await expect(entries(page).first()).toContainText('Barbarian');
 
   await search(page, lib.topics.classes).fill('wiz');
   await expect(entries(page)).toHaveCount(2);

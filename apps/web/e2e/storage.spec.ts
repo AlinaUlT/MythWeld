@@ -169,12 +169,13 @@ function countIndexRows() {
   });
 }
 
-// SHEET-08 §7's counts: 86 entries in srd-2014, 78 in srd-2024.
+// The counts of the built packs (`packages/content/built/*.json`): 2058 entities in srd-2014, 2071
+// in srd-2024 (CONT-61 measured them; CONT-191 moved the check here from the fixture build).
 test('CONT-41 the app writes the search index rows of both SRD packs at start', async ({
   page,
 }) => {
   await page.goto('./');
   await expect
     .poll(() => page.evaluate(countIndexRows))
-    .toEqual({ 'srd-2014': 86, 'srd-2024': 78 });
+    .toEqual({ 'srd-2014': 2058, 'srd-2024': 2071 });
 });

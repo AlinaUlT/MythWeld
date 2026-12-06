@@ -5,43 +5,12 @@ import { DB_NAME } from '../src/db/db';
 import { en } from '../src/i18n/namespaces';
 import { waitForServiceWorker } from './service-worker';
 
-// CONT-61: the public build, with the built packs of the full SRD 5.1 and SRD 5.2.1 (the other
-// specs run on the second build, whose packs are the mini-packs). Chromium at 360×800. Counts are
-// measured on `packages/content/built/*.json`: 319 and 339 spells, 12 and 12 classes, 2058 and
-// 2071 entities.
+// CONT-61: the public build, with the built packs of the full SRD 5.1 and SRD 5.2.1; since CONT-191
+// every spec runs on this one build. Chromium at 360×800. Counts are measured on
+// `packages/content/built/*.json`: 319 and 339 spells, 12 and 12 classes.
 
 const lib = en.library;
 const main = (page: import('@playwright/test').Page) => page.getByRole('main');
-
-/** The number of rows of `entityIndex` per pack, read without Dexie. */
-function countIndexRows() {
-  return new Promise<Record<string, number>>((resolve, reject) => {
-    const request = indexedDB.open('grimoire');
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => {
-      const opened = request.result;
-      const all = opened.transaction('entityIndex').objectStore('entityIndex').getAll();
-      all.onerror = () => reject(all.error);
-      all.onsuccess = () => {
-        opened.close();
-        const counts: Record<string, number> = {};
-        for (const row of all.result as { packId: string }[]) {
-          counts[row.packId] = (counts[row.packId] ?? 0) + 1;
-        }
-        resolve(counts);
-      };
-    };
-  });
-}
-
-test('CONT-61 the app writes the search index rows of both full SRD packs at start', async ({
-  page,
-}) => {
-  await page.goto('./');
-  await expect
-    .poll(() => page.evaluate(countIndexRows))
-    .toEqual({ 'srd-2014': 2058, 'srd-2024': 2071 });
-});
 
 test('CONT-61 the library lists the full SRD: Sources counts each book, a spell opens', async ({
   page,

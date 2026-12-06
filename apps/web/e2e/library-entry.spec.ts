@@ -1,9 +1,8 @@
 import { expect, type Page, test } from '@playwright/test';
 import { en } from '../src/i18n/namespaces';
 
-// CONT-19: an entry's window over its list, in Chromium at 360×800, over the built-in mini-packs
-// (SHEET-08). They carry no text yet (CONT-61), so the window shows its "no full text" line; the
-// names and badges are read from the pack files. How the dice in a text roll is in the unit tests.
+// CONT-19: an entry's window over its list, in Chromium at 360×800, over the built-in full packs (CONT-191); the
+// spells are Bless and Cure Wounds of SRD 5.1, picked by id from the 658 cards (319 + 339). How the dice in a text roll is in the unit tests.
 
 const lib = en.library;
 const entry = en.libEntry;
@@ -11,19 +10,22 @@ const main = (page: Page) => page.getByRole('main');
 const cards = (page: Page) => main(page).locator('[data-entry]');
 const windowOf = (page: Page) => page.getByTestId('entry-window');
 const BLESS = 'srd-2014:spell/bless';
+const CURE_WOUNDS = 'srd-2014:spell/cure-wounds';
+const card = (page: Page, id: string) => main(page).locator(`[data-entry="${id}"]`);
+const SPELLS = 658;
 
 test('CONT-19 a card opens its entry in a window over the list, and Close returns to it', async ({
   page,
 }, testInfo) => {
   await page.goto('library/spells');
-  await cards(page).nth(0).tap();
+  await card(page, BLESS).tap();
   await expect(page).toHaveURL(/library\/spells\?entry=srd-2014%3Aspell%2Fbless/);
 
   const win = windowOf(page);
   await expect(win).toBeVisible();
   await expect(win.getByRole('heading', { name: 'Bless' })).toBeVisible();
   await expect(win.getByText('2014', { exact: true })).toBeVisible();
-  await expect(win.getByText(en.description.noText)).toBeVisible();
+  await expect(win.getByText(en.description.noText)).toHaveCount(0);
   await expect(win.getByText('Damage dice')).toHaveCount(0);
   for (const name of [entry.share, en.common.close]) {
     const box = await win.getByRole('button', { name }).boundingBox();
@@ -35,7 +37,7 @@ test('CONT-19 a card opens its entry in a window over the list, and Close return
   expect(top).toBeLessThanOrEqual(60);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   // The list is still there under the window.
-  await expect(cards(page)).toHaveCount(2);
+  await expect(cards(page)).toHaveCount(SPELLS);
   await page.screenshot({ path: testInfo.outputPath('entry-dark.png') });
   await page.evaluate(() => document.documentElement.classList.remove('dark'));
   await page.screenshot({ path: testInfo.outputPath('entry-light.png') });
@@ -43,9 +45,9 @@ test('CONT-19 a card opens its entry in a window over the list, and Close return
   await win.getByRole('button', { name: en.common.close }).tap();
   await expect(win).toHaveCount(0);
   await expect(page).toHaveURL('library/spells');
-  await expect(cards(page)).toHaveCount(2);
+  await expect(cards(page)).toHaveCount(SPELLS);
   // Focus is back on the card that opened it.
-  await expect(cards(page).nth(0)).toBeFocused();
+  await expect(card(page, BLESS)).toBeFocused();
 });
 
 test('CONT-19 the list keeps its search and its place under the window', async ({ page }) => {
@@ -57,7 +59,7 @@ test('CONT-19 the list keeps its search and its place under the window', async (
   await page.evaluate(() => window.scrollTo(0, 40));
   const scrolled = await page.evaluate(() => window.scrollY);
 
-  await cards(page).nth(1).tap();
+  await card(page, 'srd-2024:class/wizard').tap();
   await expect(page).toHaveURL(/q=wiz/);
   await expect(page).toHaveURL(/entry=srd-2024/);
   // The window takes the focus, so Escape is heard by it.
@@ -74,13 +76,13 @@ test('CONT-19 the back arrow closes the window; a tap on the dim closes it too',
   page,
 }) => {
   await page.goto('library/spells');
-  await cards(page).nth(1).tap();
+  await card(page, CURE_WOUNDS).tap();
   await expect(windowOf(page).getByRole('heading', { name: 'Cure Wounds' })).toBeVisible();
   await page.goBack();
   await expect(windowOf(page)).toHaveCount(0);
   await expect(page).toHaveURL('library/spells');
 
-  await cards(page).nth(1).tap();
+  await card(page, CURE_WOUNDS).tap();
   await expect(windowOf(page)).toBeVisible();
   await page.mouse.click(180, 20);
   await expect(windowOf(page)).toHaveCount(0);
@@ -95,7 +97,7 @@ test('CONT-19 a link to an entry opens its window, and Close takes the entry out
   await windowOf(page).getByRole('button', { name: en.common.close }).tap();
   await expect(page).toHaveURL('library/spells');
   await expect(windowOf(page)).toHaveCount(0);
-  await expect(cards(page)).toHaveCount(2);
+  await expect(cards(page)).toHaveCount(SPELLS);
 });
 
 test('CONT-19 an entry the library does not hold is named, not a crash', async ({ page }) => {

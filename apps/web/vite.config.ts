@@ -9,14 +9,8 @@ import { FONT_PACKAGES } from './src/config/fonts.ts';
 
 const require = createRequire(import.meta.url);
 
-// CONT-61: `GRIMOIRE_FIXTURE_PACKS=1` builds the app a second time with the mini-packs as its
-// built-in packs, into `dist-fixture`, for the e2e tests that count list entries. Never published.
-const fixturePacks = process.env.GRIMOIRE_FIXTURE_PACKS === '1';
-
 export default defineConfig({
   base: APP_BASE_PATH,
-  build: { outDir: fixturePacks ? 'dist-fixture' : 'dist' },
-  define: { __GRIMOIRE_FIXTURE_PACKS__: JSON.stringify(fixturePacks) },
   // CONT-61: a built pack file is a 2 MB JSON text. `stringify` makes the bundle carry it as one
   // string for `JSON.parse`, which the browser reads faster than the same text as an object literal.
   json: { stringify: true },

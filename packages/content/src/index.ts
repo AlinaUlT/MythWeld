@@ -14,14 +14,5 @@ export { srd2014, srd2014Built, srd2024, srd2024Built };
 /** The mini-packs of SHEET-08 as files: the small fixtures of the tests that count entries. */
 export const FIXTURE_PACKS: readonly unknown[] = [srd2014, srd2024];
 
-// CONT-61: the browser tests that count list entries run on a second build of the app whose
-// packs are the mini-packs (`apps/web/vite.config.ts` defines this switch for that build only;
-// the public build and every other run leave it undefined).
-declare const __GRIMOIRE_FIXTURE_PACKS__: boolean | undefined;
-const fixtureBuild =
-  typeof __GRIMOIRE_FIXTURE_PACKS__ !== 'undefined' && __GRIMOIRE_FIXTURE_PACKS__;
-
 /** The packs the app carries, as files: each is opened by its system's opener when it loads. */
-export const BUILT_IN_PACKS: readonly unknown[] = fixtureBuild
-  ? FIXTURE_PACKS
-  : [srd2014Built, srd2024Built];
+export const BUILT_IN_PACKS: readonly unknown[] = [srd2014Built, srd2024Built];
