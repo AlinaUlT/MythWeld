@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-06 · CONT-211 · A Hunter of SRD 5.1 who picks Uncanny Dodge as Superior Hunter's Defense (level 15) can halve one hit on the hit points pad, as a Rogue's Uncanny Dodge does. Evasion and Stand Against the Tide stay written text.
 - 2026-12-06 · CONT-210 · SRD 5.2.1's Agonizing Blast can be picked again in the Eldritch Invocations choice, each time for a different cantrip; a cantrip the character does not know shows a prerequisite warning. Saved files open unchanged.
 - 2026-12-06 · CONT-202 · Casting a spell through a staff's charges asks for the level of the cast (Cure Wounds 1 to 4, a Fireball from 5 up) and shows the charges it will spend before the cast.
 - 2026-12-06 · CONT-201 · The Main tab has a Jumping section: the long jump and high jump (and, when a trait gives one, the 30-foot leap and its cost), each opening its breakdown. With the house rule "variant encumbrance", a load above 10 times Strength gives disadvantage on Strength, Dexterity and Constitution checks, saves, skills, initiative and weapon attacks.

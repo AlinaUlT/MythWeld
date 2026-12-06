@@ -1,0 +1,14 @@
+{
+  "activation": "reaction",
+  "effects": [
+    {
+      "id": "halve",
+      "target": "damage.taken.halve",
+      "op": "add",
+      "value": 1,
+      "label": {
+        "en": "Superior Hunter's Defense: Uncanny Dodge"
+      }
+    }
+  ]
+}

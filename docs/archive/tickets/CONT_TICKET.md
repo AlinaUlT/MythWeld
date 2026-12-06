@@ -14279,3 +14279,66 @@ Everything is data; missing is not broken (a cantrip not known warns); a stored-
 **Found, not fixed:** nothing.
 
 **Changelog:** one line.
+
+---
+
+### CONT-211 Superior Hunter's Defense of SRD 5.1 halves one hit when Uncanny Dodge is the pick
+
+**Hat:** Give the Uncanny Dodge pick of SRD 5.1's Superior Hunter's Defense its effect
+**Depends on:** CONT-152 (found it)
+**Size:** S
+**Screen:** No
+**SPEC:** §5.4, §6.1
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/mechanics/srd-2014/feature/superior-hunters-defense-uncanny-dodge.json` — new. `packages/content/built/srd-2014.json` — rebuilt. `packages/content/test/engine-cont-211.test.ts` — new.
+
+#### 2. What is missing now
+
+The Hunter's level 15 feature offers three picks: Evasion, Stand Against the Tide, Uncanny Dodge. The Uncanny Dodge pick was `meta.manual`: `damage.taken.halve` stayed 0, so the hit points pad offered no halving.
+
+#### 3. What it should look like when done
+
+1. A Hunter of level 15 who picks `superior-hunters-defense-uncanny-dodge` has `damage.taken.halve` = 1, and the pad offers a switch labelled "Superior Hunter's Defense: Uncanny Dodge".
+2. The Evasion and Stand Against the Tide picks, and level 14 with no pick, give 0.
+
+#### 4. How to do it
+
+The mechanics file is the Rogue's `uncanny-dodge.json` (reaction, one `damage.taken.halve` effect) with its own label. No code changes: CONT-152's path and pad serve it. Evasion and Stand Against the Tide stay manual: Evasion needs a save-result path and the other a reaction against another creature's attack; neither exists yet.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The hit points pad's halve switch for a level 15 Hunter with that pick. No new screen, no new key.
+
+#### 7. Tests
+
+`packages/content/test/engine-cont-211.test.ts` — 5: builds with no problem and lists the feature as mechanized; value 1 and the pad's offer with the pick; 0 with each of the other two picks; 0 at level 14.
+
+#### 8. Checked against the source
+
+5e-database text of the three picks in `built/srd-2014.json`: the Uncanny Dodge pick reads "halve the attack's damage against you", the same as the Rogue's.
+
+#### 9. Not in this ticket
+
+Mechanics for Evasion and Stand Against the Tide.
+
+#### 10. Rake check
+
+Everything is data. Manual overrides still win. No string literal in a component. Golden values untouched. No rules text copied.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` clean; `pnpm typecheck` clean; `pnpm test` 327 files, 3620 passed, 0 failed, 108.2 s. No `apps/web` file changed, so no e2e. The first run failed only on the built-pack check (the committed `built/srd-2014.json` was stale); it was rewritten with `GRIMOIRE_WRITE_PACKS=1`.
+
+**What differs from §3:** nothing.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.
