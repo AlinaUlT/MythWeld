@@ -8,7 +8,9 @@
         "from": {
           "type": "spell",
           "level": 0,
-          "classListAmong": ["cleric", "druid", "wizard"]
+          "classListFrom": "cantrips",
+          "classListAmong": ["cleric", "druid", "wizard"],
+          "classListNew": true
         }
       },
       "abilityFrom": ["int", "wis", "cha"]

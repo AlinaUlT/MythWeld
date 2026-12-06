@@ -63,6 +63,12 @@ export interface ChooseFilter {
    */
   readonly classListAmong?: readonly string[];
   /**
+   * CONT-166: with `classListFrom`, leaves out the class an earlier take of the same entity settled
+   * on: the one class that all its picks there name within `classListAmong`. An earlier take whose
+   * picks name several classes, or none, leaves nothing out.
+   */
+  readonly classListNew?: boolean;
+  /**
    * CONT-111: in a proficiency choice, the category the picks of this filter are given as, where
    * it is not the grant's own (a tool picked in a choice whose grant is of skills).
    */
@@ -832,15 +838,29 @@ export function gather<E extends GatherableEntity>(
     take: number,
   ): ReadonlySet<string> | undefined {
     const among = filter.classListAmong === undefined ? undefined : new Set(filter.classListAmong);
-    if (filter.classListFrom === undefined) return among;
-    let common: ReadonlySet<string> | undefined = among;
-    for (const item of character.choices[partOf(source, filter.classListFrom, take)] ?? []) {
-      const classes = (find(item) as { readonly classes?: readonly string[] } | undefined)?.classes;
-      if (classes === undefined) continue;
-      const before = common;
-      common = new Set(before === undefined ? classes : classes.filter((each) => before.has(each)));
+    const from = filter.classListFrom;
+    if (from === undefined) return among;
+    const commonOf = (at: number): ReadonlySet<string> | undefined => {
+      let common: ReadonlySet<string> | undefined = among;
+      for (const item of character.choices[partOf(source, from, at)] ?? []) {
+        const classes = (find(item) as { readonly classes?: readonly string[] } | undefined)
+          ?.classes;
+        if (classes === undefined) continue;
+        const before = common;
+        common = new Set(
+          before === undefined ? classes : classes.filter((each) => before.has(each)),
+        );
+      }
+      return common;
+    };
+    const common = commonOf(take);
+    if (filter.classListNew !== true || common === undefined) return common;
+    const settled = new Set<string>();
+    for (let earlier = 1; earlier < take; earlier++) {
+      const list = commonOf(earlier);
+      if (list !== undefined && list.size === 1) for (const each of list) settled.add(each);
     }
-    return common;
+    return settled.size === 0 ? common : new Set([...common].filter((each) => !settled.has(each)));
   }
 
   /** The keys of the entries a filter finds among those the character can use. */

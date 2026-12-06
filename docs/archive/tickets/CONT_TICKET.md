@@ -13293,3 +13293,76 @@ Everything is data (cantrip and class are keys in a path); missing is not broken
 **Found, not fixed:** (1) Agonizing Blast is repeatable in the SRD (a different cantrip each time); an invocation can be picked once, so a second cantrip is not modelled. (2) The pick is not limited to cantrips the character knows. (3, CONT-208) Divine Strike, Primal Strike and the Improved Blessed Strikes and Improved Elemental Fury effects have no mechanics.
 
 **Changelog:** one line.
+
+---
+
+### CONT-166 Magic Initiate's cantrips come from one list, and a second take names a different list
+
+**Hat:** A choice keeps to the list its own earlier picks share, and a later take leaves out the list an earlier take settled on
+**Depends on:** CONT-107
+**Size:** S
+**Screen:** No
+**SPEC:** §5.5 (grants, choose)
+
+---
+
+#### 1. Where the code lives
+
+- `packages/schema/src/grant.ts` — the choice filter gains `classListNew`.
+- `packages/engine/src/gather.ts` — `ChooseFilter.classListNew`; `classesPicked` reads a take's picks (`commonOf`) and takes out the list an earlier take settled on.
+- `packages/content/mechanics/srd-2024/feat/magic-initiate.json` — the cantrips filter says `classListFrom: "cantrips"` and `classListNew: true`.
+- `packages/system-5e/src/{system,pack,character}.ts` — `FIFTH_EDITION_SCHEMA_VERSION` 33 → 34 and the two steps.
+- `apps/web/public/schema/5e/pack.schema.json` — regenerated.
+- Tests: `packages/content/test/engine-cont-166.test.ts` (5), `packages/system-5e/test/character.test.ts` (2 steps).
+
+#### 2. What is missing now
+
+Magic Initiate (SRD 5.2.1) offered the 24 cantrips of the three lists for both picks, so a Cleric cantrip and a Wizard cantrip were both accepted. A second take could name the list of the first.
+
+#### 3. What it should look like when done
+
+1. Each cantrip pick narrows the next to the classes all picks so far share, within Cleric, Druid and Wizard.
+2. Two cantrips with no class in common give `notAnOption` for each.
+3. A later take's cantrips leave out the class an earlier take settled on. A take settles on a class only when its picks share exactly one class within the three; otherwise it leaves nothing out.
+
+#### 4. How to do it
+
+Technical choices (ADR 002): no grant picks a bare list, so the list is still read from the cantrips (as CONT-107 did). `classListFrom` may now name the filter's own grant, so no new "one list" field is needed. `classListNew` is the one new field. A take whose picks still share several classes (Guidance alone is Cleric and Druid) leaves nothing out, so a warning is never given for a list the person did not settle on.
+
+#### 5. Stored data
+
+`classListNew` is optional in a pack's entities: version 33 → 34 with the pure steps `(file) => ({ ...file })` in `pack.ts` and `character.ts`, tested in `character.test.ts`. No stored character value changes.
+
+#### 6. What a person will see
+
+Not a new screen. At level 4 and 8, the second cantrip of Magic Initiate offers cantrips of the list the first is on; the second take offers no cantrip of the list the first settled on.
+
+#### 7. Tests
+
+- `content/test/engine-cont-166.test.ts` (5): 24 cantrips before a pick; after Guidance, Light is offered and Fire Bolt and Mage Hand are not; Guidance + Fire Bolt warn twice, Guidance + Light and Fire Bolt + Mage Hand do not; take 1 Guidance + Light (Cleric) then take 2 Fire Bolt + Mage Hand is clean, and take 2 Guidance + Light warns twice and Sacred Flame is not offered; take 1 Guidance alone leaves 24.
+- `system-5e/test/character.test.ts` (2): the 33 → 34 steps of a character and of a pack.
+- Control values: the `classes` in `5e-SRD-Spells.json` (5e-database e6edf9a): guidance Cleric, Druid; light Bard, Cleric, Sorcerer, Wizard; sacred-flame Cleric.
+
+#### 8. Checked against the source
+
+SRD 5.2.1, Magic Initiate (as CONT-107 §8): the cantrips are "from the Cleric, Druid, or Wizard spell list" and "you must choose a different spell list each time".
+
+#### 9. Not in this ticket
+
+Nothing split off.
+
+#### 10. Rake check
+
+Everything is data (the three classes are in the file); a missing pick or class narrows nothing and does not fail; a stored-shape change has its steps and tests; no golden value changed; only fixtures' version numbers moved.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` 1267 files, no fixes; `pnpm typecheck` clean; `pnpm test` 317 files, 3553 passed, 0 failed, 107.2 s (plus 2 passed in the second suite); `pnpm e2e` 178 passed, 0 failed, 2.4 m. Built packs rewritten (`built/*.json`, version number only).
+
+**Existing tests edited:** version numbers 33 → 34 in the golden fixtures and `character.test.ts`; the "newer" cases 34 → 35 (`character.test.ts`, `import-character.test.tsx`). No expected golden value changed.
+
+**Found, not fixed:** `import-frame.test.ts` (CONT-04) fails two tests without this change: the fetched source holds 27 files for 2024, the test expects 25 (5e-database e6edf9a). Not this row's.
+
+**Changelog:** one line.
+
+---

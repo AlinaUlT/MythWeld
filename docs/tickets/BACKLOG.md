@@ -491,7 +491,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-163 | The cast panel's hint for a spell a feature gives tells what that feature spends: nothing, a use, or a use and a Pact slot | XS | ✅ 2026-12-06 |
 | CONT-164 | SRD 5.2.1's Great Weapon Fighting feat treats a 1 or 2 on a two-handed or versatile melee weapon's damage die as a 3 | S | ✅ 2026-12-06 |
 | CONT-165 | A roll record keeps the faces a reroll replaced, and a switch is offered only for a weapon with the property it names | M | ✅ 2026-12-06 |
-| CONT-166 | Magic Initiate's two cantrips come from one list, and a second take names a different list | S | 🔲 |
+| CONT-166 | Magic Initiate's two cantrips come from one list, and a second take names a different list | S | ✅ 2026-12-06 |
 | CONT-167 | A feat's choice can be a skill or a tool proficiency (SRD 5.2.1's Skilled) | S | ✅ 2026-12-06 |
 | CONT-170 | A staff's charge cost can grow with the level a spell is cast at (Cure Wounds, the upcast Fireball) | S | ✅ 2026-12-06 |
 | CONT-171 | The sheet rolls a staff's dawn recovery, shows its roll, and rolls the d20 when the last charge goes | M | ✅ 2026-12-06 |
@@ -532,11 +532,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
-- **CONT-166** — found by CONT-107: Magic Initiate (SRD 5.2.1) takes its two cantrips from one list
-  and its level 1 spell from the same list; a choice reads the class its earlier pick names (CONT-107)
-  but the second cantrip does not read the first, so a Cleric cantrip and a Wizard cantrip are both
-  accepted. The feat also says a repeated take must name a different list, which nothing checks. The
-  row decides where the list is chosen once.
 - **CONT-206** — found by CONT-171: the Features tab offers the last-use die while no use is left, and rolling it again is allowed; a rolled `destroyed` or `stripped` is not stored, so the button stays and the sheet cannot say the staff is gone. The row decides where the fact is kept (a character's own state) and what the sheet shows after it.
 - **CONT-202** — found by CONT-170: `castSpell` takes a `level` and spends a grant's scaled cost (`scaling` on a spell grant), but `CastPanel` sends none, so a staff cast always costs its base (Cure Wounds 1, Fireball 5). Needs a level pick in the panel when the grant has `scaling` (the range from `from` to `max`), the cost shown before the cast, and the `badCostLevel` refusal as a string.
 - **CONT-179** — found by CONT-122: SRD 5.2.1's Potion of Giant Strength (a table of six giants) and Potion of Resistance (a table of ten damage types) are one entity each, and no potion of either ruleset has mechanics, because its effect lasts one hour and no path says an item's effect ends. The row makes an item of each kind, as CONT-122 did for the belts, and decides how a drunk potion's effect ends (a duration, a rest).

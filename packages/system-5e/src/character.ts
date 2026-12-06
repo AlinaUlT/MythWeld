@@ -145,6 +145,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 32 → 33 (CONT-171): a resource's uses may say `depletion`; it is optional, so a version 32 file
   // is kept as it is.
   (file) => ({ ...file }),
+  // 33 → 34 (CONT-166): a choice filter may say `classListNew`; a character's own data holds no
+  // grant that changes, so a file of version 33 is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */

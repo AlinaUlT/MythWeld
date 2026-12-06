@@ -93,6 +93,10 @@ export type UsesDef = z.infer<typeof usesDefSchema>;
  * (SRD 5.1's Expertise: skills, or Thieves' Tools of the `tool` category). Until that grant has a pick it narrows nothing. `classListAmong`
  * keeps only the entries on one of those classes' lists, and bounds the classes `classListFrom`
  * reads (the Cleric, Druid and Wizard lists, whatever other class the cantrips are also on).
+ * CONT-166: `classListFrom` may name the filter's own grant, so each pick narrows the next to a
+ * list they all share (the two cantrips of Magic Initiate); `classListNew: true` takes out the list
+ * an earlier take of the same entity settled on (one class left once its picks are read), so a
+ * repeated take names another list.
  */
 const chooseFilterSchema = z
   .strictObject({
@@ -106,6 +110,7 @@ const chooseFilterSchema = z
     level: z.int().min(0).optional(),
     classListFrom: slugSchema.optional(),
     classListAmong: uniqueList(entityKeySchema).optional(),
+    classListNew: z.boolean().optional(),
     givesAs: entityKeySchema.optional(),
   })
   .refine(
