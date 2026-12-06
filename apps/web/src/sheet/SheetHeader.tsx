@@ -50,7 +50,10 @@ export interface HeaderActions {
 function ChoicesBadge({ onChoices, t }: { onChoices: () => void; t: SheetT }) {
   const { computed, character, system } = useSheet();
   const swappable = system.swappable(character).length;
-  const count = computed.pendingChoices.length + computed.pendingKeys.length + swappable;
+  const count =
+    computed.pendingChoices.filter((choice) => choice.insteadOf === undefined).length +
+    computed.pendingKeys.length +
+    swappable;
   if (count === 0) return null;
   return (
     <Part

@@ -12441,6 +12441,13 @@ No look in a component (existing tokens and parts); no string literal; no rule i
 **Size:** S
 **Screen:** Yes. A section in the existing "What needs choosing" panel (boards V3-Sheet P4 row of `docs/design/BRIEF.md` Part 5); it reuses the panel's headings, the option row and the badge, with no new look.
 **SPEC:** §5.5 (grants), §6.4 (rests), §7.2
+### CONT-154 A feature's "instead of" alternative is one choice, not two pending choices
+
+**Hat:** A grant says it is taken instead of another grant
+**Depends on:** CONT-95, CONT-153
+**Size:** S
+**Screen:** No
+**SPEC:** §5.5 (grants, choose), §8.2
 
 ---
 
@@ -12495,3 +12502,59 @@ No look in a component (existing parts and classes); every string is an i18n key
 **Differences from the row:** no default pick; Prestidigitation is picked from the list. The button is in the choices panel, not the Features tab, which gets no extra line (not filed; the badge says it). The e2e test is in `real-packs.spec.ts` because the mini-packs hold no High Elf.
 
 **Found, not fixed:** nothing. `pnpm lint` shows 5 warnings in other rows' files (`engine-cont-122.test.ts`, `engine-cont-176.test.ts`).
+**Main file:** `packages/schema/src/grant.ts` — `grantBaseSchema` gains `insteadOf`.
+- `packages/engine/src/gather.ts` — `reach` sets one grant aside; `PendingChoice` gains `insteadOf`.
+- `packages/content/mechanics/srd-2024/feature/paladin-fighting-style.json`, `ranger-fighting-style.json`.
+- `apps/web/src/sheet/SheetHeader.tsx` — the count of what needs choosing; `apps/web/public/schema/5e/pack.schema.json` — regenerated; `packages/content/built/srd-2024.json` — rebuilt.
+- Tests: `packages/engine/test/cont-154.test.ts`, `packages/content/test/engine-cont-154.test.ts`.
+
+#### 2. What is missing now
+
+The Paladin's Blessed Warrior and the Ranger's Druidic Warrior are taken "instead of choosing one of those feats". Each file gives two grants, so a level 2 character had both pending and could fill both.
+
+#### 3. What it should look like when done
+
+1. A grant may say `insteadOf: <id of another grant of the same entity>`.
+2. A pick in the alternative sets the other grant aside; else a pick in the other sets the alternative aside. A grant set aside is not pending and gives nothing.
+3. With no pick in either, both are offered, and the alternative's pending choice carries `insteadOf` (the part it replaces).
+4. The header counts that pair once.
+
+#### 4. How to do it
+
+`insteadOf` is a core field of every grant (the core names no game). `reach` reads the stored picks of the entity's take before it walks the grants.
+
+#### 5. Stored data
+
+A new optional field of a grant inside a pack; no stored value changes meaning, so no `schemaVersion` bump. The JSON Schema is regenerated.
+
+#### 6. What a person will see
+
+Not a new screen. Picking either side makes the other disappear from the choices panel, and the header's number counts the pair once.
+
+#### 7. Tests
+
+- `engine/test/cont-154.test.ts` (4): both offered with the alternative marked; the alternative set aside by a pick in the grant; the grant set aside by a pick in the alternative; picks in both leave nothing pending and no warning.
+- `content/test/engine-cont-154.test.ts` (1 + 3 each for Paladin and Ranger): the build has no problem; both offered; feat picked leaves none; a cantrip picked leaves only the cantrips.
+
+#### 8. Checked against the source
+
+SRD 5.2.1, Paladin and Ranger, Fighting Style: "Instead of choosing one of those feats, you can choose the option below" (Blessed Warrior; Druidic Warrior), as read in CONT-95 and CONT-153.
+
+#### 9. Not in this ticket
+
+Nothing else.
+
+#### 10. Rake check
+
+- Everything is data: the pairing is in the pack file; no class name in code.
+- Missing is not broken: a pick in both is not an error; the alternative wins silently.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-06:** `pnpm lint` clean (5 existing warnings); `pnpm typecheck` clean; `pnpm test` 307 files, 3451 passed, 0 failed, 101.6 s; `pnpm e2e` 177 passed, 0 failed, 2.2 min (after the last rebase).
+
+**Decisions:** if both grants have picks, the alternative wins and the other's picks are ignored, without a warning. The alternative's pending choice stays visible beside the feat's (the person must see both to choose); only the header count skips it.
+
+**Found, not fixed:** nothing.
+
+---

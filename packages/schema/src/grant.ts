@@ -84,7 +84,9 @@ const chooseFilterSchema = z
       filter.type !== undefined || filter.tag !== undefined || filter.category !== undefined,
     'Needs `type`, `tag` or `category`.',
   )
-  .meta({ anyOf: [{ required: ['type'] }, { required: ['tag'] }, { required: ['category'] }] });
+  .meta({
+    anyOf: [{ required: ['type'] }, { required: ['tag'] }, { required: ['category'] }],
+  });
 
 /**
  * CONT-88: how many items a choice takes, read from a table column at the level the grant is
@@ -137,6 +139,10 @@ export type ChooseEntities = z.infer<typeof chooseEntitiesSchema>;
 export const grantBaseSchema = z.strictObject({
   id: slugSchema,
   atLevel: z.int().positive().optional(),
+  // CONT-154: this grant is taken instead of the grant of the same entity with that id (SRD 5.2.1's
+  // Blessed Warrior and Druidic Warrior: "Instead of choosing one of those feats"). A pick in
+  // one sets the other aside; while neither has a pick, both are offered, as one choice.
+  insteadOf: slugSchema.optional(),
 });
 
 function givesSomething(grant: { fixed?: unknown; choose?: unknown }): boolean {

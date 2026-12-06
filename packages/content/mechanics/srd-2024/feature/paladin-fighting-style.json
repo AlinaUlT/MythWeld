@@ -7,6 +7,7 @@
     },
     {
       "id": "blessed-warrior",
+      "insteadOf": "fighting-style",
       "kind": "spell",
       "choose": { "count": 2, "from": { "type": "spell", "classList": "cleric", "level": 0 } },
       "ability": "cha"

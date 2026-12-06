@@ -7,6 +7,7 @@
     },
     {
       "id": "druidic-warrior",
+      "insteadOf": "style",
       "kind": "spell",
       "choose": { "count": 2, "from": { "type": "spell", "classList": "druid", "level": 0 } },
       "ability": "wis"

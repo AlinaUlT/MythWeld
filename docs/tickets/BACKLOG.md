@@ -477,7 +477,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-151 | A roll dialog's switch for a hit's added dice is shown only when the character can use it, names the damage type, and spends the slot | M | ✅ 2026-12-05 |
 | CONT-152 | A hit's effect has a path: Cunning Strike's save and condition, Uncanny Dodge's halving, Steady Aim's Speed 0 | M | ✅ 2026-12-06 |
 | CONT-153 | SRD 5.2.1's Druidic Warrior is two Druid cantrips the Ranger learns instead of a fighting style feat | S | ✅ 2026-12-06 |
-| CONT-154 | A feature's "instead of" alternative is one choice, not two pending choices | S | 🔲 |
+| CONT-154 | A feature's "instead of" alternative is one choice, not two pending choices | S | ✅ 2026-12-06 |
 | CONT-155 | A feature's use heals: Second Wind rolls 1d10 plus the Fighter level and the hit points come back | M | ✅ 2026-12-06 |
 | CONT-156 | A feature lets the character move without provoking: Tactical Shift and Remarkable Athlete's half-Speed move | S | ✅ 2026-12-06 |
 | CONT-157 | A choice of "another" proficiency leaves out what the character already has, without dropping its own pick (Primal Knowledge's skill) | S | ✅ 2026-12-06 |
@@ -551,9 +551,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-63..67** — found by CONT-05 (§11 there). It made the fields; no engine code reads them yet,
   and a field the engine ignores gives a quiet wrong number, so each row is wave 2 and comes before
   the mechanics row that writes data in its field (CONT-22 to 33, 37, 38).
-  - **CONT-154** — found by CONT-95: Blessed Warrior is "instead of" the Fighting Style feat, and the
-    Paladin file gives two grants, so a Paladin of level 2 has both choices pending and may fill both.
-    The row decides how a feature says "one of these two grants" (also Druidic Warrior).
   - **CONT-158** — found by CONT-78: a spell may now say `damageOptions` (one of several, picked by
     the caster, at random, or each in turn: Fire Shield, Arcane Hand, Prismatic Spray and Wall,
     SRD 5.2.1's Conjure Elemental) and `laterDamage` (Acid Arrow, Weird, Tsunami, Wall of Ice,

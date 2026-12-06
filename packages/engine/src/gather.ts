@@ -98,6 +98,8 @@ export interface GrantView {
   readonly id: string;
   readonly kind: string;
   readonly atLevel?: number;
+  /** CONT-154: the id of the grant of the same entity this one is taken instead of. */
+  readonly insteadOf?: string;
   readonly choose?: ChooseView;
 }
 
@@ -119,10 +121,15 @@ export type GrantOf<E extends GatherableEntity> = NonNullable<E['grants']>[numbe
 export interface CharacterCore<E extends GatherableEntity> {
   readonly ruleset: string;
   readonly allowMixedRulesets: boolean;
-  readonly abilities: { readonly base: Readonly<Partial<Record<string, number>>> };
+  readonly abilities: {
+    readonly base: Readonly<Partial<Record<string, number>>>;
+  };
   readonly choices: Readonly<Partial<Record<string, readonly string[]>>>;
   readonly state: {
-    readonly conditions: readonly { readonly id: string; readonly level?: number }[];
+    readonly conditions: readonly {
+      readonly id: string;
+      readonly level?: number;
+    }[];
     readonly toggles: Readonly<Partial<Record<string, boolean>>>;
   };
   /** Values changed by hand, one per path (SPEC §5.8): they win over every rule (ENG-17). */
@@ -269,6 +276,8 @@ export interface PendingChoice<E extends GatherableEntity> {
   grant: GrantOf<E>;
   chosen: readonly string[];
   options: readonly string[];
+  /** CONT-154: the part this choice is the alternative to; it is not counted as a choice of its own. */
+  insteadOf?: EntityPartId;
 }
 
 /** A condition a formula reads as `@conditions.<key>.level`: the entry, and 0 when not had. */
@@ -290,13 +299,24 @@ export interface WithheldEntity<E extends GatherableEntity> {
 /** Something gathering met. `code` and its data are for the screen; `message` is for logs. */
 export type GatherWarning = { message: string } & (
   | { code: 'missing'; id: string; from: Origin }
-  | { code: 'otherRuleset'; entity: EntityId; ruleset: string; mixingAllowed: boolean }
+  | {
+      code: 'otherRuleset';
+      entity: EntityId;
+      ruleset: string;
+      mixingAllowed: boolean;
+    }
   | { code: 'notAnOption'; part: EntityPartId; item: string }
   | { code: 'tooManyChosen'; part: EntityPartId; count: number; chosen: number }
   | { code: 'fewOptions'; part: EntityPartId; needed: number; found: number }
   | { code: 'noColumn'; part: EntityPartId; of: string; column: string }
   | { code: 'conditionLevel'; entity: EntityId; level: number; max: number }
-  | { code: 'repeatedKey'; type: string; key: string; entity: EntityId; kept: EntityId }
+  | {
+      code: 'repeatedKey';
+      type: string;
+      key: string;
+      entity: EntityId;
+      kept: EntityId;
+    }
 );
 
 /** What a character has, what it still has to choose, and what gathering met. */
@@ -489,7 +509,13 @@ export function gather<E extends GatherableEntity>(
   // The walk: depth first, each entity once, with an explicit stack.
   const had = new Map<
     string,
-    { entity: E; level: number; from: Origin[]; paths?: OwnPaths; dormant?: true }
+    {
+      entity: E;
+      level: number;
+      from: Origin[];
+      paths?: OwnPaths;
+      dormant?: true;
+    }
   >();
   const withheld = new Map<string, { entity: E; from: Origin[] }>();
   const grants: ReachedGrant<E>[] = [];
@@ -598,8 +624,20 @@ export function gather<E extends GatherableEntity>(
   function reach(entity: E, step: Step, take: number): Step[] {
     // ENG-44: a dormant entity's grants are not reached.
     const given: Step[] = [];
-    for (const own of step.dormant === true ? [] : grantsOf(entity)) {
+    const all = step.dormant === true ? [] : grantsOf(entity);
+    // CONT-154: of "this grant instead of that one", the alternative wins when it has a pick;
+    // else the one it replaces wins when that has a pick; with neither, both are offered.
+    const setAside = new Set<string>();
+    for (const own of all) {
+      if (own.insteadOf === undefined) continue;
+      const hasPick = (id: string) =>
+        (character.choices[partOf(entity.id, id, take)] ?? []).length > 0;
+      if (hasPick(own.id)) setAside.add(own.insteadOf);
+      else if (hasPick(own.insteadOf)) setAside.add(own.id);
+    }
+    for (const own of all) {
       if (own.atLevel !== undefined && own.atLevel > step.level) continue;
+      if (setAside.has(own.id)) continue;
       const part = partOf(entity.id, own.id, take);
       const grant = counted(own, part, step.level);
       const chosen = chosenFor(grant, part, entity.id, take);
@@ -742,7 +780,12 @@ export function gather<E extends GatherableEntity>(
     warnedMissing.set(from, ids);
     if (ids.has(id)) return;
     ids.add(id);
-    warnings.push({ code: 'missing', id, from, message: `Missing: ${id} (given by ${from}).` });
+    warnings.push({
+      code: 'missing',
+      id,
+      from,
+      message: `Missing: ${id} (given by ${from}).`,
+    });
   }
 
   /** Warns when more items are stored than a choice takes; the first `count` are used. */
@@ -855,10 +898,28 @@ export function gather<E extends GatherableEntity>(
 
   // The options of each pending choice, now that every entity the character has is known.
   const pendingChoices: PendingChoice<E>[] = unmade.map(({ part, grant, chosen, source, take }) => {
+    const made = pendingOf(part, grant, chosen, source, take);
+    const instead = (grant as GrantView).insteadOf;
+    return instead === undefined
+      ? made
+      : { ...made, insteadOf: partOf(source, instead, take ?? 1) };
+  });
+  function pendingOf(
+    part: EntityPartId,
+    grant: GrantOf<E>,
+    chosen: readonly string[],
+    source: string,
+    take: number | undefined,
+  ): PendingChoice<E> {
     const choose = grant.choose;
     if (choose === undefined) {
       const from = isDistribution(grant) ? grant.from : [];
-      return { part, grant, chosen, options: from.filter((item) => !chosen.includes(item)) };
+      return {
+        part,
+        grant,
+        chosen,
+        options: from.filter((item) => !chosen.includes(item)),
+      };
     }
     const takesKeys = isCoreKind(grant, 'proficiency');
     const givesEntities = isCoreKind(grant, 'entity');
@@ -898,7 +959,7 @@ export function gather<E extends GatherableEntity>(
       });
     }
     return { part, grant, chosen, options };
-  });
+  }
 
   // The entry each type and key names: one the character has in its rules base, else one it
   // has, else the rules base's, else the first (ADR 014 item 2). Packs first, own entities after.
