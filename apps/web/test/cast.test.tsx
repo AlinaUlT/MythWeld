@@ -417,3 +417,59 @@ describe('CONT-202 the cast panel asks for the level of a staff cast and shows i
     expect(text(drawn('character:spell/bolt', own, goldenA, 'bolt'))).toContain('Healing: 3d8');
   });
 });
+
+describe('CONT-197 the cast panel offers a cast with no slot through a feature', () => {
+  // The feat and its spells are made up; they stand for Natural Recovery and the circle spells.
+  const level1 = (id: string) => ({ ...flicker, id: `character:spell/${id}`, level: 1 });
+  const circle = {
+    id: 'character:feat/circle',
+    type: 'feat',
+    ruleset: 'any',
+    name: { en: 'Circle' },
+    source,
+    grants: [
+      { id: 'spells', kind: 'spell', fixed: ['character:spell/ember'], alwaysPrepared: true },
+    ],
+  };
+  const recovery = {
+    id: 'character:feat/recovery',
+    type: 'feat',
+    ruleset: 'any',
+    name: { en: 'Recovery' },
+    source,
+    grants: [
+      {
+        id: 'uses',
+        kind: 'resource',
+        key: 'recovered',
+        label: { en: 'Recovered' },
+        uses: { max: '1', recovery: [{ on: 'long', amount: 'all' }] },
+      },
+      { id: 'free', kind: 'freeCast', resource: 'recovered', from: [circle.id] },
+    ],
+  };
+  const extra = (spent: number) => ({
+    localEntities: [level1('ember'), level1('other'), circle, recovery],
+    state: { ...goldenA.state, resources: { recovered: spent } },
+    systemData: {
+      ...goldenA.systemData,
+      feats: [{ id: circle.id }, { id: recovery.id }],
+    },
+  });
+
+  it('draws a switch for a spell the feature covers, with the uses left', () => {
+    const shown = text(drawn('character:spell/ember', extra(0), goldenA));
+    expect(shown).toContain('|Cast with no slot: Recovered|');
+    expect(shown).toContain('spends one use; 1 of 1 uses left');
+  });
+
+  it('says no use is left once it is spent', () => {
+    const shown = text(drawn('character:spell/ember', extra(1), goldenA));
+    expect(shown).toContain('spends one use; 0 of 1 uses left');
+  });
+
+  it('draws no switch for a spell it does not cover', () => {
+    const shown = text(drawn('character:spell/other', extra(0), goldenA));
+    expect(shown).not.toContain('Cast with no slot');
+  });
+});

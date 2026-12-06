@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-06 · CONT-197 · A Druid of the Circle of the Land of SRD 5.2.1, from level 6, sees "Cast with no slot: Natural Recovery" in the cast panel of each circle spell it has prepared; turning it on spends the one use and no spell slot.
 - 2026-12-06 · CONT-221 · A Warlock of SRD 5.2.1 who picks Eldritch Mind sees "On the Constitution save to maintain Concentration" as a switch in the roll window of the Concentration save that the hit points pad offers; it gives Advantage there and on no other save.
 - 2026-12-06 · CONT-208 · A Cleric of SRD 5.2.1 with Divine Strike and a Druid with Primal Strike are offered the extra 1d8 (2d8 from Cleric level 14 and Druid level 15) in the roll dialog of a weapon hit, once per turn, in each damage type the SRD names.
 - 2026-12-06 · CONT-215 · Elemental Affinity's resistance switch of SRD 5.1 now spends 1 sorcery point when it is turned on (it refuses when none is left) and turns itself off after 1 hour. The Features tab shows "Ends at" the time while it is on.

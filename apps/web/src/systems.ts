@@ -86,6 +86,7 @@ import {
   fifthEditionTurn,
   firstAid,
   followMaximum,
+  freeCastsOf,
   type GearShown,
   gainInspiration,
   type HeaderCasting,
@@ -315,6 +316,7 @@ export interface SheetSystem {
   regainSlot: typeof regainSlot;
   /** CONT-80: a slot spent to regain a use of a resource, and the resources a grant offers it for. */
   slotToUse: typeof slotToUse;
+  freeCastsOf: typeof freeCastsOf;
   slotRegainsOf: typeof slotRegainsOf;
   /** CONT-155: what one use of a resource heals (Second Wind), when a feature says so. */
   featureHealOf: typeof featureHealOf;
@@ -495,6 +497,7 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     spendSlot,
     regainSlot,
     slotToUse,
+    freeCastsOf,
     slotRegainsOf,
     featureHealOf,
     featurePoolOf,

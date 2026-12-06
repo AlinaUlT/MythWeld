@@ -15364,3 +15364,79 @@ Everything is data; no ruleset check in code; missing is not broken; no golden v
 **Found, not fixed:** nothing.
 
 **Changelog:** one line.
+
+### CONT-197 A feature can cast one prepared spell without a slot: the Druid's Natural Recovery casts a circle spell free
+
+**Hat:** A feature names a resource whose use pays a slotless cast of the spells another feature gives
+**Depends on:** CONT-176 (closed), CONT-215 (closed, its switch that spends a resource)
+**Size:** M
+**Screen:** No new screen: one switch and one line in the existing cast panel (no board draws it)
+**SPEC:** §5.5, §5.8, §6.4; ADR 002, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/system-5e/src/system.ts` (`freeCast` grant, version 39 to 40), `packages/system-5e/src/free-cast.ts` (new, `freeCastsOf`), `packages/system-5e/src/casting.ts` (`CastAsk.free`), `packages/system-5e/src/character.ts` and `pack.ts` (steps 39 to 40), `apps/web/src/sheet/panels/CastPanel.tsx`, `apps/web/src/locales/en/cast.json`, `apps/web/src/systems.ts`, `packages/content/mechanics/srd-2024/feature/land-natural-recovery.json`, `packages/content/built/*.json`, `apps/web/public/schema/5e/pack.schema.json`.
+
+#### 2. What is missing now
+
+Measured on `83583ff`: `land-natural-recovery.json` gives a counted use only. Nothing lets a cast spend it in place of a slot.
+
+#### 3. What it should look like when done
+
+1. A `freeCast` grant names a resource and the features whose always-prepared spell grants it covers.
+2. `castSpell` takes `free: <part>`: it spends one use of the resource and no slot, for a spell of level 1 or more that the grant covers. It refuses a cantrip, an uncovered spell, no use left, no such grant, and a free cast that also names a slot or a grant.
+3. A Druid of the Circle of the Land at level 6 is offered "Cast with no slot: Natural Recovery" on each circle spell it has prepared, and only on those of the chosen land.
+4. The quality gate is green.
+
+#### 4. How to do it
+
+A new grant kind, `freeCast`, in the shape of `slotRegain` (it gives nothing; the sheet reads it). `freeCastsOf(computed.grants)` lists the spells each one covers: the spells of reached `spell` grants with `alwaysPrepared` whose entity is in `from`. The cast panel shows a switch for a covered spell; with it on, the ask is `{ spell, free }`.
+
+Technical choices (ADR 002):
+- **A new grant kind, not a field on the `spell` grant.** The spells and the resource belong to two features (Circle Spells and Natural Recovery); a field on the first would have to name the second.
+- **`from` lists the four land entities.** Only the chosen land's spell grants reach the character, so the other three add nothing.
+- **A cantrip is refused, even though the offer lists it.** The SRD says "level 1+"; the panel offers the switch for level 1 or more only.
+- **The version goes to 40** for the new grant kind, as CONT-80 and CONT-92 did for theirs; the step keeps a file as it is.
+
+#### 5. Stored data
+
+No stored character field changes: the use is `state.resources.naturalRecovery`, as before. `FIFTH_EDITION_SCHEMA_VERSION` 39 to 40, with a pure step in each list and its test.
+
+#### 6. What a person will see
+
+In the cast panel of a circle spell: a switch "Cast with no slot: Natural Recovery", and under it "spends one use; 1 of 1 uses left". With it on, the slot chips are hidden and Cast spends the use.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-197.test.ts` — 7, on the real SRD 5.2.1 pack: no offer at level 5; at level 6 the arid circle spells (blur, burning hands, fire bolt, fireball) with the resource `naturalRecovery`; blight joins at 7 and only the chosen land's spells are offered; a cast spends one use, no slot, in one entry; a second cast is refused `noFreeUse`; a cantrip, a druid spell outside the circle and another land's spell are refused `notFree`; no grant `noFreeCast`; a slot beside it `freeAndPay`.
+- `apps/web/test/cast.test.tsx` — 3: the switch and the uses left, none left once spent, no switch for an uncovered spell.
+- `packages/system-5e/test/character.test.ts` — the 39 to 40 step.
+- Expected values come from the SRD text (§8) and CONT-176's lists, not from a run.
+
+#### 8. Checked against the source
+
+SRD 5.2.1 Natural Recovery (5e-database `e6edf9a`, `2024/5e-SRD-Features.json`, `land-natural-recovery`, read 2026-12-06): "You can cast one of the level 1+ spells that you have prepared from your Circle Spells feature without expending a spell slot, and you must finish a Long Rest before you do so again." `[ПРОВЕРИТЬ]`: none involved.
+
+#### 9. Not in this ticket
+
+The Short Rest half of Natural Recovery ("choose expended spell slots to recover", combined level up to half the Druid level rounded up, none of level 6 or more, once until a Long Rest) is split into CONT-223 with Arcane Recovery, which has the same shape; it needs a grant for the budget and a panel after a Short Rest. The row's hat is split: free cast built here, slot recovery in CONT-223.
+
+#### 10. Rake check
+
+Everything is data (resource key and entity ids in the file); pure engine, no UI import; the panel's strings are i18next keys; stored shape changed with a version bump, a step and a test; no golden value touched.
+
+#### 11. What came out of it
+
+**Done:** as §3. 1 new grant kind, 1 new engine file, `CastAsk.free`, the panel's switch, the mechanics file, 2 test files.
+
+**Gate, 2026-12-06:** `pnpm lint` no fixes (9 warnings, also on main); `pnpm typecheck` clean; `pnpm test` 340 files, 3713 passed, 0 failed, 115.5 s (speed project: 2 passed); `pnpm e2e` 180 passed, 0 failed, 3.4 min (after the last rebase).
+
+**Decisions (ADR 002):** as §4.
+
+**Differences from the row:** the Short Rest slot recovery is split into CONT-223 (§9). No 360x800 screenshot: one switch and one line in an existing panel, no board.
+
+**Found, not fixed:** CONT-223. A stale value in `import-character.test.tsx` ("a newer version" used the current version number) was moved to 41 with the bump. In the full e2e run `navigation.spec.ts:81` failed once ("received value must be a number", a bounding box); alone it passed, 7 of 7.
+
+**Changelog:** one line.

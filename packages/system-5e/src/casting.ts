@@ -26,6 +26,7 @@ import {
 } from './actions';
 import type { FifthEditionCharacter } from './character';
 import type { FifthEditionEntity } from './entity-types';
+import { freeCastsOf } from './free-cast';
 import { fifthEditionModule } from './module';
 import { spellSwitchesOn } from './spell-switches';
 import { PACT_LEVEL_PATH, PACT_SLOTS_PATH, slotsPath } from './spellcasting';
@@ -45,6 +46,8 @@ import { CANNOT_CAST_PATH } from './training';
 // SHEET-17: what forbids a cast warns and never blocks it (SHEET-17 §4): armor worn without training
 // (`spell.cannotCast`, ENG-46), and the Incapacitated condition, read by its key; which conditions
 // include it (Unconscious, Paralyzed, …) is each entry's grant in its pack (SHEET-17 §8).
+// CONT-197: or the use of a `freeCast` grant's resource (`free-cast.ts`): a spell of level 1 or more
+// that the grant covers is cast with no slot (SRD 5.2.1's Natural Recovery), spending one use.
 // CONT-124 (ADR 021): a cast switches on the spell's toggled effects in the same entry, and a new
 // concentration switches off those of the spell it replaces; ending the concentration does too.
 
@@ -59,6 +62,8 @@ export interface CastAsk {
   readonly spell: string;
   readonly slot?: SlotAsk;
   readonly grant?: string;
+  /** CONT-197: the part of the `freeCast` grant whose resource pays the cast, in place of a slot. */
+  readonly free?: string;
   /** CONT-170: the level a grant's cost scales by, when the grant has `scaling`. */
   readonly level?: number;
 }
@@ -73,6 +78,10 @@ export type SlotRefusal = { message: string } & (
   | { code: 'notASpell'; id: string; type: string }
   | { code: 'badCount'; count: number }
   | { code: 'slotAndGrant'; slot: SlotAsk; grant: string }
+  | { code: 'freeAndPay'; free: string }
+  | { code: 'noFreeCast'; free: string }
+  | { code: 'notFree'; free: string; id: string }
+  | { code: 'noFreeUse'; free: string; key: string; max: number; spent: number }
   | { code: 'noSpellUses'; grant: string }
   | { code: 'notGiven'; grant: string; id: string }
   | { code: 'badCostLevel'; grant: string; level: number; from: number; max: number }
@@ -252,6 +261,39 @@ function spendingUse(
 }
 
 /**
+ * The change that pays a cast through the `freeCast` grant at `free`: one use of its resource.
+ * Refused when no such grant reaches the character, when it does not cover `spell` or the spell is
+ * a cantrip (a cantrip has no slot to save), and when no use is left.
+ */
+function spendingFree(
+  character: FifthEditionCharacter,
+  index: ContentIndex<FifthEditionEntity>,
+  free: string,
+  spell: { readonly id: string; readonly level: number },
+): { ok: true; change: LogChange } | ({ ok: false } & SlotRefusal) {
+  const computed = compute(character, index, fifthEditionModule);
+  const offer = freeCastsOf(computed.grants).find((each) => each.part === free);
+  if (offer === undefined) {
+    const message = `No free cast at "${free}" reaches the character.`;
+    return { ok: false, code: 'noFreeCast', free, message };
+  }
+  if (spell.level < 1 || !offer.spells.includes(spell.id)) {
+    const message = `"${free}" does not cast "${spell.id}" without a slot.`;
+    return { ok: false, code: 'notFree', free, id: spell.id, message };
+  }
+  const uses = resourceUses(character, computed, offer.resource);
+  if (uses === undefined || uses.left < 1) {
+    const { max = 0, spent = 0 } = uses ?? {};
+    const message = `"${offer.resource}" has ${max} uses, ${spent} spent.`;
+    return { ok: false, code: 'noFreeUse', free, key: offer.resource, max, spent, message };
+  }
+  return {
+    ok: true,
+    change: changeTo(character, resourceSpentPath(offer.resource), uses.spent + 1),
+  };
+}
+
+/**
  * The character after casting `ask.spell` with `ask.slot`, through the own uses of the spell grant
  * `ask.grant`, or with neither, and the entry: the slot or the use is spent, and a concentration
  * spell becomes the one held, ending the one before; the outcome holds `castWarnings`, which never
@@ -266,7 +308,7 @@ export function castSpell(
   ask: CastAsk,
   stamp: LogStamp,
 ): CastResult {
-  const { spell: id, slot, grant } = ask;
+  const { spell: id, slot, grant, free } = ask;
   const spell = finderOf(character, index)(id);
   if (spell === undefined)
     return { ok: false, code: 'missing', id, message: `No pack has "${id}".` };
@@ -278,7 +320,16 @@ export function castSpell(
     const message = `A cast uses a slot or the uses of "${grant}", not both.`;
     return { ok: false, code: 'slotAndGrant', slot, grant, message };
   }
+  if (free !== undefined && (slot !== undefined || grant !== undefined)) {
+    const message = `A free cast at "${free}" is paid with no slot and no grant.`;
+    return { ok: false, code: 'freeAndPay', free, message };
+  }
   const changes: LogChange[] = [];
+  if (free !== undefined) {
+    const used = spendingFree(character, index, free, spell);
+    if (!used.ok) return used;
+    changes.push(used.change);
+  }
   if (grant !== undefined) {
     const used = spendingUse(character, index, grant, spell, ask.level);
     if (!used.ok) return used;

@@ -109,6 +109,9 @@ export const FIFTH_EDITION_PACK_MIGRATIONS: readonly Migration[] = [
   (file) => ({ ...file }),
   // 38 → 39: CONT-215 let a switch say `spends` and `lasts`, optional, so each entity is kept as it is.
   (file) => ({ ...file }),
+  // 39 → 40: CONT-197: `freeCast` is a new grant kind, and no version 39 pack has one, so each
+  // entity is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** A fifth-edition content pack: its entities are fifth edition's union (ENG-32). */

@@ -23,7 +23,7 @@ export const FIFTH_EDITION_SYSTEM = '5e';
  * The stored shape of the module's part of a file: a pack's entities, a character's own entities
  * and its `systemData` (ENG-39). A change to it needs a step in each list of migrations.
  */
-export const FIFTH_EDITION_SCHEMA_VERSION = 39;
+export const FIFTH_EDITION_SCHEMA_VERSION = 40;
 
 /** The highest level a class or a character reaches, in both editions. */
 export const MAX_LEVEL = 20;
@@ -298,6 +298,20 @@ export const resourceRestoreGrantSchema = grantBaseSchema.safeExtend({
   limit: formulaSchema,
 });
 
+/**
+ * CONT-197: one use of the resource `resource` lets the person cast a spell of level 1 or more
+ * without a spell slot, no more than once between the resource's recoveries: SRD 5.2.1's Natural
+ * Recovery ("one of the level 1+ spells that you have prepared from your Circle Spells feature
+ * without expending a spell slot"). `from` names the entities whose always-prepared `spell` grants
+ * give the spells it may cast. It gives nothing itself; the cast panel reads it (`freeCastsOf`) and
+ * `castSpell` spends the use.
+ */
+export const freeCastGrantSchema = grantBaseSchema.safeExtend({
+  kind: z.literal('freeCast'),
+  resource: entityKeySchema,
+  from: uniqueList(entityIdSchema).min(1),
+});
+
 /** Fifth edition's grants, prerequisites, entity base and core types. */
 export const fifthEdition = systemSchemasOf(fifthEditionLists, [
   spellGrantSchema,
@@ -308,4 +322,5 @@ export const fifthEdition = systemSchemasOf(fifthEditionLists, [
   slotToResourceGrantSchema,
   resourceToSlotGrantSchema,
   resourceRestoreGrantSchema,
+  freeCastGrantSchema,
 ]);

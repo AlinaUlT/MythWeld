@@ -16,6 +16,17 @@
           }
         ]
       }
+    },
+    {
+      "id": "free-cast",
+      "kind": "freeCast",
+      "resource": "naturalRecovery",
+      "from": [
+        "srd-2024:feature/land-circle-of-the-land-spells-arid",
+        "srd-2024:feature/land-circle-of-the-land-spells-polar",
+        "srd-2024:feature/land-circle-of-the-land-spells-temperate",
+        "srd-2024:feature/land-circle-of-the-land-spells-tropical"
+      ]
     }
   ]
 }

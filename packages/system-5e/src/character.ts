@@ -163,6 +163,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 38 → 39 (CONT-215): `state.toggleEnds` is new and optional, and a switch may say `spends` and
   // `lasts`, in a character's own entities; a file of version 38 has none, so it is kept as it is.
   (file) => ({ ...file }),
+  // 39 → 40 (CONT-197): `freeCast` is a new grant kind, and no version 39 file has one, so its own
+  // entities are kept as they are.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */

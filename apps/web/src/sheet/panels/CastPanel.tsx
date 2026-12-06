@@ -5,7 +5,7 @@
 // the one held only after the person confirms (SPEC §6.4). With "I roll myself" on, the damage and
 // healing rolls count the faces the person types (SHEET-74, SPEC §6.5). The cast is the module's `castSpell`:
 // run on a copy it says if it would be refused, and run for real it is one change with its "Undo".
-import { finderOf, parseRoll } from '@grimoire/engine';
+import { finderOf, parseRoll, resourceUses } from '@grimoire/engine';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { descriptionOf } from '../../content/descriptions';
@@ -70,6 +70,8 @@ function SpellCast({
   const find = finderOf(character, content.index);
   const [slotKey, setSlotKey] = useState<string | undefined>(undefined);
   const [noSlot, setNoSlot] = useState(part !== undefined || spell.level === 0);
+  // CONT-197: a feature that casts this spell with no slot by spending a use of its own resource.
+  const [free, setFree] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [failed, setFailed] = useState<string | undefined>(undefined);
   const [rolled, setRolled] = useState<string | undefined>(undefined);
@@ -113,8 +115,17 @@ function SpellCast({
   const open = columns.find(({ max, spent }) => spent < max) ?? columns[0];
   const picked = columns.find((column) => keyOf(column) === slotKey) ?? open;
 
-  const ask =
-    spell.level === 0 || noSlot
+  const offer =
+    spell.level > 0 && part === undefined
+      ? system.freeCastsOf(computed.grants).find(({ spells }) => spells.includes(spell.id))
+      : undefined;
+  const offerUses =
+    offer === undefined ? undefined : resourceUses(character, computed, offer.resource);
+  const offerLabel = computed.resources.find(({ key }) => key === offer?.resource)?.label;
+  const freeing = offer !== undefined && free;
+  const ask = freeing
+    ? { spell: spell.id, free: offer.part }
+    : spell.level === 0 || noSlot
       ? part !== undefined && spell.level > 0
         ? {
             spell: spell.id,
@@ -134,6 +145,7 @@ function SpellCast({
 
   const refusalText = (result: { code: string; message: string }) =>
     result.code === 'noSlotLeft' ||
+    result.code === 'noFreeUse' ||
     result.code === 'noUseLeft' ||
     result.code === 'slotTooLow' ||
     result.code === 'badCostLevel'
@@ -473,7 +485,7 @@ function SpellCast({
           </section>
         )}
 
-        {spell.level > 0 && !noSlot && (
+        {spell.level > 0 && !noSlot && !freeing && (
           <section className="flex flex-col gap-2" aria-label={t('slotsHeading')}>
             <h3 className={`m-0 ${small}`}>{t('slotsHeading')}</h3>
             {columns.length === 0 ? (
@@ -531,7 +543,26 @@ function SpellCast({
           </p>
         )}
 
-        {spell.level > 0 && (
+        {offer !== undefined && (
+          <div className="flex flex-col" data-testid="cast-free">
+            <SwitchRow
+              label={t('freeCast', {
+                name: offerLabel === undefined ? offer.resource : nameIn(offerLabel),
+              })}
+              on={free}
+              onChange={(on) => {
+                setFree(on);
+                setNoSlot(on);
+                setConfirming(false);
+              }}
+            />
+            <p className="m-0 text-12 text-muted">
+              {t('freeCastHint', { left: offerUses?.left ?? 0, max: offerUses?.max ?? 0 })}
+            </p>
+          </div>
+        )}
+
+        {spell.level > 0 && !freeing && (
           <div className="flex flex-col">
             <SwitchRow
               label={t('noSlot')}

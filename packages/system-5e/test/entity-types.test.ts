@@ -583,6 +583,7 @@ describe('ENG-32 fifth-edition entity types', () => {
       | 'slotToResource'
       | 'resourceToSlot'
       | 'resourceRestore'
+      | 'freeCast'
     >();
     expectTypeOf<Extract<Grant, { kind: 'proficiency' }>['level']>().toEqualTypeOf<
       0.5 | 1 | 2 | undefined

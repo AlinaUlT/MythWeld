@@ -29,6 +29,7 @@ export * from './equipment';
 export * from './exhaustion';
 export * from './expanded-spells';
 export * from './feature-heal';
+export * from './free-cast';
 export * from './hit-dice';
 export * from './hit-points';
 export * from './hit-rider';

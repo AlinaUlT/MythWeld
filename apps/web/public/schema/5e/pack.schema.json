@@ -20,7 +20,7 @@
     },
     "systemSchemaVersion": {
       "type": "number",
-      "const": 39
+      "const": 40
     },
     "title": {
       "$ref": "#/$defs/__schema2"
@@ -3296,6 +3296,42 @@
             "resource",
             "uses",
             "limit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/__schema19"
+            },
+            "atLevel": {
+              "$ref": "#/$defs/__schema38"
+            },
+            "insteadOf": {
+              "$ref": "#/$defs/__schema39"
+            },
+            "kind": {
+              "type": "string",
+              "const": "freeCast"
+            },
+            "resource": {
+              "$ref": "#/$defs/__schema10"
+            },
+            "from": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema9"
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "resource",
+            "from"
           ],
           "additionalProperties": false
         }

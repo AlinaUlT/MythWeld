@@ -14,6 +14,8 @@
   "noSlotHintAtWill": "this feature gives the spell at will: it spends nothing",
   "noSlotHintPact": "to spend one use of the feature that gives this spell, and one Pact slot",
   "noSlotHint": "for a free cast from a feature or an item",
+  "freeCast": "Cast with no slot: {{name}}",
+  "freeCastHint": "spends one use; {{left}} of {{max}} uses left",
   "costHeading": "Cast at level",
   "costChip_one": "Level {{level}} · {{count}} charge",
   "costChip_other": "Level {{level}} · {{count}} charges",
@@ -67,6 +69,7 @@
   "refused": {
     "noSlotLeft": "No slot of that level is left.",
     "noUseLeft": "No use of this feature is left.",
+    "noFreeUse": "No use of this feature is left.",
     "slotTooLow": "That slot is lower than the spell.",
     "badCostLevel": "The feature cannot cast the spell at that level."
   },
