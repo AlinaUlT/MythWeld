@@ -35,6 +35,7 @@
   "range": "Range: {{feet}} feet",
   "push": "A hit pushes a Large or smaller creature up to {{feet}} feet",
   "tempHpOffer": "When it damages a creature, you can give yourself or a creature within 60 feet {{count}} temporary hit points",
+  "giveTempHp": "Give myself {{count}} temporary hit points",
   "pickHeading": "Damage that grows",
   "optionHeading": "Which one",
   "later": {

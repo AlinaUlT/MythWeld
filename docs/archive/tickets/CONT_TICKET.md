@@ -15935,3 +15935,65 @@ Everything is data; no ruleset check; every text is an i18n key; no golden value
 **Differences from the row:** the row's hat is split: Evasion is built, Stand Against the Tide stays manual (CONT-229).
 **Found, not fixed:** the Rogue's and the Monk's Evasion (both SRDs) are manual: CONT-230.
 **Changelog:** one line.
+
+---
+
+### CONT-228 The cast panel gives the offered temporary hit points to the sheet
+
+**Hat:** Give the temporary hit points a cantrip offers to the caster's sheet on a tap
+**Depends on:** CONT-222
+**Size:** S
+**Screen:** One button in the cast panel
+**SPEC:** §5.4, §6.8; ADR 002, ADR 025
+
+---
+
+#### 1. Where the code lives
+
+`apps/web/src/sheet/panels/CastPanel.tsx` (the button), `apps/web/src/locales/en/cast.json` (`giveTempHp`), `apps/web/e2e/sheet.spec.ts` (new test).
+
+#### 2. What is missing now
+
+Measured on `a846d19`: the cast panel shows the temporary hit points of Improved Blessed Strikes as text only; the player types them into the pad.
+
+#### 3. What it should look like when done
+
+1. When the cast panel offers temporary hit points, a button "Give myself N temporary hit points" sets them on the sheet.
+2. They never add up with the ones held: the larger stays (`setTempHp` without `replace`).
+3. Produce Flame keeps range Self.
+
+#### 4. How to do it
+
+Technical choices (ADR 002): the button calls the existing `system.setTempHp` through `perform`; no new engine path and no schema change. The offer may go to another creature within 60 feet, so the button is separate from Cast and does not close the panel.
+
+#### 5. Stored data
+
+No stored shape changes.
+
+#### 6. What a person will see
+
+A button under the offer line; the hit point bar shows the temporary hit points.
+
+#### 7. Tests
+
+`sheet.spec.ts`, 1 e2e: a made-up damaging cantrip and a made-up condition offering 5 temporary hit points; one tap gives 5, a second tap leaves 5.
+
+#### 8. Checked against the source
+
+SRD 5.2.1 PDF (pinned, ADR 025): Produce Flame, "Range: Self"; the hurled fire is "within 60 feet" in the text. Improved Elemental Fury: "a Druid cantrip with a range of 10 feet or greater". Self is not a distance range, so Produce Flame gets no +300 feet, and the pack is right as it stands. `[ПРОВЕРИТЬ]`: none.
+
+#### 9. Not in this ticket
+
+Nothing.
+
+#### 10. Rake check
+
+No look written in a component beyond existing classes; the string goes through an i18next key; no golden value changed; SRD 5.1 untouched.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-07:** pnpm lint clean; pnpm typecheck clean; pnpm test 347 files, 3776 passed, 0 failed, 118.4 s; pnpm e2e 182 passed, 0 failed, 3.4 min
+
+**Differences from the row:** the second half of the row (the range of Produce Flame) needed no change: the source agrees with the pack. Said here and in the row.
+
+**Found, not fixed:** nothing.

@@ -293,6 +293,19 @@ function SpellCast({
       .catch((error: unknown) => console.error(error));
   };
 
+  // CONT-228: a cast has no target, so the offered temporary hit points go to the caster's own
+  // sheet on the person's tap; they never add up with the ones held (the larger stays).
+  const giveTempHp = () => {
+    if (dice.tempHp === undefined) return;
+    const amount = dice.tempHp;
+    setFailed(undefined);
+    perform(character, (stamp) => system.setTempHp(character, content.index, { amount }, stamp))
+      .then((made) => {
+        if (!made.ok) setFailed(made.message);
+      })
+      .catch((error: unknown) => console.error(error));
+  };
+
   const description = descriptionOf(spell, i18n.language);
   const uses = columns.map((column) =>
     t('slotLeft', {
@@ -690,6 +703,18 @@ function SpellCast({
                 data-testid="cast-raise-max"
               >
                 {t('raiseMax')}
+              </Part>
+            )}
+            {dice.tempHp !== undefined && (
+              <Part
+                as="button"
+                type="button"
+                name="button-secondary"
+                onClick={giveTempHp}
+                className={secondary}
+                data-testid="cast-give-temp-hp"
+              >
+                {t('giveTempHp', { count: dice.tempHp })}
               </Part>
             )}
           </div>

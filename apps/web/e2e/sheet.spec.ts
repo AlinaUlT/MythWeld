@@ -2881,6 +2881,59 @@ test('CONT-124 casting a spell switches it on, Active shows on Features, the swi
   await expect(number(page, 'ac.total').first()).toHaveText(before);
 });
 
+test('CONT-228 the temporary hit points a cantrip offers go to the sheet on a tap, and never add up', async ({
+  page,
+}, testInfo) => {
+  // A made-up damaging cantrip and a made-up condition that offers 5 temporary hit points on a
+  // Wizard cantrip, as Improved Blessed Strikes does for a Cleric cantrip (SRD 5.2.1).
+  const spark = {
+    ...haze,
+    id: 'character:spell/spark',
+    name: { en: 'Spark' },
+    level: 0,
+    concentration: false,
+    duration: { kind: 'instant' },
+    attack: 'ranged',
+    damage: [{ formula: '1d8', type: 'fire' }],
+  };
+  const offer = {
+    id: 'character:condition/offer',
+    type: 'condition',
+    key: 'offer',
+    ruleset: 'any',
+    name: { en: 'Offer' },
+    source: { pack: 'character' },
+    effects: [{ id: 'temp-hp', target: 'spell.cantrip.wizard.tempHp', op: 'add', value: 5 }],
+  };
+  const base = caster();
+  await saveRows(page, [
+    {
+      ...base,
+      localEntities: [spark, offer],
+      state: { ...base.state, conditions: [{ id: offer.id }] },
+      systemData: {
+        ...base.systemData,
+        spells: { 'srd-2014:class/wizard': { prepared: [spark.id] } },
+      },
+    },
+  ]);
+  await page.goto(`characters/${goldenC2014.id}?tab=spells`);
+  await spellRow(page, spark.id).click();
+  const panel = page.getByRole('dialog');
+  await expect(panel.getByTestId('cast-temp-hp')).toContainText('5 temporary hit points');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await page.screenshot({ path: testInfo.outputPath('cast-temp-hp.png') });
+  await panel.getByTestId('cast-give-temp-hp').click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: /temporary 5$/ })).toBeVisible();
+
+  // A second tap gives the larger of the two, not 10.
+  await spellRow(page, spark.id).click();
+  await page.getByRole('dialog').getByTestId('cast-give-temp-hp').click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: /temporary 5$/ })).toBeVisible();
+});
+
 test('CONT-177 a spell raises the maximum from the cast panel, the header says so, and the pad ends it', async ({
   page,
 }, testInfo) => {
