@@ -757,3 +757,5 @@ Three things can change this order, and all are the owner's decision (SPEC §14)
 | OPS-40 | ADR 025 records two source decisions of phase 3, and three missing rows are filed | XS | ✅ 2026-12-06 |
 | OPS-41 | The owner's two answers on starting equipment and the OGL notice are written into their files | XS | ✅ 2026-12-06 |
 | OPS-42 | Three found-not-fixed gaps of phase 3 are filed as rows | XS | ✅ 2026-12-07 |
+| OPS-43 | ADR 026 records the owner's choice of the app's name, Haldrune | XS | ✅ 2026-12-07 |
+| OPS-44 | Every name of the app in the repository becomes Haldrune | M | 🔲 |
