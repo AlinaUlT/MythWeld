@@ -294,6 +294,9 @@ change a stored shape (SHEET-53, SHEET-57, SHEET-76), so two chats never claim o
 
 ## Phase 3 — The SRDs and the library (SPEC stage 3)
 
+**Closed 2026-12-07.** The gate's proof is in CONT-62 §11, in
+[`docs/archive/tickets/CONT_TICKET.md`](../archive/tickets/CONT_TICKET.md). The "one command" line holds in two steps; CONT-233 makes it one.
+
 Gate: SPEC §12 stage 3, as ADR 000 changes it (the Russian overlays go to the Russian phase) and as
 OPS-35 reads it: the import repeats with one command, every entity passes the schema and the counts
 equal the source's; every feature of levels 1 to 5 is mechanized or marked `manual: true`; a typo
@@ -394,7 +397,8 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-59 | The About screen shows both SRDs' attribution | S | ✅ 2026-12-04 |
 | CONT-60 | Every feature of levels 1 to 5 is mechanized or marked manual | S | ✅ 2026-12-05 |
 | CONT-61 | The built-in packs are the full SRDs | M | ✅ 2026-12-06 |
-| CONT-62 | The phase 3 gate is shown on the built packs | M | 🔲 |
+| CONT-62 | The phase 3 gate is shown on the built packs | M | ✅ 2026-12-07 |
+| CONT-233 | One pnpm command writes the built packs from the fetched source | XS | 🔲 |
 | CONT-63 | A spell grant takes its casting stat from the person's pick | S | ✅ 2026-12-02 |
 | CONT-64 | A choice's filter keeps what the character is proficient with | S | ✅ 2026-12-02 |
 | CONT-65 | A spell's growth and healing fields reach the cast panel's dice | M | ✅ 2026-12-03 |
@@ -555,13 +559,11 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-147 | The "book switched off" e2e test in library.spec.ts waits for the setting to be saved before it checks the list | XS | ✅ 2026-12-05 |
 | CONT-132 | The Prefer-edition e2e waits for the setting to be saved before it opens the library | XS | ✅ 2026-12-04 |
 
-- **CONT-192** — found by CONT-61: with the packs in the main script, the build's main file is 4,943.46 kB (1,063.59 kB gzip), against 1,102.17 kB (328.97 kB) before; the cold first render moved from about 217 ms to about 564 ms (§11 of CONT-61). The row splits each pack into its own file loaded in parallel with the settings, or shows the first screen before the packs, and measures again.
 - **CONT-222** — split from CONT-208: the Cleric's Improved Blessed Strikes gives, when a Cleric cantrip damages a creature, Temporary Hit Points equal to twice the Wisdom modifier to a creature within 60 feet; the Druid's Improved Elemental Fury adds 300 feet to the range of a Druid cantrip with a range of 10 feet or more. Neither has a path in the engine: no effect gives hit points on a cast, and a spell card reads its range from the spell alone. Build the path (a cantrip-range bonus the cast panel reads; a temporary-hit-points offer after a cantrip hit), then the two effects on the options of Blessed Strikes and Elemental Fury. Both apply only with the Potent Spellcasting pick.
 - **CONT-232** — found by CONT-200: the path `init.cannotBeSurprised` was in `Computed` with a breakdown, but no screen showed it (§11 of CONT-200). The row adds one line under the header's stats row, only for a character that has it; a long press opens the breakdown.
 - **CONT-185** — the owner's yes (2026-12-05) to the question CONT-101 §9 left open: when a spell's own pack lacks its school or class, the name comes from the other installed packs, the own pack first. A key found nowhere still reads `Missing: <key>`. No schema change.
 - **CONT-128** — found by CONT-115: `main.tsx` calls `syncEntityIndex` with every installed pack, so the `entityIndex` rows of a book switched off on Sources are kept, and a switch changing later does not resync them. Pass the packs in use and resync when a switch changes. Nothing reads the rows yet.
-- **CONT-62** — its §11 carries the proof of SPEC §12 stage 3 as ADR 000 and OPS-35 change it, and
-  each screen's screenshot at 360×800 in the chat.
+- **CONT-233** — found by CONT-62: the built packs are written by `GRIMOIRE_WRITE_PACKS=1 pnpm vitest run --project unit packages/content/test/built-packs.test.ts`, a test run with a variable, so the gate's "the import repeats with one command" holds only in two steps (`pnpm fetch-source`, then that). Add a script (`pnpm build-packs`) that writes both files and prints the entity counts, make the test's header and `docs/RUNNING.md` name it, and keep the test as the check that the files are fresh.
 - **CONT-63..67** — found by CONT-05 (§11 there). It made the fields; no engine code reads them yet,
   and a field the engine ignores gives a quiet wrong number, so each row is wave 2 and comes before
   the mechanics row that writes data in its field (CONT-22 to 33, 37, 38).

@@ -16214,3 +16214,91 @@ Gate, after the last rebase onto 291288c: pnpm lint no errors (10 warnings, as b
 **Differences from the hat:** none.
 **Found, not fixed:** nothing outside the hat.
 **Changelog:** one line.
+
+---
+
+### CONT-62 The phase 3 gate is shown on the built packs
+
+**Hat:** The stage 3 gate is shown true on the built packs
+**Depends on:** CONT-61 and every other row of phase 3's table
+**Size:** M
+**Screen:** No new screen. It walks the screens the gate names: the library, its search, an entry's card, Bookmarks, Quick rules, Sources and About.
+**SPEC:** §12 stage 3, as ADR 000 and OPS-35 change it
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/content/test/cont-62-gate.test.ts` (new): counts, features and the search on `BUILT_IN_PACKS`. `apps/web/e2e/phase3-gate.spec.ts` (new): the walk over the screens at 360×800.
+
+#### 2. What is missing now
+
+The gate's four lines are covered by separate tests of many rows (CONT-21, 60, 17, 59, 61), none of them run together over the two built files, and CONT-61's size and speed numbers date from before the rows since.
+
+#### 3. What it should look like when done
+
+1. Every entity of each built file is the importers' entity of the same id and type, and the importers' counts are the pinned source's (CONT-21).
+2. Every feature of each built file is mechanized, marked `manual: true`, or marked `tableRule`, with none left over.
+3. "fireb" finds Fireball first in each built pack, and in the library screen over both.
+4. About shows both SRDs' attribution.
+5. A screenshot at 360×800 of each screen, shown in the chat.
+6. Size, first frame and offline start measured again against CONT-61.
+
+#### 4. How to do it
+
+Run the existing tests that own each line, add the two files above, measure the build with Chromium (Pixel 7, 360×800) as CONT-61 did, and write what was and was not shown in §11.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen.
+
+#### 7. Tests
+
+- `packages/content/test/cont-62-gate.test.ts` (6): per pack, the built entities equal the importers' (ids, types, counts); no feature is left unmechanized; "fireb" finds Fireball first.
+- `apps/web/e2e/phase3-gate.spec.ts` (1): the walk, with the screenshots.
+
+#### 8. Checked against the source
+
+Nothing to check: no rule is written. The counts are the source's, measured by `import-counts.test.ts` at `e6edf9a`.
+
+#### 9. Not in this ticket
+
+- The "огнен" search line: it needs Russian names and moves to the Russian phase (ADR 000, OPS-35).
+- Spell and feature texts in Russian.
+
+#### 10. Rake check
+
+Tests only. No golden value touched. No rules text in a test.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-07:** `pnpm lint` 1403 files, 0 errors, 10 warnings (unused variables and imports in five older test files, none from this row); `pnpm typecheck` clean; `pnpm test` 353 files, 3814 passed, 0 failed, 152.3 s, then speed 2 passed; `pnpm e2e` 184 passed, 0 failed, 4.1 min.
+
+**The stage 3 gate, item by item (SPEC §12 stage 3, as ADR 000 and OPS-35 read it):**
+
+1. **The import repeats with one command** — PROVEN IN TWO STEPS, NOT IN ONE. `pnpm fetch-source` is one command (6.5 s the first time, 0.9 s when the files are there: 24 files for 2014, 27 for 2024). The packs are written by `GRIMOIRE_WRITE_PACKS=1 pnpm vitest run --project unit packages/content/test/built-packs.test.ts` (2.8 s), a test run with a variable, and it left `git status` clean: the committed files are byte for byte the import's. There is no `pnpm` script for the second step. Filed as CONT-233.
+2. **Every entity passes the schema** — PROVEN. `import-counts.test.ts` "opens as a pack, every entity checked by the pack schema, with none lost" passes for both; `built-in.test.ts` opens each built file with `openFifthEditionPack` and loads both into one index with nothing refused or warned. 2058 entities (SRD 5.1) and 2076 (SRD 5.2.1).
+3. **The counts equal the source** — PROVEN. `import-counts.test.ts` computes each type's count from the pinned source files and the fixed lists, and the importers match it; `cont-62-gate.test.ts` shows the built entities are the importers' by id, type and count. SRD 5.1: 319 spells, 12 classes, 12 subclasses, 446 features, 599 items, 334 monsters, 146 rules. SRD 5.2.1: 339, 12, 12, 352, 504, 341, 275.
+4. **Every feature of levels 1 to 5 is mechanized or `manual: true`** — PROVEN, for every level (a larger set). `cont-60-check.test.ts` and `cont-62-gate.test.ts`: SRD 5.1 has 446 features = 131 mechanized + 307 manual + 8 table rule + 0 left; SRD 5.2.1 has 352 = 155 mechanized + 197 manual + 0 table rule + 0 left. The check does not split by level, so the count of features of levels 1 to 5 alone was not measured, and how many of the `manual` ones are above level 5 was not measured either.
+5. **A typo search ("fireb") finds Fireball** — PROVEN. Engine on the built spells: in each pack 7 hits, Fireball first, then Fire Bolt, Delayed Blast Fireball, and four typo matches. Browser: the library over both books lists 14 entries, Fireball 2014 and Fireball 2024 first (screenshot 2).
+6. **The About screen carries both SRDs' attribution** — PROVEN. `about.spec.ts` (CONT-59) and the walk: both statements and the two license links, no horizontal scroll (scrollWidth 360).
+7. **The "огнен" search** — NOT PROVEN, by decision: ADR 000 and OPS-35 move it to the Russian phase.
+
+**Screens at 360×800 (sent in the chat, not committed):** library spells, "fireb" search, Fireball card, Bookmarks with Fireball, library classes (24 entries), Quick rules, Sources (319 and 339 entries), About. Each has `scrollWidth` 360 (Bookmarks at most 360).
+
+**Size and speed, CONT-61's baseline → now** (`pnpm --filter @grimoire/web build`, `vite preview`, Chromium Pixel 7 at 360×800, 3 runs each, first element in `#root`):
+- `apps/web/dist`: 5,550,563 → 5,676,533 bytes. Main script: 4,943.46 kB (1,063.59 kB gzip) → 1,139.46 kB (336.12 kB gzip), because CONT-192 moved the packs to their own files (2,089,616 and 1,830,881 bytes). Service worker precache: 22 entries → 24.
+- First visit, root drawn: 626, 547, 520 ms (mean 564) → 273, 175, 207 ms (mean 218.3).
+- Second visit: mean 429 → 128.7 ms (119, 137, 130).
+- Offline start from the service worker: mean 420 → 146.3 ms (141, 141, 157); `fromServiceWorker()` true in 3 of 3, and the library lists spells offline.
+- First contentful paint was not captured in the new run (the page's paint entry was missing in 5 of 6 loads); the root-drawn figure is the one compared.
+
+**Differences from §3:** none, except line 1 above (two commands) and line 4 (all levels, not split).
+
+**Found, not fixed:** CONT-233 (one pnpm command writes the built packs). 10 lint warnings in `engine-cont-122`, `-176`, `-182`, `-196` and `-226` tests (unused variables and imports) that earlier rows left; `pnpm lint` still exits 0.
+
+**Changelog:** none (no visible change).
