@@ -16059,3 +16059,66 @@ Everything is data; no ruleset check in code; no string in a component; no golde
 **Differences from the row:** the hat is narrowed to the Rogue and the Monk (see §9); both written in the row.
 
 **Found, not fixed:** nothing.
+
+---
+
+### CONT-229 SRD 5.1's Stand Against the Tide is listed as a reaction and stays manual
+
+**Hat:** Give Stand Against the Tide its activation
+**Depends on:** CONT-227 (split it off)
+**Size:** S
+**Screen:** No
+**SPEC:** §5.2, §6.8; ADR 002, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+`packages/content/mechanics/srd-2014/feature/superior-hunters-defense-stand-against-the-tide.json` (new), `packages/content/built/srd-2014.json` (written again), `packages/content/test/engine-cont-229.test.ts` (new), `engine-cont-227.test.ts` (one line).
+
+#### 2. What is missing now
+
+The pick has no mechanics file, so the Turn tab does not list it under reactions.
+
+#### 3. What it should look like when done
+
+A Hunter of level 15 with the pick sees it under Reactions on the Turn tab. No number changes. The rule stays written text.
+
+#### 4. How to do it
+
+**Technical choices (ADR 002):**
+- **No engine path for a reaction on another creature's attack.** Every number of the character comes from `compute()`; this feature changes no number of the character, only what a hostile creature does, which the table settles. A path would need a model of other creatures, which is not in the engine (ADR 004: the core names no game and models only the character).
+- **The most universal option:** the same shape as Horde Breaker (`activation` plus `meta.manual`): the activation is data the Turn tab already reads, and `manual` says the rule is not computed.
+- **No schema change,** so no version bump.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+One row under Reactions on the Turn tab.
+
+#### 7. Tests
+
+`engine-cont-229.test.ts` (3): builds with no problem, says `reaction` and stays manual; listed under reactions at level 15 only with that pick; no Evasion and no halving. `engine-cont-227.test.ts`: its "not mechanized" line now checks `meta.manual`, because a file makes the id appear in `mechanized`.
+
+#### 8. Checked against the source
+
+`built/srd-2014.json`, from 5e-database: "When a hostile creature misses you with a melee attack, you can use your reaction to force that creature to repeat the same attack against another creature (other than itself) of your choice." `[ПРОВЕРИТЬ]`: none.
+
+#### 9. Not in this ticket
+
+Computing the rule: CONT-231.
+
+#### 10. Rake check
+
+Everything is data; no ruleset check; no string in a component; no golden value changed; no rules text copied.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-07:** pnpm lint no errors (10 warnings, as before); pnpm typecheck clean; pnpm test 348 files, 3779 passed, 0 failed, 125.3 s (plus 2 passed in the second suite); pnpm e2e not run, apps/web untouched
+
+**Differences from the row:** the row's second choice was taken: the pick stays manual with a note, and gets its activation. The part not built is filed as CONT-231 (said here and in the row).
+**Found, not fixed:** the pad and the Turn tab cannot tell "a rule the table settles" from "a rule not yet built"; both read `manual`. Filed as CONT-231.
+**Changelog:** one line.

@@ -46,9 +46,12 @@ describe('CONT-227 Superior Hunter’s Defense: Evasion', () => {
   it('builds with no problem and has mechanics', () => {
     expect(built.problems).toEqual([]);
     expect(built.mechanized).toContain('srd-2014:feature/superior-hunters-defense-evasion');
-    expect(built.mechanized).not.toContain(
-      'srd-2014:feature/superior-hunters-defense-stand-against-the-tide',
-    );
+    // CONT-229: Stand Against the Tide has a file (it says `reaction`) and stays manual.
+    expect(
+      built.entities.find(
+        (e) => e.id === 'srd-2014:feature/superior-hunters-defense-stand-against-the-tide',
+      )?.meta?.manual,
+    ).toBe(true);
   });
 
   it('has Evasion at level 15 with that pick, and the pad offers it', () => {

@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-07 · CONT-229 · A Hunter of SRD 5.1 who picks Stand Against the Tide for Superior Hunter's Defense (level 15) sees it under Reactions on the Turn tab; the rule itself stays written text, because it changes what another creature does.
 - 2026-12-07 · CONT-226 · An attack fired with magic ammunition now shows as magical. With two fitting ammunitions equipped, the one with the higher bonus counts, in any order. Saved files open unchanged.
 - 2026-12-07 · CONT-230 · A Rogue or a Monk of level 7 or more, in either SRD, sees the two Evasion switches on the hit points pad; in SRD 5.2.1 they go away while the character is Incapacitated.
 - 2026-12-07 · CONT-227 · A Hunter of SRD 5.1 who picks Evasion for Superior Hunter's Defense sees two switches on the hit points pad: "saved against a half-damage effect (takes none)" and "failed a half-damage save (takes half)".
