@@ -525,6 +525,9 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-198 | The roll log shows the faces a reroll replaced (CONT-165 keeps them in the record) | XS | ✅ 2026-12-06 |
 | CONT-199 | The sheet shows the move without provoking (`speed.shift`, CONT-156) beside the Speed for a character that has it | S | ✅ 2026-12-06 |
 | CONT-200 | SRD 5.1's Ioun Stone of Awareness (you can't be surprised) has an effect | S | 🔲 |
+| CONT-226 | An ammunition's bonus makes the attack magical, and every fitting equipped ammunition is considered, not only the first (found by CONT-213) | S | 🔲 |
+| CONT-227 | SRD 5.1's Evasion and Stand Against the Tide (picks of the Hunter's Superior Hunter's Defense) have mechanics (found by CONT-211) | S | 🔲 |
+| CONT-228 | The cast panel's temporary hit points of Improved Blessed Strikes reach the sheet, and Produce Flame gets the Druid cantrip range bonus (found by CONT-222) | S | 🔲 |
 | CONT-201 | The sheet shows a jump line (long, high, the 30-foot leap) and the heavily-encumbered disadvantage is rolled | S | ✅ 2026-12-06 |
 | CONT-183 | SRD 5.2.1's Eldritch Invocations are entities, and the Warlock's pick lists them | M | ✅ 2026-12-06 |
 | CONT-186 | A reaction takes a number off the damage the character takes (Deflect Missiles, Deflect Attacks, Slow Fall) | S | ✅ 2026-12-06 |
@@ -550,6 +553,9 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 
 - **CONT-192** — found by CONT-61: with the packs in the main script, the build's main file is 4,943.46 kB (1,063.59 kB gzip), against 1,102.17 kB (328.97 kB) before; the cold first render moved from about 217 ms to about 564 ms (§11 of CONT-61). The row splits each pack into its own file loaded in parallel with the settings, or shows the first screen before the packs, and measures again.
 - **CONT-222** — split from CONT-208: the Cleric's Improved Blessed Strikes gives, when a Cleric cantrip damages a creature, Temporary Hit Points equal to twice the Wisdom modifier to a creature within 60 feet; the Druid's Improved Elemental Fury adds 300 feet to the range of a Druid cantrip with a range of 10 feet or more. Neither has a path in the engine: no effect gives hit points on a cast, and a spell card reads its range from the spell alone. Build the path (a cantrip-range bonus the cast panel reads; a temporary-hit-points offer after a cantrip hit), then the two effects on the options of Blessed Strikes and Elemental Fury. Both apply only with the Potent Spellcasting pick.
+- **CONT-226** — found by CONT-213 (§9 there): an Ammunition +N bonus counts in the attack's number, but the attack is not marked magical (`AttackShown.magical`), and with two fitting ammunitions equipped only the first in inventory order counts. The row marks the attack magical when the counted ammunition's magic works, and decides which of several fitting ammunitions counts.
+- **CONT-227** — found by CONT-211 (§4 and §9 there): the Hunter's level 15 pick of SRD 5.1 has three options; Uncanny Dodge has mechanics, Evasion and Stand Against the Tide stay manual. Evasion needs a save-result path (no damage on a success, half on a failure); Stand Against the Tide needs a reaction against another creature's attack. The row builds the paths, or leaves a pick manual with a note.
+- **CONT-228** — found by CONT-222 (§9 there): the cast panel shows the temporary hit points of Improved Blessed Strikes as an offer and the player enters them, because a cast has no target; and Produce Flame has range Self in the pack (its thrown attack is 60 feet in the text), so it gets no +300 feet from Improved Elemental Fury. The row gives the hit points to the sheet and settles the cantrip's range, then reads the source for both.
 - **CONT-185** — the owner's yes (2026-12-05) to the question CONT-101 §9 left open: when a spell's own pack lacks its school or class, the name comes from the other installed packs, the own pack first. A key found nowhere still reads `Missing: <key>`. No schema change.
 - **CONT-128** — found by CONT-115: `main.tsx` calls `syncEntityIndex` with every installed pack, so the `entityIndex` rows of a book switched off on Sources are kept, and a switch changing later does not resync them. Pass the packs in use and resync when a switch changes. Nothing reads the rows yet.
 - **CONT-62** — its §11 carries the proof of SPEC §12 stage 3 as ADR 000 and OPS-35 change it, and
@@ -750,3 +756,4 @@ Three things can change this order, and all are the owner's decision (SPEC §14)
 | OPS-39 | A prompt runs the rest of phase 3 through sub-chats in lanes | XS | ✅ 2026-12-04 |
 | OPS-40 | ADR 025 records two source decisions of phase 3, and three missing rows are filed | XS | ✅ 2026-12-06 |
 | OPS-41 | The owner's two answers on starting equipment and the OGL notice are written into their files | XS | ✅ 2026-12-06 |
+| OPS-42 | Three found-not-fixed gaps of phase 3 are filed as rows | XS | ✅ 2026-12-07 |

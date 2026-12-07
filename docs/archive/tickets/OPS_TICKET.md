@@ -1482,3 +1482,21 @@ The owner answered two questions on 2026-12-06 ("Keep both", "Move it after laun
 
 **Tests:** none; the gate runs once to show nothing broke.
 **What came out of it:** Documents only, 2026-12-06. No SPEC change, so no ADR: the starting-equipment answer is a screen decision and lives in BRIEF Part 5 only; CONT-191's note points there. Gate: lint clean, typecheck clean, 319 test files and 3570 tests passed, 0 failed (153.6 s), speed project 2 passed. No e2e (no `apps/web` change). Found, not fixed: nothing. Nothing for the changelog.
+
+---
+
+### OPS-42 Three found-not-fixed gaps of phase 3 are filed as rows · XS
+
+**Hat:** Three found-not-fixed gaps of phase 3 are filed as rows
+**Where:** `docs/tickets/BACKLOG.md`
+**Depends on:** Nothing
+**Screen:** No
+
+Three closed rows left a gap in their "Not in this ticket" text. A search of `BACKLOG.md` and `docs/archive/` for the ammunition's magical mark, Evasion, Stand Against the Tide, temporary hit points and Produce Flame found no row that covers any of them.
+
+**What it should look like when done:**
+1. `BACKLOG.md` has CONT-226 (found by CONT-213), CONT-227 (found by CONT-211) and CONT-228 (found by CONT-222), each `🔲`, size S, with a found-by note under the table.
+2. Nothing else changes: no code, no schema, no existing row.
+
+**Tests:** none; only documents changed.
+**What came out of it:** Documents only, 2026-12-07: `git diff --stat` lists only files under `docs/`, so the gate was not run. CONT-211's text puts Evasion and Stand Against the Tide in SRD 5.1's Hunter pick, so CONT-227 says SRD 5.1 for both. Found, not fixed: nothing. No changelog line (nothing a person can see).
