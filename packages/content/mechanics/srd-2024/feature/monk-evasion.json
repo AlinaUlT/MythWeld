@@ -1,0 +1,14 @@
+{
+  "effects": [
+    {
+      "id": "evasion",
+      "target": "damage.taken.evasion",
+      "op": "add",
+      "value": 1,
+      "when": "!@conditions.incapacitated.level",
+      "label": {
+        "en": "Monk: Evasion"
+      }
+    }
+  ]
+}

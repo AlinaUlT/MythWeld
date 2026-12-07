@@ -15997,3 +15997,65 @@ No look written in a component beyond existing classes; the string goes through 
 **Differences from the row:** the second half of the row (the range of Produce Flame) needed no change: the source agrees with the pack. Said here and in the row.
 
 **Found, not fixed:** nothing.
+
+---
+
+### CONT-230 The Rogue's and the Monk's Evasion of both SRDs use `damage.taken.evasion`
+
+**Hat:** Give the Rogue's and the Monk's Evasion of both SRDs their effect
+**Depends on:** CONT-227 (built the path and the pad's switches)
+**Size:** S
+**Screen:** No new screen; the existing two switches of the hit points pad now show for these features
+**SPEC:** §5.4, §6.1; ADR 002, ADR 004, ADR 025
+
+---
+
+#### 1. Where the code lives
+
+Four new hand-written mechanics: `packages/content/mechanics/srd-2014/feature/{rogue,monk}-evasion.json` and `packages/content/mechanics/srd-2024/feature/{rogue,monk}-evasion.json`. Test: `packages/content/test/engine-cont-230.test.ts`.
+
+#### 2. What is missing now
+
+Measured on `b505ab2`: the four features are in the built packs as text only; the pad offers no Evasion switch for a Rogue or a Monk.
+
+#### 3. What it should look like when done
+
+1. A Rogue or a Monk of level 7 has `damage.taken.evasion` = 1 (both SRDs); level 6 has 0.
+2. In SRD 5.2.1 the value is 0 while the character has the Incapacitated condition.
+3. In SRD 5.1 there is no such clause, so no gate.
+
+#### 4. How to do it
+
+Technical choices (ADR 002): the same effect as CONT-227's, one file per feature; the 2024 files gate with `"when": "!@conditions.incapacitated.level"`, the way Danger Sense does. No engine, schema or pad change.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The two Evasion switches on the damage pad for a Rogue or a Monk of level 7 or more.
+
+#### 7. Tests
+
+`engine-cont-230.test.ts` (12, six per ruleset): builds with the features mechanized; value 0 at level 6 and 1 at level 7 for each class, with the pad offer; Incapacitated removes it in 2024 only; a failed save takes 4 of 9, a successful one is refused as `evaded`.
+
+#### 8. Checked against the source
+
+Built-pack text, 5e-database 2014: "you instead take no damage if you succeed on the saving throw, and only half damage if you fail" (Rogue and Monk at level 7). 2024 (pinned SRD 5.2.1, ADR 025): same sentence, plus "You can't use this feature if you have the Incapacitated condition" (Rogue) and "You don't benefit from this feature if you have the Incapacitated condition" (Monk). `[ПРОВЕРИТЬ]`: none.
+
+#### 9. Not in this ticket
+
+The row's words "the 2024 rulebook's other Evasion features" and the earlier note's "Ranger's Evasion": a search of the built SRD 5.2.1 pack for the Evasion sentence finds only the Rogue and the Monk, so there is no Ranger feature to build. The Ring of Evasion is a different effect (it changes a failed save to a success), not this path, and stays manual. The row's hat is narrowed in the row.
+
+#### 10. Rake check
+
+Everything is data; no ruleset check in code; no string in a component; no golden value changed; no rules text copied.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-07:** pnpm lint clean; pnpm typecheck clean; pnpm test 348 files, 3788 passed, 0 failed, 120.4 s (plus 2 passed in the second suite); pnpm e2e not run (apps/web not touched). The committed built packs were written again.
+
+**Differences from the row:** the hat is narrowed to the Rogue and the Monk (see §9); both written in the row.
+
+**Found, not fixed:** nothing.

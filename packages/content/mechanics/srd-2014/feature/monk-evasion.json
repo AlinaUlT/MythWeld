@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "id": "evasion",
+      "target": "damage.taken.evasion",
+      "op": "add",
+      "value": 1,
+      "label": {
+        "en": "Monk: Evasion"
+      }
+    }
+  ]
+}
