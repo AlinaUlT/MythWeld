@@ -146,7 +146,7 @@ const character = {
   createdAt: '2026-10-01T09:00:00.000Z',
   updatedAt: '2026-10-01T09:30:00.000Z',
   system: '5e',
-  systemSchemaVersion: 42,
+  systemSchemaVersion: 43,
   ruleset: '2024',
   allowMixedRulesets: true,
   kind: 'pc',
@@ -208,9 +208,9 @@ function version2<D extends { state: Data['state']; languageSource?: unknown }>(
 describe('ENG-33 fifth-edition character', () => {
   it('parses a full character to an equal object', () => {
     expect(fifthEditionCharacterSchema.parse(character)).toEqual(character);
-    expect(FIFTH_EDITION_SCHEMA_VERSION).toBe(42);
-    expect(FIFTH_EDITION_CHARACTER_MIGRATIONS).toHaveLength(41);
-    expect(FIFTH_EDITION_PACK_MIGRATIONS).toHaveLength(41);
+    expect(FIFTH_EDITION_SCHEMA_VERSION).toBe(43);
+    expect(FIFTH_EDITION_CHARACTER_MIGRATIONS).toHaveLength(42);
+    expect(FIFTH_EDITION_PACK_MIGRATIONS).toHaveLength(42);
     expect(HIT_DIE_SIZES).toEqual([6, 8, 10, 12]);
     expect(COINS).toEqual(['cp', 'sp', 'ep', 'gp', 'pp']);
     expect(DEATH_SAVES).toBe(3);
@@ -527,7 +527,7 @@ describe('ENG-33 fifth-edition character', () => {
     type Character = z.infer<typeof fifthEditionCharacterSchema>;
     expectTypeOf<Character>().toEqualTypeOf<FifthEditionCharacter>();
     expectTypeOf<Character['ruleset']>().toEqualTypeOf<'2014' | '2024'>();
-    expectTypeOf<Character['systemSchemaVersion']>().toEqualTypeOf<42>();
+    expectTypeOf<Character['systemSchemaVersion']>().toEqualTypeOf<43>();
     type Part = Character['systemData'];
     expectTypeOf<Part['classes'][number]['hp'][number]>().toEqualTypeOf<number | 'avg' | 'max'>();
     expectTypeOf<Part['currency']>().toEqualTypeOf<
@@ -553,7 +553,7 @@ const pack = {
   version: '1.0.0',
   schemaVersion: 2,
   system: '5e',
-  systemSchemaVersion: 42,
+  systemSchemaVersion: 43,
   title: { en: 'Test pack' },
   ruleset: 'any',
   license: { name: 'Made up for the tests', redistributable: false },
@@ -565,14 +565,14 @@ describe('ENG-33 fifth-edition files open through both chains', () => {
     expect(openFifthEditionCharacter(character)).toEqual({
       ok: true,
       value: character,
-      from: { schemaVersion: 3, systemSchemaVersion: 42 },
+      from: { schemaVersion: 3, systemSchemaVersion: 43 },
     });
-    expect(openFifthEditionCharacter({ ...character, systemSchemaVersion: 43 })).toMatchObject({
+    expect(openFifthEditionCharacter({ ...character, systemSchemaVersion: 44 })).toMatchObject({
       ok: false,
       code: 'newer',
       field: 'systemSchemaVersion',
-      found: 43,
-      current: 42,
+      found: 44,
+      current: 43,
     });
   });
 
@@ -581,14 +581,14 @@ describe('ENG-33 fifth-edition files open through both chains', () => {
     expect(openFifthEditionPack(pack)).toEqual({
       ok: true,
       value: pack,
-      from: { schemaVersion: 2, systemSchemaVersion: 42 },
+      from: { schemaVersion: 2, systemSchemaVersion: 43 },
     });
-    expect(openFifthEditionPack({ ...pack, systemSchemaVersion: 43 })).toMatchObject({
+    expect(openFifthEditionPack({ ...pack, systemSchemaVersion: 44 })).toMatchObject({
       ok: false,
       code: 'newer',
       field: 'systemSchemaVersion',
-      found: 43,
-      current: 42,
+      found: 44,
+      current: 43,
     });
     const talent = { ...pack.entities[0], id: 'hb-test:talent/lucky-find', type: 'talent' };
     const opened = openFifthEditionPack({ ...pack, entities: [talent] });
@@ -617,7 +617,7 @@ describe('ENG-47 the pinned AC calculation is stored', () => {
     const old = { ...character, systemSchemaVersion: 1, systemData: version2(unpinned) };
     expect(openFifthEditionCharacter(old)).toEqual({
       ok: true,
-      value: { ...character, systemSchemaVersion: 42, systemData: unpinned },
+      value: { ...character, systemSchemaVersion: 43, systemData: unpinned },
       from: { schemaVersion: 3, systemSchemaVersion: 1 },
     });
     const [step] = FIFTH_EDITION_CHARACTER_MIGRATIONS;
@@ -728,7 +728,7 @@ describe("ENG-56 the starting languages' place is stored", () => {
         ok: true,
         value: {
           ...old,
-          systemSchemaVersion: 42,
+          systemSchemaVersion: 43,
           systemData: { ...unplaced, languageSource: place },
         },
         from: { schemaVersion: 3, systemSchemaVersion: 3 },
@@ -940,7 +940,7 @@ describe('ENG-65 the knock-out is stored', () => {
   it('opens a character of version 5 not knocked out, then at the current version', () => {
     expect(openFifthEditionCharacter(old)).toEqual({
       ok: true,
-      value: { ...old, systemSchemaVersion: 42 },
+      value: { ...old, systemSchemaVersion: 43 },
       from: { schemaVersion: 3, systemSchemaVersion: 5 },
     });
     const [, , , , step] = FIFTH_EDITION_CHARACTER_MIGRATIONS;
@@ -1810,7 +1810,19 @@ describe('CONT-210 the step from version 36 to 37', () => {
       expect(step?.(file)).toEqual(file);
       expect(step?.(file)).not.toBe(file);
     }
-    expect(FIFTH_EDITION_SCHEMA_VERSION).toBe(42);
+    expect(FIFTH_EDITION_SCHEMA_VERSION).toBeGreaterThanOrEqual(42);
+  });
+});
+
+describe('CONT-225 the step from version 42 to 43', () => {
+  it('keeps a file as it is, in both lists, and the version is 43', () => {
+    for (const steps of [FIFTH_EDITION_CHARACTER_MIGRATIONS, FIFTH_EDITION_PACK_MIGRATIONS]) {
+      const step = steps[41];
+      const file = Object.freeze({ systemSchemaVersion: 42, entities: [] });
+      expect(step?.(file)).toEqual(file);
+      expect(step?.(file)).not.toBe(file);
+    }
+    expect(FIFTH_EDITION_SCHEMA_VERSION).toBe(43);
   });
 });
 
@@ -1822,7 +1834,7 @@ describe('CONT-206 the step from version 37 to 38', () => {
       expect(step?.(file)).toEqual(file);
       expect(step?.(file)).not.toBe(file);
     }
-    expect(FIFTH_EDITION_SCHEMA_VERSION).toBe(42);
+    expect(FIFTH_EDITION_SCHEMA_VERSION).toBe(43);
   });
 
   it('accepts a stored depleted mark and refuses another word', () => {
@@ -1843,7 +1855,7 @@ describe('CONT-215 the step from version 38 to 39', () => {
       expect(step?.(file)).toEqual(file);
       expect(step?.(file)).not.toBe(file);
     }
-    expect(FIFTH_EDITION_SCHEMA_VERSION).toBe(42);
+    expect(FIFTH_EDITION_SCHEMA_VERSION).toBe(43);
   });
 
   it('accepts a stored end time and refuses a number in its place', () => {
@@ -1868,7 +1880,7 @@ describe('CONT-197 the step from version 39 to 40', () => {
       expect(step?.(file)).toEqual(file);
       expect(step?.(file)).not.toBe(file);
     }
-    expect(FIFTH_EDITION_SCHEMA_VERSION).toBe(42);
+    expect(FIFTH_EDITION_SCHEMA_VERSION).toBe(43);
   });
 });
 
@@ -1880,7 +1892,7 @@ describe('CONT-219 the step from version 40 to 41', () => {
       expect(step?.(file)).toEqual(file);
       expect(step?.(file)).not.toBe(file);
     }
-    expect(FIFTH_EDITION_SCHEMA_VERSION).toBe(42);
+    expect(FIFTH_EDITION_SCHEMA_VERSION).toBe(43);
   });
 
   it('accepts a stored pact weapon key and refuses an empty one', () => {
@@ -1897,13 +1909,13 @@ describe('CONT-219 the step from version 40 to 41', () => {
 });
 
 describe('CONT-223 the step from version 41 to 42', () => {
-  it('keeps a file as it is, in both lists, and the version is 42', () => {
+  it('keeps a file as it is, in both lists, and the version is not below 42', () => {
     for (const steps of [FIFTH_EDITION_CHARACTER_MIGRATIONS, FIFTH_EDITION_PACK_MIGRATIONS]) {
       const step = steps[40];
       const file = Object.freeze({ systemSchemaVersion: 41, entities: [] });
       expect(step?.(file)).toEqual(file);
       expect(step?.(file)).not.toBe(file);
     }
-    expect(FIFTH_EDITION_SCHEMA_VERSION).toBe(42);
+    expect(FIFTH_EDITION_SCHEMA_VERSION).toBe(43);
   });
 });

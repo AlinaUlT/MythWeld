@@ -87,6 +87,18 @@ const effectFields = {
    * person switches the effect on (Divine Smite's 1st to 5th); the dialog spends it with the roll.
    */
   spendsSlot: z.int().min(1).max(9).optional(),
+  /**
+   * CONT-225: of a situational effect, `true` when the roll spends one Pact Magic slot when the
+   * person switches the effect on (Eldritch Smite); the Pact slot has its own level, so no level
+   * is named. The dialog spends it with the roll.
+   */
+  spendsPact: z.literal(true).optional(),
+  /**
+   * CONT-225: of a situational effect, `true` when the roll spends one Hit Point Die when the
+   * person switches the effect on, and the character regains its roll plus the Constitution
+   * modifier (Lifedrinker). The dialog rolls the die and spends it with the damage roll.
+   */
+  spendsHitDie: z.literal(true).optional(),
 };
 
 /** Passive mechanics of an entity (SPEC §5.4). `value` is checked against `op`. */
@@ -120,10 +132,15 @@ export const effectSchema = z
     },
   )
   .refine(
-    ({ situational, damageType, spendsSlot }) =>
-      situational !== undefined || (damageType === undefined && spendsSlot === undefined),
+    ({ situational, damageType, spendsSlot, spendsPact, spendsHitDie }) =>
+      situational !== undefined ||
+      (damageType === undefined &&
+        spendsSlot === undefined &&
+        spendsPact === undefined &&
+        spendsHitDie === undefined),
     {
-      message: 'A damage type or a spent slot belongs to a situational effect.',
+      message:
+        'A damage type or a spent slot, Pact slot or Hit Die belongs to a situational effect.',
       path: ['situational'],
     },
   )

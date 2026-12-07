@@ -207,9 +207,41 @@ export function withSlotLeft(
 ): Situational[] {
   return offered.filter(
     (each) =>
-      !('spendsSlot' in each && each.spendsSlot !== undefined) ||
-      slots.some(({ level, max, spent }) => level === each.spendsSlot && spent < max),
+      (!('spendsSlot' in each && each.spendsSlot !== undefined) ||
+        slots.some(({ level, max, spent }) => level === each.spendsSlot && spent < max)) &&
+      // CONT-225: Eldritch Smite is offered while a Pact slot is left. Lifedrinker's damage is
+      // offered always; its die is spent only when one is left.
+      (!('spendsPact' in each && each.spendsPact === true) ||
+        slots.some((row) => row.slot === 'pact' && row.spent < row.max)),
   );
+}
+
+/**
+ * CONT-225: what an effect spends, so one hit spends one slot and one die: `slot` for an ordinary
+ * or a Pact slot (Divine Smite, Eldritch Smite), `die` for a Hit Point Die (Lifedrinker).
+ */
+export function spendGroup(each: Situational): 'slot' | 'die' | undefined {
+  if (
+    ('spendsSlot' in each && each.spendsSlot !== undefined) ||
+    ('spendsPact' in each && each.spendsPact === true)
+  )
+    return 'slot';
+  return 'spendsHitDie' in each && each.spendsHitDie === true ? 'die' : undefined;
+}
+
+/**
+ * CONT-225: what the switched-on effects spend on a hit besides an ordinary slot: whether a Pact
+ * slot, and the part of the effect that spends a Hit Point Die, if one is on.
+ */
+export function hitSpentBy(
+  offered: readonly Situational[],
+  on: RollSwitches,
+): { pact: boolean; hitDie: string | undefined } {
+  const chosen = offered.filter((each) => on.situational.includes(each.part));
+  return {
+    pact: chosen.some((each) => 'spendsPact' in each && each.spendsPact === true),
+    hitDie: chosen.find((each) => 'spendsHitDie' in each && each.spendsHitDie === true)?.part,
+  };
 }
 
 /**

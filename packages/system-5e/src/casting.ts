@@ -174,7 +174,7 @@ function spentOf(
  * The change that spends one `slot`, with its level: refused for a bad level, and when the
  * character computes no more of them than are spent.
  */
-function spending(
+export function spending(
   character: FifthEditionCharacter,
   index: ContentIndex<FifthEditionEntity>,
   slot: SlotAsk,

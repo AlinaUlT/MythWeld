@@ -68,5 +68,6 @@
   "needsSenseOther": "{{sense}}",
   "needsHint": "Fails on its own while the character cannot",
   "autoFail": "Fails on its own",
-  "autoFailBecause": "{{label}}"
+  "autoFailBecause": "{{label}}",
+  "hitDieLabel": "Hit Point Die ({{die}}) spent"
 }

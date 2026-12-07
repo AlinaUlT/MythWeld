@@ -314,6 +314,10 @@ export interface SituationalDice extends SituationalBase {
   damageType?: string;
   /** CONT-151: the level of the slot the roll spends when the switch is on (Divine Smite). */
   spendsSlot?: number;
+  /** CONT-225: the roll spends one Pact Magic slot when the switch is on (Eldritch Smite). */
+  spendsPact?: true;
+  /** CONT-225: the roll spends one Hit Point Die and heals its roll plus Constitution (Lifedrinker). */
+  spendsHitDie?: true;
   /** CONT-97: which roll the dice join: the damage, or a check's d20 (Tactical Mind's 1d10). */
   to: 'd20' | 'damage';
 }
@@ -435,6 +439,8 @@ export function fifthEditionSituational(
           to,
           ...(effect.damageType !== undefined && { damageType: effect.damageType }),
           ...(effect.spendsSlot !== undefined && { spendsSlot: effect.spendsSlot }),
+          ...(effect.spendsPact !== undefined && { spendsPact: effect.spendsPact }),
+          ...(effect.spendsHitDie !== undefined && { spendsHitDie: effect.spendsHitDie }),
           ...(effect.onHit !== undefined && { onHit: riderOf(effect.onHit, computed) }),
         });
         continue;

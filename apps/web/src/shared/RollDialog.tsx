@@ -24,6 +24,7 @@ import {
   firstDice,
   flooringDie,
   hitRiders,
+  hitSpentBy,
   joinDice,
   modeSources,
   NO_SWITCHES,
@@ -39,6 +40,7 @@ import {
   situationalFloor,
   situationalReroll,
   slotSpentBy,
+  spendGroup,
   type TypedDamage,
   withReplaced,
   withSlotLeft,
@@ -373,17 +375,52 @@ export function RollDialog({ path, onClose, also, die }: RollDialogProps) {
     });
     setDamageTyped([]);
     // CONT-151: a hit's added dice that spend a slot spend it with the damage roll, once.
+    // CONT-225: Eldritch Smite spends a Pact slot and Lifedrinker a hit die, in the same entry.
     const spending = slotSpentBy(offered, on, slotsLeft);
-    if (spending !== undefined) {
+    const hitSpent = hitSpentBy(offered, on);
+    const dieSize = system.restDice(character, computed).find(({ left }) => left > 0)?.die;
+    const hitFormula = dieSize === undefined ? undefined : parseRoll(`1d${dieSize}`);
+    const healing =
+      hitSpent.hitDie !== undefined && dieSize !== undefined && hitFormula?.ok === true
+        ? rollWith({
+            formula: hitFormula.formula,
+            read: readNothing,
+            die: panelDie(),
+            roller,
+            id: crypto.randomUUID(),
+            now: new Date(),
+            label: t('hitDieLabel', { die: `d${dieSize}` }),
+          })
+        : undefined;
+    const slot =
+      spending !== undefined
+        ? spending.pact === true
+          ? ('pact' as const)
+          : { level: spending.level }
+        : hitSpent.pact
+          ? ('pact' as const)
+          : undefined;
+    if (slot !== undefined || (healing !== undefined && dieSize !== undefined)) {
       perform(character, (stamp) =>
-        system.spendSlot(
+        system.spendOnHit(
           character,
           content.index,
-          { slot: spending.pact === true ? 'pact' : { level: spending.level } },
+          {
+            ...(slot !== undefined && { slot }),
+            ...(healing !== undefined &&
+              dieSize !== undefined && { hitDie: { die: dieSize, roll: healing.record.total } }),
+          },
           stamp,
         ),
       ).catch((error: unknown) => console.error(error));
-      set({ situational: on.situational.filter((part) => part !== spending.part) });
+      if (healing !== undefined) {
+        logRoll(healing.record).catch((error: unknown) => console.error(error));
+      }
+      set({
+        situational: on.situational.filter(
+          (part) => !offered.some((each) => each.part === part && spendGroup(each) !== undefined),
+        ),
+      });
     }
     logRoll(record).then(
       (logged) => {
@@ -490,14 +527,13 @@ export function RollDialog({ path, onClose, also, die }: RollDialogProps) {
                     on={on.situational.includes(each.part)}
                     onChange={(next) => {
                       // CONT-151: one roll spends one slot, so a second slot's chip replaces the first.
-                      const spends = 'spendsSlot' in each && each.spendsSlot !== undefined;
-                      const others = spends
-                        ? offered.flatMap((other) =>
-                            'spendsSlot' in other && other.spendsSlot !== undefined
-                              ? [other.part]
-                              : [],
-                          )
-                        : [];
+                      const group = spendGroup(each);
+                      const others =
+                        group !== undefined
+                          ? offered.flatMap((other) =>
+                              spendGroup(other) === group ? [other.part] : [],
+                            )
+                          : [];
                       const kept = on.situational.filter(
                         (part) => part !== each.part && !(next && others.includes(part)),
                       );

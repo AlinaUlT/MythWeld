@@ -152,6 +152,7 @@ import {
   spellCastingStat,
   spellDice,
   spendInspiration,
+  spendOnHit,
   spendSlot,
   stabilize,
   swapChoice,
@@ -325,6 +326,7 @@ export interface SheetSystem {
   slotRegainsOf: typeof slotRegainsOf;
   /** CONT-223: spent slots given back after a Short Rest, up to a budget, and what a grant offers. */
   recoverSlots: typeof recoverSlots;
+  spendOnHit: typeof spendOnHit;
   slotRecoveriesOf: typeof slotRecoveriesOf;
   /** CONT-155: what one use of a resource heals (Second Wind), when a feature says so. */
   featureHealOf: typeof featureHealOf;
@@ -512,6 +514,7 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     freeCastsOf,
     slotRegainsOf,
     recoverSlots,
+    spendOnHit,
     slotRecoveriesOf,
     featureHealOf,
     featurePoolOf,

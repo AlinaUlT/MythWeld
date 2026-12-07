@@ -20,6 +20,7 @@ import {
   firstDice,
   flooringDie,
   hitRiders,
+  hitSpentBy,
   joinDice,
   keptFace,
   NO_SWITCHES,
@@ -33,6 +34,7 @@ import {
   situationalFloor,
   situationalReroll,
   slotSpentBy,
+  spendGroup,
   withReplaced,
   withSlotLeft,
   withTypedDamage,
@@ -625,6 +627,51 @@ describe('CONT-151 the dice of a hit that spend a slot', () => {
       part: 's#slot-2',
       level: 2,
     });
+  });
+});
+
+describe('CONT-225 the dice of a hit that spend a Pact slot or a Hit Point Die', () => {
+  const base = {
+    label: { en: 'x' },
+    situation: { en: 'x' },
+    to: 'damage' as const,
+  };
+  const smite = {
+    ...base,
+    part: 'e#smite',
+    dice: '3d8',
+    damageType: 'force',
+    spendsPact: true as const,
+  };
+  const drink = { ...base, part: 'l#necrotic', dice: '1d6', spendsHitDie: true as const };
+  const drinkRadiant = { ...drink, part: 'l#radiant' };
+  const divine = { ...base, part: 'd#slot-1', dice: '2d8', spendsSlot: 1 };
+
+  it('offers Eldritch Smite only while a Pact slot is left, and Lifedrinker always', () => {
+    const offered = [smite, drink];
+    expect(withSlotLeft(offered, []).map(({ part }) => part)).toEqual(['l#necrotic']);
+    expect(
+      withSlotLeft(offered, [{ slot: 'pact', level: 3, max: 2, spent: 2 }]).map(({ part }) => part),
+    ).toEqual(['l#necrotic']);
+    expect(
+      withSlotLeft(offered, [{ slot: 'pact', level: 3, max: 2, spent: 1 }]).map(({ part }) => part),
+    ).toEqual(['e#smite', 'l#necrotic']);
+  });
+
+  it('names what the switched-on chips spend', () => {
+    const offered = [smite, drink, drinkRadiant];
+    expect(hitSpentBy(offered, NO_SWITCHES)).toEqual({ pact: false, hitDie: undefined });
+    expect(hitSpentBy(offered, { ...NO_SWITCHES, situational: ['e#smite', 'l#radiant'] })).toEqual({
+      pact: true,
+      hitDie: 'l#radiant',
+    });
+  });
+
+  it('groups the chips so one hit spends one slot and one die', () => {
+    expect(spendGroup(smite)).toBe('slot');
+    expect(spendGroup(divine)).toBe('slot');
+    expect(spendGroup(drink)).toBe('die');
+    expect(spendGroup({ ...base, part: 'u', dice: '1d6' })).toBeUndefined();
   });
 });
 

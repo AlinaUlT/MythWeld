@@ -15665,3 +15665,77 @@ Everything is data (budget, level cap and resource in the files); pure engine; e
 **Found, not fixed:** nothing. "Newer version" values in `character.test.ts` and `import-character.test.tsx` moved to 43 with the bump.
 
 **Changelog:** one line.
+
+### CONT-225 Eldritch Smite spends a Pact Magic slot and Lifedrinker a Hit Point Die from the roll dialog
+
+**Hat:** Spend what a pact weapon hit's extra dice cost
+**Depends on:** CONT-219 (split it off), CONT-223 (held the schema slot)
+**Size:** S
+**Screen:** No new screen; the roll dialog's existing chips and one existing log line
+**SPEC:** §5.4 (effects), §5.8 (migrations)
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/hit-spend.ts` (new: the action `spendOnHit`). `packages/schema/src/effect.ts` (two new optional fields), `sheet-roll.ts` (the chip carries them), `apps/web/src/sheet/roll.ts` and `apps/web/src/shared/RollDialog.tsx` (offer, group, spend), two mechanics files under `packages/content/mechanics/srd-2024/feature/`.
+
+#### 2. What is missing now
+
+The roll dialog offers Eldritch Smite's and Lifedrinker's dice, but spending the Pact Magic slot and the Hit Point Die, and the healing, are by hand.
+
+#### 3. What it should look like when done
+
+1. Switching on Eldritch Smite and rolling the damage spends one Pact Magic slot. The chip is offered only while a Pact slot is left.
+2. Switching on a Lifedrinker type and rolling the damage rolls one Hit Point Die (the largest size with one left), spends it and heals the roll plus the Constitution modifier, at least the edition's minimum and never past the maximum. The roll is logged. With no die left the damage is still offered and nothing is spent.
+3. One hit spends one slot and one die, in one log entry.
+4. Smite's Prone is shown as the on-hit text "The target is Prone if it is Huge or smaller".
+
+#### 4. How to do it
+
+- **Two optional effect fields, not a level.** `spendsPact: true` and `spendsHitDie: true` on a situational effect. `spendsSlot` names a fixed level and falls back to the Pact slot only when no ordinary slot of it is left; a multiclass Warlock would spend the wrong slot, and the Pact level is not fixed.
+- **One action for the whole hit** (`spendOnHit`): the slot and the die are two changes of one entry, so the second is never made from a stale character.
+- **Chips of one kind exclude each other** (`spendGroup`: `slot` or `die`), so the three Lifedrinker types and Divine Smite or Eldritch Smite cannot both spend.
+- **Lifedrinker's die is a "may" in the SRD**: the chip spends it when one is left. A person who does not want it leaves the chip off and adds the 1d6 by hand. Written here, no switch added.
+- **Prone is text, not a condition**: a condition on a hit needs a save in `onHit`, and Smite has none.
+
+#### 5. Stored data
+
+`FIFTH_EDITION_SCHEMA_VERSION` 42 to 43, a pure step in each list that keeps a file as it is, and its test. The pack JSON Schema file is rewritten.
+
+#### 6. What a person will see
+
+No new text on screen except the log line of the Hit Point Die roll: new key `roll.hitDieLabel`.
+
+#### 7. Tests
+
+- `packages/content/test/engine-cont-225.test.ts` - 6, on the real SRD 5.2.1 pack: the three effects carry the fields; the Pact slot spent, the third of two refused; 5 + 1 heals 6; the minimum and the maximum; a bad die, a bad roll, no die left; both in one entry.
+- `apps/web/test/roll.test.tsx` - 3: the chips offered, what the switched-on ones spend, the groups.
+- `packages/system-5e/test/character.test.ts` - the 42 to 43 step.
+- Expected values come from the SRD text (§8) and the sheet's own modifier (Constitution 12 is +1).
+
+#### 8. Checked against the source
+
+SRD 5.2.1 Warlock invocations, pinned PDF (`8974902`): Eldritch Smite "expending a Pact Magic spell slot", Lifedrinker "you can expend one of your Hit Point Dice to regain Hit Points equal to the die roll plus your Constitution modifier (minimum of 1)". `[ПРОВЕРИТЬ]`: none involved. ADR 025.
+
+#### 9. Not in this ticket
+
+Ending the Prone condition or applying it to a target (the sheet holds no target). Lifedrinker as a choice not to spend.
+
+#### 10. Rake check
+
+Everything is data (two fields in the effects); the core names no game; a stored-shape change with a bump, a step and a test; every string an i18next key; no golden value touched, only the version number in the golden fixtures moved to 43.
+
+#### 11. What came out of it
+
+**Done:** as §3: 2 schema fields, 1 action, the dialog spends in one entry, 2 mechanics files.
+
+**Gate, 2026-12-07: `pnpm lint` no fixes (9 warnings, also on main); `pnpm typecheck` clean; `pnpm test` 344 files, 3762 passed, 0 failed, 119.5 s (speed project: 2 passed); `pnpm e2e` 180 passed, 0 failed, 3.4 min (after the last rebase; main had no new commits).
+
+**Decisions (ADR 002):** as §4.
+
+**Differences from the row:** none. No screenshot: no board changes.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.

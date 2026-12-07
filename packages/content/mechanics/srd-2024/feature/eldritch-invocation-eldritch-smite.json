@@ -12,7 +12,13 @@
       "situational": {
         "en": "Once on each of your turns, on a pact weapon hit, expending a Pact Magic slot: Force damage (1d8, and 1d8 per slot level); the target is Prone if it is Huge or smaller"
       },
-      "damageType": "force"
+      "damageType": "force",
+      "spendsPact": true,
+      "onHit": {
+        "text": {
+          "en": "The target is Prone if it is Huge or smaller"
+        }
+      }
     }
   ]
 }

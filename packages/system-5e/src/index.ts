@@ -34,6 +34,7 @@ export * from './free-cast';
 export * from './hit-dice';
 export * from './hit-points';
 export * from './hit-rider';
+export * from './hit-spend';
 export * from './inspiration';
 export * from './inventory';
 export * from './item-switches';

@@ -172,6 +172,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 41 → 42 (CONT-223): `slotRecovery` is a new grant kind, and no version 41 file has one, so its
   // own entities are kept as they are.
   (file) => ({ ...file }),
+  // 42 → 43 (CONT-225): `spendsPact` and `spendsHitDie` are new and optional on an effect, so a
+  // file of version 42 has none and its own entities are kept as they are.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */

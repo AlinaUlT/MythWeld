@@ -117,6 +117,9 @@ export const FIFTH_EDITION_PACK_MIGRATIONS: readonly Migration[] = [
   // 41 → 42: CONT-223: `slotRecovery` is a new grant kind, and no version 41 pack has one, so each
   // entity is kept as it is.
   (file) => ({ ...file }),
+  // 42 → 43: CONT-225: `spendsPact` and `spendsHitDie` are optional on an effect, so each entity
+  // is kept as it is.
+  (file) => ({ ...file }),
 ];
 
 /** A fifth-edition content pack: its entities are fifth edition's union (ENG-32). */

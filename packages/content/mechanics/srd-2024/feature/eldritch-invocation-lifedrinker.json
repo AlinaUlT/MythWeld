@@ -12,7 +12,8 @@
       "situational": {
         "en": "Once on each of your turns, on a pact weapon hit: Necrotic damage; you may expend a Hit Point Die to regain its roll plus your Constitution modifier (minimum 1) Hit Points"
       },
-      "damageType": "necrotic"
+      "damageType": "necrotic",
+      "spendsHitDie": true
     },
     {
       "id": "drink-psychic",
@@ -25,7 +26,8 @@
       "situational": {
         "en": "Once on each of your turns, on a pact weapon hit: Psychic damage; you may expend a Hit Point Die to regain its roll plus your Constitution modifier (minimum 1) Hit Points"
       },
-      "damageType": "psychic"
+      "damageType": "psychic",
+      "spendsHitDie": true
     },
     {
       "id": "drink-radiant",
@@ -38,7 +40,8 @@
       "situational": {
         "en": "Once on each of your turns, on a pact weapon hit: Radiant damage; you may expend a Hit Point Die to regain its roll plus your Constitution modifier (minimum 1) Hit Points"
       },
-      "damageType": "radiant"
+      "damageType": "radiant",
+      "spendsHitDie": true
     }
   ]
 }
