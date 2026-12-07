@@ -49,6 +49,7 @@ import {
   editCustomItem,
   endConcentration,
   endMaxRaise,
+  evasionOffered,
   type FeatureGroup,
   FIFTH_EDITION_HEADER_NUMBERS,
   FIFTH_EDITION_SYSTEM,
@@ -367,6 +368,8 @@ export interface SheetSystem {
   /** CONT-152: the reaction that halves one hit taken (Uncanny Dodge), when the character has it. */
   attackKindsOffered: typeof attackKindsOffered;
   halveOffered: typeof halveOffered;
+  /** CONT-227: the feature that takes no damage from a successful half-damage save (Evasion). */
+  evasionOffered: typeof evasionOffered;
   /** CONT-186: the reductions of the damage taken a character has, and one as a formula. */
   damageReductionsOf: typeof damageReductionsOf;
   reductionFormula: typeof reductionFormula;
@@ -542,6 +545,7 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     knockOutOffered,
     attackKindsOffered,
     halveOffered,
+    evasionOffered,
     damageReductionsOf,
     reductionFormula,
     concentrationSave: concentrationSavePath,

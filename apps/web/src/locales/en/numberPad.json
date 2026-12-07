@@ -32,6 +32,8 @@
     "rangedWeapon": "a ranged weapon attack"
   },
   "halve": "{{name}}: halve this hit (reaction)",
+  "evasionSuccess": "{{name}}: saved against a half-damage effect (takes none)",
+  "evasionFailure": "{{name}}: failed a half-damage save (takes half)",
   "halved": "Halved, rounded down: {{from}} becomes {{to}}.",
   "reduceRoll": "{{name}}: roll {{formula}} and take it off",
   "reducedBy": "Reduced by {{value}}",

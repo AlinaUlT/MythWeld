@@ -33,7 +33,7 @@ import { applyingFinderOf } from './dead';
 import { DAMAGE_TYPE, type DefendedDamage, defendedDamage, defensesOf } from './defenses';
 import type { FifthEditionEntity } from './entity-types';
 import { fatalExhaustion } from './exhaustion';
-import { HALVE_DAMAGE_PATH, halvedDamage } from './hit-rider';
+import { EVASION_PATH, HALVE_DAMAGE_PATH, halvedDamage } from './hit-rider';
 import { fifthEditionModule } from './module';
 import { rulesOf } from './rulesets';
 import { isDead } from './unconscious';
@@ -67,6 +67,7 @@ export type HitPointRefusal = { message: string } & (
   | { code: 'badType'; type: string }
   | { code: 'noDamage'; defended: TypedDamage }
   | { code: 'halvedAway'; amount: number }
+  | { code: 'evaded'; amount: number }
   | { code: 'reducedAway'; amount: number }
   | { code: 'dead' }
   | { code: 'notDead' }
@@ -125,6 +126,12 @@ export interface DamageAsk {
    * before the defenses. Counted only for a character whose `damage.taken.halve` is above 0.
    */
   readonly halve?: boolean;
+  /**
+   * CONT-227: the damage is a half-damage saving throw's, and the character has Evasion
+   * (`damage.taken.evasion` above 0): a success takes none (refused as `evaded`), a failure takes
+   * half, rounded down, as the reaction does.
+   */
+  readonly evasion?: 'success' | 'failure';
   /**
    * CONT-186: what a reduction the person rolled (Deflect Missiles, Slow Fall) takes off this hit,
    * a whole number from 0, before the halving and the defenses.
@@ -281,7 +288,14 @@ export function applyDamage(
     return { ok: false, code: 'badType', type, message: `"${type}" is not a damage type's key.` };
   }
   const computed = compute(character, index, fifthEditionModule);
-  const halving = ask.halve === true && numberOf(computed, HALVE_DAMAGE_PATH) > 0;
+  const evading = ask.evasion !== undefined && numberOf(computed, EVASION_PATH) > 0;
+  if (evading && ask.evasion === 'success') {
+    const message = `A successful save with Evasion takes none of the ${ask.amount} damage.`;
+    return { ok: false, code: 'evaded', amount: ask.amount, message };
+  }
+  const halving =
+    (ask.halve === true && numberOf(computed, HALVE_DAMAGE_PATH) > 0) ||
+    (evading && ask.evasion === 'failure');
   const reducedBy = Math.max(0, Math.trunc(ask.reduce ?? 0));
   const reduced = reducedDamage(ask.amount, reducedBy);
   if (reducedBy > 0 && reduced === 0) {

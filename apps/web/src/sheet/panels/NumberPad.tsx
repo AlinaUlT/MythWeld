@@ -59,6 +59,7 @@ export function NumberPad({ mode: first, onClose }: NumberPadProps) {
   const [type, setType] = useState<string | undefined>(undefined);
   const [critical, setCritical] = useState(false);
   const [halve, setHalve] = useState(false);
+  const [save, setSave] = useState<'success' | 'failure' | undefined>(undefined);
   const [fromKinds, setFromKinds] = useState<readonly string[]>([]);
   const [rolled, setRolled] = useState<Readonly<Record<string, number>>>({});
 
@@ -76,6 +77,9 @@ export function NumberPad({ mode: first, onClose }: NumberPadProps) {
   // CONT-152: a reaction that halves one hit (Uncanny Dodge) is offered when the character has one.
   const halving = mode === 'damage' ? system.halveOffered(computed) : undefined;
   const halved = halving !== undefined && halve;
+  // CONT-227: Evasion: the damage of a half-damage save is none on a success, half on a failure.
+  const evading = mode === 'damage' ? system.evasionOffered(computed) : undefined;
+  const evasion = evading === undefined ? undefined : save;
   // CONT-212: a resistance to a kind of attack (a shield's ranged weapon attacks) is switched on
   // for the hit it holds against.
   const kinds = mode === 'damage' ? system.attackKindsOffered(computed) : [];
@@ -118,6 +122,7 @@ export function NumberPad({ mode: first, onClose }: NumberPadProps) {
         ...(criticalOffered && critical && { critical: true }),
         ...(reduceBy > 0 && { reduce: reduceBy }),
         ...(halved && { halve: true }),
+        ...(evasion !== undefined && { evasion }),
         ...(fromOn.length > 0 && { from: fromOn }),
       },
       stamp,
@@ -386,11 +391,27 @@ export function NumberPad({ mode: first, onClose }: NumberPadProps) {
             onChange={setHalve}
           />
         )}
-        {halved && damaged?.ok && damaged.outcome.halved !== undefined && (
-          <p className="m-0 text-13" data-testid="pad-halved">
-            {t('halved', damaged.outcome.halved)}
-          </p>
+        {evading !== undefined && (
+          <>
+            <SwitchRow
+              label={t('evasionSuccess', { name: nameIn(evading.label) })}
+              on={save === 'success'}
+              onChange={(on) => setSave(on ? 'success' : undefined)}
+            />
+            <SwitchRow
+              label={t('evasionFailure', { name: nameIn(evading.label) })}
+              on={save === 'failure'}
+              onChange={(on) => setSave(on ? 'failure' : undefined)}
+            />
+          </>
         )}
+        {(halved || evasion === 'failure') &&
+          damaged?.ok &&
+          damaged.outcome.halved !== undefined && (
+            <p className="m-0 text-13" data-testid="pad-halved">
+              {t('halved', damaged.outcome.halved)}
+            </p>
+          )}
         {kinds.map(({ key, label }) => (
           <SwitchRow
             key={key}

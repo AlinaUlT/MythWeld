@@ -7,6 +7,7 @@ Format:
 
 ```
 - 2026-12-07 · CONT-226 · An attack fired with magic ammunition now shows as magical. With two fitting ammunitions equipped, the one with the higher bonus counts, in any order. Saved files open unchanged.
+- 2026-12-07 · CONT-227 · A Hunter of SRD 5.1 who picks Evasion for Superior Hunter's Defense sees two switches on the hit points pad: "saved against a half-damage effect (takes none)" and "failed a half-damage save (takes half)".
 - 2026-12-07 · CONT-225 · A Warlock of SRD 5.2.1 who switches on Eldritch Smite in the roll dialog of a pact weapon hit spends one Pact Magic slot with the damage roll (the switch is offered only while one is left), and Lifedrinker rolls and spends one Hit Point Die and heals its roll plus the Constitution modifier; the target's Prone from Smite is shown as text. Saved files open unchanged.
 - 2026-12-06 · CONT-223 · A Wizard (Arcane Recovery, both rulebooks) and a Druid of the Circle of the Land of SRD 5.2.1 or SRD 5.1 (Natural Recovery) see, on the feature's uses on the Features tab, a stepper for each spent slot level up to 5 and a button that gives the chosen slots back, their levels added together up to half the class level rounded up; it spends the feature's use.
 - 2026-12-06 · CONT-197 · A Druid of the Circle of the Land of SRD 5.2.1, from level 6, sees "Cast with no slot: Natural Recovery" in the cast panel of each circle spell it has prepared; turning it on spends the one use and no spell slot.

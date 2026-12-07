@@ -3,7 +3,7 @@ import type { L10n } from '@grimoire/schema';
 import type { FifthEditionCharacter } from './character';
 import { defensePath } from './defenses';
 import type { FifthEditionEntity } from './entity-types';
-import { HALVE_DAMAGE_PATH } from './hit-rider';
+import { EVASION_PATH, HALVE_DAMAGE_PATH } from './hit-rider';
 import { rulesOf } from './rulesets';
 
 // SHEET-40: what the number pad asks of a fifth-edition character (SPEC §7.2, ADR 010 item 6,
@@ -52,9 +52,26 @@ export function knockOutOffered(
 export function halveOffered(
   computed: Pick<Computed<FifthEditionEntity>, 'values' | 'breakdown'>,
 ): { label: L10n } | undefined {
-  const value = computed.values[HALVE_DAMAGE_PATH];
+  return offeredAt(computed, HALVE_DAMAGE_PATH);
+}
+
+/**
+ * CONT-227: the feature that makes a half-damage save cost nothing on a success (Evasion), when the
+ * character has one: `damage.taken.evasion` is above 0 and its breakdown names the effect.
+ */
+export function evasionOffered(
+  computed: Pick<Computed<FifthEditionEntity>, 'values' | 'breakdown'>,
+): { label: L10n } | undefined {
+  return offeredAt(computed, EVASION_PATH);
+}
+
+function offeredAt(
+  computed: Pick<Computed<FifthEditionEntity>, 'values' | 'breakdown'>,
+  path: string,
+): { label: L10n } | undefined {
+  const value = computed.values[path];
   if (typeof value !== 'number' || value <= 0) return undefined;
-  for (const step of computed.breakdown[HALVE_DAMAGE_PATH] ?? []) {
+  for (const step of computed.breakdown[path] ?? []) {
     if (step.kind === 'effect') return { label: step.label };
   }
   return undefined;

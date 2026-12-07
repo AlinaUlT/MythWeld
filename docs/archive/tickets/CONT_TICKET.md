@@ -15868,3 +15868,70 @@ Never change a golden value: none changed. Stored-shape change: none. No rules t
 **Found, not fixed:** nothing.
 
 **Changelog:** one line.
+
+---
+
+### CONT-227 SRD 5.1's Evasion pick of Superior Hunter's Defense takes none of a saved half-damage effect
+
+**Hat:** Give the Evasion pick of SRD 5.1's Superior Hunter's Defense its effect
+**Depends on:** CONT-211 (found it)
+**Size:** S
+**Screen:** Yes, the hit points pad (`docs/design/BRIEF.md`, the pad); two switches, no new board
+**SPEC:** §5.4, §6.1; ADR 002, ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/system-5e/src/hit-points.ts` (`DamageAsk.evasion`, refusal `evaded`). `hit-rider.ts` (`EVASION_PATH`), `sheet-hit-points.ts` (`evasionOffered`), `packages/content/mechanics/srd-2014/feature/superior-hunters-defense-evasion.json` (new), `apps/web/src/sheet/panels/NumberPad.tsx`, `apps/web/src/systems.ts`, `locales/en/numberPad.json`.
+
+#### 2. What is missing now
+
+The Evasion pick was `meta.manual`: the pad had no way to say a half-damage save succeeded or failed.
+
+#### 3. What it should look like when done
+
+1. A Hunter of level 15 with the Evasion pick has `damage.taken.evasion` = 1; the pad shows two switches.
+2. "Failed a half-damage save": the typed damage is halved, rounded down.
+3. "Saved against a half-damage effect": the pad refuses the damage as taken none.
+4. Other picks, and level 14, have 0 and no switch.
+
+#### 4. How to do it
+
+**Technical choices (ADR 002):**
+- **A path, `damage.taken.evasion`, and an ask field `evasion: 'success' | 'failure'`,** beside CONT-152's halving; a failure reuses the halving code, a success is the refusal `evaded`.
+- **The two switches exclude each other,** because one save has one result.
+- **No schema change,** so no version bump: nothing stored.
+- **Stand Against the Tide stays manual:** it changes what another creature does; the engine has no path for it. Split to CONT-229.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Two switches on the damage pad, keys `evasionSuccess` and `evasionFailure`.
+
+#### 7. Tests
+
+`engine-cont-227.test.ts` (8): builds, Stand Against the Tide not mechanized; value 1 and the pad offer; 0 with the other picks and at level 14; failure takes 4 of 9; success refused as `evaded`; no Evasion means no effect. `roll-rider.spec.ts` (1 e2e): both switches on the real pad.
+
+#### 8. Checked against the source
+
+5e-database text in `built/srd-2014.json`: "you instead take no damage if you succeed on the saving throw, and only half damage if you fail".
+
+#### 9. Not in this ticket
+
+Stand Against the Tide (CONT-229); the other Evasion features (CONT-230).
+
+#### 10. Rake check
+
+Everything is data; no ruleset check; every text is an i18n key; no golden value changed; no rules text copied.
+
+#### 11. What came out of it
+
+**Gate, 2026-12-07:** `pnpm lint` no errors; `pnpm typecheck` clean; `pnpm test` 347 files, 3776 passed, 0 failed, 128.3 s (plus 2 passed in the second suite); `pnpm e2e` 181 passed, 0 failed, 3.5 min.
+
+**Differences from the row:** the row's hat is split: Evasion is built, Stand Against the Tide stays manual (CONT-229).
+**Found, not fixed:** the Rogue's and the Monk's Evasion (both SRDs) are manual: CONT-230.
+**Changelog:** one line.

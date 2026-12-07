@@ -39,6 +39,13 @@ const feat = {
       label: { en: 'Uncanny Dodge' },
     },
     {
+      id: 'evasion',
+      target: 'damage.taken.evasion',
+      op: 'add',
+      value: 1,
+      label: { en: 'Evasion' },
+    },
+    {
       id: 'deflect',
       target: 'damage.taken.reduce.deflect',
       op: 'add',
@@ -119,6 +126,22 @@ test('CONT-152 a hit says its save and its DC, and the pad halves one hit', asyn
   await expect(page.getByTestId('pad-halved')).toHaveText('Halved, rounded down: 9 becomes 4.');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   await page.screenshot({ path: testInfo.outputPath('halve.png') });
+});
+
+test('CONT-227 the pad takes none of a saved half-damage effect and half of a failed one', async ({
+  page,
+}) => {
+  await saveCharacter(page);
+  await page.goto(`characters/${goldenB.id}`);
+  await page.getByRole('button', { name: en.sheet.damage, exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: '9', exact: true }).click();
+  await expect(page.getByTestId('pad-summary')).toHaveText('12 / 12 → 3 / 12');
+  await page.getByRole('switch', { name: /Evasion: failed a half-damage save/ }).click();
+  await expect(page.getByTestId('pad-summary')).toHaveText('12 / 12 → 8 / 12');
+  await expect(page.getByTestId('pad-halved')).toHaveText('Halved, rounded down: 9 becomes 4.');
+  await page.getByRole('switch', { name: /Evasion: saved against a half-damage effect/ }).click();
+  await expect(page.getByRole('switch', { name: /Evasion: failed/ })).not.toBeChecked();
+  await expect(page.getByTestId('pad-summary')).toHaveText('12 / 12 → 12 / 12');
 });
 
 test('CONT-186 the pad rolls a reduction and takes it off the damage', async ({

@@ -17,6 +17,12 @@ const HIT_DC = /^hit\.dc\.[a-z][A-Za-z0-9]*$/;
 /** The number of a character with a reaction that halves one hit it takes: 1, else 0. */
 export const HALVE_DAMAGE_PATH = 'damage.taken.halve';
 
+/**
+ * CONT-227: 1 for a character whose Dexterity saves against a half-damage effect take none on a
+ * success and half on a failure (Evasion). The hit points pad offers the two outcomes.
+ */
+export const EVASION_PATH = 'damage.taken.evasion';
+
 /** A zero for each `hit.dc.*` an effect of anything the character has names, and the halving. */
 export function hitRiderSteps(
   input: Pick<DeriveInput<FifthEditionCharacter, FifthEditionEntity>, 'gathered'>,
@@ -25,7 +31,10 @@ export function hitRiderSteps(
     (entity.effects ?? []).map(({ target }) => target).filter((target) => HIT_DC.test(target)),
   );
   return Object.fromEntries(
-    [HALVE_DAMAGE_PATH, ...new Set(paths)].map((path): [string, DerivedStep] => [path, zeroStep]),
+    [HALVE_DAMAGE_PATH, EVASION_PATH, ...new Set(paths)].map((path): [string, DerivedStep] => [
+      path,
+      zeroStep,
+    ]),
   );
 }
 
