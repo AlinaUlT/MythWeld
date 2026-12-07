@@ -16117,7 +16117,7 @@ Everything is data; no ruleset check; no string in a component; no golden value 
 
 #### 11. What came out of it
 
-**Gate, 2026-12-07:** pnpm lint no errors (10 warnings, as before); pnpm typecheck clean; pnpm test 348 files, 3779 passed, 0 failed, 125.3 s (plus 2 passed in the second suite); pnpm e2e not run, apps/web untouched
+**Gate, 2026-12-07:** pnpm lint no errors (10 warnings, as before); pnpm typecheck clean; pnpm test 349 files, 3791 passed, 0 failed, 125.0 s (plus 2 passed in the second suite); pnpm e2e not run, apps/web untouched
 
 **Differences from the row:** the row's second choice was taken: the pick stays manual with a note, and gets its activation. The part not built is filed as CONT-231 (said here and in the row).
 **Found, not fixed:** the pad and the Turn tab cannot tell "a rule the table settles" from "a rule not yet built"; both read `manual`. Filed as CONT-231.
