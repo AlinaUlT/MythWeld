@@ -524,7 +524,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-213 | An ammunition's bonus counts in the attack of the weapon that fires it: Ammunition +1 to +3 | S | ✅ 2026-12-06 |
 | CONT-198 | The roll log shows the faces a reroll replaced (CONT-165 keeps them in the record) | XS | ✅ 2026-12-06 |
 | CONT-199 | The sheet shows the move without provoking (`speed.shift`, CONT-156) beside the Speed for a character that has it | S | ✅ 2026-12-06 |
-| CONT-200 | SRD 5.1's Ioun Stone of Awareness (you can't be surprised) has an effect | S | 🔲 |
+| CONT-200 | SRD 5.1's Ioun Stone of Awareness (you can't be surprised) has an effect | S | ✅ 2026-12-07 |
 | CONT-226 | An ammunition's bonus makes the attack magical, and every fitting equipped ammunition is considered, not only the first (found by CONT-213) | S | 🔲 |
 | CONT-227 | SRD 5.1's Evasion and Stand Against the Tide (picks of the Hunter's Superior Hunter's Defense) have mechanics (found by CONT-211) | S | 🔲 |
 | CONT-228 | The cast panel's temporary hit points of Improved Blessed Strikes reach the sheet, and Produce Flame gets the Druid cantrip range bonus (found by CONT-222) | S | 🔲 |
@@ -576,7 +576,6 @@ Rows the owner has frozen until the app is launched. No phase gate waits for the
 
 - **CONT-184** — split off CONT-139, found by CONT-114: `apps/web/src/config/support.ts` holds `patreon` and `tips`, both unset because the owner has no Patreon yet (her answer, 2026-12-05: the links can be added after launch). The row sets the URLs she gives (a stop for her) and changes nothing else: CONT-139 built the "Coming soon" line and CONT-114 the link, and `cont-139-support-coming-soon.test.tsx` already proves a set URL opens in a new tab.
 - **CONT-193** — found by CONT-61 (ADR 024): the publisher's SRD 5.1 document has no OGL text and no Section 15. If the owner gets the OGL file of SRD 5.1 from the publisher, the row adds both texts, read from it, to the pack's license metadata and the Sources screen. Moved here from phase 3 on the owner's answer (2026-12-06, "Move it after launch"), as CONT-139 moved CONT-184: it no longer holds phase 3 open. The row is moved, not cancelled.
-- **CONT-200** — found by CONT-178: SRD 5.1's Ioun Stone of Awareness says "You can't be surprised"; no path says a character cannot be surprised, so the stone stays manual. The row decides the path (or leaves it manual with a note).
 
 ---
 

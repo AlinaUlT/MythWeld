@@ -1,0 +1,10 @@
+{
+  "effects": [
+    {
+      "id": "cannot-be-surprised",
+      "target": "init.cannotBeSurprised",
+      "op": "add",
+      "value": 1
+    }
+  ]
+}

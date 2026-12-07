@@ -49,6 +49,9 @@ export const AC_FORMULAS = 'ac.formulas';
 /** The feet armor takes from every speed when its wearer lacks its Strength (ENG-45 §8). */
 export const ARMOR_SPEED_REDUCTION = 10;
 
+/** CONT-200: the path that is 1 while the character can't be surprised, else 0. */
+export const CANNOT_BE_SURPRISED_PATH = 'init.cannotBeSurprised';
+
 /** The path of that reduction: 0 or `ARMOR_SPEED_REDUCTION`, then its effects. */
 export const ARMOR_REDUCTION_PATH = 'speed.armorReduction';
 
@@ -441,7 +444,7 @@ function speedOf(
 
 /**
  * The combat steps of a character: `hp.max.bonus`, `hp.max.mul`, `hp.max`; `armor.worn`, `shield`, `ac.bonus`,
- * `ac.base`, `ac.total`; `init.bonus`, `init.total`; `speed.all.bonus`, `speed.all.mul`,
+ * `ac.base`, `ac.total`; `init.bonus`, `init.cannotBeSurprised`, `init.total`; `speed.all.bonus`, `speed.all.mul`,
  * `speed.armorReduction`; each armor group's `armor.<group>`; then each kind's speed bonus and
  * speed.
  */
@@ -463,6 +466,8 @@ export function combatSteps(
     'ac.base': armorClassBase(input, armor),
     'ac.total': sumOf(['ac.base', 'ac.bonus']),
     'init.bonus': zero,
+    // CONT-200: 1 while an effect says the character can't be surprised (SRD 5.1, Ioun Stone of Awareness).
+    [CANNOT_BE_SURPRISED_PATH]: zero,
     'init.total': sumOf([`checks.${RULE_STATS.initiative}.total`, 'init.bonus']),
     'speed.all.bonus': zero,
     'speed.all.mul': () => ({

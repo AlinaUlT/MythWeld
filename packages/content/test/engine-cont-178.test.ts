@@ -59,13 +59,13 @@ describe('CONT-178 the build', () => {
     expect(built['2024'].problems).toEqual([]);
   });
 
-  it('has Awareness 2024 and Mastery in both rulesets as mechanics, 2014 Awareness manual', () => {
+  it('has Awareness and Mastery in both rulesets as mechanics', () => {
     expect(entity('2024', 'ioun-stone-of-awareness')?.meta?.manual).toBeUndefined();
     for (const ruleset of ['2014', '2024'] as const) {
       expect(entity(ruleset, 'ioun-stone-of-mastery')?.meta?.manual, ruleset).toBeUndefined();
     }
-    // 2014's Awareness is "You can't be surprised": no path says so, so it stays manual.
-    expect(entity('2014', 'ioun-stone-of-awareness')?.meta?.manual).toBe(true);
+    // CONT-200: 2014's Awareness ("You can't be surprised") has its own path, so it is no longer manual.
+    expect(entity('2014', 'ioun-stone-of-awareness')?.meta?.manual).toBeUndefined();
   });
 });
 

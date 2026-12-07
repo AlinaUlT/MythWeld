@@ -15739,3 +15739,67 @@ Everything is data (two fields in the effects); the core names no game; a stored
 **Found, not fixed:** nothing.
 
 **Changelog:** one line.
+
+---
+
+### CONT-200 SRD 5.1's Ioun Stone of Awareness (you can't be surprised) has an effect
+
+**Hat:** Give a character a path that says it cannot be surprised, and the stone uses it
+**Depends on:** CONT-178
+**Size:** S
+**Screen:** No
+**SPEC:** §5.4 (paths), §5.6 (effects)
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/system-5e/src/combat.ts` (`CANNOT_BE_SURPRISED_PATH`, one more step in `combatSteps`), `packages/content/mechanics/srd-2014/item/ioun-stone-of-awareness.json` (new), `packages/content/built/srd-2014.json` (rewritten), `packages/content/test/engine-cont-200.test.ts` (new), `engine-cont-178.test.ts` (one test changes).
+
+#### 2. What is missing now
+
+SRD 5.1's Awareness reads "You can't be surprised while this dark blue rhomboid orbits your head." No path said a character cannot be surprised, so the stone was `manual`.
+
+#### 3. What it should look like when done
+
+1. The path `init.cannotBeSurprised` is 1 while an effect adds 1 to it, else 0; its breakdown names the source.
+2. The stone adds 1 to it, attuned only.
+3. The stone is no longer `manual`.
+
+#### 4. How to do it
+
+Technical choices (ADR 002):
+- **A number path, not a condition or a new op**: surprise is an initiative rule, so the path sits beside `init.bonus`. Same pattern as every other path: a zero step in `combatSteps`, effects add to it. No schema change, no migration.
+- **Not 2024**: SRD 5.2.1's Awareness is advantage (CONT-178).
+
+#### 5. Stored data
+
+None.
+
+#### 6. What a person will see
+
+Nothing new on screen yet: the value is in `Computed` with its breakdown, ready for a screen that shows surprise.
+
+#### 7. Tests
+
+`engine-cont-200.test.ts`: the stone has the one effect and is not manual; the path is 0 with no stone and with an unattuned one, 1 attuned, with a breakdown; no build problem. `engine-cont-178.test.ts`: Awareness 2014 is no longer manual.
+
+#### 8. Checked against the source
+
+SRD 5.1, Ioun Stone of Awareness: "You can't be surprised while this dark blue rhomboid orbits your head."
+
+#### 9. Not in this ticket
+
+A screen that shows the value.
+
+#### 10. Rake check
+
+Everything is data; the path is named in one place; no ruleset check.
+
+#### 11. What came out of it
+
+Gate: 3764 passed, 0 failed, 109.2 s (unit; speed project: 2 passed); lint and typecheck clean; no e2e (apps/web untouched).
+
+**Differences from §3:** none.
+
+**Found, not fixed:** the path is not shown anywhere on the sheet; a surprise line in the turn or initiative area would read it. No changelog line: a person cannot see the change yet.
