@@ -28,7 +28,7 @@ export interface EntryDescription {
 }
 
 /** The fields of an entity a description reads; every system's entities have them. */
-export type Described = Pick<EntityBase, 'id' | 'name' | 'summary' | 'text' | 'source'>;
+export type Described = Pick<EntityBase, 'id' | 'name' | 'summary' | 'text' | 'source' | 'meta'>;
 
 /** A text in `language`, else in English, else in any language it has. */
 export function textIn(text: L10n, language: string): string {

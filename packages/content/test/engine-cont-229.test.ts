@@ -12,7 +12,7 @@ import { buildEntities } from '../src/build/build.ts';
 import { srd2014 } from '../src/index.ts';
 
 // CONT-229: SRD 5.1's Stand Against the Tide (a pick of Superior Hunter's Defense) acts on another
-// creature's attack, which no number of the character can say. It stays manual, and the Turn tab
+// creature's attack, which no number of the character can say. It is marked as a table rule (CONT-231), and the Turn tab
 // lists it under reactions, as the SRD's text says ("use your reaction").
 
 const built = buildEntities('2014');
@@ -53,10 +53,10 @@ const reactions = (level: number, pick: string) => {
 };
 
 describe('CONT-229 Superior Hunter’s Defense: Stand Against the Tide', () => {
-  it('builds with no problem, says reaction, and stays manual', () => {
+  it('builds with no problem, says reaction, and is a table rule', () => {
     expect(built.problems).toEqual([]);
     const entity = built.entities.find((e) => e.id === ID);
-    expect(entity).toMatchObject({ activation: 'reaction', meta: { manual: true } });
+    expect(entity).toMatchObject({ activation: 'reaction', meta: { tableRule: true } });
     expect(built.mechanized).toContain(ID);
   });
 

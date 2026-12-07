@@ -37,6 +37,12 @@ export const entityMetaSchema = z.strictObject({
   translation: translationSchema.optional(),
   variantOf: entityIdSchema.optional(),
   manual: z.boolean().optional(),
+  /**
+   * CONT-231: the entity's rule is settled by the people at the table, not computed. It changes what
+   * another creature does or what a person rules, so no number of the character can say it. It is
+   * a finished entity, unlike `manual`, which says a rule is not built yet.
+   */
+  tableRule: z.boolean().optional(),
 });
 export type EntityMeta = z.infer<typeof entityMetaSchema>;
 

@@ -1,4 +1,4 @@
 {
   "activation": "action",
-  "meta": { "manual": true }
+  "meta": { "tableRule": true }
 }

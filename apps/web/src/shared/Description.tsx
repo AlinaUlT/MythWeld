@@ -94,7 +94,7 @@ export function Description({
   defaultOpen?: boolean;
   defaultFull?: boolean;
 }) {
-  const { i18n } = useTranslation('description');
+  const { t, i18n } = useTranslation('description');
   const [open, setOpen] = useState(defaultOpen);
   const id = useId();
   const description = descriptionOf(entity, i18n.language, packs);
@@ -110,6 +110,11 @@ export function Description({
         <span className="flex min-w-0 grow flex-col gap-0.5">
           <span className="text-15 font-bold">{description.name}</span>
           {children !== undefined && <span className="text-12 text-muted">{children}</span>}
+          {entity.meta?.tableRule === true && (
+            <span data-table-rule className="text-12 text-muted">
+              {t('tableRule')}
+            </span>
+          )}
         </span>
         <Chevron open={open} />
       </button>

@@ -141,6 +141,11 @@ describe('ENG-02 entity base', () => {
     }
   });
 
+  it('accepts meta.tableRule as a boolean and refuses another value (CONT-231)', () => {
+    expect(issuePaths({ ...minimal, meta: { tableRule: true } })).toEqual([]);
+    expect(issuePaths({ ...minimal, meta: { tableRule: 'yes' } })).toEqual(['meta.tableRule']);
+  });
+
   it('refuses meta.foundry, a bad variantOf and a non-boolean manual', () => {
     expect(issuePaths({ ...minimal, meta: { foundry: { identifier: 'grit' } } })).toEqual(['meta']);
     expect(issuePaths({ ...minimal, meta: { variantOf: 'grit' } })).toEqual(['meta.variantOf']);

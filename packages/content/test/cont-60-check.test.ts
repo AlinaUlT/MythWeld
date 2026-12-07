@@ -32,7 +32,7 @@ interface Entity {
   readonly effects?: readonly unknown[];
   readonly grants?: unknown;
   readonly activation?: string;
-  readonly meta?: { readonly manual?: boolean };
+  readonly meta?: { readonly manual?: boolean; readonly tableRule?: boolean };
 }
 
 /** Every test file of the repository, read once, but not this one (its lists name the ids). */
@@ -88,7 +88,10 @@ describe('CONT-60 every feature has effects or is marked manual', () => {
       const entities = built.entities as unknown as Entity[];
       const features = entities.filter((entity) => entity.type === 'feature');
       const covered = (entity: Entity) =>
-        entity.meta?.manual === true || carries(entity) || entity.activation !== undefined;
+        entity.meta?.manual === true ||
+        entity.meta?.tableRule === true ||
+        carries(entity) ||
+        entity.activation !== undefined;
 
       it('builds without a problem', () => {
         expect(built.problems).toEqual([]);
@@ -103,7 +106,10 @@ describe('CONT-60 every feature has effects or is marked manual', () => {
 
       it('shows each feature with only a use label, and each is named by an open row', () => {
         const labelOnly = features
-          .filter((entity) => entity.meta?.manual !== true && !carries(entity))
+          .filter(
+            (entity) =>
+              entity.meta?.manual !== true && entity.meta?.tableRule !== true && !carries(entity),
+          )
           .map((entity) => entity.id)
           .sort();
         const known = Object.keys(LABEL_ONLY)

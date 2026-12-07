@@ -16122,3 +16122,66 @@ Everything is data; no ruleset check; no string in a component; no golden value 
 **Differences from the row:** the row's second choice was taken: the pick stays manual with a note, and gets its activation. The part not built is filed as CONT-231 (said here and in the row).
 **Found, not fixed:** the pad and the Turn tab cannot tell "a rule the table settles" from "a rule not yet built"; both read `manual`. Filed as CONT-231.
 **Changelog:** one line.
+
+### CONT-231 A rule the table settles is marked as such, not as a manual feature not yet built
+
+**Hat:** Mark the rules the table settles
+**Depends on:** CONT-229
+**Size:** S
+**Screen:** Yes (one line on two existing tabs; no new screen)
+**SPEC:** §5.2, §6.8, §9; ADR 002, ADR 004, ADR 015
+
+---
+
+#### 1. Where the code lives
+
+`packages/schema/src/entity-base.ts` (`meta.tableRule`), `packages/system-5e/src/{system,character,pack}.ts` (version 44, one step in each list), `apps/web/src/shared/Description.tsx` and `apps/web/src/content/descriptions.ts`, `apps/web/src/locales/en/description.json`, eight files in `packages/content/mechanics/srd-2014/feature/`, the built packs and the pack JSON Schema (written again), `packages/content/test/engine-cont-231.test.ts` (new), and the tests that name the version.
+
+#### 2. What is missing now
+
+A feature whose rule changes what another creature does reads `meta.manual`, the same as a rule not yet built. Nothing tells a person that the sheet will never compute it.
+
+#### 3. What it should look like when done
+
+On the Features tab and on the Turn tab, a feature marked as a table rule says "Your table settles this rule; the sheet does not compute it." under its name. A feature marked `manual` shows nothing new.
+
+#### 4. How to do it
+
+**Technical choices (ADR 002):**
+- **A second mark, not a change of `manual`.** `meta.tableRule` is a boolean beside `manual`. `manual` means "not built yet"; `tableRule` means "finished: only the table can settle it". A file says one or the other.
+- **The most universal option:** the field lives on the core entity meta, so every system and edition can use it; it names no game. The line is drawn by the shared `Description` row, which both tabs already use, so no tab has its own copy.
+- **Version 44.** A stored entity may now carry the field, so `FIFTH_EDITION_SCHEMA_VERSION` goes 43 → 44, with one step in each list that keeps a file as it is (the field is optional).
+- **Which features:** the eight whose text names another creature's action or a ruling by the table: Stand Against the Tide, Horde Breaker, Giant Killer, both Protection files, Turn Undead, Turn the Unholy, Primeval Awareness. Cunning Action, Flurry of Blows, Patient Defense, Savage Attacker and Rogue's Cunning Action change the character's own actions or rolls, so they stay `manual` until built.
+
+#### 5. Stored data
+
+`meta.tableRule` is new and optional on any entity. Schema version 44, no change to a file of version 43.
+
+#### 6. What a person will see
+
+One muted line under the name of those eight features, on the Features tab and the Turn tab.
+
+#### 7. Tests
+
+`engine-cont-231.test.ts` (10): the build has no problem; each of the eight files says `tableRule`, no `manual`, an activation, and counts as mechanized; no other entity of either SRD says `tableRule`. `description.test.tsx` (1): the line shows for `tableRule` only. `entity-base.test.ts` (1): a boolean passes, a string is refused. `character.test.ts`: the step from 43 to 44 in both lists. `cont-60-check.test.ts`: a `tableRule` feature counts as marked.
+
+#### 8. Checked against the source
+
+The eight texts are in `built/srd-2014.json`, from 5e-database (SRD 5.1). No `[ПРОВЕРИТЬ]` item. No golden value changed; the golden files carry the new version number only.
+
+#### 9. Not in this ticket
+
+The 2024 SRD has no feature that fits (none marked). Computing any of these rules: none is planned, the table settles them.
+
+#### 10. Rake check
+
+Everything is data; no ruleset check; the string goes through an i18next key; no look in a component (the line uses the muted token classes of its neighbours); no rules text copied.
+
+#### 11. What came out of it
+
+**Gate:** pnpm lint no errors (10 warnings, as before); pnpm typecheck clean; pnpm test 350 files, 3804 passed, 0 failed, 134.4 s; pnpm e2e 182 passed, 0 failed, 3.7 min
+
+**Differences from the row:** none. The row said "Features and Turn tabs show" it; both draw their rows with `Description`, so one change serves both. The pad was named by CONT-229's note and shows no feature description, so it is unchanged.
+**Found, not fixed:** nothing.
+**Changelog:** one line.
+

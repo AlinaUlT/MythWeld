@@ -5,6 +5,7 @@
   "sourcePage": "Source: {{book}}, page {{page}}",
   "version": "version {{version}}",
   "separator": " · ",
+  "tableRule": "Your table settles this rule; the sheet does not compute it.",
   "own": "Source: your own entry",
   "notInstalled": "Source: {{pack}}, not on this device"
 }

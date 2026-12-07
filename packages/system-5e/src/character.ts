@@ -175,6 +175,9 @@ export const FIFTH_EDITION_CHARACTER_MIGRATIONS: readonly Migration[] = [
   // 42 → 43 (CONT-225): `spendsPact` and `spendsHitDie` are new and optional on an effect, so a
   // file of version 42 has none and its own entities are kept as they are.
   (file) => ({ ...file }),
+  // 43 → 44 (CONT-231): `meta.tableRule` is new and optional, so a file of version 43 has none and
+  // its own entities are kept as they are.
+  (file) => ({ ...file }),
 ];
 
 /** The successes, or the failures, that end a run of death saves (ENG-33 §8). */

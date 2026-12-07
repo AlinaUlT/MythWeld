@@ -20,7 +20,7 @@
     },
     "systemSchemaVersion": {
       "type": "number",
-      "const": 43
+      "const": 44
     },
     "title": {
       "$ref": "#/$defs/__schema2"
@@ -4266,6 +4266,9 @@
           "$ref": "#/$defs/__schema9"
         },
         "manual": {
+          "type": "boolean"
+        },
+        "tableRule": {
           "type": "boolean"
         }
       },

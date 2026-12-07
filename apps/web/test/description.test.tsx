@@ -176,3 +176,19 @@ describe("SHEET-31 an entry's description", () => {
     for (const name of buttons) expect(name).toContain('min-h-control');
   });
 });
+
+describe('CONT-231 a rule the table settles', () => {
+  it('says so under the name of an entry marked `tableRule`, and not under another', () => {
+    const marked: Described = { ...lantern, meta: { tableRule: true } };
+    expect(draw(<Description entity={marked} packs={packs} />).html).toContain('data-table-rule');
+    expect(draw(<Description entity={marked} packs={packs} />).text).toContain(
+      'Your table settles this rule; the sheet does not compute it.',
+    );
+    expect(draw(<Description entity={lantern} packs={packs} />).html).not.toContain(
+      'data-table-rule',
+    );
+    expect(
+      draw(<Description entity={{ ...lantern, meta: { manual: true } }} packs={packs} />).html,
+    ).not.toContain('data-table-rule');
+  });
+});
