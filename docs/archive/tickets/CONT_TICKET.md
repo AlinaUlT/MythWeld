@@ -15803,3 +15803,68 @@ Gate: 3764 passed, 0 failed, 109.2 s (unit; speed project: 2 passed); lint and t
 **Differences from §3:** none.
 
 **Found, not fixed:** the path is not shown anywhere on the sheet; a surprise line in the turn or initiative area would read it. No changelog line: a person cannot see the change yet.
+
+---
+
+### CONT-226 An ammunition's bonus makes the attack magical, and the best fitting ammunition counts
+
+**Hat:** Mark the attack magical and pick the best fitting ammunition
+**Depends on:** CONT-213
+**Size:** S
+**Screen:** No — the existing "Magical" chip on an attack (CONT-205) shows it.
+**SPEC:** §6.8, §6.1; ADR 004
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/system-5e/src/attacks.ts` (`firedAmmunition`, new, exported), `packages/system-5e/src/sheet-attacks.ts` (`magical`).
+Test: `packages/content/test/engine-cont-226.test.ts` (new).
+
+#### 2. What is missing now
+
+An Ammunition +N counts in the attack number, but the attack is not marked magical, and with two fitting ammunitions equipped the first in inventory order counts.
+
+#### 3. What it should look like when done
+
+1. An attack whose fired ammunition has a working magic bonus is `magical`.
+2. Of several fitting equipped ammunitions, the highest bonus counts; on a tie, the first in inventory order. Bonuses never add up: one piece is fired per attack.
+3. SRD 5.2.1 base matching is unchanged: a higher bonus on the wrong base does not count and does not make the attack magical.
+
+#### 4. How to do it
+
+`firedAmmunition(weapon, ammunition)` is the one place that decides which ammunition counts. `ammunitionPart` (hit and damage) and `fifthEditionAttacks` (`magical`) both call it. Technical choice: the best bonus, because a person fires the best piece they carry; no schema edit.
+
+#### 5. Stored data
+
+None.
+
+#### 6. What a person will see
+
+The "Magical" chip on a bow, crossbow or sling attack with magic ammunition equipped; the bigger bonus when two are equipped.
+
+#### 7. Tests
+
+`engine-cont-226.test.ts`, 4 tests, numbers by hand from Golden A (shortbow 2/0) and Golden B (longbow 3/1): magical with and without ammunition, wrong weapon, best of two in both orders (+1 and +3 give 5/3), wrong base ignored (+1 arrows give 4/2).
+
+#### 8. Checked against the source
+
+SRD 5.1 and 5.2.1 Ammunition +1, +2, +3: the bonus applies to attack and damage rolls made with it, and the ammunition is magical. The rules do not say which of several to fire; the best-bonus choice is the ticket's.
+
+#### 9. Not in this ticket
+
+Ammunition is not spent.
+
+#### 10. Rake check
+
+Never change a golden value: none changed. Stored-shape change: none. No rules text without a license: tests hold numbers and ids.
+
+#### 11. What came out of it
+
+**Gate:** `pnpm lint` and `pnpm typecheck` clean; `pnpm test` 346 files, 3768 passed, 0 failed, 114.8 s (speed project: 2 passed), after the last rebase; no e2e (`apps/web` untouched).
+
+**Differences from §3:** none.
+
+**Found, not fixed:** nothing.
+
+**Changelog:** one line.

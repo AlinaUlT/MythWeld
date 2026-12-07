@@ -6,6 +6,7 @@ import {
   BOND_ALLOWED_PATH,
   BOND_DAMAGE_TYPE_PATH,
   BOND_WEAPON_PATH,
+  firedAmmunition,
   type WeaponKind,
   weaponDamageDice,
   weaponKeys,
@@ -31,7 +32,7 @@ export interface AttackShown {
   hit: string;
   /** The weapon's own dice and type, and the path of the bonus added to them. */
   damage?: { path: string; dice: string; type: string };
-  /** CONT-162: whether the weapon is magical: it has a magic bonus, or an effect made it so. */
+  /** CONT-162: whether the weapon is magical: it has a magic bonus, the ammunition it fires has one (CONT-226), or an effect made it so. */
   magical?: true;
   /** CONT-219: the weapon is the one the character is bonded with (SRD 5.2.1's Pact of the Blade). */
   bonded?: true;
@@ -50,7 +51,8 @@ export function fifthEditionAttacks(
 ): AttackShown[] {
   const shown: AttackShown[] = [];
   const taken = new Set<string>();
-  for (const { item: entity } of equipmentOf(character, find).weapons) {
+  const equipment = equipmentOf(character, find);
+  for (const { item: entity } of equipment.weapons) {
     if (entity.weapon === undefined || entity.key === undefined) continue;
     const { key } = entity;
     const path = attackPath(key);
@@ -64,6 +66,7 @@ export function fifthEditionAttacks(
       kind: weapon.kind,
       hit: `${path}.hit`,
       ...((entity.magic?.bonus !== undefined ||
+        firedAmmunition(weapon, equipment.ammunition) !== undefined ||
         weaponKeys(key, weapon).some(
           (each) => Number(computed.values[attackKeyMagicalPath(each)] ?? 0) > 0,
         )) && { magical: true as const }),

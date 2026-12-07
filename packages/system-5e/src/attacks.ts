@@ -333,19 +333,30 @@ function magicPart({ item, magic }: WornItem): TotalPart[] {
 }
 
 /**
- * CONT-213: the bonus of the ammunition a ranged weapon fires, as a part of a total: the first
- * equipped ammunition, in inventory order, whose magic works and which the weapon takes. A weapon
- * that names its ammunition (SRD 5.2.1) takes the ammunition on that base; one that only has the
- * Ammunition property (SRD 5.1) takes any.
+ * CONT-226: the ammunition a ranged weapon fires. Of the equipped ammunition whose magic works and
+ * which the weapon takes, the one with the highest bonus; on a tie, the first in inventory order.
+ * One piece of ammunition is fired per attack, so bonuses do not add up, and a person fires the
+ * best they carry. A weapon that names its ammunition (SRD 5.2.1) takes the ammunition on that
+ * base; one that only has the Ammunition property (SRD 5.1) takes any.
  */
+export function firedAmmunition(
+  weapon: Weapon,
+  ammunition: readonly WornItem[],
+): WornItem | undefined {
+  if (!(weapon.properties ?? []).includes('ammunition')) return undefined;
+  let fired: WornItem | undefined;
+  for (const each of ammunition) {
+    const bonus = each.magic ? each.item.magic?.bonus : undefined;
+    if (bonus === undefined) continue;
+    if (weapon.ammunition !== undefined && each.base?.id !== weapon.ammunition) continue;
+    if (fired === undefined || bonus > (fired.item.magic?.bonus ?? 0)) fired = each;
+  }
+  return fired;
+}
+
+/** CONT-213: the bonus of the ammunition a weapon fires, as a part of a total. */
 function ammunitionPart(weapon: Weapon, ammunition: readonly WornItem[]): TotalPart[] {
-  if (!(weapon.properties ?? []).includes('ammunition')) return [];
-  const fired = ammunition.find(
-    ({ item, magic, base }) =>
-      magic &&
-      item.magic?.bonus !== undefined &&
-      (weapon.ammunition === undefined || base?.id === weapon.ammunition),
-  );
+  const fired = firedAmmunition(weapon, ammunition);
   return fired === undefined ? [] : magicPart(fired);
 }
 
