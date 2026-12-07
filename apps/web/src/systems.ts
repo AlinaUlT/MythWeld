@@ -86,6 +86,7 @@ import {
   fifthEditionShift,
   fifthEditionSituational,
   fifthEditionSpells,
+  fifthEditionSurprise,
   fifthEditionTurn,
   firstAid,
   followMaximum,
@@ -464,6 +465,8 @@ export interface SheetSystem {
   senses: typeof fifthEditionSenses;
   /** CONT-199: the path of the move without provoking, when the character has one. */
   shift: typeof fifthEditionShift;
+  /** CONT-232: the path of the "cannot be surprised" flag, when the character has it. */
+  surprise: typeof fifthEditionSurprise;
   /** CONT-201: the jump line for the Main tab. */
   jump: typeof fifthEditionJump;
   /** SHEET-79: the key path behind a number, a skill's stat, when it has one. */
@@ -492,6 +495,7 @@ export const SHEET_SYSTEMS: Readonly<Record<string, SheetSystem>> = {
     checks: fifthEditionChecks,
     senses: fifthEditionSenses,
     shift: fifthEditionShift,
+    surprise: fifthEditionSurprise,
     jump: fifthEditionJump,
     keyOf: fifthEditionKeyOf,
     features: fifthEditionFeatures,

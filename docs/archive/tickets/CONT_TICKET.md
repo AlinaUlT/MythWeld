@@ -16185,3 +16185,32 @@ Everything is data; no ruleset check; the string goes through an i18next key; no
 **Found, not fixed:** nothing.
 **Changelog:** one line.
 
+
+---
+
+### CONT-232 The header shows that a character cannot be surprised · XS
+
+**Hat:** The sheet shows that a character cannot be surprised where it shows the initiative, with the breakdown of where it comes from
+**Where:** `packages/system-5e/src/sheet-surprise.ts` (new, `fifthEditionSurprise`), `apps/web/src/sheet/SheetHeader.tsx` (`SurpriseRow`), `apps/web/src/systems.ts`, the `sheet` and `breakdown` locale files
+**Depends on:** CONT-200
+**Screen:** The header of the sheet, under the stats row (BRIEF Part 5, P4: the initiative is a number of the header's stats row; board V3-Sheet)
+
+**What it should look like when done:**
+1. A character whose `init.cannotBeSurprised` is above 0 sees one line, "Can't be surprised", under the stats row of the header. No other character sees it.
+2. A long press (or the context menu) on the line opens the breakdown of `init.cannotBeSurprised`, titled "Initiative can't be surprised", with the steps `compute()` kept.
+3. The line has no number: a flag is its label alone.
+
+**Tests:** `packages/system-5e/test/cont-232.test.ts` (named at 1, not at 0 or missing); `apps/web/test/cont-232-surprise.test.tsx` (golden B, SPEC §6.7: no line; a manual edit of the path gives the line); `apps/web/e2e/cont-232-surprise.spec.ts` (no line, then the line, then the breakdown opens). Control numbers: the path is 0 or 1 by CONT-200 §3.
+
+**What came out of it:**
+Gate, after the last rebase onto 291288c: pnpm lint no errors (10 warnings, as before); pnpm typecheck clean; pnpm test 352 files, 3808 passed, 0 failed, 121.9 s (plus 2 passed in the second suite); pnpm e2e 183 passed, 0 failed, 3.4 min. Screenshot (pixel-7) sent in the chat; not committed.
+
+**Choices (ADR 002):**
+- *Where:* the initiative lives in the header's stats row (five equal columns at 360 px, board V3-Sheet), not on a tab. A sixth column would crowd it, so the flag is one line under the row, drawn only when the path is above 0, as the casting row is. The header grows by 32 px for that character only.
+- *Module function:* `fifthEditionSurprise` follows `fifthEditionShift` (CONT-199), so the app names no path of its own.
+- *No number:* the flag's value is 1, which says nothing on screen; the line is its label. The breakdown still shows the 1 and its source.
+- *Breakdown title:* "Initiative can't be surprised" from the path's words, with one new word key `cannotBeSurprised`.
+
+**Differences from the hat:** none.
+**Found, not fixed:** nothing outside the hat.
+**Changelog:** one line.

@@ -28,6 +28,7 @@
     "prof": "Prof",
     "passive": "Passive"
   },
+  "surprise": "Can't be surprised",
   "casting": {
     "dc": "Save DC",
     "attack": "Attack"

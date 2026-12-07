@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-07 · CONT-232 · A character that cannot be surprised (SRD 5.1's Ioun Stone of Awareness, attuned) sees "Can't be surprised" under the Initiative in the sheet's header; a long press opens where it comes from.
 - 2026-12-07 · CONT-231 · On the Features tab and the Turn tab, a feature whose rule changes what another creature does (Stand Against the Tide, Horde Breaker, Giant Killer, Protection, Turn Undead, Turn the Unholy, Primeval Awareness) says "Your table settles this rule; the sheet does not compute it."
 - 2026-12-07 · CONT-229 · A Hunter of SRD 5.1 who picks Stand Against the Tide for Superior Hunter's Defense (level 15) sees it under Reactions on the Turn tab; the rule itself stays written text, because it changes what another creature does.
 - 2026-12-07 · CONT-226 · An attack fired with magic ammunition now shows as magical. With two fitting ammunitions equipped, the one with the higher bonus counts, in any order. Saved files open unchanged.

@@ -19,7 +19,7 @@ import { Inspiration } from './header/Inspiration';
 import { Token } from './header/Token';
 import { nameIn } from './names';
 import { useSheet } from './SheetContext';
-import { SheetNumber } from './SheetNumber';
+import { SheetNumber, usePress } from './SheetNumber';
 
 const iconButton = 'flex size-control shrink-0 items-center justify-center text-text';
 const icon = 'size-[22px]';
@@ -126,6 +126,29 @@ function CastingRow({ t }: { t: SheetT }) {
   );
 }
 
+/**
+ * CONT-232: under the stats row, beside the initiative's number, only for a character that cannot be
+ * surprised. A flag has no number to show, so it is its label alone; a long press opens the breakdown.
+ */
+function SurpriseRow({ t }: { t: SheetT }) {
+  const { computed, system, breakdown } = useSheet();
+  const path = system.surprise(computed);
+  const handlers = usePress(undefined, () => breakdown(path ?? '', 'plain'));
+  if (path === undefined) return null;
+  return (
+    <div className="flex h-8 items-center border-t border-line px-4" data-testid="surprise-row">
+      <button
+        type="button"
+        data-path={path}
+        className="text-14 font-semibold select-none"
+        {...handlers}
+      >
+        {t('surprise')}
+      </button>
+    </div>
+  );
+}
+
 export function SheetHeader({ onChoices, onRest, onEdit, onActions }: HeaderActions) {
   const { t } = useTranslation('sheet');
   const { character, editing } = useSheet();
@@ -190,6 +213,7 @@ export function SheetHeader({ onChoices, onRest, onEdit, onActions }: HeaderActi
       </div>
       <Inspiration />
       <StatsRow t={t} />
+      <SurpriseRow t={t} />
       <CastingRow t={t} />
     </Slot>
   );

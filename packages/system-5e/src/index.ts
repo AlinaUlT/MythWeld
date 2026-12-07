@@ -67,6 +67,7 @@ export * from './sheet-roll';
 export * from './sheet-senses';
 export * from './sheet-shift';
 export * from './sheet-spells';
+export * from './sheet-surprise';
 export * from './sheet-turn';
 export * from './short-rest-bonus';
 export * from './size';

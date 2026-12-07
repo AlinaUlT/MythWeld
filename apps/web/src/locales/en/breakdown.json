@@ -73,6 +73,7 @@
     "speed": "Speed",
     "walk": "walking",
     "shift": "move without provoking",
+    "cannotBeSurprised": "can't be surprised",
     "grant": "granted",
     "d20": "d20",
     "size": "size",
