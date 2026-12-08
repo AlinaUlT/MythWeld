@@ -10,6 +10,75 @@
 
 ---
 
+### RU-11 The sheet's lists read in Russian
+
+**Hat:** The sheet's lists read in Russian
+**Depends on:** RU-05, RU-03
+**Size:** M
+**Screen:** No new screen. Five existing lists change their words when the language is Russian.
+**SPEC:** §9 (i18n); ADR 000
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `apps/web/src/locales/ru/` — five existing files, each filled from `{}`: `spells`, `gear`, `features`, `add`, `choices`.
+- `apps/web/test/ru-11-lists.test.ts` — new.
+
+#### 2. What is missing now
+
+The five Russian files are `{}`. In Russian, these lists fall back to English. Measured: 202 English keys in these five files (spells 35, gear 26, features 84, add 36, choices 21), 0 Russian.
+
+#### 3. What it should look like when done
+
+1. Each Russian file has one text for every English key (202 keys), with the same `{{placeholders}}`.
+2. RU-05's key comparison reports no problem for these files.
+3. RU-02's `checkTerms` reports nothing for any key.
+4. A key whose English text is empty stays empty in Russian.
+5. No invisible character and no non-breaking space in the files.
+
+#### 4. How to do it
+
+Write each Russian text from the glossary terms, in the informal register of `sheet.json`. Keep placeholders, numbers and the `+`, `×`, `/`, `·` marks. Where English has a plain `{{count}}` key with no plural family, word the Russian so no plural is needed ("Внутри: {{count}}"). Copy the test of RU-10 with the new file list.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+With language Russian, the spell list and slots, the item list, the feature list, the "Add to the sheet" dialogs and the "What needs choosing" list read in Russian. Layout is unchanged.
+
+#### 7. Tests
+
+- `apps/web/test/ru-11-lists.test.ts` — per file: same keys and placeholders (RU-05's functions), no glossary miss (RU-02), empty stays empty, no invisible character.
+- Control values come from the English files and `packages/content/glossary.ru.json`.
+
+#### 8. Checked against the source
+
+Nothing to check. Terms come from the glossary.
+
+#### 9. Not in this ticket
+
+- Unit labels, decimal comma, plural of a number: RU-06. The die as к in a roll formula: RU-07 (here `features.depletionButton` writes "к{{die}}", as `dice.die` does).
+- The other interface files: RU-08, 12, 13. The wizard's: RU-69.
+
+#### 10. Rake check
+
+- No look or string in a component is touched; only locale data.
+- Placeholders and markup are kept as in English.
+- No schema, engine, rule or wizard file is edited; the English files are not edited.
+
+#### 11. What came out of it
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: lint 0 errors (11 warnings, none new), typecheck 0, 3994 passed, 0 failed, 153.94 s (unit, 366 files), 2 passed (speed). `pnpm e2e`: 185 passed, 1 failed (SHEET-11, the known flake RU-72); `-g SHEET-11` alone: 5 passed, 0 failed, 16.5 s. No app code changed, so the failure is not this row's.
+- Measured: 5 files, 202 keys (spells 35, gear 26, features 84, add 36, choices 21); each Russian file has the same keys as English.
+- Differs from §3: nothing. The RU-02 check reports nothing for these files, so the test needs no known-false-positive list (it is empty, and a new miss shows). No verb workaround was needed.
+- Choices made: keys with `{{count}}` and no plural family in English (`gear.inside`, `choices.need`, `features.healed`, `features.shared`, `features.convert.restoreButton`, `features.rollRegained`) are worded with no plural ("Внутри: {{count}}", "Исцелено хитов: {{count}}"). Recovery tags `КО` and `ПО` stand for Короткий отдых and Продолжительный отдых (the glossary has no short forms), so the owner may read them. `gear.weight.lb` is "фнт" and `kg` is "кг" until RU-06 sets unit labels. An entity name given by `{{name}}` in a sentence is shown inside «».
+- Found, not fixed: nothing new.
+- Changelog: one line.
+
+---
+
 ### RU-10 The dice, rest, turn, cast panels read in Russian
 
 **Hat:** The dice, rest, turn and cast panels read in Russian

@@ -9,6 +9,7 @@ Format:
 - 2026-12-08 · RU-19 · With Russian chosen, every magic item of both rulebooks shows its Russian name, and the search finds it: "бездонный мешок" finds the Bag of Holding, and "ковер-самолет" finds the Carpet of Flying.
 - 2026-12-08 · RU-17 · With Russian chosen, every monster of both rulebooks shows its Russian name, and the search finds it: "гоблин" finds the Goblin, and "зеленая карга" finds the Green Hag.
 - 2026-12-08 · RU-16 · With Russian chosen, every spell of both rulebooks shows its Russian name, and the search finds it: "огнен" finds Fireball, also with a one-letter slip, and "мертвых" finds a name written with ё.
+- 2026-12-08 · RU-11 · With the language set to Russian, the spell list, the item list, the feature list, the "Add to the sheet" dialogs and the "What needs choosing" list read in Russian.
 - 2026-12-08 · RU-10 · With the language set to Russian, the dice panel, the roll dialog, the hit points pad, the rest dialog, the Turn tab, the Actions menu, the cast panel and the coins read in Russian.
 - 2026-12-08 · RU-09 · With the language set to Russian, the sheet's header and tabs, the breakdown sheet, checks, conditions, concentration, death saves, attacks, inspiration and the portrait dialogs read in Russian.
 - 2026-12-08 · RU-06 · In Russian, a distance or weight shows its Russian unit (фт, м, кл., фнт, кг) with a decimal comma, a library weight or cost has a comma and a space between thousands, and a weight can be typed with a comma.
