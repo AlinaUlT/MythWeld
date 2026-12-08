@@ -7,7 +7,7 @@ import type { RuNameEntry, RuNames } from '../ru-names.ts';
 import { builtFileName, readBuiltFile } from './packs.ts';
 
 // RU-14: the build step of the Russian names (SPEC §5.2, §9). A names file is
-// `names/ru/<pack>/<type>.json`: an object from an entity id to the Russian name, and for an ability
+// `names/ru/<pack>/<type>.json` (or `<type>.<part>.json`, so two rows can name two parts of one type): an object from an entity id to the Russian name, and for an ability
 // `{ "name": …, "abbr": … }`. The build reads every file, checks it against the pack's entities,
 // and writes the built file `built/names/ru/<pack>/<type>.json` (one per source file, ids sorted).
 // The built packs are not touched; `ru-names.ts` joins the names to the entities when they load.
@@ -55,7 +55,8 @@ export function readNames(pack: string, dir: string = NAMES_DIR): NamesRead {
   for (const name of namesIn(root)) {
     const path = `${pack}/${name}`;
     if (name === 'README.md') continue;
-    const type = name.slice(0, -'.json'.length);
+    // `item.magic.json` names `item` entities too: a type has one file per row that names part of it.
+    const type = name.slice(0, -'.json'.length).split('.')[0] as string;
     if (!name.endsWith('.json') || statSync(join(root, name)).isDirectory()) {
       problems.push({ path, message: 'Not a .json file.' });
     } else if (!entityTypeNameSchema.safeParse(type).success) {

@@ -1018,3 +1018,75 @@ Nothing of a rule is relied on. ttg.club could not be reached from the container
 - Technical choice: the source names files are biome-formatted, the built files keep RU-14's one-line form.
 - Found, not fixed: nothing outside the hat.
 - Changelog: one line.
+
+
+---
+
+### RU-19 Magic items have Russian names in both SRDs
+
+**Hat:** Name every magic item in Russian
+**Depends on:** RU-01, RU-03, RU-14
+**Size:** M
+**Screen:** No
+**SPEC:** §5.2 (`name.ru`), §9 (search finds both names), Appendix B
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/content/names/ru/srd-2014/item.magic.json` and `packages/content/names/ru/srd-2024/item.magic.json` — new. The built files `packages/content/built/names/ru/<pack>/item.magic.json` are written by `pnpm build-packs`.
+- `packages/content/src/build/names.ts` — `readNames` takes the type from the part of the file name before the first dot.
+- `packages/content/test/ru-19-magic-item-names.test.ts` — new.
+
+#### 2. What is missing now
+
+No magic item has `name.ru`: 0 of 362 SRD 5.1 and 0 of 308 SRD 5.2.1 (items with `magic` set). Mundane items and magic items are one entity type (`item`), and RU-18 writes `item.json` for the mundane ones, so the magic ones cannot share that file.
+
+#### 3. What it should look like when done
+
+1. Each of the 362 / 308 magic items has a Russian name in its pack's file; the build reports no problem.
+2. No two magic items of one pack share a Russian name.
+3. Over the built packs, "бездонный мешок", "Кольцо защиты", "плащ защиты", "огненных шаров" and "bag of hold" each find the item in both packs.
+4. "ковер-самолет" (е for ё) finds `<pack>:item/carpet-of-flying`.
+
+#### 4. How to do it
+
+Technical choice (ADR 002): the build reads `<type>.<part>.json` as a file of `<type>`, so RU-18 keeps `item.json` and this row writes `item.magic.json`; no two rows write one file. One map of 377 magic item slugs (the union of the two packs) gets one short title each, from the common Russian names players use (terms only, no sentence). An item both packs have gets the same name in both. A family that has a generic entity and variants (Armor, Weapon, Ammunition, Wand of the War Mage) names the generic one with "(+1, +2 или +3)". Both files are written from that one map, formatted with biome, then built.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. With the language set to Russian, the library and search show these names (RU-15).
+
+#### 7. Tests
+
+- `packages/content/test/ru-19-magic-item-names.test.ts` — the build reads `item.magic.json` as type `item`; per pack: the magic item count, every one named in Cyrillic, no repeated name, five queries, the ё query.
+- Control values: the counts are measured from the built packs; the names are the row's own draft.
+
+#### 8. Checked against the source
+
+Nothing of a rule is relied on. ttg.club could not be reached from the container and was not used.
+
+#### 9. Not in this ticket
+
+- A magic item's text: the overlay rows (RU-36 to 39, RU-51 to 53).
+- Mundane items: RU-18, in `item.json`.
+
+#### 10. Rake check
+
+- Ids are stable: the ids are the packs' own; only names are added.
+- Only open content: a name is a short title, no text is copied.
+- No tool attribution, no personal name, nothing invisible (checked by a UTF-8 script).
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: lint clean (11 existing warnings), typecheck clean, 3984 passed (367 files, after the rebase onto RU-06) + 2 passed (speed), 0 failed, 193.24 s + 4.79 s. `apps/web` is not touched, so no e2e.
+- Counts: 362 SRD 5.1 and 308 SRD 5.2.1 magic items named; 377 distinct slugs, 0 left without a name.
+- `pnpm build-packs` wrote 1 more built names file per pack; `built/srd-2014.json` and `built/srd-2024.json` did not change.
+- The row meets RU-18: both name `item` entities. The fix is the `<type>.<part>.json` file name above. RU-18 should write its file as `item.json` (or any `item.<part>.json` other than `item.magic.json`); the check "an entity of another type than the file's" still holds, and a mundane item named in the magic file is not refused, so each row names only its own part.
+- Names the owner may want to read (not sure they are the common ones): Bag of Holding "Бездонный мешок", Apparatus of the Crab "Крабовый аппарат", Periapt "Талисман", Ioun Stone "Камень Иоун", Mantle "Мантия", Robe "Одеяние", Cube of Force "Куб силы", Efficient Quiver "Вместительный колчан", Handy Haversack "Удобный рюкзак", Eyes of Charming "Очарование глаз", Eyes of Minute Seeing "Очки мелкого зрения", Vorpal Sword "Меч-убийца", Defender "Защитник", Dwarven Thrower "Дварфийский метатель", Luck Blade "Клинок удачи", Oathbow "Лук клятвы", Flame Tongue "Пылающий язык", Frost Brand "Ледяной клинок", Sovereign Glue "Верховный клей", Marvelous Pigments "Чудесные краски", Horseshoes of a Zephyr "Подковы зефира", Wand "Палочка", Tome "Том", Manual "Руководство", Brazier "Жаровня", Censer "Кадило", Chime of Opening "Колокольчик открывания", Spell Scroll "Свиток заклинания (N круг)", the feather tokens and figurines ("Перо-жетон: якорь", "Фигурка чудесной силы: бронзовый грифон"), the giant strength items ("Пояс силы холмового великана"), Potion of Healing tiers ("Зелье большого лечения", "превосходного", "высшего"), Dragon Scale Mail "Доспех из чёрной драконьей чешуи", Potion of Healing (2014 common) "Зелье лечения (обычное)", Weapon of Warning "Оружие предупреждения", Mysterious Deck "Таинственная колода".
+- Found, not fixed: nothing outside the hat.
+- Changelog: one line.
