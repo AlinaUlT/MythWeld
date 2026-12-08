@@ -20,7 +20,7 @@ ticket is in [`TEMPLATE.md`](TEMPLATE.md). Order and status are in [`BACKLOG.md`
 | `HB` | The homebrew editor, the effect builder, pack import and export | 5 |
 | `PDF` | Own PDF template, filling an uploaded sheet | 6 |
 | `POL` | Accessibility, performance, onboarding, Android | 7 |
-| `RU` | The Russian interface, the glossary check, Russian overlays for SRD texts | later (ADR 000) |
+| `RU` | The Russian interface, the glossary check, Russian names and overlays for SRD texts | next to phase 4 (ADR 000) |
 | `SYS` | Game systems beyond fifth edition: their modules and content (ADR 004) | later (ADR 004) |
 | `OPS` | Around the code: CI, deploy, tooling, docs. This theme never closes | — |
 

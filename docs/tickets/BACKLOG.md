@@ -582,6 +582,332 @@ Rows the owner has frozen until the app is launched. No phase gate waits for the
 
 ---
 
+## Phase RU — The Russian phase (ADR 000)
+
+Gate: ADR 000 item 3 and the line phase 3 moved here. The interface has Russian locale files, the
+glossary check passes, every SRD text has a Russian overlay (a draft translation, SRD 5.1 and SRD
+5.2.1, CC-BY-4.0), and the typo search "огнен" finds Fireball by its Russian name (SPEC §12 stage
+3, as ADR 000 and OPS-35 change it). RU-71 is the phase's last row: its §11 carries the proof, in
+the chat: a screenshot of the main screen in Russian at 360x800, "огнен" finds Fireball, the
+interface has no English left on the screens built so far, and every overlay passes its check.
+
+**Cut on 2026-12-08 by OPS-43**, when phase 3 was closed and phase 4 (`WIZ`) was running in another
+chat. The phase runs in parallel with phase 4. The rows come from ADR 000, ADR 003, ADR 004, ADR
+024, SPEC §9, §5.7 (the locale overlay) and Appendix B (the starting glossary). This cut is a first
+guess, as the sizes are: a row the work shows is wrong is re-cut, and its §11 says so.
+
+**What was measured for the cut** (a script over `packages/content/built` and `apps/web/src/locales/en`,
+2026-12-08):
+- Interface: 55 English locale files, 1510 keys. No Russian file, no language setting, no `ru`
+  in `supportedLngs` yet (`i18n/index.ts` has `en` only; `settings.ts` has no language).
+- Built packs: `srd-2014` has 2058 entities, `srd-2024` has 2076. **No entity has `name.ru`**, so
+  today no Russian name is searchable. No code reads a locale overlay yet.
+- Entities per type, SRD 5.1 / SRD 5.2.1: spell 319 / 339, monster 334 / 341, feature 446 / 352,
+  magic item 362 / 308, other item 237 / 196, class 12 / 12, subclass 12 / 12, species 9 / 9,
+  lineage 4 / 24, background 1 / 4, feat 1 / 17, rule 146 / 275, rule topic 17 / 16, and the small
+  types (ability, skill, condition, damage type, language, weapon property, school, tool kind, size,
+  creature type, rarity, area shape; 2024 adds weapon mastery and feat category) 158 / 171.
+- English text to translate: 1,268,805 characters in SRD 5.1 and 992,464 in SRD 5.2.1 (names,
+  texts and nested texts of every entity; 930,803 and 720,055 of them are the entities' own `text`).
+  **A row's size follows its English characters: S up to about 50,000, M up to about 100,000**.
+  The groups below are measured, not guessed: spells by level, features by the class that grants
+  them, magic items by rarity, monsters by challenge rating, rules by topic.
+- The engine's search already finds a Russian name: a probe over one entity named
+  `{ en: 'Fireball', ru: 'Огненный шар' }` gave one hit for each of "огнен", "Огненный",
+  "огненый шар" (a slip), "шар огненный" and "fireb". So the search needs data, not code. A
+  Russian-only slip the probe misses is a row's finding, never an engine edit in this phase.
+- Four things the cut had to work around, each in the row that meets it:
+  - `entityKeySchema` is camelCase, so an overlay cannot key a nested text (a monster's
+    `traits[].text`, a spell's `components.m`, a feature's `grants[].label`). RU-58.
+  - The overlay has no field for "draft" (SPEC §9 `translation: 'machine'`) and carries only the core's
+    `schemaVersion` (found by ENG-39). RU-58.
+  - 24 lines in `apps/web/src` read `.en` of a name or a title (22 of them `name.en ?? name.ru`), so a Russian name would not show. RU-15 (and RU-69
+    for the wizard's).
+  - A Russian text is a changed copy of a CC-BY text, and ADR 024 says no other attribution regarding
+    Wizards goes into a pack. RU-57.
+
+**Running rows next to phase 4.** Phase 4 (`WIZ`) is built by another director. The rules of the cut:
+- A row of this phase touches only: `apps/web/src/locales/ru`, the language setting, the lazy
+  overlay loader and the places that show a name or a text, the glossary, the Russian names and
+  overlay files in `packages/content`, the build step that writes them, and their tests. It
+  **never edits a wizard screen (`apps/web/src/pages/create/`), the engine, or a rule**.
+- A phase 4 row adds English keys freely and owes no Russian key. The key test of RU-05 must not fail
+  a phase 4 commit: until RU-70, "an English key with no Russian one" is only reported (the app falls
+  back to English); a Russian key with no English one, or a placeholder that differs, fails at
+  once. RU-70 makes the first one fail too.
+- The wizard's own strings are **not** translated now. RU-69 is filed for them and is not run in this
+  phase's waves. RU-70 sweeps only the keys that exist when it runs.
+- The fifth-edition schema slot is phase 4's. **RU-58 is the only NEEDS-SCHEMA row.** It edits
+  `packages/schema/src/pack.ts` and the published JSON Schema, it sits in its own lane (S), and it
+  starts only when no `WIZ` row that edits `packages/schema`, `packages/system-5e/src/system.ts`,
+  the pack JSON Schema or `FIFTH_EDITION_SCHEMA_VERSION` is 🚧 in this file. It reads
+  `FIFTH_EDITION_SCHEMA_VERSION`; it does not change it. The language setting (RU-04) is a row of
+  the `settings` table keyed by its name (SHEET-07), so it needs no schema edit.
+- **RU-57 is the only row with a licence question** ("STOP-OWNER: licence"): the wording of the line
+  that says a Russian text is a translation is the owner's (ADR 024).
+- Russian text is written from the glossary (SPEC Appendix B and RU-01, RU-03). ttg.club is a
+  reference for Russian terms only: no text from it, from dnd5e.wikidot.com, dnd2024.wikidot.com or any
+  book is copied. An overlay is a translation of the SRD text in the pack; a row that finds it needs
+  another source of Russian text stops with "STOP-OWNER: licence" and does not cut around it.
+
+**Lanes.** The rows of a lane marked "in order" run one after another; a lane marked "free" holds
+rows that each own their files, so they need no order. Different lanes run at the same time.
+
+| Lane | Rows | Order | Files the lane owns (no other lane edits them) |
+|---|---|---|---|
+| G, glossary | RU-01, 02, 03 | in order | `packages/content/glossary.ru.json`, `packages/content/src/glossary/`, `packages/content/test/ru-glossary*.test.ts` |
+| I, interface setup | RU-04, 05, 06, 07 | in order | `apps/web/src/i18n/` (the new `namespaces.ru.ts`, the dice and plural helpers), `apps/web/src/settings/`, `apps/web/src/pages/SettingsPage.tsx`, `apps/web/src/main.tsx`, `apps/web/src/shared/dice.ts`, `DicePanel.tsx`, `RollDialog.tsx`, and the 55 files RU-05 creates in `apps/web/src/locales/ru/` (empty `{}`) |
+| U, interface files | RU-08 to 13 | free | each row fills its own `locales/ru/<ns>.json` files, named in its note, and no other file |
+| N, names | RU-14, then RU-16 to 23 | RU-14 first, then free | `packages/content/src/build/names.ts` (RU-14); one `packages/content/names/ru/<pack>/<type>.json` per row and the built file of that same name (no two rows write one file) |
+| A, app screens | RU-15, 25, 26, 57, 59 | in order | `apps/web/src/library/`, `quickRules/`, `sheet/names.ts`, `pages/CharactersPage.tsx`, `pages/QuickRulesPage.tsx`, `pages/AboutPage.tsx`, `pages/SourcesPage.tsx`, `content/descriptions.ts`, `content/packs.ts`, `shared/Description.tsx` |
+| O, overlays | RU-24, then RU-27 to 56, then RU-60 to 68 | RU-24 first, then free | `packages/content/src/overlay/` (RU-24, RU-59 after it); one `packages/content/overlays/ru/<pack>/<group>.json` per row and its one built file `packages/content/built/ru/<pack>/<group>.json` |
+| S, schema | RU-58 | alone | `packages/schema/src/pack.ts`, the published `schema/5e/` JSON Schema, the overlay migration and its test |
+
+Two shared-file rules, written into RU-14 and RU-24 so a wave never meets one file: **a built
+Russian file is one per source file**, never one merged file that every row rewrites, and **no
+manifest lists them** (the loader finds them with `import.meta.glob`). `built/srd-2014.json` and
+`built/srd-2024.json` are not rewritten by any row of this phase unless RU-14 shows it must be, and
+then only RU-14 does it. Every chat still edits `BACKLOG.md`, `docs/tickets/RU_TICKET.md` and the
+archive, so the second chat to push rebases, keeps both sides, and runs the
+gate again (`CLAUDE.md`, the steps).
+
+**Waves.** A wave starts when the one before it is closed. RU-69 is in no wave.
+
+| Wave | Rows | Starts when |
+|---|---|---|
+| 1 | RU-01, 04, 14, 24 | Phase 3 is closed (it is) |
+| 2 | RU-02, 03, 05, 15, 25 | Wave 1 is closed |
+| 3 | RU-06, 07, 08 to 13, 16 to 23, 26 | Wave 2 is closed |
+| 4 | RU-27 to 43 (SRD 5.1 overlays), RU-57 | Wave 3 is closed |
+| 5 | RU-44 to 56 (SRD 5.2.1 overlays) | Wave 4 is closed |
+| 6 | RU-58 (NEEDS-SCHEMA) | Wave 5 is closed, and no `WIZ` row that edits the schemas is 🚧 |
+| 7 | RU-59, 60, 61, 62 to 68 (the monsters and the nested texts) | Wave 6 is closed |
+| 8 | RU-70 (the sweep) | Wave 7 is closed |
+| 9 | RU-71 (the gate) | Wave 8 is closed |
+
+**Depends on** (a row not named waits for nothing but its wave): RU-02 and 03: RU-01. RU-05: RU-04.
+RU-06, 07: RU-05. RU-08 to 13: RU-05, 03. RU-15: RU-04, 14. RU-16 to 23: RU-01, 03, 14. RU-25: RU-04, 24.
+RU-26: RU-05, 25. RU-27 to 56: RU-02, 03, 24. RU-57: RU-26. RU-58: RU-24. RU-59: RU-25, 26, 58.
+RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to 13, 15, 26, 57, 59.
+**RU-71: every row from RU-01 to RU-68 and RU-70** (not RU-69).
+
+| ID | Hat | Size | Status |
+|---|---|---|---|
+| RU-01 | The glossary file exists, with its schema, seeded from the starting terms | S | 🔲 |
+| RU-02 | A check reports a glossary term translated two ways | M | 🔲 |
+| RU-03 | The glossary holds the rules terms the SRD texts use most | S | 🔲 |
+| RU-04 | The person picks the language in Settings | S | 🔲 |
+| RU-05 | The interface reads Russian files with an English fallback | M | 🔲 |
+| RU-06 | A shown number takes its Russian plural, unit label or decimal comma | S | 🔲 |
+| RU-07 | A roll shows the die as к in Russian | S | 🔲 |
+| RU-08 | The app's shell screens read in Russian | S | 🔲 |
+| RU-09 | The sheet's core panels read in Russian | M | 🔲 |
+| RU-10 | The dice, rest, turn, cast panels read in Russian | M | 🔲 |
+| RU-11 | The sheet's lists read in Russian | M | 🔲 |
+| RU-12 | The library's main topics read in Russian | M | 🔲 |
+| RU-13 | The library's other topics read in Russian | M | 🔲 |
+| RU-14 | The build merges Russian names into the entities by id | S | 🔲 |
+| RU-15 | Names show in the chosen language outside the wizard | S | 🔲 |
+| RU-16 | Spells have Russian names in both SRDs: "огнен" finds Fireball | M | 🔲 |
+| RU-17 | Monsters have Russian names in both SRDs | M | 🔲 |
+| RU-18 | Mundane items have Russian names in both SRDs | S | 🔲 |
+| RU-19 | Magic items have Russian names in both SRDs | M | 🔲 |
+| RU-20 | Classes, species, backgrounds, feats have Russian names in both SRDs | S | 🔲 |
+| RU-21 | Features have Russian names in both SRDs | M | 🔲 |
+| RU-22 | The small rule types have Russian names in both SRDs | S | 🔲 |
+| RU-23 | Rules have Russian names in both SRDs, topics included | M | 🔲 |
+| RU-24 | Overlay source files are built into Russian overlay files, checked | M | 🔲 |
+| RU-25 | An opened entry reads its Russian overlay, loaded on demand | M | 🔲 |
+| RU-26 | An entry has a show-original switch, an untranslated one an EN badge | S | 🔲 |
+| RU-27 | SRD 5.1 spells of levels 0 to 2 have a Russian overlay | M | 🔲 |
+| RU-28 | SRD 5.1 spells of levels 3 to 4 have a Russian overlay | M | 🔲 |
+| RU-29 | SRD 5.1 spells of levels 5 to 6 have a Russian overlay | M | 🔲 |
+| RU-30 | SRD 5.1 spells of levels 7 to 9 have a Russian overlay | M | 🔲 |
+| RU-31 | SRD 5.1 features of the Barbarian to the Fighter have a Russian overlay | S | 🔲 |
+| RU-32 | SRD 5.1 features of the Monk to the Wizard have a Russian overlay | S | 🔲 |
+| RU-33 | SRD 5.1 features no class grants have a Russian overlay | M | 🔲 |
+| RU-34 | SRD 5.1 classes, species, background, feat have a Russian overlay | S | 🔲 |
+| RU-35 | SRD 5.1 mundane items have a Russian overlay | S | 🔲 |
+| RU-36 | SRD 5.1 magic items of common, uncommon, artifact or varies rarity have a Russian overlay | M | 🔲 |
+| RU-37 | SRD 5.1 rare magic items have a Russian overlay | M | 🔲 |
+| RU-38 | SRD 5.1 very rare magic items have a Russian overlay | M | 🔲 |
+| RU-39 | SRD 5.1 legendary magic items have a Russian overlay | S | 🔲 |
+| RU-40 | SRD 5.1 rules of abilities, actions, combat, movement have a Russian overlay | M | 🔲 |
+| RU-41 | SRD 5.1 rules of damage, hit points, conditions, spellcasting have a Russian overlay | M | 🔲 |
+| RU-42 | SRD 5.1 rules of environment, equipment, appendix, origins have a Russian overlay | M | 🔲 |
+| RU-43 | SRD 5.1 small rule types have a Russian overlay | S | 🔲 |
+| RU-44 | SRD 5.2.1 spells of levels 0 to 2 have a Russian overlay | M | 🔲 |
+| RU-45 | SRD 5.2.1 spells of levels 3 to 5 have a Russian overlay | M | 🔲 |
+| RU-46 | SRD 5.2.1 spells of levels 6 to 9 have a Russian overlay | M | 🔲 |
+| RU-47 | SRD 5.2.1 features the classes grant have a Russian overlay | M | 🔲 |
+| RU-48 | SRD 5.2.1 features no class grants have a Russian overlay | M | 🔲 |
+| RU-49 | SRD 5.2.1 classes, species, backgrounds, feats have a Russian overlay | S | 🔲 |
+| RU-50 | SRD 5.2.1 mundane items have a Russian overlay | S | 🔲 |
+| RU-51 | SRD 5.2.1 magic items of common, uncommon, artifact or varies rarity have a Russian overlay | M | 🔲 |
+| RU-52 | SRD 5.2.1 rare magic items have a Russian overlay | M | 🔲 |
+| RU-53 | SRD 5.2.1 very rare or legendary magic items have a Russian overlay | M | 🔲 |
+| RU-54 | SRD 5.2.1 rules of abilities, actions, combat, movement have a Russian overlay | M | 🔲 |
+| RU-55 | SRD 5.2.1 rules of damage, hit points, glossary, spells, the rest have a Russian overlay | M | 🔲 |
+| RU-56 | SRD 5.2.1 small rule types have a Russian overlay | S | 🔲 |
+| RU-57 | The About screen says a Russian text is a translation of the SRD | S | 🔲 |
+| RU-58 | The overlay's stored shape names its status, its module version, its nested texts | M | 🔲 |
+| RU-59 | A built overlay carries its draft status, which the entry window shows | S | 🔲 |
+| RU-60 | SRD 5.1 nested short texts have a Russian overlay | S | 🔲 |
+| RU-61 | SRD 5.2.1 nested short texts have a Russian overlay | S | 🔲 |
+| RU-62 | SRD 5.1 monsters of challenge rating below 1 have a Russian overlay | M | 🔲 |
+| RU-63 | SRD 5.1 monsters of challenge rating 1 to 4 have a Russian overlay | M | 🔲 |
+| RU-64 | SRD 5.1 monsters of challenge rating 5 to 10 have a Russian overlay | M | 🔲 |
+| RU-65 | SRD 5.1 monsters of challenge rating 11 or more have a Russian overlay | M | 🔲 |
+| RU-66 | SRD 5.2.1 monsters of challenge rating 2 or less have a Russian overlay | M | 🔲 |
+| RU-67 | SRD 5.2.1 monsters of challenge rating 3 to 7 have a Russian overlay | M | 🔲 |
+| RU-68 | SRD 5.2.1 monsters of challenge rating 8 or more have a Russian overlay | M | 🔲 |
+| RU-69 | The wizard's screens read in Russian | M | 🔲 filed — do not run before phase 4 closes |
+| RU-70 | Every interface key that exists has a Russian text | S | 🔲 |
+| RU-71 | The Russian phase's gate is shown | S | 🔲 |
+
+- **RU-01** — SPEC Appendix B is the seed (about 40 terms and the 18 skills). The file is
+  `packages/content/glossary.ru.json`; its Zod schema and loader sit in `packages/content/src/glossary/`.
+  An entry has the English term, the Russian term, the Russian forms a text may use for it (Russian
+  inflects: "Спасбросок", "спасброска", "спасброску"), the ruleset it is for (2014, 2024 or both) and a
+  note. The Appendix's `[ПРОВЕРИТЬ]` terms (the ability abbreviations, "Владение", "Ячейка заклинаний",
+  "Истощение", the skill names) are checked against the reference and each gets a recorded answer. A
+  term the reference spells differently from Appendix B is the owner's decision: "STOP-OWNER: term", with
+  the two spellings. SPEC Appendix B is read, not edited.
+- **RU-02** — SPEC §9: "a separate check that terms of the glossary are translated uniformly". A pure
+  function takes an English text, its Russian text and the glossary, and reports each English term that is
+  in the English text but whose Russian term or form is not in the Russian one, and each Russian term used
+  for two English terms. A test runs it over the interface files (RU-08 to 13) and over every overlay
+  (RU-24 calls it). It reports, with the entity id and the term; it never rewrites a text.
+- **RU-03** — measured, not chosen: the row counts the capitalized and rules words that occur most in the
+  built packs' English texts (a command over `built/`), takes the ones the glossary lacks until the
+  next hundred add little, and adds them. Terms come from the SRD's own wording and the reference's
+  term list; no text is copied. Names of entities are not here (RU-16 to 23).
+- **RU-04** — a `language` choice (`en`, `ru`; `en` is the default) in `settingValues`, a control on the
+  Settings page, `<html lang>` set when it changes (`applySettings`), and the stored row. The first
+  start does not read the device's language. A test for the three: stored, refused when unknown, shown.
+  Strings for the control are English keys (RU-08 translates them).
+- **RU-05** — `supportedLngs: ['en', 'ru']`; the Russian files are one lazy chunk of the build, loaded
+  when the language is `ru` (no request at run time beyond the app's own files, and the service worker
+  caches the chunk), so an English start does not load them. It creates the 55 files of
+  `locales/ru/` as `{}` and `namespaces.ru.ts` (the English `namespaces.ts` is not edited). Fallback to
+  `en` stays. The key test: every Russian key is an English key; placeholders (`{{name}}`) are the same;
+  plural keys are compared as families (English `_one` and `_other`, Russian `_one`, `_few`, `_many`,
+  `_other`). "An English key with no Russian one" is reported and fails only from RU-70 (see the rules
+  above).
+- **RU-06** — measured first: the English keys that take `count`, and the places that print a distance,
+  a weight or a number. i18next's Russian plural rule gives the four forms (1, 2 to 4, 5 to 20, 21).
+  The shown units (`ft`, `m`, `sq`, `lb`, `kg`) get their Russian labels; numbers show a decimal comma
+  and a space between thousands where the language asks for it. Stored units stay feet and pounds
+  (SPEC §7.5). A test with 0, 1, 2, 5, 11, 21, 22, 25 and 1.5.
+- **RU-07** — the parser accepts `d` and `к` already (`formula.ts`, measured). The row shows `к` in
+  Russian wherever the app prints a roll formula or a die (the dice panel, the roll dialog, the log,
+  a breakdown), through one pure function in `apps/web/src/i18n/`; English shows `d`. It does not touch
+  the parser. The wizard's roll calculator uses the function in RU-69.
+- **RU-08** — files: `common`, `start`, `player`, `settings`, `characters`, `sections`, `toast`, `bookmarks`,
+  `bookmarkButton`, `notes`, `sources`, `aboutApp`, `about`, `quickRules`, `rulesRule`, `rulesTopic` (16
+  files, 197 keys). Each key is checked by RU-02's function.
+- **RU-09** — files: `sheet`, `breakdown`, `description`, `checks`, `conditions`, `concentration`,
+  `deathSaves`, `attacks`, `inspiration`, `token` (10 files, 267 keys).
+- **RU-10** — files: `dice`, `roll`, `numberPad`, `rest`, `turn`, `actions`, `cast`, `coins` (8 files, 319 keys).
+- **RU-11** — files: `spells`, `gear`, `features`, `add`, `choices` (5 files, 202 keys).
+- **RU-12** — files: `library`, `libSpells`, `libMonsters`, `libSpellCasters`, `libEntry` (5 files, 232 keys).
+- **RU-13** — files: `libClass`, `libClasses`, `libSpecies`, `libBackgrounds`, `libFeats`, `libArmor`,
+  `libWeapons`, `libItems`, `libMagicItems`, `libConditions` (10 files, 218 keys). With RU-69's `create`
+  (75 keys) these are all 55 files and 1510 keys.
+- **RU-14** — SPEC §5.2 / §9: an entity has `name.en` and `name.ru`. The names are data a person
+  reads and fixes, so they live in `packages/content/names/ru/<pack>/<type>.json` (entity id to the Russian
+  name; an ability also gives its abbreviation), one file per type group, so two rows never edit one file.
+  The build merges them by id as CONT-16 merges mechanics: a file naming an id the pack lacks is a problem;
+  an entity with no name keeps `name.en` alone. How the result reaches the app is the row's technical
+  choice (ADR 002), with one rule: no row after it rewrites `built/srd-2014.json` or `built/srd-2024.json`;
+  the default is a built names file per type that the loader joins to the entity, as the overlay does. A
+  count test per type: names given, entities of the type.
+- **RU-15** — the places found (24 lines): `library/list.ts`, `library/class-table.ts`, `library/LinkedText.tsx`,
+  `library/topics/*.ts`, `quickRules/topics.ts`, `pages/QuickRulesPage.tsx`, `pages/CharactersPage.tsx`,
+  `sheet/names.ts`, `library/SourceBadge.tsx`, `pages/AboutPage.tsx`, `pages/LibraryPage.tsx`,
+  `content/sources.ts` and others a search for `.name.en` and `.title.en` finds. One helper reads the
+  chosen language and falls back to the other. **It leaves `apps/web/src/pages/create/` alone** (phase 4's;
+  RU-69 does it). The search index is built from both names already (CONT-17).
+- **RU-16** — 319 SRD 5.1 and 339 SRD 5.2.1 spell names, from the glossary and the common Russian
+  names (terms only, no text). The row's test is the phase's search line: over the built packs, "огнен" finds
+  `srd-2014:spell/fireball` and `srd-2024:spell/fireball`, and so do "Огненный", a one-letter slip
+  ("огненый"), and "fireb"; a name with ё is found by е. The measured hits go in §11.
+- **RU-17** — 334 / 341 monster names. **RU-18** — 237 / 196 names of items that are not magic (weapons,
+  armor, gear, tools, packs, transport). **RU-19** — 362 / 308 magic item names. **RU-20** — 39 / 78
+  names of classes, subclasses, species, lineages, backgrounds and feats. **RU-21** — 446 / 352 feature
+  names; a feature two SRDs share is named the same in both. **RU-22** — 158 / 171 names of the small
+  types, the six abilities with their abbreviations, the 18 skills, the conditions: each agrees with the
+  glossary, and RU-02's check runs on them. **RU-23** — 163 / 291 names of rules and rule topics.
+  Every names row keeps "ttg.club is a reference for Russian terms only": a name is a term; no sentence is copied.
+- **RU-24** — the source of an overlay is a file `packages/content/overlays/ru/<pack>/<group>.json` (entity id to
+  field to Russian text, the form `localeOverlaySchema` has today). The build checks each file: every id is
+  an entity of the pack, every field is a field the entity has, no text is empty, and RU-02's check runs on
+  it; it writes `packages/content/built/ru/<pack>/<group>.json` as a `LocaleOverlay` (`locale: 'ru'`,
+  `packId`). One test walks the folder, so a row that adds a file adds no test. It reports coverage per type:
+  entities with a text, entities without. Only a top-level field (`text`, `summary`) is keyed until RU-58.
+- **RU-25** — language `ru` makes the app read the overlays of the packs in use, a group at a time, when an
+  entry of that group is opened (or a list shows a summary); the Russian text is joined to the entity's
+  `text.ru`, so `textIn` (`content/descriptions.ts`) already picks it. The row measures the built overlays'
+  size and decides, as a technical choice, between the service worker's cache on first use and a precache
+  of every overlay; an offline-first app reads an opened entry offline in both.
+- **RU-26** — SPEC §9: "If a translation is missing, the English text with an EN badge; a 'Show
+  original' switch." The entry window shows the English text and an EN badge where the entity has no Russian
+  text, and a "Show original" switch where it has. Keys in English and Russian.
+- **RU-27 to 56** — one overlay file each, named in its row: SRD 5.1 spells by level (RU-27 levels 0 to 2, 76.5k
+  characters; RU-28 levels 3 to 4, 60.8k; RU-29 levels 5 to 6, 77.1k; RU-30 levels 7 to 9, 67.7k);
+  SRD 5.1 features by the class that grants them (RU-31 Barbarian, Bard, Cleric, Druid, Fighter, 46.7k; RU-32
+  Monk, Paladin, Ranger, Rogue, Sorcerer, Warlock, Wizard, 49.3k; RU-33 the 185 features no class grants, 52.1k);
+  RU-34 the 12 classes, 12 subclasses, 9 species, 4 lineages, 1 background and 1 feat, 21.8k; RU-35 237
+  mundane items, 33.5k; RU-36 to 39 magic items by rarity (common, uncommon, artifact and varies 65.4k; rare 80.7k;
+  very rare 67.4k; legendary 44.9k); RU-40 to 42 rules by topic (abilitiesAndSkills, action,
+  otherActions, reaction, combat, move 64k; damageAndAttack, hitPointsDeathAndRest, conditionsAndDiseases,
+  spells 56k; environment, equipment, appendix, origins 74.4k); RU-43 the small types' texts, 20.3k. SRD 5.2.1:
+  RU-44 spells levels 0 to 2, 75.2k; RU-45 levels 3 to 5, 91.7k; RU-46 levels 6 to 9, 81.5k; RU-47 the features the 12
+  classes grant, 76.1k; RU-48 the 178 features no class grants, 51.6k; RU-49 classes, subclasses, species, lineages,
+  backgrounds, feats, 16.6k; RU-50 196 mundane items, 23.7k; RU-51 to 53 magic items (common, uncommon, artifact
+  and varies 56k; rare 56.8k; very rare and legendary 89.4k); RU-54 rules (abilitiesAndSkills, action,
+  bonusAction, reaction, otherActions, combat, move) 56.9k; RU-55 rules (damageAndAttack, hitPointsDeathAndRest,
+  glossary, spells, conditionsAndDiseases, origins, environment) 64.6k; RU-56 the small types, 14k. The group
+  of a feature is read from the classes' and subclasses' grants (`grants[].fixed`), so the row lists the
+  ids it covers. **Each of these rows writes only top-level `text` fields** and leaves a name to RU-14 to 23
+  and a nested text to RU-60 and 61. Each ends with the coverage line of RU-24 and RU-02's check clean.
+  The text is a translation of the SRD text in the pack, written from the glossary, marked a draft for the
+  owner to read; nothing is copied from another source.
+- **RU-57** — CC-BY-4.0 asks that a changed copy says it was changed. ADR 024 says the packs carry the
+  attribution as the publisher prints it and no other attribution regarding Wizards. The row adds one line to
+  the About screen and the Sources screen ("The Russian texts are a translation of the SRD") without touching
+  a pack's attribution, **after the owner approves the wording and where it stands**. STOP-OWNER: licence.
+- **RU-58** — NEEDS-SCHEMA: the overlay's stored shape (`localeOverlaySchema`,
+  `LOCALE_OVERLAY_SCHEMA_VERSION` 1 to 2, with its migration `v1 → v2` and a test, SPEC §5.8) gains: a
+  `translation` status (`machine`, `reviewed`, SPEC §9); the module's schema version of the pack it was
+  written for (found by ENG-39: a module that renames a text field leaves a stored overlay with the old
+  name); and a form for a nested text's key (a path as `traits.0.text`; the camelCase key rule stays for
+  the field names). The published JSON Schema is written again. It does not change the pack's stored shape
+  or `FIFTH_EDITION_SCHEMA_VERSION`. Runs alone, last of the rows that change a shape.
+- **RU-59** — the build stamps `translation: 'machine'` and the pack's module version on each built overlay;
+  the entry window says "Draft translation" where the overlay says `machine`. Strings in English and Russian.
+- **RU-60, 61** — the nested short texts (SRD 5.1: 184 spell material components, 16 feature grant
+  labels, the magic items' attunement lines, the tool kinds' use names; SRD 5.2.1: 189 material components, 35 grant
+  labels, 57 tool use names and the same lines) keyed with RU-58's nested form. Their groups are measured in
+  the row from the built packs (a script that lists every `{ en }` text that is not a top-level `text` or `name`).
+- **RU-62 to 68** — monsters, whose texts are all nested (`traits[].text`, `actions[].text`,
+  `legendaryActions[]`, `alignment`, `languages`): SRD 5.1 by challenge rating, below 1 (113 monsters, 55.1k),
+  1 to 4 (105, 90.4k), 5 to 10 (67, 68.9k), 11 or more (49, 95.7k); SRD 5.2.1 by challenge rating, 2 or less
+  (177, 72.6k), 3 to 7 (91, 70.2k), 8 or more (73, 95.7k). They wait for RU-58.
+- **RU-69** — filed now, **do not run before phase 4 closes**. It translates every key the wizard adds (the `create`
+  namespace, 75 keys today, and the namespaces phase 4 adds), uses RU-07's die function in the roll calculator and
+  RU-15's name helper in `pages/create/`, and makes RU-70's check pass for them. It is not in a wave of this
+  phase. The phase gate does not wait for it; the phase 4 gate and the first release do.
+- **RU-70** — the last-but-one row: a sweep of the interface keys that exist when it runs (the English files
+  grow while phase 4 runs). It lists every English key with no Russian one, translates them from the glossary,
+  makes RU-05's key test fail on the missing direction too, and leaves a short list of the keys that belong to RU-69.
+- **RU-71** — the phase's last row, alone. Its §11 carries the proof: a screenshot of the main screen in Russian
+  at 360x800 (shown in the chat, not committed), "огнен" finds Fireball (the measured hits), the interface has no
+  English left on the screens built so far, and every overlay passes its check (the coverage line of RU-24 and RU-02
+  clean). It also lists the rows still 🔲 and why (RU-69).
+
+---
+
 ## Phases 4–7 — cut when the phase before closes
 
 | Phase | SPEC stage | Area | What it delivers |
@@ -590,7 +916,7 @@ Rows the owner has frozen until the app is launched. No phase gate waits for the
 | 5 | 5 | `HB` | The homebrew editor, the effect builder, before/after preview, several personal packs, `.gmpack` import and export with the import checks (ADR 003) |
 | 6 | 6 | `PDF` | Own template (6a), filling an uploaded sheet (6b) |
 | 7 | 7 | `POL` | Accessibility, performance, onboarding, optional Android |
-| RU | — | `RU` | Russian locale, glossary check, Russian overlays for SRD texts (ADR 000); placed when phase 3 closes (its section above) |
+| RU | — | `RU` | Russian locale, glossary check, Russian names and overlays for SRD texts (ADR 000); cut on 2026-12-08 (OPS-43), runs next to phase 4: see its section above |
 | SYS | — | `SYS` | More game systems: other D&D editions, Pathfinder, later others (ADR 004); placed when phase 2 closes |
 
 - **Levels 6 to 20** — found by ENG-60, ENG-64, ENG-13 and ENG-55, placed by OPS-35: SPEC §12 stage
@@ -708,7 +1034,7 @@ The waves of phase 2 and phase 3 (their sections) say which of their rows can ru
 
 Three things can change this order, and all are the owner's decision (SPEC §14):
 - if she plays in Foundry now, L1 can move ahead of phase 6;
-- the Russian phase is placed when phase 3 closes (its section above);
+- the Russian phase was placed when phase 3 closed: it runs next to phase 4, as its own section says (OPS-43);
 - the more-systems phase is placed when phase 2 closes (ADR 004).
 
 ---
@@ -759,3 +1085,4 @@ Three things can change this order, and all are the owner's decision (SPEC §14)
 | OPS-40 | ADR 025 records two source decisions of phase 3, and three missing rows are filed | XS | ✅ 2026-12-06 |
 | OPS-41 | The owner's two answers on starting equipment and the OGL notice are written into their files | XS | ✅ 2026-12-06 |
 | OPS-42 | Three found-not-fixed gaps of phase 3 are filed as rows | XS | ✅ 2026-12-07 |
+| OPS-43 | The Russian phase is cut into rows | S | ✅ 2026-12-08 |

@@ -1500,3 +1500,22 @@ Three closed rows left a gap in their "Not in this ticket" text. A search of `BA
 
 **Tests:** none; only documents changed.
 **What came out of it:** Documents only, 2026-12-07: `git diff --stat` lists only files under `docs/`, so the gate was not run. CONT-211's text puts Evasion and Stand Against the Tide in SRD 5.1's Hunter pick, so CONT-227 says SRD 5.1 for both. Found, not fixed: nothing. No changelog line (nothing a person can see).
+
+---
+
+### OPS-43 The Russian phase is cut into rows · S
+
+**Hat:** The Russian phase is cut into rows
+**Where:** `docs/tickets/BACKLOG.md`, `docs/tickets/README.md`
+**Depends on:** Nothing
+**Screen:** No
+
+Phase 3 is closed and phase 4 runs in another chat. ADR 000 puts the Russian locale files, the glossary check and the Russian overlays in their own phase, and phase 3 moved the "огнен" search line there.
+
+**What it should look like when done:**
+1. `BACKLOG.md` has a phase RU section with its gate, lanes, waves and the rows RU-01 to RU-71, each `🔲`.
+2. Rows touch only the Russian files, the language setting, the loader, the glossary, the names and overlay files and their build step. RU-58 is the only NEEDS-SCHEMA row; RU-57 is the only licence question; RU-69 (the wizard's keys) is filed and not in a wave.
+3. The "Phases 4–7" table row, the Order line and the README area row say the phase runs next to phase 4.
+
+**Tests:** none; only documents changed.
+**What came out of it:** Documents only, 2026-12-08. Counts were measured over `packages/content/built` and `apps/web/src/locales/en` (they are in the section). The engine's search already finds a Russian name: a probe with `{ en: 'Fireball', ru: 'Огненный шар' }` found it by "огнен". Gate: `pnpm lint` 1405 files, no fixes, 10 warnings that were there before; `pnpm typecheck` clean; `pnpm test` 354 files, 3816 passed, 0 failed, 208.8 s.
