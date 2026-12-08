@@ -17,6 +17,7 @@ import { type ReactNode, useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CUSTOM_DICE_KEY, isCustomDie, readCustomDice, saveCustomDice } from '../db/customDice';
 import { logRoll, ROLL_LOG_LIMIT, readRollLog } from '../db/rollLog';
+import { useShownDice } from '../i18n/dice';
 import { en } from '../i18n/namespaces';
 import { useSettings } from '../settings/useSettings';
 import { Part } from '../theme/Part';
@@ -138,6 +139,7 @@ function LastRoll({
   warnings: readonly RollPartWarning[];
 }) {
   const { t } = useTranslation('dice');
+  const shownDice = useShownDice();
   return (
     <Part name="card" fill="card" className="flex flex-col gap-3 p-4" aria-live="polite">
       <h2 className={label}>{t('lastRoll')}</h2>
@@ -145,7 +147,7 @@ function LastRoll({
         <>
           <Faces record={record} />
           <span className="flex items-end justify-between gap-3">
-            <span className="min-w-0 truncate text-15 text-muted">{record.label}</span>
+            <span className="min-w-0 truncate text-15 text-muted">{shownDice(record.label)}</span>
             <span className="sr-only">{t('total')}</span>
             <output data-testid="dice-total" className="text-48 leading-tight font-bold">
               {record.total}
@@ -170,6 +172,7 @@ function LastRoll({
 
 function History({ rolls }: { rolls: readonly RollRecord[] }) {
   const { t, i18n } = useTranslation('dice');
+  const shownDice = useShownDice();
   if (rolls.length === 0) return null;
   const time = new Intl.DateTimeFormat(i18n.language, { timeStyle: 'short' });
   return (
@@ -177,7 +180,7 @@ function History({ rolls }: { rolls: readonly RollRecord[] }) {
       <Part name="card" fill="card" className="flex flex-col divide-y divide-line">
         {rolls.map((roll) => (
           <p key={roll.id} className="flex items-center gap-3 px-4 py-2.5">
-            <span className="grow truncate text-15">{roll.label}</span>
+            <span className="grow truncate text-15">{shownDice(roll.label)}</span>
             <span className="text-12 text-muted">{time.format(new Date(roll.rolledAt))}</span>
             <span className="min-w-10 text-right text-17 font-bold">{roll.total}</span>
           </p>
@@ -328,6 +331,7 @@ export interface DicePanelProps {
 export function DicePanel({ roller, read = readNothing, editing }: DicePanelProps) {
   const { t, i18n } = useTranslation('dice');
   const { rollMyself } = useSettings();
+  const shownDice = useShownDice();
   const actorId = roller?.actorId;
   const [custom, setCustom] = useState<number[]>([]);
   const [faces, setFaces] = useState(20);
@@ -404,7 +408,7 @@ export function DicePanel({ roller, read = readNothing, editing }: DicePanelProp
   };
 
   const [last, ...earlier] = rolls;
-  const button = t(rollMyself ? 'count' : 'roll', { formula: text });
+  const button = t(rollMyself ? 'count' : 'roll', { formula: shownDice(text) });
 
   return (
     <div className="flex flex-col gap-4 px-4 pt-2 pb-6">

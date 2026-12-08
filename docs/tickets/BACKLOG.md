@@ -699,7 +699,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-04 | The person picks the language in Settings | S | ✅ 2026-12-08 |
 | RU-05 | The interface reads Russian files with an English fallback | M | ✅ 2026-12-08 |
 | RU-06 | A shown number takes its Russian plural, unit label or decimal comma | S | ✅ 2026-12-08 |
-| RU-07 | A roll shows the die as к in Russian | S | 🔲 |
+| RU-07 | A roll shows the die as к in Russian | S | ✅ 2026-12-08 |
 | RU-08 | The app's shell screens read in Russian | S | 🔲 |
 | RU-09 | The sheet's core panels read in Russian | M | ✅ 2026-12-08 |
 | RU-10 | The dice, rest, turn, cast panels read in Russian | M | ✅ 2026-12-08 |
@@ -769,6 +769,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-74 | The glossary check finds a term's singular and plural variants | S | 🔲 |
 | RU-75 | A breakdown name composed from path words reads in Russian word order | S | 🔲 |
 | RU-76 | The two sheet e2e tests that failed once in a full run wait for their own state | XS | 🔲 |
+| RU-77 | A library list row and its formula values show the die as к in Russian | S | 🔲 |
 
 - **RU-74** — found by RU-03: the check matches one English term plus `s`/`es`, so "Hit Point" (49 uses in SRD 5.2.1)
   and "Hit Die" (29 uses) are not found by the entries "Hit Points" and "Hit Dice". An entry for each
@@ -782,10 +783,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
   only), `sheet.spec.ts` "SHEET-59 the change history lists the last changes…" failed once and "SHEET-71 the
   undo toast shows above an open panel…" failed once (`Set Exhaustion to level 2` not found in the dialog
   within 30 s); both passed alone at once. The row finds the race and waits for the state, never retries.
-- **RU-07** — the parser accepts `d` and `к` already (`formula.ts`, measured). The row shows `к` in
-  Russian wherever the app prints a roll formula or a die (the dice panel, the roll dialog, the log,
-  a breakdown), through one pure function in `apps/web/src/i18n/`; English shows `d`. It does not touch
-  the parser. The wizard's roll calculator uses the function in RU-69.
+- **RU-77** — found by RU-07: the library topics print a formula value as stored (`1d8` of a weapon, a monster's hit point formula, a spell's scaling), so Russian shows `d`. The row passes those values through RU-07's `shownDice` (`apps/web/src/i18n/dice.ts`). Edits `apps/web/src/library/` only.
 - **RU-08** — files: `common`, `start`, `player`, `settings`, `characters`, `sections`, `toast`, `bookmarks`,
   `bookmarkButton`, `notes`, `sources`, `aboutApp`, `about`, `quickRules`, `rulesRule`, `rulesTopic` (16
   files, 197 keys). Each key is checked by RU-02's function.

@@ -11,6 +11,7 @@ import { Clock, Moon } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { logRoll } from '../../db/rollLog';
+import { useShownDice } from '../../i18n/dice';
 import { useSettings } from '../../settings/useSettings';
 import { BottomSheet } from '../../shared/BottomSheet';
 import { type DiceField, panelDie, readNothing, rollWith, typedDie } from '../../shared/dice';
@@ -30,6 +31,7 @@ const secondary = 'flex min-h-control items-center justify-center px-4 font-semi
 
 export function RestPanel({ onClose }: PanelProps) {
   const { t } = useTranslation('rest');
+  const shownDice = useShownDice();
   const { character, content, computed, system } = useSheet();
   const { rollMyself } = useSettings();
   const [typed, setTyped] = useState<string[]>([]);
@@ -100,11 +102,11 @@ export function RestPanel({ onClose }: PanelProps) {
       case 'tempHitPoints':
         return t('line.tempHitPoints', { lost: line.lost });
       case 'hitDie':
-        return t('line.hitDie', { die: `d${line.die}`, roll: line.roll, hp: line.hp });
+        return t('line.hitDie', { die: shownDice(`d${line.die}`), roll: line.roll, hp: line.hp });
       case 'bonusDie':
-        return t('line.bonusDie', { die: `d${line.die}`, roll: line.roll });
+        return t('line.bonusDie', { die: shownDice(`d${line.die}`), roll: line.roll });
       case 'hitDiceBack':
-        return t('line.hitDiceBack', { back: line.back, die: `d${line.die}` });
+        return t('line.hitDiceBack', { back: line.back, die: shownDice(`d${line.die}`) });
       case 'slots':
         return t('line.slots', { level: line.level, back: line.back });
       case 'pactSlots':

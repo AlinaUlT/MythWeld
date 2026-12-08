@@ -4,7 +4,8 @@
 // or a skill's key), a rule by its name, a manual edit as "Manual edit" (§6.1 step 7). Paths are
 // read as own fields only: `Computed.breakdown` is a plain object, so `breakdown['toString']` would
 // be a function (ENG-40's `RESERVED_KEYS`), and such a path has no steps.
-import type { TFunction } from 'i18next';
+import i18next, { type TFunction } from 'i18next';
+import { shownDice } from '../i18n/dice';
 import type { AppComputed, SheetSystem } from '../systems';
 import { nameIn } from './names';
 import { numberAt } from './SheetNumber';
@@ -83,7 +84,7 @@ export function stepLabel(
     case 'level':
       return t('step.level');
     case 'formula':
-      return t('step.formula', { formula: step.formula });
+      return t('step.formula', { formula: shownDice(step.formula, i18next.language) });
     case 'path':
       return pathName(computed, system, step.path, t);
     case 'rule':

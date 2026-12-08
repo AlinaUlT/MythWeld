@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-08 · RU-07 · With Russian chosen, a roll shows its dice with к ("2к6 + 3") in the dice panel, the roll dialog, the history, the rest lines, the cast panel and a breakdown step; English keeps d.
 - 2026-12-08 · RU-19 · With Russian chosen, every magic item of both rulebooks shows its Russian name, and the search finds it: "бездонный мешок" finds the Bag of Holding, and "ковер-самолет" finds the Carpet of Flying.
 - 2026-12-08 · RU-17 · With Russian chosen, every monster of both rulebooks shows its Russian name, and the search finds it: "гоблин" finds the Goblin, and "зеленая карга" finds the Green Hag.
 - 2026-12-08 · RU-16 · With Russian chosen, every spell of both rulebooks shows its Russian name, and the search finds it: "огнен" finds Fireball, also with a one-letter slip, and "мертвых" finds a name written with ё.

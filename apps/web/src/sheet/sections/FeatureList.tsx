@@ -14,6 +14,7 @@ import { Pencil, X } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { logRoll } from '../../db/rollLog';
+import { useShownDice } from '../../i18n/dice';
 import { useSettings } from '../../settings/useSettings';
 import { Description } from '../../shared/Description';
 import { diceFields, panelDie, rollWith, typedDie } from '../../shared/dice';
@@ -209,6 +210,7 @@ function Convert({ resource }: { resource: string }) {
 
 function Uses({ resource, name }: { resource: string; name?: string }) {
   const { t } = useTranslation('features');
+  const shownDice = useShownDice();
   const { character, computed, content, system } = useSheet();
   const [healed, setHealed] = useState<string>();
   const [share, setShare] = useState('0');
@@ -319,7 +321,7 @@ function Uses({ resource, name }: { resource: string; name?: string }) {
             }}
             className="flex h-control items-center px-4 text-14 font-semibold"
           >
-            {t('healButton', { formula })}
+            {t('healButton', { formula: shownDice(formula) })}
           </Part>
           {healed !== undefined && (
             <span className="text-14" data-testid="healed" role="status">

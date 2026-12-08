@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { descriptionOf } from '../../content/descriptions';
 import { useOverlay } from '../../content/overlays';
 import { logRoll } from '../../db/rollLog';
+import { shownDice } from '../../i18n/dice';
 import { useSettings } from '../../settings/useSettings';
 import { BottomSheet } from '../../shared/BottomSheet';
 import { DescriptionBody } from '../../shared/Description';
@@ -186,12 +187,15 @@ function SpellCast({
 
   /** A formula as the person reads it: each `@path` written as the number it is now. */
   const shown = (formula: string) =>
-    formula
-      .replace(/@([\w.]+)/g, (whole, path: string) => {
-        const value = computed.values[path];
-        return typeof value === 'number' ? String(value) : whole;
-      })
-      .replace(/\+ -(\d)/g, '- $1');
+    shownDice(
+      formula
+        .replace(/@([\w.]+)/g, (whole, path: string) => {
+          const value = computed.values[path];
+          return typeof value === 'number' ? String(value) : whole;
+        })
+        .replace(/\+ -(\d)/g, '- $1'),
+      i18n.language,
+    );
 
   const warnings = system.castWarnings(computed);
   const warningText = (warning: CastWarning) =>

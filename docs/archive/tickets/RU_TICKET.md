@@ -10,6 +10,76 @@
 
 ---
 
+### RU-07 A roll shows the die as к in Russian
+
+**Hat:** Show a die with the language's letter
+**Depends on:** RU-05
+**Size:** S
+**Screen:** No
+**SPEC:** §9 (interface language); the parser is untouched (`formula.ts` reads `d` and `к`).
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/i18n/dice.ts` — new: the pure `shownDice(text, language)` and the hook `useShownDice()`.
+Changed, one line each where a formula or a die is printed: `shared/DicePanel.tsx` (last roll, history, roll button), `shared/RollDialog.tsx` (the roll's formula line), `sheet/panels/RestPanel.tsx` (hit die lines), `sheet/panels/CastPanel.tsx` (damage and healing formulas), `sheet/sections/FeatureList.tsx` (heal button), `sheet/breakdown.ts` (a formula step).
+- `apps/web/test/ru-07-dice.test.ts` — new.
+
+#### 2. What is missing now
+
+Measured: the die chips already read `к20` in Russian through the `die` key of `locales/ru/dice.json` (RU-10). The formulas did not: the roll button, the last roll, the history, the roll dialog's `d20 + 5`, the rest lines, the cast panel and a breakdown formula step printed the formula text as stored, `2d6`.
+
+#### 3. What it should look like when done
+
+1. `shownDice('2d6 + 3', 'ru')` is `2к6 + 3`; `shownDice('d20', 'ru')` is `к20`; English and any other language keep `d`.
+2. A word or a path is not changed: `Add6`, `@a.d6`. The keep marks `kh` and `kl` are not changed.
+3. A stored roll keeps its text; the conversion is applied when it is shown, so old log entries show `к` too.
+4. The shown text still parses to the same dice.
+
+#### 4. How to do it
+
+One table row per language gives the die letter; no `if` on the language. One regex finds a die (a count, `d`, a digit) outside a word or a path. Each printing site passes its text through the function.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. In Russian: `2к6 + 3` in the roll button, the last roll, the history, the roll dialog, the rest lines, the cast panel and a breakdown step.
+
+#### 7. Tests
+
+- `apps/web/test/ru-07-dice.test.ts` — the statements of §3. Expected texts come from the rule in §3, not from a run.
+
+#### 8. Checked against the source
+
+Nothing to check: the parser's letters are read from `packages/engine/src/formula.ts` (`/([0-9]*)[dк]([0-9]+)(?:k([hl])([0-9]*))?/iy`).
+
+#### 9. Not in this ticket
+
+- The parser, the engine, the wizard's roll calculator (RU-69).
+- The library's entry text and its tappable dice: the text is the source text, never changed (CONT-19); it is read from the overlay in Russian.
+
+#### 10. Rake check
+
+- No string literal in a component: only the die letter table, in `i18n/`.
+- The parser still accepts both letters: untouched.
+- Nothing invisible in any file.
+
+#### 11. What came out of it
+
+Gate: lint 0 errors (11 warnings, as before); typecheck 0 errors; `pnpm test` 369 files, 4010 passed, 0 failed, 208.0 s (plus 2 passed in the second project, 5.4 s); `pnpm e2e` 186 passed, 0 failed, 4.9 m (no known flake failed).
+
+- Measured before: the die chips already read `к` (RU-10's `die` key); the formula texts did not. Now they do, at the six sites in §1.
+- The roll's stored label keeps `d`; it is converted when shown, so old log entries read `к` too.
+- Technical choice: the date of conversion is show time, not store time, so a person who changes the language sees the whole log in it.
+- Found, not fixed: the library's formula values (`monsters.ts`, `weapons.ts`, `spells.ts` topics, e.g. a weapon's `1d8`) and the entry text still show `d`; they belong to lane A (`apps/web/src/library/`). Filed as RU-77. The wizard's roll calculator is RU-69.
+- Changelog: one line.
+
+---
+
 ### RU-11 The sheet's lists read in Russian
 
 **Hat:** The sheet's lists read in Russian

@@ -10,6 +10,7 @@ import type { TFunction } from 'i18next';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { logRoll } from '../db/rollLog';
+import { useShownDice } from '../i18n/dice';
 import { useSettings } from '../settings/useSettings';
 import { breakdownOf, stepLabel, stepsAt } from '../sheet/breakdown';
 import { perform } from '../sheet/changes';
@@ -155,6 +156,7 @@ function Switch({
 export function RollDialog({ path, onClose, also, die }: RollDialogProps) {
   const { t } = useTranslation('roll');
   const { t: tb } = useTranslation('breakdown');
+  const shownDice = useShownDice();
   const { character, content, computed, system } = useSheet();
   const { rollMyself } = useSettings();
   const [on, setOn] = useState<RollSwitches>(NO_SWITCHES);
@@ -435,7 +437,7 @@ export function RollDialog({ path, onClose, also, die }: RollDialogProps) {
       <BottomSheet title={t('title')} onClose={onClose}>
         <div className="flex flex-col gap-4 pb-3">
           <p className="text-17 font-bold" data-testid="roll-formula">
-            {t('formula', { formula: d20Text(system, mode, bonus, d20Dice), name })}
+            {t('formula', { formula: shownDice(d20Text(system, mode, bonus, d20Dice)), name })}
           </p>
 
           {failPath === undefined && (
