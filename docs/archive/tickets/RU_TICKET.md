@@ -10,6 +10,75 @@
 
 ---
 
+### RU-10 The dice, rest, turn, cast panels read in Russian
+
+**Hat:** The dice, rest, turn and cast panels read in Russian
+**Depends on:** RU-05, RU-03
+**Size:** M
+**Screen:** No new screen. Eight existing panels change their words when the language is Russian.
+**SPEC:** §9 (i18n); ADR 000
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `apps/web/src/locales/ru/` — eight existing files, each filled from `{}`: `dice`, `roll`, `numberPad`, `rest`, `turn`, `actions`, `cast`, `coins`.
+- `apps/web/test/ru-10-action-panels.test.ts` — new.
+
+#### 2. What is missing now
+
+The eight Russian files are `{}`. In Russian, these panels fall back to English. Measured: 319 English keys in these eight files, 0 Russian.
+
+#### 3. What it should look like when done
+
+1. Each Russian file has one text for every English key (319 keys), with the same `{{placeholders}}`; each English plural family has the four Russian forms.
+2. RU-05's key comparison reports no problem for these files.
+3. RU-02's `checkTerms` reports nothing for any key, except the listed false positives.
+4. A key whose English text is empty stays empty in Russian.
+5. No invisible character and no non-breaking space in the files.
+
+#### 4. How to do it
+
+Write each Russian text from the glossary terms, in the same informal register as `sheet.json`. Keep placeholders, numbers and the `+`, `−`, `→`, `/` marks. Give `rest.line.uses` and `cast.costChip` / `cast.costNow` the forms `_one`, `_few`, `_many`, `_other`. Copy the test of RU-09 with the new file list.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+With language Russian, the dice panel, the roll dialog, the hit points pad, the rest dialog, the Turn tab, the Actions menu, the cast panel and the coins read in Russian. Layout is unchanged.
+
+#### 7. Tests
+
+- `apps/web/test/ru-10-action-panels.test.ts` — per file: same keys and placeholders (RU-05's functions), no glossary miss (RU-02), empty stays empty, no invisible character.
+- Control values come from the English files and `packages/content/glossary.ru.json`.
+
+#### 8. Checked against the source
+
+Nothing to check. Terms come from the glossary.
+
+#### 9. Not in this ticket
+
+- Unit labels, decimal comma, plural of a number: RU-06. The die as к in a roll formula: RU-07 (here `dice.die` is "к{{faces}}").
+- The other interface files: RU-08, 11 to 13. The wizard's: RU-69.
+
+#### 10. Rake check
+
+- No look or string in a component is touched; only locale data.
+- Placeholders and markup are kept as in English.
+- No schema, engine, rule or wizard file is edited; the English files are not edited.
+
+#### 11. What came out of it
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: 3965 passed, 0 failed, 184.68 s (unit), 2 passed (speed). `pnpm e2e`: 186 passed, 0 failed, 4.6 m (no known flake failed).
+- Measured: 8 files, 319 English keys (dice 41, roll 59, numberPad 45, rest 42, turn 23, actions 25, cast 68, coins 16). Russian has 323 leaves: `rest.line.uses` and `cast.costChip`, `cast.costNow` (two families) have `_one`, `_few`, `_many`, `_other` where English has two forms.
+- Differs from §3: the RU-02 check finds "Hit" in "Hit Dice", "Hit Point Die" and "Hit point maximum" (`roll.hitDieLabel`, `rest.diceHeading`, `rest.line.hitDiceBack`, `cast.healingMax`, `cast.healingHitDice`): the dice entries are for one ruleset each and the check reads `both`, and the singular "Hit Point" is RU-74. The test lists these five as known false positives; the Russian ("кость хитов", "хиты") is not bent.
+- Choices made: `dice.die` is "к{{faces}}" (RU-07 owns the roll formula). Coin short labels мм, см, эм, зм, пм are the usual Russian abbreviations; the glossary has none, so they are open for the owner to read. `coins.name.*` are genitive plural adjectives ("Убрать 5 золотых"). A condition or spell name given by `{{name}}` is shown as the entity's own name inside «».
+- Found, not fixed: nothing new (RU-74 covers the false hits).
+- Changelog: one line.
+
+---
+
 ### RU-09 The sheet's core panels read in Russian
 
 **Hat:** The sheet's core panels read in Russian

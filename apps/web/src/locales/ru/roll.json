@@ -1,1 +1,73 @@
-{}
+{
+  "title": "Бросок",
+  "formula": "{{formula}} ({{name}})",
+  "doesNotRoll": "Это число не бросается.",
+  "advantage": "Преимущество",
+  "disadvantage": "Помеха",
+  "inspiration": "Потратить вдохновение",
+  "inspirationHint": "Преимущество на этот бросок",
+  "mode": {
+    "normal": "Обычный к20",
+    "advantage": "Бросок с преимуществом: считается больший к20",
+    "disadvantage": "Бросок с помехой: считается меньший к20"
+  },
+  "sources": "Из листа",
+  "source": {
+    "advantage": "{{label}}: преимущество",
+    "disadvantage": "{{label}}: помеха"
+  },
+  "situational": "По ситуации",
+  "bonusHint": "{{situation}}: {{amount}}",
+  "bonusDamageHint": "{{situation}}: {{amount}} урона",
+  "diceDamageHint": "{{situation}}: {{dice}} урона",
+  "diceTypedDamageHint": "{{situation}}: {{dice}} {{type}} урона",
+  "diceD20Hint": "{{situation}}: {{dice}} к броску",
+  "onHit": "При попадании",
+  "riderSave": "Спасбросок {{ability}}, Сл {{dc}}.",
+  "riderFail": "Провал спасброска: {{condition}}.",
+  "rerollHint": "{{situation}}: перебросить {{faces}} и меньше на костях оружия",
+  "rerolled": "Переброшено: {{faces}}",
+  "floorHint": "{{situation}}: кость ниже {{face}} считается как {{face}}",
+  "raised": "Засчитано как более высокая грань: {{faces}}",
+  "roll": "Бросить",
+  "again": "Бросить ещё раз",
+  "done": "Готово",
+  "total": "Сумма",
+  "natural": "Натуральное {{face}}",
+  "outcome": {
+    "criticalHit": "Критическое попадание",
+    "automaticMiss": "Автоматический промах",
+    "byTotal": "Сравни сумму с целью"
+  },
+  "damage": "Урон",
+  "rollDamage": "Бросить урон",
+  "rollCritical": "Бросить критический урон",
+  "damageTotal": "Урон {{total}}",
+  "damageOfType": "Из него {{total}} {{type}}",
+  "damageOfTypeLabel": "Урон, {{type}}",
+  "failed": "Бросок не удалось сделать.",
+  "deathSave": "Спасбросок от смерти",
+  "deathResult": {
+    "revived": "Натуральная 20: персонаж снова на ногах с 1 хитом.",
+    "twoFailures": "Натуральная 1: два провала.",
+    "failure": "Провал.",
+    "success": "Успех.",
+    "stable": "Три успеха: персонаж стабилен.",
+    "dead": "Три провала: персонаж мёртв."
+  },
+  "deathRefused": {
+    "dead": "Персонаж мёртв.",
+    "notDying": "У персонажа есть хиты: он не делает спасбросков от смерти.",
+    "stable": "Персонаж стабилен: он не делает спасбросков от смерти."
+  },
+  "needs": "Для этой проверки нужно",
+  "needsSense": {
+    "sight": "Зрение",
+    "hearing": "Слух"
+  },
+  "needsSenseOther": "{{sense}}",
+  "needsHint": "Проваливается сама, пока персонаж не может",
+  "autoFail": "Проваливается сама",
+  "autoFailBecause": "{{label}}",
+  "hitDieLabel": "Потрачена кость хитов ({{die}})"
+}
