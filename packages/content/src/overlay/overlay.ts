@@ -27,10 +27,15 @@ export interface OverlayProblem {
 }
 
 /**
- * A check of one Russian text, returned as messages. RU-02 gives the glossary check, and wires it
- * in; until then none runs.
+ * A check of one Russian text against its English one, returned as messages. RU-02's glossary check
+ * is one (`glossaryTextCheck`); `runOverlays` runs it on every file.
  */
-export type TextCheck = (id: string, field: string, text: string) => readonly string[];
+export type TextCheck = (
+  id: string,
+  field: string,
+  text: string,
+  english: string,
+) => readonly string[];
 
 export interface OverlayBuild {
   /** The built overlay, or `undefined` when there are problems. */
@@ -43,6 +48,10 @@ function hasEnglishText(entity: OverlayEntity, field: string): boolean {
   if (typeof value !== 'object' || value === null) return false;
   const en = (value as { en?: unknown }).en;
   return typeof en === 'string' && /\S/.test(en);
+}
+
+function englishOf(entity: OverlayEntity, field: string): string {
+  return ((entity[field] as { en?: string } | undefined)?.en ?? '').toString();
 }
 
 /**
@@ -81,7 +90,7 @@ export function buildOverlay(
       } else if (typeof text !== 'string' || !/\S/.test(text)) {
         problems.push({ id, field, message: 'The text is empty.' });
       } else {
-        for (const message of textCheck?.(id, field, text) ?? []) {
+        for (const message of textCheck?.(id, field, text, englishOf(entity, field)) ?? []) {
           problems.push({ id, field, message });
         }
         kept[field] = text;

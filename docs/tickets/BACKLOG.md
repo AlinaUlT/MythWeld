@@ -694,7 +694,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | ID | Hat | Size | Status |
 |---|---|---|---|
 | RU-01 | The glossary file exists, with its schema, seeded from the starting terms | S | ✅ 2026-12-08 |
-| RU-02 | A check reports a glossary term translated two ways | M | 🔲 |
+| RU-02 | A check reports a glossary term translated two ways | M | ✅ 2026-12-08 |
 | RU-03 | The glossary holds the rules terms the SRD texts use most | S | 🔲 |
 | RU-04 | The person picks the language in Settings | S | ✅ 2026-12-08 |
 | RU-05 | The interface reads Russian files with an English fallback | M | 🔲 |
@@ -765,11 +765,6 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-70 | Every interface key that exists has a Russian text | S | 🔲 |
 | RU-71 | The Russian phase's gate is shown | S | 🔲 |
 
-- **RU-02** — SPEC §9: "a separate check that terms of the glossary are translated uniformly". A pure
-  function takes an English text, its Russian text and the glossary, and reports each English term that is
-  in the English text but whose Russian term or form is not in the Russian one, and each Russian term used
-  for two English terms. A test runs it over the interface files (RU-08 to 13) and over every overlay
-  (RU-24 calls it). It reports, with the entity id and the term; it never rewrites a text.
 - **RU-03** — measured, not chosen: the row counts the capitalized and rules words that occur most in the
   built packs' English texts (a command over `built/`), takes the ones the glossary lacks until the
   next hundred add little, and adds them. Terms come from the SRD's own wording and the reference's

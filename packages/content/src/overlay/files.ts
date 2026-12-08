@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { LocaleOverlay } from '@grimoire/schema';
+import { glossaryTextCheck, loadGlossaryFile } from '../glossary/file.ts';
 import {
   buildOverlay,
   type OverlayEntity,
@@ -55,7 +56,13 @@ function entitiesOf(pack: string, packsDir: string): OverlayEntity[] | undefined
 }
 
 /** Checks and builds every source file. Writes nothing. */
-export function runOverlays(dirs: OverlayDirs = {}, textCheck?: TextCheck): OverlayRun {
+export function runOverlays(
+  dirs: OverlayDirs = {},
+  textCheck?: (pack: string) => TextCheck,
+): OverlayRun {
+  // RU-02: with no check given, every text is checked against the glossary, for its pack's ruleset.
+  const glossary = textCheck === undefined ? loadGlossaryFile() : undefined;
+  const checkOf = textCheck ?? ((pack: string) => glossaryTextCheck(pack, glossary));
   const sources = dirs.sources ?? OVERLAYS_DIR;
   const packsDir = dirs.packs ?? BUILT_PACKS_DIR;
   const files: OverlayFileResult[] = [];
@@ -81,7 +88,7 @@ export function runOverlays(dirs: OverlayDirs = {}, textCheck?: TextCheck): Over
         });
         continue;
       }
-      const result = buildOverlay(pack, source, entities, textCheck);
+      const result = buildOverlay(pack, source, entities, checkOf(pack));
       files.push({ pack, group, overlay: result.overlay, problems: result.problems });
       if (result.overlay !== undefined)
         built.set(pack, [...(built.get(pack) ?? []), result.overlay]);

@@ -307,3 +307,78 @@ Nothing to check.
 - One existing test changed: SHEET-13 listed the whole settings object, so `language` was added to its expected lists; its "unknown key" row used the key `language`, which is now known, so it uses `colour`.
 - Found, not fixed: nothing outside the hat.
 - Changelog: the Settings page offers a language choice.
+
+### RU-02 A check reports a glossary term translated two ways
+
+**Hat:** Check a Russian text against the glossary
+**Depends on:** RU-01
+**Size:** M
+**Screen:** No
+**SPEC:** §9 ("a separate check that terms of the glossary are translated uniformly"), Appendix B
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/src/glossary/check.ts` — new. Pure: `checkTerms`, `termsInEnglish`, `hasRussianSpelling`, `glossaryConflicts`, `rulesetOfPack`.
+- `packages/content/src/glossary/file.ts` — new, Node only. `loadGlossaryFile`, `glossaryTextCheck(pack)`.
+- `packages/content/src/glossary/index.ts` — changes: re-exports `check.ts`.
+- `packages/content/src/overlay/overlay.ts` — changes: `TextCheck` also gets the English text.
+- `packages/content/src/overlay/files.ts` — changes: `runOverlays` runs the glossary check on every file (RU-24 left the hook).
+- `packages/content/test/ru-glossary-check.test.ts` — new.
+
+#### 2. What is missing now
+
+Nothing compares a Russian text with its English one. `runOverlays` passes no `TextCheck` (RU-24 §11), and `TextCheck` has no English text to compare with.
+
+#### 3. What it should look like when done
+
+1. `checkTerms(english, russian, glossary, ruleset)` returns one problem per glossary term that is in the English text and whose Russian term or listed form is not in the Russian text. Each problem has the entry id, the English term, the Russian term and a message.
+2. A term of several words is found in any letter case. A term of one word is found as the glossary writes it. An English plural matches. A term inside a longer term found in the text is not counted again.
+3. The Russian spelling is a whole word, any letter case.
+4. An entry for the other ruleset is not looked for. Ruleset `both` takes only the `both` entries.
+5. `glossaryConflicts(glossary)` returns each Russian spelling used for two English terms of one ruleset. The same Russian term for the 2014 and the 2024 term is not a conflict.
+6. Nothing is rewritten.
+7. `runOverlays()` with no argument checks each text against its English text and the glossary, for the ruleset of its pack. A problem is reported with the entity id and the term.
+
+#### 4. How to do it
+
+Pure functions in `check.ts`. `file.ts` reads the glossary and gives the overlay build a `TextCheck` per pack. `buildOverlay` passes the entity's English text as a fourth argument. `runOverlays` takes a function from a pack to a `TextCheck`, and uses the glossary one when none is given.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen.
+
+#### 7. Tests
+
+- `packages/content/test/ru-glossary-check.test.ts` — the rules of §3 over a made-up glossary; the real glossary has no conflict; `runOverlays` in a temporary folder refuses a text without its term; the committed overlays pass.
+- Control numbers from: the spellings in `glossary.ru.json` (SPEC Appendix B).
+
+#### 8. Checked against the source
+
+Nothing to check. No rules text and no Russian text is added.
+
+#### 9. Not in this ticket
+
+- The interface files (RU-08 to 13) run the check with their own English files; those rows add the call.
+- Terms that RU-03 adds to the glossary.
+
+#### 10. Rake check
+
+- No schema, engine, rule or wizard file is edited.
+- No Russian text from outside the glossary is added.
+- Nothing invisible in the files.
+
+#### 11. What came out of it
+
+<!-- filled below -->- Gate: `pnpm lint && pnpm typecheck && pnpm test`: 3864 passed, 0 failed, 126.80 s (unit), 2 passed (speed). No `apps/web` file is touched, so no e2e.
+- `ru-glossary-check.test.ts`: 17 tests, all pass. The real glossary (54 entries) has no Russian spelling used for two English terms.
+- Differs from §3: a one-word term is matched as the glossary writes it, so "nature" in lower case is not the skill. The check cannot tell the SRD's lower-case use of a one-word term ("advantage", "concentration") from plain prose, so those are not looked for. A multi-word term is found in any case.
+- Interface files (RU-08 to 13) call `checkTerms` with their English file; the function takes two strings, so they need nothing more from this row.
+- Found, not fixed: a glossary entry has no field that says "match this one-word term in any case". RU-03 may add terms where this matters; a flag needs a glossary schema change (RU-01's file).
+- Changelog: nothing for the changelog (no person sees it).
+

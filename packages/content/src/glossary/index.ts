@@ -4,6 +4,7 @@ import { type Glossary, type GlossaryEntry, glossarySchema } from './schema.ts';
 // per English term and ruleset, no repeated form, no invisible character, Cyrillic Russian text.
 // A text a term is used in is checked against it by RU-02, not here.
 
+export * from './check.ts';
 export * from './schema.ts';
 
 export interface GlossaryProblem {
