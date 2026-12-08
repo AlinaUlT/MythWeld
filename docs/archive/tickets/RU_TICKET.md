@@ -10,6 +10,81 @@
 
 ---
 
+### RU-25 An opened entry reads its Russian overlay, loaded on demand
+
+**Hat:** An opened entry reads its Russian overlay
+**Depends on:** RU-04, RU-24
+**Size:** M
+**Screen:** No new screen (the text of an existing entry window and description)
+**SPEC:** §5.7 (the locale overlay), §9
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/content/overlays.ts` — new. The store: `requestOverlay(language, id)`, `overlayFieldsOf`, the hook `useOverlay(language, ids)`.
+- `packages/content/src/ru-overlay.ts` — new, the same shape as `ru-names.ts` (RU-14). Pure `withRussianText(entity, fields)`; `russianOverlays`, the source that lists and loads `built/ru/<pack>/<group>.json` with a lazy `import.meta.glob`. One export line in `packages/content/package.json`.
+- `apps/web/src/content/descriptions.ts` — `descriptionOf` joins the loaded fields onto the entity before `textIn` reads it.
+- The places that draw an entry's text call `useOverlay`: `shared/Description.tsx`, `library/windows/EntryWindow.tsx`, `quickRules/RuleWindow.tsx`, `quickRules/TopicWindow.tsx`, `sheet/panels/CastPanel.tsx`.
+- `apps/web/test/ru-25-overlay.test.tsx` — new, the one test.
+
+#### 2. What is missing now
+
+No code reads a built overlay. An entity has no `text.ru` or `summary.ru`, so `textIn` always gives the English text.
+
+#### 3. What it should look like when done
+
+1. For language `ru`, opening an entry loads the overlay group that holds it, and the entry's `text` and `summary` read in Russian. English loads nothing.
+2. A group loads once. A pack's groups load in their fixed (sorted) order, one at a time, until the entry is found.
+3. An entry no group holds keeps its English text. A group that fails to load is logged and skipped; the app does not crash (SPEC §8.2).
+4. A person who never turns Russian on never fetches an overlay file.
+5. No manifest: the groups are found by the glob, as RU-24 and RU-14 decided.
+
+#### 4. How to do it
+
+Technical choice (ADR 002): no file says which group holds which entity (RU-24 has no manifest), so the loader takes the entry's pack, then its groups in order until one holds the id. A group is one chunk of the build.
+
+Technical choice, the offline cache: **precache every overlay** (Workbox's default for every built file; no change to `vite.config.ts`). Measured: the English `text` and `summary` of the two built packs are 930,803 and 720,055 characters (1,650,858 together; 930,896 and 722,472 bytes). The built packs, already precached for every person, are 2,230,976 and 1,974,042 bytes. A Cyrillic letter is 2 bytes in UTF-8, so the Russian files will be in the same order as the packs (a few MB), and the 8 MiB per-file limit holds because each group is a file of its own. A cache on first use would leave an entry never opened online unreadable offline, which breaks offline-first; the precache costs a person who never uses Russian one download. The real size is measured again at RU-71, when the overlays exist.
+
+#### 5. Stored data
+
+Nothing stored changes. No schema, no `schemaVersion`.
+
+#### 6. What a person will see
+
+With language `ru` and an overlay file built, an opened entry shows its Russian text. Today no overlay file exists (RU-27 on write them), so nothing differs on screen yet. The page's language reaches `descriptionOf` through `i18n.language`, which RU-05 (closed) switches from the setting.
+
+#### 7. Tests
+
+- `apps/web/test/ru-25-overlay.test.tsx` — the join (English kept, nothing changed in place), no load for English, one group when the first holds the entry, the groups in order and none twice, another pack untouched, an entry no group holds, a failed group, an id with no pack or a language with no overlays, and the real glob (no overlay file today).
+- The Russian words are test data invented in the test; no rules text.
+
+#### 8. Checked against the source
+
+Nothing to check. No rules text and no Russian text is added.
+
+#### 9. Not in this ticket
+
+- The EN badge and the "Show original" switch: RU-26.
+- The language reaching `i18n.language`: RU-05.
+- Names in Russian: RU-15 (RU-14's join).
+- A nested text (`traits[].text`): RU-58. The overlay files themselves: RU-27 to 56.
+
+#### 10. Rake check
+
+- Everything is data: no entity type or field is named but `text` and `summary`, the fields RU-24 allows.
+- Missing is not broken: a missing or failed group leaves the English text.
+- No schema, engine, rule or wizard file is edited.
+- Nothing invisible in the files.
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: 3880 passed, 0 failed, 155.23 s (unit), 2 passed (speed). `pnpm e2e`: 186 passed, 0 failed, 4.2 m (after the rebase onto RU-05).
+- Differs from §3: nothing. Nothing shows on screen yet: no overlay file exists (`built/ru/` is absent), so the glob finds no group.
+- Found, not fixed: `e2e/navigation.spec.ts` "SHEET-11 every screen has its route, its title and a back arrow" failed once in a full run (`boundingBox()` of the back arrow was `undefined` right after `toBeVisible`), then passed alone, in the whole file twice, and in a full rerun. It is a timing race in `expectControlSize`, not caused by this row (it also failed once in the same full run with this row's files and passed with them stashed). Filed as RU-72.
+- Found, not fixed: a library list row that shows a summary draws it without `useOverlay`; only the entry window and the sheet's descriptions call it. Filed as RU-73.
+- Changelog: nothing (no person sees a change until RU-27 and RU-05 land).
+
 ### RU-05 The interface reads Russian files with an English fallback
 
 **Hat:** The interface reads Russian files with an English fallback

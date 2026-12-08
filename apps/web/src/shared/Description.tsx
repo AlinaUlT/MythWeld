@@ -12,6 +12,7 @@ import {
   descriptionOf,
   type EntryDescription,
 } from '../content/descriptions';
+import { useOverlay } from '../content/overlays';
 import type { InstalledPack } from '../content/packs';
 import { LinkedText } from '../library/LinkedText';
 import { Chevron } from './Chevron';
@@ -97,6 +98,7 @@ export function Description({
   const { t, i18n } = useTranslation('description');
   const [open, setOpen] = useState(defaultOpen);
   const id = useId();
+  useOverlay(i18n.language, [entity.id]);
   const description = descriptionOf(entity, i18n.language, packs);
   return (
     <div className="flex flex-col">

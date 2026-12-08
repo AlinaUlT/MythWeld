@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./load": "./src/load.ts",
     "./ru-names": "./src/ru-names.ts",
+    "./ru-overlay": "./src/ru-overlay.ts",
     "./glossary": "./src/glossary/index.ts",
     "./glossary.ru.json": "./glossary.ru.json"
   },

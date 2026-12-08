@@ -1,7 +1,9 @@
 // SHEET-31: what an entry's description shows (ADR 011): its summary and its exact text, each in
 // the app's language when the entry has it, and the source the text was taken from, named with its
 // book, version and license. The piece shows only the entry's own text; with none, it says so.
+import { withRussianText } from '@grimoire/content/ru-overlay';
 import { CHARACTER_PACK_ID, type EntityBase, type L10n, parseEntityId } from '@grimoire/schema';
+import { overlayFieldsOf } from './overlays';
 import { type InstalledPack, installedPacks } from './packs';
 
 /** Where an entry's text comes from. */
@@ -59,6 +61,8 @@ export function descriptionOf(
   language: string,
   packs: readonly InstalledPack[] = installedPacks().packs,
 ): EntryDescription {
+  // RU-25: the overlay's text, once loaded, is joined as `text.ru` / `summary.ru`; `textIn` picks it.
+  entity = withRussianText(entity, overlayFieldsOf(language, entity.id));
   return {
     name: textIn(entity.name, language),
     ...(entity.summary !== undefined && { summary: textIn(entity.summary, language) }),

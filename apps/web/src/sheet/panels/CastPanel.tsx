@@ -9,6 +9,7 @@ import { finderOf, parseRoll, resourceUses } from '@grimoire/engine';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { descriptionOf } from '../../content/descriptions';
+import { useOverlay } from '../../content/overlays';
 import { logRoll } from '../../db/rollLog';
 import { useSettings } from '../../settings/useSettings';
 import { BottomSheet } from '../../shared/BottomSheet';
@@ -306,6 +307,7 @@ function SpellCast({
       .catch((error: unknown) => console.error(error));
   };
 
+  useOverlay(i18n.language, [spell.id]);
   const description = descriptionOf(spell, i18n.language);
   const uses = columns.map((column) =>
     t('slotLeft', {

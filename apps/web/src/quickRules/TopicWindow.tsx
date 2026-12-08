@@ -30,6 +30,7 @@ import {
 import { type ReactNode, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type Described, descriptionOf } from '../content/descriptions';
+import { useOverlay } from '../content/overlays';
 import { type InstalledPack, installedPacks } from '../content/packs';
 import { useEscapeClose } from '../shared/escape';
 import { Part } from '../theme/Part';
@@ -157,6 +158,7 @@ export interface TopicWindowProps {
 
 export function TopicWindow({ topic, rules, packs, onClose, onOpenRule }: TopicWindowProps) {
   const { t, i18n } = useTranslation('rulesTopic');
+  useOverlay(i18n.language, [topic.id]);
   const name = descriptionOf(topic, i18n.language, packs).name;
   const intro = descriptionOf(topic, i18n.language, packs).text;
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';

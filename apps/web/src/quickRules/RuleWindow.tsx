@@ -5,6 +5,7 @@
 // exists is a link. Its text: the `rulesRule` namespace.
 import { useTranslation } from 'react-i18next';
 import { descriptionOf } from '../content/descriptions';
+import { useOverlay } from '../content/overlays';
 import type { InstalledPack } from '../content/packs';
 import { LinkedText } from '../library/LinkedText';
 import { BookmarkButton } from '../shared/BookmarkButton';
@@ -23,6 +24,7 @@ export interface RuleWindowProps {
 
 export function RuleWindow({ rule, topicName, packs, onClose, onBack }: RuleWindowProps) {
   const { t, i18n } = useTranslation('rulesRule');
+  useOverlay(i18n.language, [rule.id]);
   const { name, summary, text } = descriptionOf(rule, i18n.language, packs);
   return (
     <RulesWindow

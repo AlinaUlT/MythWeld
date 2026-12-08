@@ -11,6 +11,7 @@ import { Share2, X } from 'lucide-react';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { descriptionOf, type EntryDescription } from '../../content/descriptions';
+import { useOverlay } from '../../content/overlays';
 import type { AppEntity } from '../../content/packs';
 import { BookmarkButton } from '../../shared/BookmarkButton';
 import { Chevron } from '../../shared/Chevron';
@@ -128,6 +129,7 @@ export function EntryWindow({ entry, def, say, onClose }: EntryWindowProps) {
   useEscapeClose(onClose, rolling === undefined);
   useEffect(() => rootRef.current?.querySelector<HTMLElement>('[data-close]')?.focus(), []);
 
+  useOverlay(i18n.language, [entry?.entity.id]);
   const description =
     entry === undefined ? undefined : descriptionOf(entry.entity, i18n.language, [entry.pack]);
   const name = entry === undefined ? t('notFoundTitle') : nameOf(entry.entity);
