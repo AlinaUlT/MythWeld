@@ -6,6 +6,9 @@ import { db } from '../db/db';
 import { setMotionStill } from '../theme/motions';
 
 export const settingValues = {
+  // RU-04: the language of the interface. `en` until the person picks another: the first start
+  // never reads the device's language.
+  language: ['en', 'ru'],
   theme: ['dark', 'light'],
   stillMotion: [false, true],
   // Shown units only: stored units stay feet and pounds (SPEC §7.5).
@@ -66,8 +69,9 @@ export async function saveSetting<K extends SettingKey>(
   await table.put({ key, value });
 }
 
-/** Puts the choices that change the whole page on <html>: the theme's class and the motion switch. */
+/** Puts the choices that change the whole page on <html>: the language, the theme's class and the motion switch. */
 export function applySettings(settings: Settings, doc: Document = document): void {
+  doc.documentElement.lang = settings.language;
   doc.documentElement.classList.toggle('dark', settings.theme === 'dark');
   setMotionStill(settings.stillMotion, doc);
 }

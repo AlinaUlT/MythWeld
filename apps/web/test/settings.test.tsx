@@ -32,6 +32,7 @@ afterEach(async () => {
 function fakeDocument(classes: string[]) {
   const list = new Set(classes);
   const documentElement = {
+    lang: '',
     dataset: {} as Record<string, string>,
     classList: {
       toggle(name: string, on: boolean) {
@@ -47,6 +48,7 @@ function fakeDocument(classes: string[]) {
 describe('SHEET-13 the display choices', () => {
   it('names each choice and its values, the first its default', () => {
     expect(settingValues).toEqual({
+      language: ['en', 'ru'],
       theme: ['dark', 'light'],
       stillMotion: [false, true],
       distance: ['ft', 'm', 'sq'],
@@ -56,6 +58,7 @@ describe('SHEET-13 the display choices', () => {
     });
     // Dark by default (SPEC §7.2); the stored units, feet and pounds, are shown until changed.
     expect(DEFAULT_SETTINGS).toEqual({
+      language: 'en',
       theme: 'dark',
       stillMotion: false,
       distance: 'ft',
@@ -88,6 +91,7 @@ describe('SHEET-13 the display choices', () => {
     ]);
     expect(await readSettings(database.settings)).toEqual({
       settings: {
+        language: 'en',
         theme: 'light',
         stillMotion: true,
         distance: 'm',
@@ -127,7 +131,7 @@ describe('SHEET-13 the display choices', () => {
 
   it('leaves a row it does not know as it is', async () => {
     await database.settings.bulkPut([
-      { key: 'language', value: 'ru' },
+      { key: 'colour', value: 'ru' },
       { key: 'toString', value: 'x' },
     ]);
     expect(await readSettings(database.settings)).toEqual({
@@ -147,6 +151,36 @@ describe('SHEET-13 the display choices', () => {
     expect(documentElement.dataset).toEqual({});
   });
 
+  it('RU-04 stores the language under its name and reads it back', async () => {
+    await saveSetting('language', 'ru', database.settings);
+    expect(await database.settings.toArray()).toEqual([{ key: 'language', value: 'ru' }]);
+    expect(await readSettings(database.settings)).toEqual({
+      settings: { ...DEFAULT_SETTINGS, language: 'ru' },
+      refused: [],
+    });
+  });
+
+  it('RU-04 reads a language it does not offer as English, and names it', async () => {
+    await database.settings.put({ key: 'language', value: 'de' });
+    expect(await readSettings(database.settings)).toEqual({
+      settings: DEFAULT_SETTINGS,
+      refused: [
+        {
+          key: 'language',
+          message: 'Setting language holds "de", not one of ["en","ru"]; it reads as "en"',
+        },
+      ],
+    });
+  });
+
+  it('RU-04 puts the language on <html lang>', () => {
+    const { doc, documentElement } = fakeDocument(['dark']);
+    applySettings({ ...DEFAULT_SETTINGS, language: 'ru' }, doc);
+    expect(documentElement.lang).toBe('ru');
+    applySettings(DEFAULT_SETTINGS, doc);
+    expect(documentElement.lang).toBe('en');
+  });
+
   it('draws every choice with its default checked', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
@@ -156,6 +190,10 @@ describe('SHEET-13 the display choices', () => {
     const s = en.settings;
     for (const text of [
       s.title,
+      s.language.title,
+      s.language.label,
+      s.language.en,
+      s.language.ru,
       s.units.title,
       s.units.distance,
       s.units.weight,
@@ -183,12 +221,13 @@ describe('SHEET-13 the display choices', () => {
     }
     const checked = [...html.matchAll(/name="(\w+)" checked="" value="(\w+)"/g)];
     expect(checked.map(([, name, value]) => `${name}=${value}`)).toEqual([
+      'language=en',
       'distance=ft',
       'weight=lb',
       'preferEdition=none',
       'theme=dark',
     ]);
-    expect(html.match(/<input type="radio"/g)).toHaveLength(10);
+    expect(html.match(/<input type="radio"/g)).toHaveLength(12);
     expect(html.match(/role="switch" aria-checked="false"/g)).toHaveLength(2);
   });
 });

@@ -232,3 +232,78 @@ The `[ПРОВЕРИТЬ]` terms (abbreviations, Владение, Ячейка 
 - Open: the 27 `[ПРОВЕРИТЬ]` entries stay `open` until someone with access to the reference confirms the spellings. This is not the owner's decision yet: no disagreement was found.
 - Found, not fixed: nothing outside the hat.
 - Changelog: nothing for the changelog (no person sees it).
+
+
+---
+
+### RU-04 The person picks the language in Settings
+
+**Hat:** The person picks the language in Settings
+**Depends on:** Nothing
+**Size:** S
+**Screen:** Yes, the Settings page (SHEET-13, not drawn yet in the mockups, so built from its parts); no new board
+**SPEC:** §5.7, §7.5, §9
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/settings/settings.ts` — changes. `language` joins `settingValues`; `applySettings` sets `<html lang>`.
+- `apps/web/src/pages/SettingsPage.tsx` — changes. A "Language" group with one `Choice`.
+- `apps/web/src/locales/en/settings.json` — changes. Four English keys.
+- `apps/web/test/settings.test.tsx`, `apps/web/e2e/settings.spec.ts` — change.
+
+#### 2. What is missing now
+
+`settingValues` has no `language`; `<html lang>` is the fixed `en` of `index.html`; the Settings page has no language control. A stored row named `language` is "a row the app does not know" and is left as it is (the SHEET-13 test used that very key).
+
+#### 3. What it should look like when done
+
+1. `settingValues.language` is `['en', 'ru']`; `DEFAULT_SETTINGS.language` is `'en'`.
+2. `saveSetting('language', 'ru')` writes one row `{ key: 'language', value: 'ru' }`; `readSettings` reads it back.
+3. A stored `language` that is not on the list (for example `'de'`) reads as `'en'` and is named in `refused`.
+4. `applySettings` sets `document.documentElement.lang` to the choice.
+5. The Settings page shows a "Language" group with two radio buttons, English checked first.
+6. The first start does not read the device's language.
+
+#### 4. How to do it
+
+Add the list to `settingValues`, one line in `applySettings`, one `Choice` in a new first group, four keys in `locales/en/settings.json`. `i18next` itself does not change language here: that is RU-05.
+
+#### 5. Stored data
+
+Nothing stored changes. The choice is a row of the `settings` table keyed by its name (SHEET-07); no `schemaVersion` bump, no schema file.
+
+#### 6. What a person will see
+
+Settings → "Language" group at the top: "Language of the app", radio buttons "English" and "Russian". Picking one is kept on the device and sets `<html lang>`. The text of the app stays English until RU-05 loads the Russian files. English keys: `settings.language.title` "Language", `.label` "Language of the app", `.en` "English", `.ru` "Russian" (RU-08 translates them).
+
+#### 7. Tests
+
+- `apps/web/test/settings.test.tsx` — the list and the default; stored and read back; refused when unknown (the exact message); `<html lang>` set; shown (the group's four texts, `language=en` checked, 12 radio buttons).
+- `apps/web/e2e/settings.spec.ts` — pick Russian, `<html lang>` is `ru`, one stored row, kept after a reload, the heading stays English.
+- Control values: from the row's note in `BACKLOG.md`, not from a run.
+
+#### 8. Checked against the source
+
+Nothing to check.
+
+#### 9. Not in this ticket
+
+- Loading Russian files and changing the i18next language: RU-05.
+- Translating the four keys: RU-08.
+- Reading the device's language on first start: refused by the row.
+
+#### 10. Rake check
+
+- No user-facing string literal in a component: all four go through i18next keys.
+- No look in a component: the control is the existing `Choice`.
+- Missing is not broken: an unknown stored value reads as the default with a warning.
+- No telemetry, no request: the choice stays on the device.
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: 3847 passed + 2 passed (speed), 0 failed, 192.4 s (after the rebase on RU-01). `pnpm e2e`: 185 passed, 0 failed, 4.8 min.
+- One existing test changed: SHEET-13 listed the whole settings object, so `language` was added to its expected lists; its "unknown key" row used the key `language`, which is now known, so it uses `colour`.
+- Found, not fixed: nothing outside the hat.
+- Changelog: the Settings page offers a language choice.

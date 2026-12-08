@@ -157,3 +157,17 @@ test('SHEET-13 a stored value off its list opens as the default', async ({ page 
     'Setting theme holds "sepia", not one of ["dark","light"]; it reads as "dark"',
   ]);
 });
+
+test('RU-04 the language is chosen in Settings, kept, and put on <html lang>', async ({ page }) => {
+  await page.goto('settings');
+  await expect(page.getByRole('radio', { name: s.language.en })).toBeChecked();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.getByText(s.language.ru, { exact: true }).tap();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  await expect.poll(async () => storedRows(page)).toEqual([{ key: 'language', value: 'ru' }]);
+  await page.reload();
+  await expect(page.getByRole('radio', { name: s.language.ru })).toBeChecked();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  // The interface stays English until RU-05 loads the Russian files.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(s.title);
+});

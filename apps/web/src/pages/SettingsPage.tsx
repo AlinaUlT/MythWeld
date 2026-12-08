@@ -1,6 +1,6 @@
-// SHEET-13: the person's display choices (SPEC §7.5, BRIEF P10, not drawn yet, so built from
+// RU-04 adds the language. SHEET-13: the person's display choices (SPEC §7.5, BRIEF P10, not drawn yet, so built from
 // SHEET-04's parts): the units shown, "I roll myself", the theme and the motion switch. Each takes
-// effect at once and is kept on the device. Language, backup, packs, AI and purchases come with
+// effect at once and is kept on the device. Backup, packs, AI and purchases come with
 // their phases. CONT-114: the About group opens /about.
 
 import { ChevronRight } from 'lucide-react';
@@ -109,6 +109,13 @@ export function SettingsPage() {
   return (
     <Page title={t('title')} back="history">
       <div className="flex flex-col gap-6 px-4 pt-2 pb-10">
+        <Group title={t('language.title')}>
+          <Choice
+            setting="language"
+            label={t('language.label')}
+            names={(language) => t(`language.${language}`)}
+          />
+        </Group>
         <Group title={t('units.title')}>
           <Choice
             setting="distance"

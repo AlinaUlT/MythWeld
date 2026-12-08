@@ -696,7 +696,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-01 | The glossary file exists, with its schema, seeded from the starting terms | S | ✅ 2026-12-08 |
 | RU-02 | A check reports a glossary term translated two ways | M | 🔲 |
 | RU-03 | The glossary holds the rules terms the SRD texts use most | S | 🔲 |
-| RU-04 | The person picks the language in Settings | S | 🔲 |
+| RU-04 | The person picks the language in Settings | S | ✅ 2026-12-08 |
 | RU-05 | The interface reads Russian files with an English fallback | M | 🔲 |
 | RU-06 | A shown number takes its Russian plural, unit label or decimal comma | S | 🔲 |
 | RU-07 | A roll shows the die as к in Russian | S | 🔲 |
@@ -774,10 +774,6 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
   built packs' English texts (a command over `built/`), takes the ones the glossary lacks until the
   next hundred add little, and adds them. Terms come from the SRD's own wording and the reference's
   term list; no text is copied. Names of entities are not here (RU-16 to 23).
-- **RU-04** — a `language` choice (`en`, `ru`; `en` is the default) in `settingValues`, a control on the
-  Settings page, `<html lang>` set when it changes (`applySettings`), and the stored row. The first
-  start does not read the device's language. A test for the three: stored, refused when unknown, shown.
-  Strings for the control are English keys (RU-08 translates them).
 - **RU-05** — `supportedLngs: ['en', 'ru']`; the Russian files are one lazy chunk of the build, loaded
   when the language is `ru` (no request at run time beyond the app's own files, and the service worker
   caches the chunk), so an English start does not load them. It creates the 55 files of
