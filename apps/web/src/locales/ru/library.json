@@ -1,1 +1,53 @@
-{}
+{
+  "title": "Библиотека",
+  "topics": {
+    "spells": "Заклинания",
+    "classes": "Классы",
+    "species": "Виды",
+    "backgrounds": "Предыстории",
+    "feats": "Черты",
+    "armor": "Доспехи",
+    "weapons": "Оружие",
+    "items": "Предметы",
+    "magic-items": "Магические предметы",
+    "conditions": "Состояния",
+    "monsters": "Монстры"
+  },
+  "picker": "Темы",
+  "search": "Поиск: {{topic}}",
+  "clearSearch": "Очистить поиск",
+  "filter": "Фильтр",
+  "filterActive": "Фильтр, включено: {{count}}",
+  "sources": "Источники",
+  "group": "Группировка",
+  "sort": "Сортировка",
+  "groupings": {
+    "none": "Без группировки",
+    "source": "Источник"
+  },
+  "sorts": {
+    "name": "А–Я",
+    "source": "Источник"
+  },
+  "legend": "Обозначения",
+  "filterTitle": "Фильтр",
+  "edition": "Редакция",
+  "editionBoth": "Обе",
+  "anyValue": "Любое",
+  "sourcesTitle": "Источники",
+  "sourcesHint": "Записи выключенного источника не попадают в список.",
+  "sourceEntries_one": "{{count}} запись",
+  "sourceEntries_few": "{{count}} записи",
+  "sourceEntries_many": "{{count}} записей",
+  "sourceEntries_other": "{{count}} записи",
+  "reset": "Показать всё",
+  "done": "Готово",
+  "count_one": "{{count}} запись",
+  "count_few": "{{count}} записи",
+  "count_many": "{{count}} записей",
+  "count_other": "{{count}} записи",
+  "noEntries": "В этой теме пока ничего нет.",
+  "noMatches": "Под фильтр ничего не подходит.",
+  "noResults": "Нет результатов по запросу «{{query}}».",
+  "badgePack": "Пакет"
+}

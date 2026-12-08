@@ -704,7 +704,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-09 | The sheet's core panels read in Russian | M | ✅ 2026-12-08 |
 | RU-10 | The dice, rest, turn, cast panels read in Russian | M | ✅ 2026-12-08 |
 | RU-11 | The sheet's lists read in Russian | M | ✅ 2026-12-08 |
-| RU-12 | The library's main topics read in Russian | M | 🔲 |
+| RU-12 | The library's main topics read in Russian | M | ✅ 2026-12-08 |
 | RU-13 | The library's other topics read in Russian | M | 🔲 |
 | RU-14 | The build merges Russian names into the entities by id | S | ✅ 2026-12-08 |
 | RU-15 | Names show in the chosen language outside the wizard | S | ✅ 2026-12-08 |
@@ -787,7 +787,6 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 - **RU-08** — files: `common`, `start`, `player`, `settings`, `characters`, `sections`, `toast`, `bookmarks`,
   `bookmarkButton`, `notes`, `sources`, `aboutApp`, `about`, `quickRules`, `rulesRule`, `rulesTopic` (16
   files, 197 keys). Each key is checked by RU-02's function.
-- **RU-12** — files: `library`, `libSpells`, `libMonsters`, `libSpellCasters`, `libEntry` (5 files, 232 keys).
 - **RU-13** — files: `libClass`, `libClasses`, `libSpecies`, `libBackgrounds`, `libFeats`, `libArmor`,
   `libWeapons`, `libItems`, `libMagicItems`, `libConditions` (10 files, 218 keys). With RU-69's `create`
   (75 keys) these are all 55 files and 1510 keys.

@@ -10,6 +10,75 @@
 
 ---
 
+### RU-12 The library's main topics read in Russian
+
+**Hat:** The library's main topics read in Russian
+**Depends on:** RU-05, RU-03
+**Size:** M
+**Screen:** No new screen. The library shell, the spell and monster topics, the "who can cast it" list and the entry sheet change their words when the language is Russian.
+**SPEC:** §9 (i18n); ADR 000
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `apps/web/src/locales/ru/` - five existing files, each filled from `{}`: `library`, `libSpells`, `libMonsters`, `libSpellCasters`, `libEntry`.
+- `apps/web/test/ru-12-library.test.ts` - new.
+
+#### 2. What is missing now
+
+The five Russian files are `{}`, so the library falls back to English. Measured: 232 English leaf keys (library 29, libSpells 20 top-level groups, libMonsters 13, libSpellCasters 5, libEntry 9 by the BACKLOG count), 0 Russian.
+
+#### 3. What it should look like when done
+
+1. Each Russian file has one text for every English key, with the same `{{placeholders}}` and plural families (`_one`, `_few`, `_many`, `_other`).
+2. RU-05's key comparison reports no problem for these files.
+3. RU-02's `checkTerms` reports nothing for any key.
+4. No invisible character and no non-breaking space in the files.
+
+#### 4. How to do it
+
+Write each text from the glossary terms, in the informal register of the other Russian files. Keep placeholders, numbers and the `+`, `-`, `·`, `$t(...)` marks. Copy the test of RU-11 with the new file list.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+With language Russian, the library's topic list, its search, filter, group and sort controls, the spell and monster lines and filters, the "who can cast it" list and the share and open buttons read in Russian. Layout is unchanged.
+
+#### 7. Tests
+
+- `apps/web/test/ru-12-library.test.ts` - per file: same keys and placeholders (RU-05's functions), no glossary miss (RU-02), empty stays empty, no invisible character.
+- Control values come from the English files and `packages/content/glossary.ru.json`.
+
+#### 8. Checked against the source
+
+Nothing to check. Terms come from the glossary.
+
+#### 9. Not in this ticket
+
+- Unit labels, decimal comma, plural of a number: RU-06. The die as к: RU-07.
+- The other library files: RU-13. The wizard's files: RU-69.
+- Creature type names: no names file for them exists yet (RU-22 owns the small types).
+
+#### 10. Rake check
+
+- No look or string in a component is touched; only locale data.
+- Placeholders, plural families and `$t(...)` references are kept as in English.
+- No schema, engine, rule or wizard file is edited; the English files are not edited.
+
+#### 11. What came out of it
+- Gate (after the rebase onto RU-07): lint 0 errors (11 warnings, none new), typecheck 0, `pnpm test`: 4033 passed, 0 failed, 177.60 s (unit) and 2 passed (speed). `pnpm e2e`: 186 passed, 0 failed, 4.5 min (a first full run before the rebase had the known SHEET-11 flake RU-72: 185 passed, 1 failed; `-g SHEET-11` alone: 5 passed, 0 failed). Only locale data and a test changed.
+- Measured: 5 files; each Russian file has the same keys as English, with the four Russian plural forms where English has `_one`/`_other`.
+- Differs from §3: nothing. RU-02's check reports nothing, so the test's false-hit list is empty; no verb workaround was needed.
+- Choices made: the monster type line is "{{type}}, {{sizes}}" (not "{{sizes}} {{type}}") because the size adjective cannot agree in gender with the creature type through one key. Challenge is "Опасность" (the glossary has only the long term, and "ПО" is already the long-rest tag). XP is "оч. опыта". Pack badge is "Пакет". Creature type names (Зверь, Нежить, ...) are my own draft until RU-22 gives names; the owner may read them. Spell areas are lowercase ("сфера 20 фт."). Level steps "каждые {{every}} ур." avoid a number agreement.
+- Found, not fixed: RU-07's `apps/web/test/ru-07-dice.test.ts` failed the formatter (lint error) on main; this commit only ran `biome format` on that one file (no code change) so the gate is green.
+- Changelog: one line.
+
+---
+
 ### RU-07 A roll shows the die as к in Russian
 
 **Hat:** Show a die with the language's letter

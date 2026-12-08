@@ -1,1 +1,207 @@
-{}
+{
+  "level": {
+    "cantrip": "Заговоры",
+    "n": "{{level}} уровень"
+  },
+  "time": {
+    "action_one": "{{count}} действие",
+    "action_few": "{{count}} действия",
+    "action_many": "{{count}} действий",
+    "action_other": "{{count}} действия",
+    "bonus_one": "{{count}} бонусное действие",
+    "bonus_few": "{{count}} бонусных действия",
+    "bonus_many": "{{count}} бонусных действий",
+    "bonus_other": "{{count}} бонусного действия",
+    "reaction_one": "{{count}} реакция",
+    "reaction_few": "{{count}} реакции",
+    "reaction_many": "{{count}} реакций",
+    "reaction_other": "{{count}} реакции",
+    "minute_one": "{{count}} минута",
+    "minute_few": "{{count}} минуты",
+    "minute_many": "{{count}} минут",
+    "minute_other": "{{count}} минуты",
+    "hour_one": "{{count}} час",
+    "hour_few": "{{count}} часа",
+    "hour_many": "{{count}} часов",
+    "hour_other": "{{count}} часа"
+  },
+  "typeLine": {
+    "cantrip": "Заговор, {{school}}",
+    "cantrip_missing": "Заговор, отсутствует: {{school}}",
+    "plain": "{{level}} уровень, {{school}}",
+    "plain_missing": "{{level}} уровень, отсутствует: {{school}}",
+    "ritual": "{{level}} уровень, {{school}} (ритуал)",
+    "ritual_missing": "{{level}} уровень, отсутствует: {{school}} (ритуал)"
+  },
+  "marker": {
+    "v": {
+      "symbol": "В",
+      "label": "Вербальный компонент"
+    },
+    "s": {
+      "symbol": "С",
+      "label": "Соматический компонент"
+    },
+    "m": {
+      "symbol": "М",
+      "label": "Материальный компонент"
+    },
+    "c": {
+      "symbol": "К",
+      "label": "Концентрация"
+    },
+    "r": {
+      "symbol": "Р",
+      "label": "Ритуал"
+    }
+  },
+  "group": {
+    "level": "Уровень",
+    "school": "Школа"
+  },
+  "sort": {
+    "level": "Уровень"
+  },
+  "filter": {
+    "level": "Уровень",
+    "school": "Школа",
+    "class": "Класс",
+    "castingTime": "Время накладывания",
+    "concentration": "Концентрация",
+    "ritual": "Ритуал",
+    "components": "Компоненты"
+  },
+  "answer": {
+    "yes": "Да",
+    "no": "Нет"
+  },
+  "property": {
+    "castingTime": "Время накладывания",
+    "range": "Дистанция",
+    "components": "Компоненты",
+    "materialCost": "Стоимость материалов",
+    "duration": "Длительность",
+    "damage": "Урон",
+    "growth": "Усиление",
+    "later": "Последующий урон",
+    "laterOption": "Последующий урон, {{option}}",
+    "option": {
+      "caster": "{{option}} (выбирает заклинатель)",
+      "random": "{{option}} (случайно)",
+      "each": "{{option}} (по очереди)"
+    }
+  },
+  "range": {
+    "self": "На себя",
+    "touch": "Касание",
+    "sight": "Видимость",
+    "unlimited": "Без ограничений",
+    "special": "Особая",
+    "distance": "{{distance}} фт.",
+    "selfArea": "На себя ($t(areaShape.{{shapeKey}}))",
+    "touchArea": "Касание ($t(areaShape.{{shapeKey}}))",
+    "sightArea": "Видимость ($t(areaShape.{{shapeKey}}))",
+    "unlimitedArea": "Без ограничений ($t(areaShape.{{shapeKey}}))",
+    "specialArea": "Особая ($t(areaShape.{{shapeKey}}))",
+    "distanceArea": "{{distance}} фт. ($t(areaShape.{{shapeKey}}))"
+  },
+  "areaShape": {
+    "sphere": "сфера {{size}} фт.",
+    "cube": "куб {{size}} фт.",
+    "cone": "конус {{size}} фт.",
+    "cylinder": "цилиндр {{size}} фт.",
+    "line": "линия {{size}} фт.",
+    "emanation": "эманация {{size}} фт.",
+    "other": "{{shape}} {{size}} фт."
+  },
+  "components": {
+    "none": "Нет",
+    "v": "В",
+    "s": "С",
+    "vs": "В, С",
+    "m": "М ({{material}})",
+    "vm": "В, М ({{material}})",
+    "sm": "С, М ({{material}})",
+    "vsm": "В, С, М ({{material}})"
+  },
+  "materialCost": {
+    "value": "{{amount}} {{unit}}",
+    "consumed": "{{amount}} {{unit}}, расходуется"
+  },
+  "duration": {
+    "instant": "Мгновенная",
+    "untilDispelled": "Пока не рассеяно",
+    "untilDispelledOrTriggered": "Пока не рассеяно или не сработает",
+    "special": "Особая",
+    "timed": {
+      "round_one": "{{count}} раунд",
+      "round_few": "{{count}} раунда",
+      "round_many": "{{count}} раундов",
+      "round_other": "{{count}} раунда",
+      "minute_one": "{{count}} минута",
+      "minute_few": "{{count}} минуты",
+      "minute_many": "{{count}} минут",
+      "minute_other": "{{count}} минуты",
+      "hour_one": "{{count}} час",
+      "hour_few": "{{count}} часа",
+      "hour_many": "{{count}} часов",
+      "hour_other": "{{count}} часа",
+      "day_one": "{{count}} день",
+      "day_few": "{{count}} дня",
+      "day_many": "{{count}} дней",
+      "day_other": "{{count}} дня"
+    },
+    "concentration": {
+      "round_one": "Концентрация, до {{count}} раунда",
+      "round_few": "Концентрация, до {{count}} раундов",
+      "round_many": "Концентрация, до {{count}} раундов",
+      "round_other": "Концентрация, до {{count}} раунда",
+      "minute_one": "Концентрация, до {{count}} минуты",
+      "minute_few": "Концентрация, до {{count}} минут",
+      "minute_many": "Концентрация, до {{count}} минут",
+      "minute_other": "Концентрация, до {{count}} минуты",
+      "hour_one": "Концентрация, до {{count}} часа",
+      "hour_few": "Концентрация, до {{count}} часов",
+      "hour_many": "Концентрация, до {{count}} часов",
+      "hour_other": "Концентрация, до {{count}} часа",
+      "day_one": "Концентрация, до {{count}} дня",
+      "day_few": "Концентрация, до {{count}} дней",
+      "day_many": "Концентрация, до {{count}} дней",
+      "day_other": "Концентрация, до {{count}} дня"
+    }
+  },
+  "name": "{{name}}",
+  "missing": "Отсутствует: {{id}}",
+  "damageLine": "{{formula}} {{type}}",
+  "growth": {
+    "cantrip": "+{{formula}} на уровнях персонажа {{levels}} и {{last}}",
+    "cantrip_types": "+{{formula}} на уровнях персонажа {{levels}} и {{last}} ({{types}})",
+    "cantrip_pick": "+{{formula}} на уровнях персонажа {{levels}} и {{last}}, тип урона на выбор: {{types}}",
+    "slot": "+{{formula}} за каждый уровень ячейки выше",
+    "slot_types": "+{{formula}} за каждый уровень ячейки выше ({{types}})",
+    "slot_pick": "+{{formula}} за каждый уровень ячейки выше, тип урона на выбор: {{types}}",
+    "every": "+{{formula}} за каждые {{every}} ур. ячейки выше",
+    "every_types": "+{{formula}} за каждые {{every}} ур. ячейки выше ({{types}})",
+    "every_pick": "+{{formula}} за каждые {{every}} ур. ячейки выше, тип урона на выбор: {{types}}"
+  },
+  "optionLine": {
+    "growth": "{{formula}} {{type}}, +{{growth}} за каждый уровень ячейки выше"
+  },
+  "later": {
+    "nextTurn": "В следующий ход: {{formula}} {{type}}",
+    "nextTurn_growth": "В следующий ход: {{formula}} {{type}}, +{{growth}} за каждый уровень ячейки выше",
+    "eachTurn": "Каждый ход: {{formula}} {{type}}",
+    "eachTurn_growth": "Каждый ход: {{formula}} {{type}}, +{{growth}} за каждый уровень ячейки выше",
+    "event": "Когда сработает: {{formula}} {{type}}",
+    "event_growth": "Когда сработает: {{formula}} {{type}}, +{{growth}} за каждый уровень ячейки выше",
+    "round": "Раунд {{from}}: {{formula}} {{type}}",
+    "round_growth": "Раунд {{from}}: {{formula}} {{type}}, +{{growth}} за каждый уровень ячейки выше",
+    "round_reduced": "Раунд {{from}}: {{formula}} {{type}}, на {{reduced}} меньше каждый раунд",
+    "roundSpan": "Раунды с {{from}} по {{to}}: {{formula}} {{type}}",
+    "roundSpan_growth": "Раунды с {{from}} по {{to}}: {{formula}} {{type}}, +{{growth}} за каждый уровень ячейки выше",
+    "roundSpan_reduced": "Раунды с {{from}} по {{to}}: {{formula}} {{type}}, на {{reduced}} меньше каждый раунд",
+    "roundFrom": "Начиная с раунда {{from}}: {{formula}} {{type}}",
+    "roundFrom_growth": "Начиная с раунда {{from}}: {{formula}} {{type}}, +{{growth}} за каждый уровень ячейки выше",
+    "roundFrom_reduced": "Начиная с раунда {{from}}: {{formula}} {{type}}, на {{reduced}} меньше каждый раунд"
+  }
+}

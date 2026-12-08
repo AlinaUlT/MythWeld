@@ -21,6 +21,9 @@ describe('RU-07 shownDice', () => {
     const a = parseRoll(shown);
     const b = parseRoll('2d8 + 4d6kh3');
     expect(a.ok && b.ok).toBe(true);
-    if (a.ok && b.ok) expect(diceOf(a.formula)).toEqual(diceOf(b.formula).map((d) => ({ ...d, text: d.text.replace('d', 'к') })));
+    if (a.ok && b.ok)
+      expect(diceOf(a.formula)).toEqual(
+        diceOf(b.formula).map((d) => ({ ...d, text: d.text.replace('d', 'к') })),
+      );
   });
 });

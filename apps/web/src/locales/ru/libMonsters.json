@@ -1,1 +1,53 @@
-{}
+{
+  "secondLine": "Опасность {{rating}} · {{type}}, {{sizes}}",
+  "typeLine": "{{type}}, {{sizes}}",
+  "heading": { "rating": "Опасность {{rating}}" },
+  "plain": "{{text}}",
+  "feet": "{{feet}} фт.",
+  "property": {
+    "rating": "Опасность",
+    "ratingOnly": "{{rating}}",
+    "ratingXp": "{{rating}} ({{xp}} оч. опыта)",
+    "armorClass": "Класс доспеха",
+    "hitPoints": "Хиты",
+    "hitPointsValue": "{{average}} ({{formula}})"
+  },
+  "speed": {
+    "walk": "Скорость ходьбы",
+    "fly": "Скорость полёта",
+    "swim": "Скорость плавания",
+    "climb": "Скорость лазания",
+    "burrow": "Скорость копания"
+  },
+  "marker": {
+    "legendary": { "symbol": "Л", "label": "Легендарные действия" },
+    "lair": { "symbol": "Лг", "label": "Есть логово" }
+  },
+  "group": { "rating": "Показатель опасности", "creatureType": "Тип существа", "size": "Размер" },
+  "sort": { "rating": "Показатель опасности", "hitPoints": "Хиты", "armorClass": "Класс доспеха" },
+  "filter": { "creatureType": "Тип существа", "size": "Размер" },
+  "size": {
+    "tiny": "Крошечный",
+    "small": "Маленький",
+    "medium": "Средний",
+    "large": "Большой",
+    "huge": "Огромный",
+    "gargantuan": "Громадный"
+  },
+  "creatureType": {
+    "aberration": "Аберрация",
+    "beast": "Зверь",
+    "celestial": "Небожитель",
+    "construct": "Конструкт",
+    "dragon": "Дракон",
+    "elemental": "Элементаль",
+    "fey": "Фея",
+    "fiend": "Исчадие",
+    "giant": "Великан",
+    "humanoid": "Гуманоид",
+    "monstrosity": "Чудовище",
+    "ooze": "Слизь",
+    "plant": "Растение",
+    "undead": "Нежить"
+  }
+}
