@@ -35,6 +35,7 @@ import { filterValues, type TopicDef, type TopicText, topicDef } from '../librar
 import { EntryWindow } from '../library/windows/EntryWindow';
 import { useSettings } from '../settings/useSettings';
 import { BottomSheet } from '../shared/BottomSheet';
+import { nameIn } from '../sheet/names';
 import { Page } from '../shell/Page';
 import { type LibraryTopic, libraryPath, libraryTopics, paths } from '../shell/routes';
 import { Part } from '../theme/Part';
@@ -538,7 +539,7 @@ function SourcesSheet({
                   />
                   <span className="flex min-w-0 grow flex-col">
                     <span className="truncate text-15 font-semibold">
-                      {pack.title.en ?? pack.title.ru ?? pack.id}
+                      {nameIn(pack.title) || pack.id}
                     </span>
                     <span className="text-12 text-muted">
                       {t('sourceEntries', { count: entries })}

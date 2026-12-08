@@ -3,6 +3,7 @@
 // level the subclass comes at and the spellcasting ability, and under the text its subclasses and
 // its level table (`ClassWindow`). Its text: the `libClasses` namespace.
 import type { AppEntity } from '../../content/packs';
+import { nameIn } from '../../sheet/names';
 import type { TopicDef, TopicProperty, TopicText } from '../topic';
 import { ClassWindow } from '../windows/ClassWindow';
 
@@ -13,7 +14,7 @@ const namesOf = (keys: readonly string[], pack: readonly AppEntity[]): string =>
   keys
     .map((key) => {
       const found = pack.find((entity) => entity.type === 'ability' && entity.key === key);
-      return found?.name.en ?? found?.name.ru ?? key;
+      return found === undefined ? key : nameIn(found.name);
     })
     .join(', ');
 

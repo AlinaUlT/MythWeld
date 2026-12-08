@@ -5,6 +5,7 @@
 // key the pack does not name shows as it is). Its text: the `libBackgrounds` namespace.
 import { countOf } from '@grimoire/engine';
 import type { AppEntity } from '../../content/packs';
+import { nameIn } from '../../sheet/names';
 import type { TopicDef, TopicProperty, TopicText } from '../topic';
 
 type Background = Extract<AppEntity, { type: 'background' }>;
@@ -19,7 +20,7 @@ const grantsOf = (background: Background, kind: Grant['kind']): Grant[] =>
 /** The name the pack gives the entity of this type and key, or the key. */
 const keyName = (type: 'skill' | 'ability', key: string, pack: readonly AppEntity[]): string => {
   const found = pack.find((entity) => entity.type === type && entity.key === key);
-  return found?.name.en ?? found?.name.ru ?? key;
+  return found === undefined ? key : nameIn(found.name);
 };
 
 type ProficiencyGrant = Extract<Grant, { kind: 'proficiency' }>;
@@ -95,7 +96,7 @@ export const topic: Partial<TopicDef> = {
         if (found?.type !== 'feat' && found?.type !== 'feature') continue;
         rows.push({
           label: { key: found.type },
-          value: { key: 'list', values: { names: found.name.en ?? found.name.ru ?? id } },
+          value: { key: 'list', values: { names: nameIn(found.name) } },
         });
       }
     }

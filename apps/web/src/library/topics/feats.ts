@@ -5,6 +5,7 @@
 // ruleset has its own entries (ADR 013 item 5), so nothing here reads the edition. Its text: the
 // `libFeats` namespace; a category the file does not name shows its own key.
 import type { AppEntity } from '../../content/packs';
+import { nameIn } from '../../sheet/names';
 import type { TopicDef, TopicFilterValue, TopicProperty, TopicText } from '../topic';
 
 type Feat = Extract<AppEntity, { type: 'feat' }>;
@@ -29,7 +30,7 @@ const orderOf = (category: string | undefined): number => {
 };
 
 const textOf = (name: { en?: string; ru?: string }, fallback: string): string =>
-  name.en ?? name.ru ?? fallback;
+  nameIn(name) || fallback;
 
 /** The name of the entity with this key in the feat's own pack, else the key. */
 const keyName = (key: string, pack: readonly AppEntity[]): string => {

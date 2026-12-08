@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { SUPPORT_LINK_IDS, SUPPORT_URLS } from '../config/support';
 import { installedPacks } from '../content/packs';
 import { SourceBadge } from '../library/SourceBadge';
+import { nameIn } from '../sheet/names';
 import { Page } from '../shell/Page';
 import { paths } from '../shell/routes';
 import { Part } from '../theme/Part';
@@ -41,7 +42,7 @@ export function AboutPage() {
               >
                 <header className="flex items-center gap-2">
                   <h3 className="grow text-15 font-semibold">
-                    {each.pack.title.en ?? each.pack.id}
+                    {nameIn(each.pack.title) || each.pack.id}
                   </h3>
                   <SourceBadge pack={each} />
                 </header>

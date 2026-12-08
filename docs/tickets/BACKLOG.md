@@ -707,7 +707,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-12 | The library's main topics read in Russian | M | 🔲 |
 | RU-13 | The library's other topics read in Russian | M | 🔲 |
 | RU-14 | The build merges Russian names into the entities by id | S | ✅ 2026-12-08 |
-| RU-15 | Names show in the chosen language outside the wizard | S | 🔲 |
+| RU-15 | Names show in the chosen language outside the wizard | S | ✅ 2026-12-08 |
 | RU-16 | Spells have Russian names in both SRDs: "огнен" finds Fireball | M | 🔲 |
 | RU-17 | Monsters have Russian names in both SRDs | M | 🔲 |
 | RU-18 | Mundane items have Russian names in both SRDs | S | 🔲 |
@@ -792,12 +792,6 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 - **RU-13** — files: `libClass`, `libClasses`, `libSpecies`, `libBackgrounds`, `libFeats`, `libArmor`,
   `libWeapons`, `libItems`, `libMagicItems`, `libConditions` (10 files, 218 keys). With RU-69's `create`
   (75 keys) these are all 55 files and 1510 keys.
-- **RU-15** — the places found (24 lines): `library/list.ts`, `library/class-table.ts`, `library/LinkedText.tsx`,
-  `library/topics/*.ts`, `quickRules/topics.ts`, `pages/QuickRulesPage.tsx`, `pages/CharactersPage.tsx`,
-  `sheet/names.ts`, `library/SourceBadge.tsx`, `pages/AboutPage.tsx`, `pages/LibraryPage.tsx`,
-  `content/sources.ts` and others a search for `.name.en` and `.title.en` finds. One helper reads the
-  chosen language and falls back to the other. **It leaves `apps/web/src/pages/create/` alone** (phase 4's;
-  RU-69 does it). The search index is built from both names already (CONT-17).
 - **RU-16** — 319 SRD 5.1 and 339 SRD 5.2.1 spell names, from the glossary and the common Russian
   names (terms only, no text). The row's test is the phase's search line: over the built packs, "огнен" finds
   `srd-2014:spell/fireball` and `srd-2024:spell/fireball`, and so do "Огненный", a one-letter slip

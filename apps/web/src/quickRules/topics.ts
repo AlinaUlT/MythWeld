@@ -5,6 +5,7 @@
 import { buildSearchIndex, search } from '@grimoire/engine';
 import type { AppEntity, InstalledPack } from '../content/packs';
 import { preferred } from '../library/list';
+import { nameIn } from '../sheet/names';
 
 /** One topic card: the topic's key and its name. */
 export interface TopicCard {
@@ -19,7 +20,7 @@ export interface RuleHit {
   readonly topic: TopicCard;
 }
 
-const nameOf = (entity: AppEntity): string => entity.name.en ?? entity.name.ru ?? '';
+const nameOf = (entity: AppEntity): string => nameIn(entity.name);
 
 /** The topics of every pack, one card for each key, in the order first seen. */
 export function topicCards(packs: readonly InstalledPack[]): TopicCard[] {

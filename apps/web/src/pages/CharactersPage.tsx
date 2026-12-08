@@ -5,7 +5,6 @@
 // SHEET-25: a card swiped left shows Copy, DM link, Delete and More; More, or the card's "⋯",
 // opens the character's Actions. The list is watched, so a copy, a deletion and its undo show at
 // once.
-import type { L10n } from '@grimoire/schema';
 import { liveQuery } from 'dexie';
 import type { TFunction } from 'i18next';
 import { Copy, Ellipsis, Link2, type LucideIcon, Plus, Trash2 } from 'lucide-react';
@@ -28,6 +27,7 @@ import {
   deleteTarget,
 } from '../shared/CharacterActions';
 import { PortraitView, usePortrait, useStill } from '../shared/Portrait';
+import { nameIn } from '../sheet/names';
 import { Page } from '../shell/Page';
 import { paths, sheetPath } from '../shell/routes';
 import { type AppCharacter, listLineOf } from '../systems';
@@ -57,11 +57,6 @@ export function cardOffset(open: boolean, dx: number): number {
 const card = 'flex h-21 items-center gap-3.5 px-3.5';
 
 type CharactersT = TFunction<'characters'>;
-
-/** An entity's name in the first filled locale; English is the only one for now (ADR 000). */
-function nameIn(name: L10n): string {
-  return name.en ?? name.ru ?? '';
-}
 
 /**
  * The line under a character's name: its module's entities, each named from the character's own

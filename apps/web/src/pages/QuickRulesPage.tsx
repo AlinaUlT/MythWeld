@@ -21,6 +21,7 @@ import {
   topicRules,
 } from '../quickRules/topics';
 import { useSettings } from '../settings/useSettings';
+import { nameIn } from '../sheet/names';
 import { Page } from '../shell/Page';
 import { paths } from '../shell/routes';
 import { Part } from '../theme/Part';
@@ -124,7 +125,7 @@ export function QuickRulesPage() {
                   >
                     <span className="flex min-w-0 grow flex-col gap-0.5">
                       <span className="flex items-center gap-2">
-                        <b className="truncate text-16 font-bold">{entity.name.en}</b>
+                        <b className="truncate text-16 font-bold">{nameIn(entity.name)}</b>
                         <SourceBadge pack={pack} />
                       </span>
                       <span className="text-13 text-muted">
@@ -172,7 +173,7 @@ export function QuickRulesPage() {
       {rule !== undefined && (
         <RuleWindow
           rule={rule as RuleItem}
-          topicName={ruleTopic?.name.en ?? ruleTopic?.name.ru ?? ruleTopicKey}
+          topicName={ruleTopic === undefined ? ruleTopicKey : nameIn(ruleTopic.name)}
           packs={everyPack}
           onClose={closeRule}
           onBack={() => {

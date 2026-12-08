@@ -3,7 +3,9 @@
 // shown as one ranked list, best match first (CONT-17), with no headings, because the grouping would
 // break the ranking; with no search, the entries are grouped, then ordered inside each group.
 import { buildSearchIndex, search } from '@grimoire/engine';
+import i18next from 'i18next';
 import { type AppEntity, type InstalledPack, installedPacks } from '../content/packs';
+import { nameIn } from '../sheet/names';
 import { filterValues, type TopicDef, type TopicText } from './topic';
 
 /** An entry and the pack it comes from. */
@@ -40,7 +42,7 @@ export const SORT_NAME = 'name';
 export const SORT_SOURCE = 'source';
 
 /** An entity's name in the first filled locale; English is the only one for now (ADR 000). */
-export const nameOf = (entity: AppEntity): string => entity.name.en ?? entity.name.ru ?? '';
+export const nameOf = (entity: AppEntity): string => nameIn(entity.name);
 
 const lookups = new WeakMap<
   InstalledPack,
@@ -94,7 +96,8 @@ export function editionsOf(listed: readonly Listed[]): string[] {
 export const defaultGroup = (def: TopicDef): string => def.groupings?.[0]?.id ?? GROUP_NONE;
 
 const byName = (a: Listed, b: Listed) =>
-  nameOf(a.entity).localeCompare(nameOf(b.entity), 'en') || a.entity.id.localeCompare(b.entity.id);
+  nameOf(a.entity).localeCompare(nameOf(b.entity), i18next.language) ||
+  a.entity.id.localeCompare(b.entity.id);
 
 /** How many of the person's narrowing choices are in force: edition and filters. */
 export function narrowedBy(choices: Choices): number {

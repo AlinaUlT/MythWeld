@@ -596,3 +596,75 @@ Nothing to check. No rules text and no Russian text is added.
 - Found, not fixed: a glossary entry has no field that says "match this one-word term in any case". RU-03 may add terms where this matters; a flag needs a glossary schema change (RU-01's file).
 - Changelog: nothing for the changelog (no person sees it).
 
+
+---
+
+### RU-15 Names show in the chosen language outside the wizard
+
+**Hat:** Names show in the chosen language outside the wizard
+**Depends on:** RU-04, RU-14
+**Size:** S
+**Screen:** No (no text changes while the packs hold no Russian names; RU-16 to 23 add them)
+**SPEC:** §5.7, §9
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/sheet/names.ts` — changes. `nameIn(name, language?)` reads the interface language (`i18next.language`) unless a caller passes one, and falls back to the other language.
+- `apps/web/src/library/list.ts`, `class-table.ts`, `LinkedText.tsx`, `SourceBadge.tsx`, `topics/{backgrounds,classes,equipment,feats}.ts` — change.
+- `apps/web/src/quickRules/topics.ts`, `pages/{QuickRulesPage,CharactersPage,AboutPage,LibraryPage}.tsx`, `content/sources.ts` — change.
+- `apps/web/test/ru-15-names.test.ts` — new.
+
+#### 2. What is missing now
+
+24 lines in `apps/web/src` read `.en` of a name or a title, 22 of them `name.en ?? name.ru`, so a Russian name would never show.
+
+#### 3. What it should look like when done
+
+1. One function, `nameIn`, picks a name or a title by language. No other file outside `pages/create/` picks one itself.
+2. With language `ru`, an entity named `{ en: 'Fireball', ru: 'Огненный шар' }` shows `Огненный шар`; with `en`, `Fireball`. A missing language falls back to the other; nothing at all gives `''`.
+3. The library list sorts by the shown name, in the chosen language.
+4. A test fails if a `name.en` or `title.en` read comes back anywhere outside `pages/create/`.
+
+#### 4. How to do it
+
+Reuse the existing `nameIn` of the sheet (it already had the call sites in the sheet), give it the language, and point every other place at it. A place that holds a title as a string (`pack.title`) calls it too.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. A name shows in Russian once a Russian name is in a pack and the language is `ru`.
+
+#### 7. Tests
+
+- `apps/web/test/ru-15-names.test.ts` — the language pick, both fallbacks, the library list's name, and a scan of `apps/web/src` for `name.en` / `title.en` reads.
+
+#### 8. Checked against the source
+
+Nothing to check.
+
+#### 9. Not in this ticket
+
+- `apps/web/src/pages/create/` — RU-69.
+- Texts (a summary, an attunement line, a material component): RU-25 and RU-26 read them from the overlays.
+- Names themselves: RU-16 to 23.
+
+#### 10. Rake check
+
+- Entity names stay bilingual: nothing is removed from `name`. Ids are not touched.
+- No look is written in a component and no new string is added.
+
+#### 11. What came out of it
+
+Gate: lint 0 errors (11 warnings, as before); typecheck 0 errors; `pnpm test` 359 files, 3876 passed, 0 failed, 155.3 s (plus 2 passed in the second project, 3.4 s); `pnpm e2e` 186 passed, 0 failed, 4.2 m. The new test file has 5 tests.
+
+- Changed: 9 places read `.name.en ?? .name.ru` or `.title.en`; they all call `nameIn` now. The library sort uses `i18next.language` as its collation locale.
+- Not changed on purpose: `sheet/sections/Attacks.tsx:116` stores `{ en: weapon.name.en }` as a pact weapon's label. That is stored data, not a shown name; the scan test lists it as the one allowed read.
+- Found, not fixed:
+  - The list rows are memoised by their callers in places; a language change redraws them because every screen reads `useTranslation`, but a memo that holds a name string would keep the old one. The e2e run (English only) cannot show it; RU-25's Russian e2e should look.
+  - `topics/magicItems.ts` (`attunement` text) and `topics/spells.ts` (`components.m`) read `.en ?? .ru` of a text, not a name. RU-25/26 own texts.
+- Changelog: nothing a person can see yet.

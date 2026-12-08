@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { type AppEntity, type InstalledPack, installedPacks } from '../content/packs';
 import { RuleWindow } from '../quickRules/RuleWindow';
 import type { RuleItem } from '../quickRules/TopicWindow';
+import { nameIn } from '../sheet/names';
 import { libraryTopics } from '../shell/routes';
 import { Part } from '../theme/Part';
 import { splitDice } from './dice-text';
@@ -44,7 +45,7 @@ function topicNameOf(packs: readonly InstalledPack[], pack: InstalledPack, key: 
     each.entities.filter((entity) => entity.type === 'ruleTopic' && entity.key === key),
   );
   const topic = own[0] ?? any[0];
-  return topic === undefined ? key : (topic.name.en ?? topic.name.ru ?? key);
+  return topic === undefined ? key : nameIn(topic.name) || key;
 }
 
 /** The window a link opens: the entry's, or the rule's. */

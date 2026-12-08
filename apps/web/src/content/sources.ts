@@ -3,6 +3,7 @@
 // pack with no row, or a row with no `inUse`, is in use, so a fresh device has both SRDs on. The
 // switch is stored here; the lists that read it come with CONT-58 and the rows after it.
 import { db, type PackRow } from '../db/db';
+import { nameIn } from '../sheet/names';
 import type { InstalledPack, PackOrigin } from './packs';
 
 /** One line of the Sources page. */
@@ -27,7 +28,7 @@ export function sourceRows(
   return packs.map(({ origin, pack }) => {
     const row: SourceRow = {
       id: pack.id,
-      title: pack.title.en ?? pack.title.ru ?? pack.id,
+      title: nameIn(pack.title) || pack.id,
       ruleset: pack.ruleset,
       version: pack.version,
       origin,

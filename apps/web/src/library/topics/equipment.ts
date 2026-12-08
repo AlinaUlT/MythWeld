@@ -3,6 +3,7 @@
 // are (SPEC §7.5): coins as their own letters, weight in pounds, distance in feet. The keys are in
 // each topic's own namespace, so each topic's text file holds `property.cost` and `property.weight`.
 import type { AppEntity } from '../../content/packs';
+import { nameIn } from '../../sheet/names';
 import type { TopicProperty, TopicText } from '../topic';
 
 export type Item = Extract<AppEntity, { type: 'item' }>;
@@ -11,7 +12,7 @@ export const itemOf = (entity: AppEntity): Item | undefined =>
   entity.type === 'item' ? entity : undefined;
 
 const textOf = (name: { en?: string; ru?: string }, fallback: string): string =>
-  name.en ?? name.ru ?? fallback;
+  nameIn(name) || fallback;
 
 /** The name of the entity with this key in the entry's own pack, else the key itself. */
 export const keyName = (key: string, pack: readonly AppEntity[]): string => {

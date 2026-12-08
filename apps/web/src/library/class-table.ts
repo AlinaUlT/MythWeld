@@ -3,6 +3,7 @@
 // `levels[].table` keys, in the order they first appear; the spellcasting columns are what its
 // `spellcasting` holds. Nothing here names a game's class, column or spell level.
 import type { AppEntity } from '../content/packs';
+import { nameIn } from '../sheet/names';
 import { proficiencyBonusAt } from '../systems';
 import type { TopicText } from './topic';
 
@@ -39,7 +40,7 @@ export interface ClassTable {
 export const headerOf = (key: string): string =>
   key.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^./, (char) => char.toUpperCase());
 
-const nameIn = (entity: AppEntity): string => entity.name.en ?? entity.name.ru ?? '';
+const nameOfEntity = (entity: AppEntity): string => nameIn(entity.name);
 
 /** The spell levels that have a slot in some row of the table, or the one a pact row names. */
 function slotColumns(table: readonly (readonly number[])[]): number {
@@ -106,7 +107,7 @@ export function classTableOf(cls: ClassEntity, pack: readonly AppEntity[]): Clas
     }
     const features = featureIdsAt(level).map((id) => {
       const found = byId.get(id);
-      return { id, name: found === undefined ? undefined : nameIn(found) };
+      return { id, name: found === undefined ? undefined : nameOfEntity(found) };
     });
     return { level, features, cells };
   });
