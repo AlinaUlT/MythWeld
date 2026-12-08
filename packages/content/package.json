@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./load": "./src/load.ts"
+    "./load": "./src/load.ts",
+    "./ru-names": "./src/ru-names.ts"
   },
   "scripts": {
     "fetch-source": "node src/source/fetch-source-cli.ts",

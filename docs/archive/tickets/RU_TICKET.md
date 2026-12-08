@@ -82,3 +82,80 @@ Nothing to check. No rules text and no Russian text is added.
 - Differs from §3: the glossary check is not run, because RU-02 does not exist yet. `buildOverlay` takes it as the optional `textCheck`, so RU-02 only passes its function in `overlay/files.ts` (`runOverlays`) and in the test.
 - Found, not fixed: nothing outside the hat.
 - Changelog: nothing for the changelog (no person sees it).
+
+### RU-14 The build merges Russian names into the entities by id
+
+**Hat:** Join the Russian names to the entities by id
+**Depends on:** Nothing
+**Size:** S
+**Screen:** No
+**SPEC:** §5.2 (an entity has `name.en` and `name.ru`), §9 (search finds both names)
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/src/build/names.ts` — new. Reads `names/ru/<pack>/<type>.json`, checks it against the pack's entities, makes the built files.
+- `packages/content/src/ru-names.ts` — new, pure. `withRussianNames(entities, names)` joins the built names to the entities; `loadRussianNames(pack)` loads them lazily with `import.meta.glob`, so no manifest lists them.
+- `packages/content/src/vite-glob.d.ts` — new, the type of `import.meta.glob` for this package.
+- `packages/content/tools/build-packs.run.ts` — changes: `pnpm build-packs` also writes the built names.
+- `packages/content/package.json` — one export, `./ru-names`.
+- `packages/content/test/ru-14-names.test.ts` — new.
+
+#### 2. What is missing now
+
+No entity has `name.ru` (measured for the cut: 0 of 2058 in `srd-2014`, 0 of 2076 in `srd-2024`). No folder holds Russian names, and no code reads one.
+
+#### 3. What it should look like when done
+
+1. A names file is `packages/content/names/ru/<pack>/<type>.json`: an object from an entity id to the Russian name; an ability gives `{ "name": …, "abbr": … }`.
+2. The build refuses, as a problem: an id the pack lacks, an id of another type than its file's, an entry that is not a visible text or a `{name, abbr}` object, an `abbr` on an entity that has none, a file that is not valid JSON, a file whose name is not an entity type.
+3. The build writes one built file per source file, `built/names/ru/<pack>/<type>.json`, ids sorted, one id to a line. `built/srd-2014.json` and `built/srd-2024.json` are not rewritten.
+4. `withRussianNames` sets `name.ru` (and `abbr.ru`), keeps `name.en`, and returns an entity with no name as it is.
+5. A count per type is available: names given, entities of the type. A test fails when names given exceed the entities.
+6. A test fails when a built names file differs from a fresh build, or a built file has no source.
+
+#### 4. How to do it
+
+Technical choice (ADR 002): the names do not go into the built packs. This keeps the two big built files unchanged, so the rows RU-16 to 23 each write only their own two files and never meet. The app joins the names when it loads, as the overlay will. The loader finds the built files by a glob.
+
+#### 5. Stored data
+
+Nothing stored changes. No schema, no `schemaVersion`.
+
+#### 6. What a person will see
+
+Not a screen. A name shows in Russian only after RU-15 reads the joined name and RU-16 to 23 write names.
+
+#### 7. Tests
+
+- `packages/content/test/ru-14-names.test.ts` — the build checks (sorted built text, counts, each refusal), the reader (a bad file, `README.md` left alone, a missing pack), the join, the committed names (no problem, built files fresh, given ≤ entities), the lazy loader (empty for a pack with no file).
+- Control values: the Russian words in the fixtures are test data of the test itself; no rule value is involved.
+
+#### 8. Checked against the source
+
+Nothing to check. The test words are not taken from any book.
+
+#### 9. Not in this ticket
+
+- The names themselves: RU-16 to 23.
+- The app reading the chosen language: RU-15. The wizard: RU-69.
+- The text of an entity: the overlay rows (RU-24 and after).
+
+#### 10. Rake check
+
+- Everything is data: the types are not listed in code; a file's name is checked against the entity type name shape and the pack's entities.
+- Ids are stable: a name is joined by id; an id is never made or changed.
+- Missing is not broken: an entity with no name keeps `name.en`; a missing built file gives no names and no error.
+- Only open content: the code holds no rules text.
+- No look, no UI string: not a screen.
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: 3835 passed (355 files) + 2 passed (speed), 0 failed, 151.22 s. `apps/web` is not touched, so no e2e.
+- `pnpm build-packs` leaves `built/srd-2014.json` and `built/srd-2024.json` unchanged (git shows no change) and writes no names file: no names file exists yet, so 0 names are given in both packs.
+- Technical choice: names are joined at load by `withRussianNames`, not written into the built packs. RU-15 calls `loadRussianNames(pack)` (export `@grimoire/content/ru-names`) and `withRussianNames`.
+- Not tested: the loader with a real built file, because none exists. The first names row (RU-16) shows it when its built file is added.
+- Found, not fixed: nothing outside the hat.
+- Changelog: nothing for the changelog (no person sees it).
+

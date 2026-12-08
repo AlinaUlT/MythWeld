@@ -706,7 +706,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-11 | The sheet's lists read in Russian | M | 🔲 |
 | RU-12 | The library's main topics read in Russian | M | 🔲 |
 | RU-13 | The library's other topics read in Russian | M | 🔲 |
-| RU-14 | The build merges Russian names into the entities by id | S | 🔲 |
+| RU-14 | The build merges Russian names into the entities by id | S | ✅ 2026-12-08 |
 | RU-15 | Names show in the chosen language outside the wizard | S | 🔲 |
 | RU-16 | Spells have Russian names in both SRDs: "огнен" finds Fireball | M | 🔲 |
 | RU-17 | Monsters have Russian names in both SRDs | M | 🔲 |
@@ -814,14 +814,6 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 - **RU-13** — files: `libClass`, `libClasses`, `libSpecies`, `libBackgrounds`, `libFeats`, `libArmor`,
   `libWeapons`, `libItems`, `libMagicItems`, `libConditions` (10 files, 218 keys). With RU-69's `create`
   (75 keys) these are all 55 files and 1510 keys.
-- **RU-14** — SPEC §5.2 / §9: an entity has `name.en` and `name.ru`. The names are data a person
-  reads and fixes, so they live in `packages/content/names/ru/<pack>/<type>.json` (entity id to the Russian
-  name; an ability also gives its abbreviation), one file per type group, so two rows never edit one file.
-  The build merges them by id as CONT-16 merges mechanics: a file naming an id the pack lacks is a problem;
-  an entity with no name keeps `name.en` alone. How the result reaches the app is the row's technical
-  choice (ADR 002), with one rule: no row after it rewrites `built/srd-2014.json` or `built/srd-2024.json`;
-  the default is a built names file per type that the loader joins to the entity, as the overlay does. A
-  count test per type: names given, entities of the type.
 - **RU-15** — the places found (24 lines): `library/list.ts`, `library/class-table.ts`, `library/LinkedText.tsx`,
   `library/topics/*.ts`, `quickRules/topics.ts`, `pages/QuickRulesPage.tsx`, `pages/CharactersPage.tsx`,
   `sheet/names.ts`, `library/SourceBadge.tsx`, `pages/AboutPage.tsx`, `pages/LibraryPage.tsx`,
