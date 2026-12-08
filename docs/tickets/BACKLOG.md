@@ -398,7 +398,7 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 | CONT-60 | Every feature of levels 1 to 5 is mechanized or marked manual | S | ✅ 2026-12-05 |
 | CONT-61 | The built-in packs are the full SRDs | M | ✅ 2026-12-06 |
 | CONT-62 | The phase 3 gate is shown on the built packs | M | ✅ 2026-12-07 |
-| CONT-233 | One pnpm command writes the built packs from the fetched source | XS | 🔲 |
+| CONT-233 | One pnpm command writes the built packs from the fetched source | XS | ✅ 2026-12-08 |
 | CONT-63 | A spell grant takes its casting stat from the person's pick | S | ✅ 2026-12-02 |
 | CONT-64 | A choice's filter keeps what the character is proficient with | S | ✅ 2026-12-02 |
 | CONT-65 | A spell's growth and healing fields reach the cast panel's dice | M | ✅ 2026-12-03 |
@@ -563,7 +563,6 @@ highest maximum; uses that add up are an effect `add` on `resources.<key>.max`).
 - **CONT-232** — found by CONT-200: the path `init.cannotBeSurprised` was in `Computed` with a breakdown, but no screen showed it (§11 of CONT-200). The row adds one line under the header's stats row, only for a character that has it; a long press opens the breakdown.
 - **CONT-185** — the owner's yes (2026-12-05) to the question CONT-101 §9 left open: when a spell's own pack lacks its school or class, the name comes from the other installed packs, the own pack first. A key found nowhere still reads `Missing: <key>`. No schema change.
 - **CONT-128** — found by CONT-115: `main.tsx` calls `syncEntityIndex` with every installed pack, so the `entityIndex` rows of a book switched off on Sources are kept, and a switch changing later does not resync them. Pass the packs in use and resync when a switch changes. Nothing reads the rows yet.
-- **CONT-233** — found by CONT-62: the built packs are written by `GRIMOIRE_WRITE_PACKS=1 pnpm vitest run --project unit packages/content/test/built-packs.test.ts`, a test run with a variable, so the gate's "the import repeats with one command" holds only in two steps (`pnpm fetch-source`, then that). Add a script (`pnpm build-packs`) that writes both files and prints the entity counts, make the test's header and `docs/RUNNING.md` name it, and keep the test as the check that the files are fresh.
 - **CONT-63..67** — found by CONT-05 (§11 there). It made the fields; no engine code reads them yet,
   and a field the engine ignores gives a quiet wrong number, so each row is wave 2 and comes before
   the mechanics row that writes data in its field (CONT-22 to 33, 37, 38).

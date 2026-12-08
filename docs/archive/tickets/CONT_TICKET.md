@@ -16302,3 +16302,30 @@ Tests only. No golden value touched. No rules text in a test.
 **Found, not fixed:** CONT-233 (one pnpm command writes the built packs). 10 lint warnings in `engine-cont-122`, `-176`, `-182`, `-196` and `-226` tests (unused variables and imports) that earlier rows left; `pnpm lint` still exits 0.
 
 **Changelog:** none (no visible change).
+
+### CONT-233 One pnpm command writes the built packs from the fetched source · XS
+
+**Hat:** Write the built packs with one script
+**Where:** `package.json`, `vitest.build-packs.ts`, `packages/content/tools/build-packs.run.ts`
+**Depends on:** Nothing
+**Screen:** No
+
+**What it should look like when done:**
+1. `pnpm build-packs` fetches the pinned source when it is missing, writes `srd-2014.json` and `srd-2024.json`, and prints each file's entity count by type.
+2. Run on fresh files it changes nothing (`git status` clean for `packages/content/built`).
+3. `built-packs.test.ts` only checks; it writes nothing, and its header and `docs/RUNNING.md` name `pnpm build-packs`. `GRIMOIRE_WRITE_PACKS` appears nowhere outside the archive.
+
+**How:** Node cannot load the packages' extensionless imports, and there is no TypeScript runner in the repository, so the script runs one file through Vitest with its own config (no new dependency). `pnpm test` does not include it.
+
+**Tests:** `packages/content/test/built-packs.test.ts` — unchanged check that both files equal a fresh build.
+**What came out of it:**
+
+**Gate, 2026-12-08:** `pnpm lint` 1405 files, 0 errors, 10 warnings (the same ten older test-file warnings, none from this row), 2 s; `pnpm typecheck` clean, 16 s; `pnpm test` 353 files, 3814 passed, 0 failed, 119 s (unit 115.2 s; speed pass 2 passed, 2.9 s). No `apps/web` file touched, so no e2e.
+
+**Measured:** `pnpm build-packs` 6.2 s; wrote both files byte-identical to the committed ones (`git status` clean for `packages/content/built`). Printed `srd-2014.json: 2058 entities` (319 spell, 446 feature, 599 item, 334 monster, ...) and `srd-2024.json: 2076 entities` (339 spell, 352 feature, 504 item, 341 monster, ...).
+
+**Differences from §3:** none. One choice: plain `node` cannot load the packages' extensionless imports and the repository has no TypeScript runner, so the script runs through Vitest with its own config (no new dependency). `pnpm test` does not pick it up (it is outside `packages/*/test/`). `packages/content/tsconfig.json` now includes `tools`, so the file is type-checked.
+
+**Found, not fixed:** nothing new. The ten lint warnings are CONT-62's note.
+
+**Changelog:** none (no visible change).

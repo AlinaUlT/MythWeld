@@ -10,7 +10,7 @@ import { type BuildOptions, buildEntities } from './build.ts';
 // version, license and its attribution text, kept word for word) with the entities the build makes
 // (CONT-16): the import of the pinned source, then the hand-written mechanics. The files are
 // committed, so the app's build needs no network; `built-packs.test.ts` fails when a file differs
-// from a fresh build, and `GRIMOIRE_WRITE_PACKS=1` makes the same test write the files.
+// from a fresh build, and `pnpm build-packs` (CONT-233) writes the files.
 
 /** Where the built pack files are: `packages/content/built`. */
 export const BUILT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'built');

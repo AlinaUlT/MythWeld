@@ -128,8 +128,9 @@ under the headers and license texts of `packages/content/src/packs/`. They are c
 
 - When a mechanics file, an importer or the schema version changes, the test
   `packages/content/test/built-packs.test.ts` fails until the files are written again:
-  `GRIMOIRE_WRITE_PACKS=1 pnpm vitest run --project unit packages/content/test/built-packs.test.ts`.
-  It needs the fetched source (`pnpm test` fetches it).
+  `pnpm build-packs` (`vitest.build-packs.ts`, run through Vitest because Node cannot load the
+  packages' extensionless imports). It fetches the source when it is missing, writes
+  both files and prints each file's entity count by type. The test only checks; it writes nothing.
 - The mini-packs of SHEET-08 (`srd2014`, `srd2024`, `FIXTURE_PACKS`) stay as the headers and as
   the small fixtures of the tests that count entries.
 
