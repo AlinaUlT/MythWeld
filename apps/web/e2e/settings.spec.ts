@@ -168,6 +168,23 @@ test('RU-04 the language is chosen in Settings, kept, and put on <html lang>', a
   await page.reload();
   await expect(page.getByRole('radio', { name: s.language.ru })).toBeChecked();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
-  // The interface stays English until RU-05 loads the Russian files.
+  // The Russian files are empty, so every text falls back to English (RU-05).
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(s.title);
+});
+
+test('RU-05 the Russian chunk is fetched only when the language is ru', async ({ page }) => {
+  const chunks: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('namespaces.ru')) chunks.push(request.url());
+  });
+  await page.goto('settings');
+  await expect(page.getByRole('radio', { name: s.language.en })).toBeChecked();
+  expect(chunks).toEqual([]);
+  await page.getByText(s.language.ru, { exact: true }).tap();
+  await expect.poll(() => chunks.length).toBe(1);
+  await expect.poll(async () => storedRows(page)).toEqual([{ key: 'language', value: 'ru' }]);
+  await page.reload();
+  await expect(page.getByRole('radio', { name: s.language.ru })).toBeChecked();
+  await expect.poll(() => chunks.length).toBe(2);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(s.title);
 });

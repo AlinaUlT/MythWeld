@@ -10,6 +10,77 @@
 
 ---
 
+### RU-05 The interface reads Russian files with an English fallback
+
+**Hat:** The interface reads Russian files with an English fallback
+**Depends on:** RU-04
+**Size:** M
+**Screen:** No (the language choice is RU-04's; no text changes yet, the Russian files are empty)
+**SPEC:** §9 (i18n), §5.7
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/i18n/language.ts` — new. `setLanguage(language)` loads the Russian chunk once and changes the i18next language.
+- `apps/web/src/i18n/namespaces.ru.ts` — new. Imports the 55 Russian files; exports `ru`. `namespaces.ts` is not edited.
+- `apps/web/src/locales/ru/*.json` — 55 new files, each `{}`.
+- `apps/web/src/i18n/index.ts` — changes. `supportedLngs: ['en', 'ru']`.
+- `apps/web/src/settings/useSettings.ts` — changes. `show()` calls `setLanguage`.
+- `apps/web/test/ru-05-locale-keys.test.ts` — new. `apps/web/e2e/settings.spec.ts` — changes.
+
+#### 2. What is missing now
+
+`supportedLngs` is `['en']`; `locales/ru/` does not exist; the language choice (RU-04) sets only `<html lang>`.
+
+#### 3. What it should look like when done
+
+1. `locales/ru/` has one file for each of the 55 English files, each `{}`.
+2. `i18next` supports `en` and `ru`, falls back to `en`. An English start does not fetch the Russian files.
+3. Choosing `ru` fetches one chunk (`namespaces.ru-*.js`, from the app's own files, precached by the service worker like any script), adds its bundles, and changes the language. A chunk that fails to load is logged and English stays.
+4. Key test: every Russian key is an English key; placeholders (`{{name}}`) equal; plural keys compared as families (English `_one`/`_other`, Russian `_one`/`_few`/`_many`/`_other`). An English key with no Russian one is only counted and printed, until RU-70.
+
+#### 4. How to do it
+
+A dynamic `import('./namespaces.ru')` in `language.ts` makes Vite cut the chunk. `show()` in `useSettings.ts` is the one place every language change passes through (start and Settings page).
+
+#### 5. Stored data
+
+Nothing stored changes. No schema file is edited.
+
+#### 6. What a person will see
+
+Nothing yet: picking Russian keeps every text in English, because the files are empty. RU-08 to 13 fill them.
+
+#### 7. Tests
+
+- `apps/web/test/ru-05-locale-keys.test.ts` — the real files (55 each side, no stray Russian key, placeholders), the family comparison on made-up trees, `setLanguage` loads and falls back.
+- `apps/web/e2e/settings.spec.ts` — no `namespaces.ru` request on an English start; one after picking Russian; one after a reload in Russian.
+- Control values: the 55 comes from the row's note in `BACKLOG.md` and `ls` of the English folder.
+
+#### 8. Checked against the source
+
+Nothing to check. No Russian text is written.
+
+#### 9. Not in this ticket
+
+- Filling the Russian files: RU-08 to 13. Plural rules for the interface and the die function: RU-06, RU-07.
+- Failing on a missing Russian key: RU-70.
+
+#### 10. Rake check
+
+- No user-facing string in a component: none added.
+- No wizard screen, engine, rule or schema file is edited.
+- Nothing invisible in the files.
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint` (0 errors, 11 warnings, all in files this row does not touch) `&& pnpm typecheck && pnpm test`: 3854 passed, 0 failed, 181.04 s (unit, 357 files), 2 passed (speed). `pnpm e2e --trace off`: 186 passed, 0 failed, 4.4 min. The built chunk is `dist/assets/namespaces.ru-*.js`.
+- Differs from §3: the e2e waits for the stored `language` row before reloading, because the save is asynchronous.
+- Found, not fixed: nothing outside the hat.
+- Changelog: nothing for the changelog (picking Russian changes no text yet).
+
+
 ### RU-24 Overlay source files are built into Russian overlay files, checked
 
 **Hat:** An overlay source file is checked and built into a Russian overlay file

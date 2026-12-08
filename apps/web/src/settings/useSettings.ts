@@ -2,6 +2,7 @@
 // shows at once and is saved after; a save that fails is logged, and the choice still holds until
 // the app closes.
 import { useSyncExternalStore } from 'react';
+import { setLanguage } from '../i18n/language';
 import {
   applySettings,
   DEFAULT_SETTINGS,
@@ -22,6 +23,8 @@ const listeners = new Set<() => void>();
 function show(next: Settings) {
   current = next;
   applySettings(current);
+  // RU-05: the interface follows the language choice; English stays on screen until the Russian chunk is in.
+  setLanguage(current.language).catch((error: unknown) => console.error(error));
   for (const listener of listeners) listener();
 }
 
