@@ -716,7 +716,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-21 | Features have Russian names in both SRDs | M | 🔲 |
 | RU-22 | The small rule types have Russian names in both SRDs | S | 🔲 |
 | RU-23 | Rules have Russian names in both SRDs, topics included | M | 🔲 |
-| RU-24 | Overlay source files are built into Russian overlay files, checked | M | 🔲 |
+| RU-24 | Overlay source files are built into Russian overlay files, checked | M | ✅ 2026-12-08 |
 | RU-25 | An opened entry reads its Russian overlay, loaded on demand | M | 🔲 |
 | RU-26 | An entry has a show-original switch, an untranslated one an EN badge | S | 🔲 |
 | RU-27 | SRD 5.1 spells of levels 0 to 2 have a Russian overlay | M | 🔲 |
@@ -839,12 +839,6 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
   types, the six abilities with their abbreviations, the 18 skills, the conditions: each agrees with the
   glossary, and RU-02's check runs on them. **RU-23** — 163 / 291 names of rules and rule topics.
   Every names row keeps "ttg.club is a reference for Russian terms only": a name is a term; no sentence is copied.
-- **RU-24** — the source of an overlay is a file `packages/content/overlays/ru/<pack>/<group>.json` (entity id to
-  field to Russian text, the form `localeOverlaySchema` has today). The build checks each file: every id is
-  an entity of the pack, every field is a field the entity has, no text is empty, and RU-02's check runs on
-  it; it writes `packages/content/built/ru/<pack>/<group>.json` as a `LocaleOverlay` (`locale: 'ru'`,
-  `packId`). One test walks the folder, so a row that adds a file adds no test. It reports coverage per type:
-  entities with a text, entities without. Only a top-level field (`text`, `summary`) is keyed until RU-58.
 - **RU-25** — language `ru` makes the app read the overlays of the packs in use, a group at a time, when an
   entry of that group is opened (or a list shows a summary); the Russian text is joined to the entity's
   `text.ru`, so `textIn` (`content/descriptions.ts`) already picks it. The row measures the built overlays'

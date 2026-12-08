@@ -14,7 +14,8 @@
     "build": "pnpm -r --if-present build",
     "e2e": "pnpm --filter @grimoire/web e2e",
     "fetch-source": "pnpm --filter @grimoire/content fetch-source",
-    "build-packs": "vitest run --config vitest.build-packs.ts --silent=false"
+    "build-packs": "vitest run --config vitest.build-packs.ts --silent=false",
+    "build-overlays": "vitest run --config vitest.build-overlays.ts --silent=false"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.14",
