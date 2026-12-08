@@ -92,11 +92,13 @@ describe('SHEET-34 the number a person types', () => {
     expect(typedNumber('−1')).toBe(-1);
     expect(typedNumber('+4')).toBe(4);
     expect(typedNumber('1.5')).toBe(1.5);
+    // RU-06: a Russian keyboard's decimal key types a comma.
+    expect(typedNumber('1,5')).toBe(1.5);
     expect(typedNumber('0')).toBe(0);
   });
 
   it('reads nothing else', () => {
-    for (const text of ['', ' ', 'abc', '1e3', '1,5', '.5', '5.', '--1', '1 2', '0x10']) {
+    for (const text of ['', ' ', 'abc', '1e3', '.5', '5.', '--1', '1 2', '0x10']) {
       expect(typedNumber(text)).toBeUndefined();
     }
   });

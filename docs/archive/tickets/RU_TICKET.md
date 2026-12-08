@@ -820,6 +820,16 @@ Gate: lint 0 errors (11 warnings, as before); typecheck 0 errors; `pnpm test` 35
 
 ---
 
+### RU-06 A shown number takes its Russian plural, unit label or decimal comma
+
+**Hat:** A shown number takes its Russian plural, unit label or decimal comma
+**Depends on:** RU-05
+**Size:** S
+**Screen:** No
+**SPEC:** §7.5 (stored units), §9 (interface language)
+
+---
+
 #### 1. Where the code lives
 
 **Main files:** `packages/content/names/ru/srd-2014/spell.json` and `packages/content/names/ru/srd-2024/spell.json` — new. The built files `packages/content/built/names/ru/<pack>/spell.json` are written by `pnpm build-packs`.
@@ -878,6 +888,64 @@ Nothing of a rule is relied on. ttg.club could not be reached from the container
 - Names the owner may want to read (not sure they are the common ones): Burning Hands "Огненные ладони", Flame Strike "Небесный огонь", Spare the Dying "Уход за умирающим", Tiny Hut "Крошечная хижина", Arcanist's Magic Aura "Магическая аура Аркана", Mirage Arcane "Магический мираж", Eldritch Blast "Мистический заряд", Shillelagh "Дубинка-шилейли", Find Familiar "Поиск фамильяра", Hex "Сглаз", Bane "Порча", Weird "Жуть", Seeming "Подобие", Befuddlement "Одурманивание", Sorcerous Burst "Колдовской взрыв", Starry Wisp "Звёздный огонёк", Elementalism "Элементализм", and the 2024 smites ("кара").
 - Technical choice: the source names files are biome-formatted (`"id": "name"`), the built files keep RU-14's one-line form.
 - Found, not fixed: nothing outside the hat.
+
+**Main file:** `apps/web/src/i18n/numbers.ts` — new. `LinkedText.tsx` and `LibraryPage.tsx` (the two `say` functions that fill a library text), `shared/OverrideEditor.tsx` (`typedNumber`), and the Russian unit labels in `locales/ru/gear.json` (`sheet.json` got the same labels from RU-09).
+
+#### 2. What is missing now
+
+Measured: 23 English plural families in 8 locale files (`_one` / `_other`); i18next picks the Russian form from the language's own rule, so no code was missing there. Three gaps:
+- The sheet's `distance.*` and `weight.*` keys and the Items list's `weight.*` keys use `{{value, number}}`, which already writes a decimal comma in Russian, but the Russian files were empty, so the unit read `ft`, `m`, `sq`, `lb`, `kg`.
+- The library fills its texts with raw numbers (`{{weight}} lb`, `{{amount}} {{unit}}`): 2.5 lb would show as "2.5", and a cost of 10000 with no space.
+- `typedNumber` refused "1,5", the text a Russian keyboard's decimal key types (SHEET-34 had that as a test).
+
+#### 3. What it should look like when done
+
+1. `shownNumber(1.5, 'ru')` is "1,5"; `shownNumber(10000, 'ru')` is "10", a no-break space, "000"; English stays "1.5" and "10000".
+2. `shownValues` writes every number of a library text in the language except `count`, which stays a number for the plural.
+3. With a four-form Russian key, 0, 1, 2, 5, 11, 21, 22, 25 and 1.5 pick many, one, few, many, many, one, few, many, other.
+4. Russian: 30 ft is "30 фт", 45 ft in metres is "13,5 м", 30 ft in squares is "6 кл.", 10 lb is "10 фнт", 10 lb in kilograms is "4,5 кг".
+5. `typedNumber('1,5')` is 1.5.
+6. A check fails when a Russian plural family has fewer than the four forms.
+
+#### 4. How to do it
+
+One table row per language (`en`: no grouping; `ru`: grouping) gives an `Intl.NumberFormat`; no `if` on the language. The two `say` functions pass their values through `shownValues`. The unit labels are keys in the two Russian files, as the English ones are.
+
+#### 5. Stored data
+
+Nothing stored changes. Units stay feet and pounds.
+
+#### 6. What a person will see
+
+Not a screen. In Russian, a metre or kilogram has a decimal comma and a unit label, a library weight or cost has a comma and a space, and a weight can be typed with a comma.
+
+#### 7. Tests
+
+- `apps/web/test/ru-06-numbers.test.ts` — the six statements of §3. Expected texts come from the Russian plural rule (CLDR) and from the units' definitions (`units.ts`), not from a run.
+- `apps/web/test/override.test.tsx` — "1,5" moved from the refused list to the accepted one.
+
+#### 8. Checked against the source
+
+Nothing to check. The Russian unit labels are a draft of mine (фт, м, кл., фнт, кг); RU-09 wrote the same labels into `sheet.json` at the same time, and its file was kept.
+
+#### 9. Not in this ticket
+
+- The other Russian texts of `sheet.json` and `gear.json`, and the plural forms of every `count` key: RU-09, RU-11 and the other U rows.
+- The die shown as к: RU-07.
+
+#### 10. Rake check
+
+- Stored units stay feet and pounds: only the shown text changes.
+- No string literal in a component: the labels are i18next keys.
+- No `if (language)`: one table.
+
+#### 11. What came out of it
+
+Gate: lint 0 errors (11 warnings, as before); typecheck 0 errors; `pnpm test` 366 files, 3977 passed, 0 failed, 162.2 s (plus 2 passed in the second project, 4.4 s); `pnpm e2e` 186 passed, 0 failed, 4.2 m.
+
+- Changed on purpose: SHEET-34's test listed "1,5" as a text that is not a number. RU-06 reverses that, since a comma is the Russian decimal mark. The test now accepts it.
+- A fractional `count` written as `{{count}}` shows a point; no key has a fractional count, so nothing is changed.
+- Found, not fixed: the weight field in the edit panel is filled with the number as a plain string ("4.5"), not "4,5". Both are accepted when typed.
 - Changelog: one line.
 
 ---

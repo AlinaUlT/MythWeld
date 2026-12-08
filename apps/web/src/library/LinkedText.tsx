@@ -7,6 +7,7 @@ import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { type AppEntity, type InstalledPack, installedPacks } from '../content/packs';
+import { shownValues } from '../i18n/numbers';
 import { RuleWindow } from '../quickRules/RuleWindow';
 import type { RuleItem } from '../quickRules/TopicWindow';
 import { nameIn } from '../sheet/names';
@@ -79,7 +80,13 @@ export function TargetWindow({
       : libraryTopics.find((each) => topicDef(each).includes(entity));
   const def = topicDef(topic ?? libraryTopics[0]);
   const say = ({ key, values }: TopicText) =>
-    i18n.t(key as never, { ns: def.ns, ...values } as never) as unknown as string;
+    i18n.t(
+      key as never,
+      {
+        ns: def.ns,
+        ...shownValues(values, i18n.language),
+      } as never,
+    ) as unknown as string;
   return <EntryWindow entry={found} def={def} say={say} onClose={onClose} />;
 }
 

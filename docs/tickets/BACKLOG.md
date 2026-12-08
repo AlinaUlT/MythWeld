@@ -698,7 +698,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-03 | The glossary holds the rules terms the SRD texts use most | S | ✅ 2026-12-08 |
 | RU-04 | The person picks the language in Settings | S | ✅ 2026-12-08 |
 | RU-05 | The interface reads Russian files with an English fallback | M | ✅ 2026-12-08 |
-| RU-06 | A shown number takes its Russian plural, unit label or decimal comma | S | 🔲 |
+| RU-06 | A shown number takes its Russian plural, unit label or decimal comma | S | ✅ 2026-12-08 |
 | RU-07 | A roll shows the die as к in Russian | S | 🔲 |
 | RU-08 | The app's shell screens read in Russian | S | 🔲 |
 | RU-09 | The sheet's core panels read in Russian | M | ✅ 2026-12-08 |
@@ -782,11 +782,6 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
   only), `sheet.spec.ts` "SHEET-59 the change history lists the last changes…" failed once and "SHEET-71 the
   undo toast shows above an open panel…" failed once (`Set Exhaustion to level 2` not found in the dialog
   within 30 s); both passed alone at once. The row finds the race and waits for the state, never retries.
-- **RU-06** — measured first: the English keys that take `count`, and the places that print a distance,
-  a weight or a number. i18next's Russian plural rule gives the four forms (1, 2 to 4, 5 to 20, 21).
-  The shown units (`ft`, `m`, `sq`, `lb`, `kg`) get their Russian labels; numbers show a decimal comma
-  and a space between thousands where the language asks for it. Stored units stay feet and pounds
-  (SPEC §7.5). A test with 0, 1, 2, 5, 11, 21, 22, 25 and 1.5.
 - **RU-07** — the parser accepts `d` and `к` already (`formula.ts`, measured). The row shows `к` in
   Russian wherever the app prints a roll formula or a die (the dice panel, the roll dialog, the log,
   a breakdown), through one pure function in `apps/web/src/i18n/`; English shows `d`. It does not touch

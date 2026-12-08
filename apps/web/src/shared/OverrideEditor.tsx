@@ -13,13 +13,16 @@ import { useSheet } from '../sheet/SheetContext';
 import { numberAt } from '../sheet/SheetNumber';
 import { Part } from '../theme/Part';
 
-/** A number as a person types it: digits with one optional point and a sign (a minus sign too). */
-const TYPED = /^[-−+]?\d+(\.\d+)?$/;
+/**
+ * A number as a person types it: digits with one optional point or comma and a sign (a minus sign
+ * too). RU-06: a Russian keyboard's decimal key types a comma.
+ */
+const TYPED = /^[-−+]?\d+([.,]\d+)?$/;
 
 /** The number a text means, or `undefined` when it is not one. */
 export function typedNumber(text: string): number | undefined {
   const trimmed = text.trim();
-  return TYPED.test(trimmed) ? Number(trimmed.replace('−', '-')) : undefined;
+  return TYPED.test(trimmed) ? Number(trimmed.replace('−', '-').replace(',', '.')) : undefined;
 }
 
 export interface OverrideEditorProps {

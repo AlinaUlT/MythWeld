@@ -14,6 +14,7 @@ import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } 
 import { type InstalledPack, installedPacks } from '../content/packs';
 import { savePackInUse } from '../content/sources';
 import { usePacksInUse } from '../content/usePacksInUse';
+import { shownValues } from '../i18n/numbers';
 import {
   type Choices,
   defaultGroup,
@@ -80,7 +81,13 @@ function Topic({ topic }: { topic: LibraryTopic }) {
   const { sections, count } = sectionsOf(def, listed, choices);
   const narrowing = narrowedBy(choices);
   const say = ({ key, values }: TopicText) =>
-    i18n.t(key as never, { ns: def.ns, ...values } as never) as unknown as string;
+    i18n.t(
+      key as never,
+      {
+        ns: def.ns,
+        ...shownValues(values, i18n.language),
+      } as never,
+    ) as unknown as string;
 
   /** Changes some choices; an empty value takes the choice out of the address. */
   function change(patch: Record<string, string>) {

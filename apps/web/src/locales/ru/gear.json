@@ -1,1 +1,6 @@
-{}
+{
+  "weight": {
+    "lb": "{{value, number}} фнт",
+    "kg": "{{value, number}} кг"
+  }
+}
