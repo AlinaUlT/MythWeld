@@ -810,3 +810,74 @@ Nothing of a rule is relied on. ttg.club could not be reached from the container
 - Technical choice: the source names files are biome-formatted (`"id": "name"`), the built files keep RU-14's one-line form.
 - Found, not fixed: nothing outside the hat.
 - Changelog: one line.
+
+---
+
+### RU-17 Monsters have Russian names in both SRDs
+
+**Hat:** Name every monster in Russian
+**Depends on:** RU-01, RU-03, RU-14
+**Size:** M
+**Screen:** No
+**SPEC:** §5.2 (`name.ru`), §9 (search finds both names), Appendix B
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/content/names/ru/srd-2014/monster.json` and `packages/content/names/ru/srd-2024/monster.json` — new. The built files `packages/content/built/names/ru/<pack>/monster.json` are written by `pnpm build-packs`.
+- `packages/content/test/ru-17-monster-names.test.ts` — new.
+
+#### 2. What is missing now
+
+No `monster.json` names file exists. 0 of 334 SRD 5.1 monsters and 0 of 341 SRD 5.2.1 monsters have `name.ru`, so a search for "гоблин" finds nothing.
+
+#### 3. What it should look like when done
+
+1. Each of the 334 / 341 monsters has a Russian name in its pack's file; the build reports no problem.
+2. No two monsters of one pack share a Russian name.
+3. Over the built packs, "гоблин", "Тролль", "тролл", "Аболет" and "gobl" each find the monster in both packs.
+4. "зеленая карга" (е for ё) finds `<pack>:monster/green-hag`.
+
+#### 4. How to do it
+
+One map of 381 monster slugs (the union of the two packs) gets one short title each, from the common Russian names players use (terms only, no sentence). A monster both packs have gets the same name in both. Forms of one creature (the vampire, the lycanthropes) carry the form in brackets, so each name is its own. Both files are written from that one map, formatted with biome, then built.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. With the language set to Russian, the library and search show these names (RU-15).
+
+#### 7. Tests
+
+- `packages/content/test/ru-17-monster-names.test.ts` — per pack: the monster count, every monster named in Cyrillic, no repeated name, five queries, the ё query.
+- Control values: the monster counts are measured from the built packs; the names are the row's own draft.
+
+#### 8. Checked against the source
+
+Nothing of a rule is relied on. ttg.club could not be reached from the container and was not used.
+
+#### 9. Not in this ticket
+
+- A monster's text, traits and actions: the overlay rows (RU-65 to 68).
+- The other entity types: RU-18 to 23.
+
+#### 10. Rake check
+
+- Ids are stable: the ids are the packs' own; only names are added.
+- Only open content: a name is a short title, no text is copied.
+- No tool attribution, no personal name, nothing invisible (checked by a UTF-8 script).
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: lint clean (11 existing warnings), typecheck clean, 3939 passed (364 files) + 2 passed (speed), 0 failed, 153.75 s + 4.09 s. `apps/web` is not touched, so no e2e.
+- Counts: 334 SRD 5.1 monsters and 341 SRD 5.2.1 monsters named; 381 distinct monster slugs, 0 monsters left without a name. One slug has two English spellings (`will-o-wisp`, straight and curly apostrophe); it has one Russian name.
+- Search, measured over each built pack with the names joined: see the test; all 6 tests pass.
+- `pnpm build-packs` wrote 1 more built names file per pack; `built/srd-2014.json` and `built/srd-2024.json` did not change.
+- Names the owner may want to read (not sure they are the common ones): Darkmantle "Даркмантл", Wraith "Привидение", Specter "Спектр", Treant "Трент", Quipper "Квиппер", Merfolk "Мерфолк", Merrow "Мерроу", Pit Fiend "Пит-фиенд", Gray Ooze "Серая слизь", Gibbering Mouther "Бормочущая пасть", Death Dog "Смертельный пёс", Blink Dog "Мерцающая собака", Axe Beak "Топороклюв", Shield Guardian "Щитоносный страж", Shambling Mound "Бредущий холм", Flying Sword "Летающий меч", Rug of Smothering "Удушающий ковёр", Awakened Shrub/Tree "Пробуждённый куст/Пробуждённое дерево", Magmin "Магмин", Sprite "Спрайт", Imp "Имп", Mummy Lord "Повелитель мумий", Troll Limb "Конечность тролля", Tough "Громила", Warrior Infantry "Воин-пехотинец", the lycanthrope forms ("Волк-оборотень (облик волка)" and the like) and the vampire forms ("Вампир (облик тумана)"), Sphinx of Wonder/Lore/Valor "Сфинкс чудес/знаний/доблести", Minotaur of Baphomet "Минотавр Бафомета".
+- Technical choice: the source names files are biome-formatted, the built files keep RU-14's one-line form.
+- Found, not fixed: nothing outside the hat.
+- Changelog: one line.

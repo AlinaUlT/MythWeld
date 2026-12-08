@@ -709,7 +709,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-14 | The build merges Russian names into the entities by id | S | ✅ 2026-12-08 |
 | RU-15 | Names show in the chosen language outside the wizard | S | ✅ 2026-12-08 |
 | RU-16 | Spells have Russian names in both SRDs: "огнен" finds Fireball | M | ✅ 2026-12-08 |
-| RU-17 | Monsters have Russian names in both SRDs | M | 🔲 |
+| RU-17 | Monsters have Russian names in both SRDs | M | ✅ 2026-12-08 |
 | RU-18 | Mundane items have Russian names in both SRDs | S | 🔲 |
 | RU-19 | Magic items have Russian names in both SRDs | M | 🔲 |
 | RU-20 | Classes, species, backgrounds, feats have Russian names in both SRDs | S | 🔲 |
@@ -800,7 +800,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 - **RU-13** — files: `libClass`, `libClasses`, `libSpecies`, `libBackgrounds`, `libFeats`, `libArmor`,
   `libWeapons`, `libItems`, `libMagicItems`, `libConditions` (10 files, 218 keys). With RU-69's `create`
   (75 keys) these are all 55 files and 1510 keys.
-- **RU-17** — 334 / 341 monster names. **RU-18** — 237 / 196 names of items that are not magic (weapons,
+- **RU-18** — 237 / 196 names of items that are not magic (weapons,
   armor, gear, tools, packs, transport). **RU-19** — 362 / 308 magic item names. **RU-20** — 39 / 78
   names of classes, subclasses, species, lineages, backgrounds and feats. **RU-21** — 446 / 352 feature
   names; a feature two SRDs share is named the same in both. **RU-22** — 158 / 171 names of the small
