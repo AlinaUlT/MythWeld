@@ -159,3 +159,76 @@ Nothing to check. The test words are not taken from any book.
 - Found, not fixed: nothing outside the hat.
 - Changelog: nothing for the changelog (no person sees it).
 
+
+---
+
+### RU-01 The glossary file exists, with its schema, seeded from the starting terms
+
+**Hat:** The glossary file exists, with its schema, seeded from the starting terms
+**Depends on:** Nothing
+**Size:** S
+**Screen:** No
+**SPEC:** §9, Appendix B (Приложение Б)
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/glossary.ru.json` — new.
+- `packages/content/src/glossary/schema.ts` — new: the Zod schema of the file.
+- `packages/content/src/glossary/index.ts` — new: `readGlossary`, the checks a schema cannot make.
+- `packages/content/package.json` — two exports: `./glossary`, `./glossary.ru.json`.
+- `packages/content/test/ru-glossary.test.ts` — new.
+
+#### 2. What is missing now
+
+No glossary file, no schema, no reader (`ls packages/content`: `built mechanics package.json src test tools`).
+
+#### 3. What it should look like when done
+
+1. `glossary.ru.json` holds `schemaVersion`, `language` and `entries`. An entry has `id`, `en`, `ru`, `forms`, `ruleset` (`2014`, `2024`, `both`), `note`, `check` (`confirmed`, `open`).
+2. It holds the terms of SPEC Appendix B, the six ability abbreviations and the 18 skills.
+3. `readGlossary` refuses: a wrong shape, a repeated id, one English term written twice for overlapping rulesets, a repeated form, a form equal to the base, an invisible character, extra spaces, Russian text with no Cyrillic letter.
+4. Every `[ПРОВЕРИТЬ]` term has `check: "open"` and a recorded answer in its note.
+
+#### 4. How to do it
+
+Entries are generated once from the Appendix B table and written one entry per line. The forms are the cases and plurals a text may use; the base form is not repeated. A term the 2014 and 2024 rules name differently (Hit Dice / Hit Point Dice, Race / Species) is two entries, each with its ruleset.
+
+#### 5. Stored data
+
+Nothing stored changes. The file has its own `schemaVersion` (1); it is not a pack and not a `CharacterDoc`.
+
+#### 6. What a person will see
+
+Not a screen.
+
+#### 7. Tests
+
+- `packages/content/test/ru-glossary.test.ts` — the file reads with no problem; no invisible character in the raw text; the Appendix B terms, the 18 skills and the six abbreviations as SPEC writes them; every `[ПРОВЕРИТЬ]` term is open with a recorded answer; each refusal of the reader.
+- Control values: SPEC Appendix B, read as written.
+
+#### 8. Checked against the source
+
+The `[ПРОВЕРИТЬ]` terms (abbreviations, Владение, Ячейка заклинаний, Истощение, the skill names) were to be checked against ttg.club. The site could not be reached from the build container (`curl` returned no response). So no spelling was changed and none was found to differ; each term stays as Appendix B writes it, with `check: "open"` and the answer in its note. Appendix B itself notes that the ttg.club 2024 glossary names the Exhaustion condition «Истощённый»: the note on `exhaustion` carries that.
+
+#### 9. Not in this ticket
+
+- The check that a text uses a term one way: RU-02.
+- The rules terms the SRD texts use most (conditions, damage types, and so on): RU-03.
+
+#### 10. Rake check
+
+- No rules text: only names and short notes.
+- Nothing invisible: the reader and the test refuse it.
+- No tool attribution, no personal name.
+- ttg.club was not copied from.
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: lint clean (11 existing warnings), typecheck clean, 3844 passed (356 files) + 2 passed (speed), 0 failed, 142.84 s. `apps/web` is not touched, so no e2e.
+- The file holds 54 entries: 6 abilities, 6 abbreviations, 18 skills, 24 other terms.
+- The reader found two repeated forms in the first draft of the file; they were fixed.
+- Open: the 27 `[ПРОВЕРИТЬ]` entries stay `open` until someone with access to the reference confirms the spellings. This is not the owner's decision yet: no disagreement was found.
+- Found, not fixed: nothing outside the hat.
+- Changelog: nothing for the changelog (no person sees it).

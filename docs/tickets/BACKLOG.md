@@ -693,7 +693,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 
 | ID | Hat | Size | Status |
 |---|---|---|---|
-| RU-01 | The glossary file exists, with its schema, seeded from the starting terms | S | 🔲 |
+| RU-01 | The glossary file exists, with its schema, seeded from the starting terms | S | ✅ 2026-12-08 |
 | RU-02 | A check reports a glossary term translated two ways | M | 🔲 |
 | RU-03 | The glossary holds the rules terms the SRD texts use most | S | 🔲 |
 | RU-04 | The person picks the language in Settings | S | 🔲 |
@@ -765,14 +765,6 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-70 | Every interface key that exists has a Russian text | S | 🔲 |
 | RU-71 | The Russian phase's gate is shown | S | 🔲 |
 
-- **RU-01** — SPEC Appendix B is the seed (about 40 terms and the 18 skills). The file is
-  `packages/content/glossary.ru.json`; its Zod schema and loader sit in `packages/content/src/glossary/`.
-  An entry has the English term, the Russian term, the Russian forms a text may use for it (Russian
-  inflects: "Спасбросок", "спасброска", "спасброску"), the ruleset it is for (2014, 2024 or both) and a
-  note. The Appendix's `[ПРОВЕРИТЬ]` terms (the ability abbreviations, "Владение", "Ячейка заклинаний",
-  "Истощение", the skill names) are checked against the reference and each gets a recorded answer. A
-  term the reference spells differently from Appendix B is the owner's decision: "STOP-OWNER: term", with
-  the two spellings. SPEC Appendix B is read, not edited.
 - **RU-02** — SPEC §9: "a separate check that terms of the glossary are translated uniformly". A pure
   function takes an English text, its Russian text and the glossary, and reports each English term that is
   in the English text but whose Russian term or form is not in the Russian one, and each Russian term used

@@ -1,0 +1,497 @@
+{
+  "schemaVersion": 1,
+  "language": "ru",
+  "entries": [
+    {
+      "id": "strength",
+      "en": "Strength",
+      "ru": "Сила",
+      "forms": ["Силы", "Силе", "Силу", "Силой"],
+      "ruleset": "both",
+      "note": "Ability name. SPEC Appendix B.",
+      "check": "confirmed"
+    },
+    {
+      "id": "dexterity",
+      "en": "Dexterity",
+      "ru": "Ловкость",
+      "forms": ["Ловкости", "Ловкостью"],
+      "ruleset": "both",
+      "note": "Ability name. SPEC Appendix B.",
+      "check": "confirmed"
+    },
+    {
+      "id": "constitution",
+      "en": "Constitution",
+      "ru": "Телосложение",
+      "forms": ["Телосложения", "Телосложению", "Телосложением"],
+      "ruleset": "both",
+      "note": "Ability name. SPEC Appendix B.",
+      "check": "confirmed"
+    },
+    {
+      "id": "intelligence",
+      "en": "Intelligence",
+      "ru": "Интеллект",
+      "forms": ["Интеллекта", "Интеллекту", "Интеллектом"],
+      "ruleset": "both",
+      "note": "Ability name. SPEC Appendix B.",
+      "check": "confirmed"
+    },
+    {
+      "id": "wisdom",
+      "en": "Wisdom",
+      "ru": "Мудрость",
+      "forms": ["Мудрости", "Мудростью"],
+      "ruleset": "both",
+      "note": "Ability name. SPEC Appendix B.",
+      "check": "confirmed"
+    },
+    {
+      "id": "charisma",
+      "en": "Charisma",
+      "ru": "Харизма",
+      "forms": ["Харизмы", "Харизме", "Харизму", "Харизмой"],
+      "ruleset": "both",
+      "note": "Ability name. SPEC Appendix B.",
+      "check": "confirmed"
+    },
+    {
+      "id": "strength-abbr",
+      "en": "STR",
+      "ru": "СИЛ",
+      "forms": [],
+      "ruleset": "both",
+      "note": "Abbreviation of Strength. SPEC Appendix B marks it [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "dexterity-abbr",
+      "en": "DEX",
+      "ru": "ЛОВ",
+      "forms": [],
+      "ruleset": "both",
+      "note": "Abbreviation of Dexterity. SPEC Appendix B marks it [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "constitution-abbr",
+      "en": "CON",
+      "ru": "ТЕЛ",
+      "forms": [],
+      "ruleset": "both",
+      "note": "Abbreviation of Constitution. SPEC Appendix B marks it [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "intelligence-abbr",
+      "en": "INT",
+      "ru": "ИНТ",
+      "forms": [],
+      "ruleset": "both",
+      "note": "Abbreviation of Intelligence. SPEC Appendix B marks it [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "wisdom-abbr",
+      "en": "WIS",
+      "ru": "МДР",
+      "forms": [],
+      "ruleset": "both",
+      "note": "Abbreviation of Wisdom. SPEC Appendix B marks it [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "charisma-abbr",
+      "en": "CHA",
+      "ru": "ХАР",
+      "forms": [],
+      "ruleset": "both",
+      "note": "Abbreviation of Charisma. SPEC Appendix B marks it [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "hit-points",
+      "en": "Hit Points",
+      "ru": "Хиты",
+      "forms": ["Хитов", "Хитам", "Хитами"],
+      "ruleset": "both",
+      "note": "",
+      "check": "confirmed"
+    },
+    {
+      "id": "hit-point-dice",
+      "en": "Hit Point Dice",
+      "ru": "Кость хитов",
+      "forms": ["Кости хитов", "Костей хитов"],
+      "ruleset": "2024",
+      "note": "The 2024 name. Same Russian as the 2014 name.",
+      "check": "confirmed"
+    },
+    {
+      "id": "hit-dice",
+      "en": "Hit Dice",
+      "ru": "Кость хитов",
+      "forms": ["Кости хитов", "Костей хитов"],
+      "ruleset": "2014",
+      "note": "The 2014 name. Same Russian as the 2024 name.",
+      "check": "confirmed"
+    },
+    {
+      "id": "armor-class",
+      "en": "Armor Class",
+      "ru": "Класс доспеха",
+      "forms": ["Класса доспеха", "Классу доспеха"],
+      "ruleset": "both",
+      "note": "Short form: КД.",
+      "check": "confirmed"
+    },
+    {
+      "id": "armor-class-abbr",
+      "en": "AC",
+      "ru": "КД",
+      "forms": [],
+      "ruleset": "both",
+      "note": "Short form of Armor Class.",
+      "check": "confirmed"
+    },
+    {
+      "id": "proficiency-bonus",
+      "en": "Proficiency Bonus",
+      "ru": "Бонус мастерства",
+      "forms": ["Бонуса мастерства", "Бонусу мастерства"],
+      "ruleset": "both",
+      "note": "",
+      "check": "confirmed"
+    },
+    {
+      "id": "saving-throw",
+      "en": "Saving Throw",
+      "ru": "Спасбросок",
+      "forms": ["Спасброска", "Спасброску", "Спасброском", "Спасброски", "Спасбросков"],
+      "ruleset": "both",
+      "note": "",
+      "check": "confirmed"
+    },
+    {
+      "id": "proficiency",
+      "en": "Proficiency",
+      "ru": "Владение",
+      "forms": ["Владения", "Владению", "Владением"],
+      "ruleset": "both",
+      "note": "SPEC Appendix B marks it [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "expertise",
+      "en": "Expertise",
+      "ru": "Компетентность",
+      "forms": ["Компетентности", "Компетентностью"],
+      "ruleset": "both",
+      "note": "",
+      "check": "confirmed"
+    },
+    {
+      "id": "advantage",
+      "en": "Advantage",
+      "ru": "Преимущество",
+      "forms": ["Преимущества", "Преимуществу", "Преимуществом"],
+      "ruleset": "both",
+      "note": "",
+      "check": "confirmed"
+    },
+    {
+      "id": "disadvantage",
+      "en": "Disadvantage",
+      "ru": "Помеха",
+      "forms": ["Помехи", "Помехе", "Помеху", "Помехой"],
+      "ruleset": "both",
+      "note": "",
+      "check": "confirmed"
+    },
+    {
+      "id": "initiative",
+      "en": "Initiative",
+      "ru": "Инициатива",
+      "forms": ["Инициативы", "Инициативе", "Инициативу", "Инициативой"],
+      "ruleset": "both",
+      "note": "",
+      "check": "confirmed"
+    },
+    {
+      "id": "passive-perception",
+      "en": "Passive Perception",
+      "ru": "Пассивная внимательность",
+      "forms": ["Пассивной внимательности", "Пассивную внимательность"],
+      "ruleset": "both",
+      "note": "",
+      "check": "confirmed"
+    },
+    {
+      "id": "short-rest",
+      "en": "Short Rest",
+      "ru": "Короткий отдых",
+      "forms": ["Короткого отдыха", "Короткому отдыху", "Коротким отдыхом"],
+      "ruleset": "both",
+      "note": "",
+      "check": "confirmed"
+    },
+    {
+      "id": "long-rest",
+      "en": "Long Rest",
+      "ru": "Продолжительный отдых",
+      "forms": ["Продолжительного отдыха", "Продолжительному отдыху", "Продолжительным отдыхом"],
+      "ruleset": "both",
+      "note": "",
+      "check": "confirmed"
+    },
+    {
+      "id": "cantrip",
+      "en": "Cantrip",
+      "ru": "Заговор",
+      "forms": ["Заговора", "Заговору", "Заговором", "Заговоры", "Заговоров"],
+      "ruleset": "both",
+      "note": "",
+      "check": "confirmed"
+    },
+    {
+      "id": "spell-slot",
+      "en": "Spell Slot",
+      "ru": "Ячейка заклинаний",
+      "forms": [
+        "Ячейки заклинаний",
+        "Ячейке заклинаний",
+        "Ячейку заклинаний",
+        "Ячейкой заклинаний"
+      ],
+      "ruleset": "both",
+      "note": "SPEC Appendix B marks it [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "concentration",
+      "en": "Concentration",
+      "ru": "Концентрация",
+      "forms": ["Концентрации", "Концентрацию", "Концентрацией"],
+      "ruleset": "both",
+      "note": "",
+      "check": "confirmed"
+    },
+    {
+      "id": "heroic-inspiration",
+      "en": "Heroic Inspiration",
+      "ru": "Героическое вдохновение",
+      "forms": ["Героического вдохновения", "Героическому вдохновению", "Героическим вдохновением"],
+      "ruleset": "2024",
+      "note": "",
+      "check": "confirmed"
+    },
+    {
+      "id": "species",
+      "en": "Species",
+      "ru": "Вид",
+      "forms": ["Вида", "Виду", "Видом", "Виды", "Видов"],
+      "ruleset": "2024",
+      "note": "The 2024 name of what the 2014 rules call a race.",
+      "check": "confirmed"
+    },
+    {
+      "id": "race",
+      "en": "Race",
+      "ru": "Раса",
+      "forms": ["Расы", "Расе", "Расу", "Расой", "Рас"],
+      "ruleset": "2014",
+      "note": "The 2014 name. The 2024 rules say Species.",
+      "check": "confirmed"
+    },
+    {
+      "id": "feat",
+      "en": "Feat",
+      "ru": "Черта",
+      "forms": ["Черты", "Черте", "Черту", "Чертой", "Черт"],
+      "ruleset": "both",
+      "note": "",
+      "check": "confirmed"
+    },
+    {
+      "id": "background",
+      "en": "Background",
+      "ru": "Предыстория",
+      "forms": ["Предыстории", "Предысторию", "Предысторией"],
+      "ruleset": "both",
+      "note": "",
+      "check": "confirmed"
+    },
+    {
+      "id": "exhaustion",
+      "en": "Exhaustion",
+      "ru": "Истощение",
+      "forms": ["Истощения", "Истощению", "Истощением"],
+      "ruleset": "both",
+      "note": "SPEC Appendix B marks it [ПРОВЕРИТЬ]: it notes that the ttg.club 2024 glossary names the condition «Истощённый». Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "skill-acrobatics",
+      "en": "Acrobatics",
+      "ru": "Акробатика",
+      "forms": ["Акробатики", "Акробатику", "Акробатикой"],
+      "ruleset": "both",
+      "note": "Skill. Its ability is dexterity. SPEC Appendix B marks the skill names [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "skill-investigation",
+      "en": "Investigation",
+      "ru": "Анализ",
+      "forms": ["Анализа", "Анализу", "Анализом"],
+      "ruleset": "both",
+      "note": "Skill. Its ability is intelligence. SPEC Appendix B marks the skill names [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "skill-athletics",
+      "en": "Athletics",
+      "ru": "Атлетика",
+      "forms": ["Атлетики", "Атлетику", "Атлетикой"],
+      "ruleset": "both",
+      "note": "Skill. Its ability is strength. SPEC Appendix B marks the skill names [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "skill-perception",
+      "en": "Perception",
+      "ru": "Внимательность",
+      "forms": ["Внимательности", "Внимательностью"],
+      "ruleset": "both",
+      "note": "Skill. Its ability is wisdom. SPEC Appendix B marks the skill names [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "skill-survival",
+      "en": "Survival",
+      "ru": "Выживание",
+      "forms": ["Выживания", "Выживанию", "Выживанием"],
+      "ruleset": "both",
+      "note": "Skill. Its ability is wisdom. SPEC Appendix B marks the skill names [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "skill-performance",
+      "en": "Performance",
+      "ru": "Выступление",
+      "forms": ["Выступления", "Выступлению", "Выступлением"],
+      "ruleset": "both",
+      "note": "Skill. Its ability is charisma. SPEC Appendix B marks the skill names [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "skill-intimidation",
+      "en": "Intimidation",
+      "ru": "Запугивание",
+      "forms": ["Запугивания", "Запугиванию", "Запугиванием"],
+      "ruleset": "both",
+      "note": "Skill. Its ability is charisma. SPEC Appendix B marks the skill names [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "skill-history",
+      "en": "History",
+      "ru": "История",
+      "forms": ["Истории", "Историю", "Историей"],
+      "ruleset": "both",
+      "note": "Skill. Its ability is intelligence. SPEC Appendix B marks the skill names [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "skill-sleight-of-hand",
+      "en": "Sleight of Hand",
+      "ru": "Ловкость рук",
+      "forms": ["Ловкости рук", "Ловкостью рук"],
+      "ruleset": "both",
+      "note": "Skill. Its ability is dexterity. SPEC Appendix B marks the skill names [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "skill-arcana",
+      "en": "Arcana",
+      "ru": "Магия",
+      "forms": ["Магии", "Магию", "Магией"],
+      "ruleset": "both",
+      "note": "Skill. Its ability is intelligence. SPEC Appendix B marks the skill names [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "skill-medicine",
+      "en": "Medicine",
+      "ru": "Медицина",
+      "forms": ["Медицины", "Медицину", "Медициной"],
+      "ruleset": "both",
+      "note": "Skill. Its ability is wisdom. SPEC Appendix B marks the skill names [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "skill-deception",
+      "en": "Deception",
+      "ru": "Обман",
+      "forms": ["Обмана", "Обману", "Обманом"],
+      "ruleset": "both",
+      "note": "Skill. Its ability is charisma. SPEC Appendix B marks the skill names [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "skill-nature",
+      "en": "Nature",
+      "ru": "Природа",
+      "forms": ["Природы", "Природе", "Природу", "Природой"],
+      "ruleset": "both",
+      "note": "Skill. Its ability is intelligence. SPEC Appendix B marks the skill names [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "skill-insight",
+      "en": "Insight",
+      "ru": "Проницательность",
+      "forms": ["Проницательности", "Проницательностью"],
+      "ruleset": "both",
+      "note": "Skill. Its ability is wisdom. SPEC Appendix B marks the skill names [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "skill-religion",
+      "en": "Religion",
+      "ru": "Религия",
+      "forms": ["Религии", "Религию", "Религией"],
+      "ruleset": "both",
+      "note": "Skill. Its ability is intelligence. SPEC Appendix B marks the skill names [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "skill-stealth",
+      "en": "Stealth",
+      "ru": "Скрытность",
+      "forms": ["Скрытности", "Скрытностью"],
+      "ruleset": "both",
+      "note": "Skill. Its ability is dexterity. SPEC Appendix B marks the skill names [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "skill-persuasion",
+      "en": "Persuasion",
+      "ru": "Убеждение",
+      "forms": ["Убеждения", "Убеждению", "Убеждением"],
+      "ruleset": "both",
+      "note": "Skill. Its ability is charisma. SPEC Appendix B marks the skill names [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    },
+    {
+      "id": "skill-animal-handling",
+      "en": "Animal Handling",
+      "ru": "Уход за животными",
+      "forms": ["Ухода за животными", "Уходу за животными", "Уходом за животными"],
+      "ruleset": "both",
+      "note": "Skill. Its ability is wisdom. SPEC Appendix B marks the skill names [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
+      "check": "open"
+    }
+  ]
+}

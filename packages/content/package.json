@@ -6,7 +6,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./load": "./src/load.ts",
-    "./ru-names": "./src/ru-names.ts"
+    "./ru-names": "./src/ru-names.ts",
+    "./glossary": "./src/glossary/index.ts",
+    "./glossary.ru.json": "./glossary.ru.json"
   },
   "scripts": {
     "fetch-source": "node src/source/fetch-source-cli.ts",
