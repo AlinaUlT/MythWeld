@@ -7,6 +7,7 @@ Format:
 
 ```
 - 2026-12-08 · RU-16 · With Russian chosen, every spell of both rulebooks shows its Russian name, and the search finds it: "огнен" finds Fireball, also with a one-letter slip, and "мертвых" finds a name written with ё.
+- 2026-12-08 · RU-09 · With the language set to Russian, the sheet's header and tabs, the breakdown sheet, checks, conditions, concentration, death saves, attacks, inspiration and the portrait dialogs read in Russian.
 - 2026-12-08 · RU-04 · Settings has a Language group with English and Russian. The choice is kept on the device and sets the page's language; the text of the app stays English until the Russian files arrive.
 - 2026-12-07 · CONT-232 · A character that cannot be surprised (SRD 5.1's Ioun Stone of Awareness, attuned) sees "Can't be surprised" under the Initiative in the sheet's header; a long press opens where it comes from.
 - 2026-12-07 · CONT-231 · On the Features tab and the Turn tab, a feature whose rule changes what another creature does (Stand Against the Tide, Horde Breaker, Giant Killer, Protection, Turn Undead, Turn the Unholy, Primeval Awareness) says "Your table settles this rule; the sheet does not compute it."

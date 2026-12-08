@@ -701,7 +701,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-06 | A shown number takes its Russian plural, unit label or decimal comma | S | 🔲 |
 | RU-07 | A roll shows the die as к in Russian | S | 🔲 |
 | RU-08 | The app's shell screens read in Russian | S | 🔲 |
-| RU-09 | The sheet's core panels read in Russian | M | 🔲 |
+| RU-09 | The sheet's core panels read in Russian | M | ✅ 2026-12-08 |
 | RU-10 | The dice, rest, turn, cast panels read in Russian | M | 🔲 |
 | RU-11 | The sheet's lists read in Russian | M | 🔲 |
 | RU-12 | The library's main topics read in Russian | M | 🔲 |
@@ -767,11 +767,21 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-72 | The navigation e2e waits for the back arrow's box before measuring it | XS | 🔲 |
 | RU-73 | A library list row's summary reads its Russian overlay | S | 🔲 |
 | RU-74 | The glossary check finds a term's singular and plural variants | S | 🔲 |
+| RU-75 | A breakdown name composed from path words reads in Russian word order | S | 🔲 |
+| RU-76 | The two sheet e2e tests that failed once in a full run wait for their own state | XS | 🔲 |
 
 - **RU-74** — found by RU-03: the check matches one English term plus `s`/`es`, so "Hit Point" (49 uses in SRD 5.2.1)
   and "Hit Die" (29 uses) are not found by the entries "Hit Points" and "Hit Dice". An entry for each
   would give one Russian spelling to two English terms, which `glossaryConflicts` reports. The row lets an
   entry list English variants, and the check and the conflict check read them. Edits `src/glossary/` only.
+- **RU-75** — found by RU-09: `pathName` in `apps/web/src/sheet/breakdown.ts` joins the words of a path in
+  the order `pathParts` gives them, so the Russian reads "Сила модификатор" where "Модификатор Силы" is
+  right. The row measures every composed name in Russian (`word.*` keys, `pathParts`), then fixes the
+  join or gives the words a Russian order through the locale. It does not edit the engine.
+- **RU-76** — found by RU-09: in two full `pnpm e2e` runs on this row (no app code changed, Russian files
+  only), `sheet.spec.ts` "SHEET-59 the change history lists the last changes…" failed once and "SHEET-71 the
+  undo toast shows above an open panel…" failed once (`Set Exhaustion to level 2` not found in the dialog
+  within 30 s); both passed alone at once. The row finds the race and waits for the state, never retries.
 - **RU-06** — measured first: the English keys that take `count`, and the places that print a distance,
   a weight or a number. i18next's Russian plural rule gives the four forms (1, 2 to 4, 5 to 20, 21).
   The shown units (`ft`, `m`, `sq`, `lb`, `kg`) get their Russian labels; numbers show a decimal comma
@@ -784,8 +794,6 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 - **RU-08** — files: `common`, `start`, `player`, `settings`, `characters`, `sections`, `toast`, `bookmarks`,
   `bookmarkButton`, `notes`, `sources`, `aboutApp`, `about`, `quickRules`, `rulesRule`, `rulesTopic` (16
   files, 197 keys). Each key is checked by RU-02's function.
-- **RU-09** — files: `sheet`, `breakdown`, `description`, `checks`, `conditions`, `concentration`,
-  `deathSaves`, `attacks`, `inspiration`, `token` (10 files, 267 keys).
 - **RU-10** — files: `dice`, `roll`, `numberPad`, `rest`, `turn`, `actions`, `cast`, `coins` (8 files, 319 keys).
 - **RU-11** — files: `spells`, `gear`, `features`, `add`, `choices` (5 files, 202 keys).
 - **RU-12** — files: `library`, `libSpells`, `libMonsters`, `libSpellCasters`, `libEntry` (5 files, 232 keys).

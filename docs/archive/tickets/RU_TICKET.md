@@ -10,6 +10,75 @@
 
 ---
 
+### RU-09 The sheet's core panels read in Russian
+
+**Hat:** The sheet's core panels read in Russian
+**Depends on:** RU-05, RU-03
+**Size:** M
+**Screen:** No new screen. Ten existing panels change their words when the language is Russian.
+**SPEC:** §9 (i18n); ADR 000
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `apps/web/src/locales/ru/` — ten existing files, each filled from `{}`: `sheet`, `breakdown`, `description`, `checks`, `conditions`, `concentration`, `deathSaves`, `attacks`, `inspiration`, `token`.
+- `apps/web/test/ru-09-sheet-panels.test.ts` — new.
+
+#### 2. What is missing now
+
+The ten Russian files are `{}`. In Russian, every panel falls back to English. Measured: 267 English keys in these ten files, 0 Russian.
+
+#### 3. What it should look like when done
+
+1. Each of the ten Russian files has one text for every English key (267 keys), with the same `{{placeholders}}`.
+2. RU-05's key comparison reports no problem for these files.
+3. RU-02's `checkTerms` reports nothing for any key, except three listed false positives (the verb "Turn on Edit").
+4. A key whose English text is empty stays empty in Russian.
+5. No invisible character and no non-breaking space in the files.
+
+#### 4. How to do it
+
+Write each Russian text from the glossary terms. Keep the placeholders, the numbers and the `+`, `−`, `/` marks. Avoid plural families where the English has a plain key (`choices`): word the Russian so no plural is needed ("Нужно сделать выборов: {{count}}"). No rules text is copied from any source.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+With language Russian, the sheet header, tabs, number labels, breakdown sheet, checks, conditions, concentration, death saves, attacks, inspiration and portrait dialogs read in Russian. Layout is unchanged.
+
+#### 7. Tests
+
+- `apps/web/test/ru-09-sheet-panels.test.ts` — per file: same keys and placeholders (RU-05's functions), no glossary miss (RU-02), empty stays empty, no invisible character.
+- Control values come from the English files and `packages/content/glossary.ru.json`.
+
+#### 8. Checked against the source
+
+Nothing to check. Terms come from the glossary.
+
+#### 9. Not in this ticket
+
+- Unit labels, decimal comma, plural of a number: RU-06. The die as к: RU-07.
+- The other interface files: RU-08, 10 to 13. The wizard's: RU-69.
+
+#### 10. Rake check
+
+- No look or string in a component is touched; only locale data.
+- Placeholders and markup are kept as in English.
+- No schema, engine, rule or wizard file is edited; the English files are not edited.
+
+#### 11. What came out of it
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: 3933 passed, 0 failed, 140.36 s (unit, after the rebase), 2 passed (speed). `pnpm e2e`: first run 185 passed, 1 failed (SHEET-59), second run 184 passed, 2 failed (SHEET-11, SHEET-71); each failed test passed alone at once. No app code changed, so the failures are not this row's.
+- Measured: 10 files, 267 keys (sheet 53, breakdown 95, description 9, checks 27, conditions 23, concentration 5, deathSaves 19, attacks 16, inspiration 5, token 15); each has the same keys as English.
+- Differs from §3: the RU-02 check finds "Turn" in "Turn on Edit" (the verb, not the combat Turn) in three `breakdown` keys. The test lists those three as known false positives, and the Russian text is not bent to fit.
+- Choices made: `sheet.choices` and `choicesSwap` have no plural family in English, so the Russian is worded with no plural ("Нужно сделать выборов: {{count}}"). A spell name (Spare the Dying) was left out of `deathSaves.stabilizeHint` ("подобное заклинание"), because the glossary has no Russian name for it and spell names are RU-16's.
+- Found, not fixed: word order of a name composed from path words (RU-75). Two e2e flakes (RU-76); the navigation one is RU-72.
+- Changelog: one line.
+
+---
+
 ### RU-03 The glossary holds the rules terms the SRD texts use most
 
 **Hat:** Add the most-used rules terms to the glossary
