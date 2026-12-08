@@ -668,3 +668,76 @@ Gate: lint 0 errors (11 warnings, as before); typecheck 0 errors; `pnpm test` 35
   - The list rows are memoised by their callers in places; a language change redraws them because every screen reads `useTranslation`, but a memo that holds a name string would keep the old one. The e2e run (English only) cannot show it; RU-25's Russian e2e should look.
   - `topics/magicItems.ts` (`attunement` text) and `topics/spells.ts` (`components.m`) read `.en ?? .ru` of a text, not a name. RU-25/26 own texts.
 - Changelog: nothing a person can see yet.
+
+
+---
+
+### RU-16 Spells have Russian names in both SRDs: "огнен" finds Fireball
+
+**Hat:** Name every spell in Russian
+**Depends on:** RU-01, RU-03, RU-14
+**Size:** M
+**Screen:** No
+**SPEC:** §5.2 (`name.ru`), §9 (search finds both names), Appendix B
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/content/names/ru/srd-2014/spell.json` and `packages/content/names/ru/srd-2024/spell.json` — new. The built files `packages/content/built/names/ru/<pack>/spell.json` are written by `pnpm build-packs`.
+- `packages/content/test/ru-16-spell-names.test.ts` — new.
+- `packages/content/test/ru-14-names.test.ts` — one line changes: the loader test asked for "no names" from `srd-2014`, which now has a file, so it asks a pack that does not exist.
+
+#### 2. What is missing now
+
+No names file exists (`packages/content/names/ru` was absent). 0 of 319 SRD 5.1 spells and 0 of 339 SRD 5.2.1 spells have `name.ru`, so a search for "огнен" finds nothing.
+
+#### 3. What it should look like when done
+
+1. Each of the 319 / 339 spells has a Russian name in its pack's file; the build reports no problem.
+2. No two spells of one pack share a Russian name.
+3. Over the built packs, "огнен", "Огненный", "огненый" and "fireb" each find `<pack>:spell/fireball` in both packs.
+4. "оживление мертвых" (е for ё) finds `<pack>:spell/animate-dead`.
+
+#### 4. How to do it
+
+One list of 341 spell ids (the union of the two packs) gets one short title each, written from the glossary and the common Russian names players use (terms only, no sentence). The same name is used in both packs for a spell both have. Both files are written from that one list, then formatted with biome, then built.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. With the language set to Russian (RU-04), RU-15's screens show these names, and the library search finds them.
+
+#### 7. Tests
+
+- `packages/content/test/ru-16-spell-names.test.ts` — per pack: the spell count, every spell named in Cyrillic, no repeated name, the four queries, the ё query.
+- Control values: the spell counts are measured from the built packs; the names are the row's own draft.
+
+#### 8. Checked against the source
+
+Nothing of a rule is relied on. ttg.club could not be reached from the container and was not used; the names are written from what is known of the common Russian terms, and the doubtful ones are listed in §11.
+
+#### 9. Not in this ticket
+
+- The text of a spell: the overlay rows (RU-27 to 30, RU-44 to 47).
+- The other entity types: RU-17 to 23.
+
+#### 10. Rake check
+
+- Ids are stable: the ids are the packs' own; only names are added.
+- Only open content: a name is a short title, no text is copied.
+- No tool attribution, no personal name, nothing invisible (checked by a UTF-8 script).
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: lint clean (11 existing warnings), typecheck clean, 3895 passed (362 files) + 2 passed (speed), 0 failed, 162.68 s + 4.28 s. `apps/web` is not touched, so no e2e.
+- Counts: 319 SRD 5.1 spells and 339 SRD 5.2.1 spells named; 341 distinct spell ids, 0 spells left without a name.
+- Search, measured over each built pack with the names joined (same in both packs): "огнен" 7 hits, Fireball first; "Огненный" 6 hits, first; "огненый" 5 hits, first; "fireb" 7 hits, first; "оживление мертвых" 1 hit, `animate-dead`.
+- `pnpm build-packs` wrote 1 built names file per pack; `built/srd-2014.json` and `built/srd-2024.json` did not change.
+- Names the owner may want to read (not sure they are the common ones): Burning Hands "Огненные ладони", Flame Strike "Небесный огонь", Spare the Dying "Уход за умирающим", Tiny Hut "Крошечная хижина", Arcanist's Magic Aura "Магическая аура Аркана", Mirage Arcane "Магический мираж", Eldritch Blast "Мистический заряд", Shillelagh "Дубинка-шилейли", Find Familiar "Поиск фамильяра", Hex "Сглаз", Bane "Порча", Weird "Жуть", Seeming "Подобие", Befuddlement "Одурманивание", Sorcerous Burst "Колдовской взрыв", Starry Wisp "Звёздный огонёк", Elementalism "Элементализм", and the 2024 smites ("кара").
+- Technical choice: the source names files are biome-formatted (`"id": "name"`), the built files keep RU-14's one-line form.
+- Found, not fixed: nothing outside the hat.
+- Changelog: one line.

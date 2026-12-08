@@ -122,8 +122,8 @@ describe('RU-14 the committed names', () => {
 });
 
 describe('RU-14 the lazy loader', () => {
-  it('returns no names for a pack that has no built names file yet', async () => {
+  it('returns no names for a pack that has no built names file', async () => {
     const { loadRussianNames } = await import('../src/ru-names.ts');
-    expect(await loadRussianNames('srd-2014')).toEqual({});
+    expect(await loadRussianNames('no-such-pack')).toEqual({});
   });
 });
