@@ -492,6 +492,1869 @@
       "ruleset": "both",
       "note": "Skill. Its ability is wisdom. SPEC Appendix B marks the skill names [ПРОВЕРИТЬ]. Recorded answer: the Appendix B spelling stays; the reference site could not be reached from the build container, so it is not yet confirmed there.",
       "check": "open"
+    },
+    {
+      "id": "action",
+      "en": "Action",
+      "ru": "Действие",
+      "forms": [
+        "действия",
+        "действию",
+        "действием",
+        "действии",
+        "действий",
+        "действиям",
+        "действиями"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "bonus-action",
+      "en": "Bonus Action",
+      "ru": "Бонусное действие",
+      "forms": [
+        "бонусного действия",
+        "бонусному действию",
+        "бонусным действием",
+        "бонусном действии",
+        "бонусные действия",
+        "бонусных действий",
+        "бонусным действиям"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "reaction",
+      "en": "Reaction",
+      "ru": "Реакция",
+      "forms": ["реакции", "реакцию", "реакцией", "реакций", "реакциям", "реакциями"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "legendary-action",
+      "en": "Legendary Action",
+      "ru": "Легендарное действие",
+      "forms": [
+        "легендарного действия",
+        "легендарному действию",
+        "легендарным действием",
+        "легендарном действии",
+        "легендарные действия",
+        "легендарных действий"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "legendary-resistance",
+      "en": "Legendary Resistance",
+      "ru": "Легендарное сопротивление",
+      "forms": [
+        "легендарного сопротивления",
+        "легендарному сопротивлению",
+        "легендарным сопротивлением",
+        "легендарном сопротивлении"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "multiattack",
+      "en": "Multiattack",
+      "ru": "Мультиатака",
+      "forms": ["мультиатаки", "мультиатаку", "мультиатакой", "мультиатаке"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "dash",
+      "en": "Dash",
+      "ru": "Рывок",
+      "forms": ["рывка", "рывку", "рывком", "рывке"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "disengage",
+      "en": "Disengage",
+      "ru": "Отход",
+      "forms": ["отхода", "отходу", "отходом", "отходе"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "dodge",
+      "en": "Dodge",
+      "ru": "Уклонение",
+      "forms": ["уклонения", "уклонению", "уклонением", "уклонении"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "turn",
+      "en": "Turn",
+      "ru": "Ход",
+      "forms": ["хода", "ходу", "ходом", "ходе", "ходы", "ходов", "ходам"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "attack-roll",
+      "en": "Attack Roll",
+      "ru": "Бросок атаки",
+      "forms": [
+        "броска атаки",
+        "броску атаки",
+        "броском атаки",
+        "броске атаки",
+        "броски атаки",
+        "бросков атаки",
+        "броскам атаки",
+        "бросками атаки"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "spell-attack",
+      "en": "Spell Attack",
+      "ru": "Атака заклинанием",
+      "forms": [
+        "атаки заклинанием",
+        "атаку заклинанием",
+        "атакой заклинанием",
+        "атаке заклинанием",
+        "атак заклинанием",
+        "атаками заклинаниями"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "spell-attack-modifier",
+      "en": "Spell Attack Modifier",
+      "ru": "Модификатор атаки заклинанием",
+      "forms": [
+        "модификатора атаки заклинанием",
+        "модификатору атаки заклинанием",
+        "модификатором атаки заклинанием",
+        "модификаторе атаки заклинанием"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "spell-save-dc",
+      "en": "Spell Save DC",
+      "ru": "Сл спасброска от заклинаний",
+      "forms": ["Сл спасбросков от заклинаний", "Сл спасброска заклинаний"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "difficulty-class",
+      "en": "Difficulty Class",
+      "ru": "Сложность",
+      "forms": ["сложности", "сложностью", "сложностей"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "dc",
+      "en": "DC",
+      "ru": "Сл",
+      "forms": ["СЛ"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "critical-hit",
+      "en": "Critical Hit",
+      "ru": "Критическое попадание",
+      "forms": [
+        "критического попадания",
+        "критическому попаданию",
+        "критическим попаданием",
+        "критическом попадании",
+        "критические попадания",
+        "критических попаданий"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "opportunity-attack",
+      "en": "Opportunity Attack",
+      "ru": "Атака по возможности",
+      "forms": [
+        "атаки по возможности",
+        "атаку по возможности",
+        "атакой по возможности",
+        "атаке по возможности",
+        "атак по возможности",
+        "атаками по возможности"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "unarmed-strike",
+      "en": "Unarmed Strike",
+      "ru": "Безоружный удар",
+      "forms": [
+        "безоружного удара",
+        "безоружному удару",
+        "безоружным ударом",
+        "безоружном ударе",
+        "безоружные удары",
+        "безоружных ударов",
+        "безоружными ударами"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "hit",
+      "en": "Hit",
+      "ru": "Попадание",
+      "forms": ["попадания", "попаданию", "попаданием", "попадании", "попаданий"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "damage",
+      "en": "Damage",
+      "ru": "Урон",
+      "forms": ["урона", "урону", "уроном", "уроне", "уронов"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "death-saving-throw",
+      "en": "Death Saving Throw",
+      "ru": "Спасбросок от смерти",
+      "forms": [
+        "спасброска от смерти",
+        "спасброску от смерти",
+        "спасбросков от смерти",
+        "спасброски от смерти",
+        "спасбросками от смерти"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "temporary-hit-points",
+      "en": "Temporary Hit Points",
+      "ru": "Временные хиты",
+      "forms": ["временных хитов", "временным хитам", "временными хитами", "временных хитах"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "experience-points",
+      "en": "Experience Points",
+      "ru": "Очки опыта",
+      "forms": ["очков опыта", "очкам опыта", "очками опыта", "очках опыта", "очко опыта"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "challenge-rating",
+      "en": "Challenge Rating",
+      "ru": "Показатель опасности",
+      "forms": [
+        "показателя опасности",
+        "показателю опасности",
+        "показателем опасности",
+        "показателе опасности"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "acid-damage",
+      "en": "Acid Damage",
+      "ru": "Урон кислотой",
+      "forms": ["урона кислотой", "урону кислотой", "уроном кислотой", "уроне кислотой"],
+      "ruleset": "both",
+      "note": "Damage type, as the phrase \"damage of this type\". Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "cold-damage",
+      "en": "Cold Damage",
+      "ru": "Урон холодом",
+      "forms": ["урона холодом", "урону холодом", "уроном холодом", "уроне холодом"],
+      "ruleset": "both",
+      "note": "Damage type, as the phrase \"damage of this type\". Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "fire-damage",
+      "en": "Fire Damage",
+      "ru": "Урон огнём",
+      "forms": ["урона огнём", "урону огнём", "уроном огнём", "уроне огнём"],
+      "ruleset": "both",
+      "note": "Damage type, as the phrase \"damage of this type\". Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "lightning-damage",
+      "en": "Lightning Damage",
+      "ru": "Урон электричеством",
+      "forms": [
+        "урона электричеством",
+        "урону электричеством",
+        "уроном электричеством",
+        "уроне электричеством"
+      ],
+      "ruleset": "both",
+      "note": "Damage type, as the phrase \"damage of this type\". Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "poison-damage",
+      "en": "Poison Damage",
+      "ru": "Урон ядом",
+      "forms": ["урона ядом", "урону ядом", "уроном ядом", "уроне ядом"],
+      "ruleset": "both",
+      "note": "Damage type, as the phrase \"damage of this type\". Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "thunder-damage",
+      "en": "Thunder Damage",
+      "ru": "Урон звуком",
+      "forms": ["урона звуком", "урону звуком", "уроном звуком", "уроне звуком"],
+      "ruleset": "both",
+      "note": "Damage type, as the phrase \"damage of this type\". Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "force-damage",
+      "en": "Force Damage",
+      "ru": "Урон силовым полем",
+      "forms": [
+        "урона силовым полем",
+        "урону силовым полем",
+        "уроном силовым полем",
+        "уроне силовым полем"
+      ],
+      "ruleset": "both",
+      "note": "Damage type, as the phrase \"damage of this type\". Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "necrotic-damage",
+      "en": "Necrotic Damage",
+      "ru": "Урон некротической энергией",
+      "forms": [
+        "урона некротической энергией",
+        "урону некротической энергией",
+        "уроном некротической энергией",
+        "уроне некротической энергией"
+      ],
+      "ruleset": "both",
+      "note": "Damage type, as the phrase \"damage of this type\". Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "psychic-damage",
+      "en": "Psychic Damage",
+      "ru": "Урон психической энергией",
+      "forms": [
+        "урона психической энергией",
+        "урону психической энергией",
+        "уроном психической энергией",
+        "уроне психической энергией"
+      ],
+      "ruleset": "both",
+      "note": "Damage type, as the phrase \"damage of this type\". Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "radiant-damage",
+      "en": "Radiant Damage",
+      "ru": "Урон излучением",
+      "forms": ["урона излучением", "урону излучением", "уроном излучением", "уроне излучением"],
+      "ruleset": "both",
+      "note": "Damage type, as the phrase \"damage of this type\". Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "bludgeoning-damage",
+      "en": "Bludgeoning Damage",
+      "ru": "Дробящий урон",
+      "forms": ["дробящего урона", "дробящему урону", "дробящим уроном", "дробящем уроне"],
+      "ruleset": "both",
+      "note": "Damage type, as the phrase \"damage of this type\". Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "piercing-damage",
+      "en": "Piercing Damage",
+      "ru": "Колющий урон",
+      "forms": ["колющего урона", "колющему урону", "колющим уроном", "колющем уроне"],
+      "ruleset": "both",
+      "note": "Damage type, as the phrase \"damage of this type\". Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "slashing-damage",
+      "en": "Slashing Damage",
+      "ru": "Рубящий урон",
+      "forms": ["рубящего урона", "рубящему урону", "рубящим уроном", "рубящем уроне"],
+      "ruleset": "both",
+      "note": "Damage type, as the phrase \"damage of this type\". Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "resistance",
+      "en": "Resistance",
+      "ru": "Сопротивление",
+      "forms": [
+        "сопротивления",
+        "сопротивлению",
+        "сопротивлением",
+        "сопротивлении",
+        "сопротивлений"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "vulnerability",
+      "en": "Vulnerability",
+      "ru": "Уязвимость",
+      "forms": ["уязвимости", "уязвимостью", "уязвимостей", "уязвимостям"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "immunity",
+      "en": "Immunity",
+      "ru": "Иммунитет",
+      "forms": ["иммунитета", "иммунитету", "иммунитетом", "иммунитете", "иммунитетов"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "blinded",
+      "en": "Blinded",
+      "ru": "Ослеплённый",
+      "forms": [
+        "ослеплённая",
+        "ослеплённое",
+        "ослеплённые",
+        "ослеплённого",
+        "ослеплённому",
+        "ослеплённым",
+        "ослеплённой",
+        "ослеплённых"
+      ],
+      "ruleset": "both",
+      "note": "Condition. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "charmed",
+      "en": "Charmed",
+      "ru": "Очарованный",
+      "forms": [
+        "очарованная",
+        "очарованное",
+        "очарованные",
+        "очарованного",
+        "очарованному",
+        "очарованным",
+        "очарованной",
+        "очарованных"
+      ],
+      "ruleset": "both",
+      "note": "Condition. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "deafened",
+      "en": "Deafened",
+      "ru": "Оглохший",
+      "forms": [
+        "оглохшая",
+        "оглохшее",
+        "оглохшие",
+        "оглохшего",
+        "оглохшему",
+        "оглохшим",
+        "оглохшей",
+        "оглохших"
+      ],
+      "ruleset": "both",
+      "note": "Condition. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "frightened",
+      "en": "Frightened",
+      "ru": "Испуганный",
+      "forms": [
+        "испуганная",
+        "испуганное",
+        "испуганные",
+        "испуганного",
+        "испуганному",
+        "испуганным",
+        "испуганной",
+        "испуганных"
+      ],
+      "ruleset": "both",
+      "note": "Condition. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "grappled",
+      "en": "Grappled",
+      "ru": "Схваченный",
+      "forms": [
+        "схваченная",
+        "схваченное",
+        "схваченные",
+        "схваченного",
+        "схваченному",
+        "схваченным",
+        "схваченной",
+        "схваченных"
+      ],
+      "ruleset": "both",
+      "note": "Condition. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "incapacitated",
+      "en": "Incapacitated",
+      "ru": "Недееспособный",
+      "forms": [
+        "недееспособная",
+        "недееспособное",
+        "недееспособные",
+        "недееспособного",
+        "недееспособному",
+        "недееспособным",
+        "недееспособной",
+        "недееспособных"
+      ],
+      "ruleset": "both",
+      "note": "Condition. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "invisible",
+      "en": "Invisible",
+      "ru": "Невидимый",
+      "forms": [
+        "невидимая",
+        "невидимое",
+        "невидимые",
+        "невидимого",
+        "невидимому",
+        "невидимым",
+        "невидимой",
+        "невидимых"
+      ],
+      "ruleset": "both",
+      "note": "Condition. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "paralyzed",
+      "en": "Paralyzed",
+      "ru": "Парализованный",
+      "forms": [
+        "парализованная",
+        "парализованное",
+        "парализованные",
+        "парализованного",
+        "парализованному",
+        "парализованным",
+        "парализованной",
+        "парализованных"
+      ],
+      "ruleset": "both",
+      "note": "Condition. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "petrified",
+      "en": "Petrified",
+      "ru": "Окаменевший",
+      "forms": [
+        "окаменевшая",
+        "окаменевшее",
+        "окаменевшие",
+        "окаменевшего",
+        "окаменевшему",
+        "окаменевшим",
+        "окаменевшей",
+        "окаменевших"
+      ],
+      "ruleset": "both",
+      "note": "Condition. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "poisoned",
+      "en": "Poisoned",
+      "ru": "Отравленный",
+      "forms": [
+        "отравленная",
+        "отравленное",
+        "отравленные",
+        "отравленного",
+        "отравленному",
+        "отравленным",
+        "отравленной",
+        "отравленных"
+      ],
+      "ruleset": "both",
+      "note": "Condition. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "prone",
+      "en": "Prone",
+      "ru": "Лежащий ничком",
+      "forms": [
+        "лежащая ничком",
+        "лежащее ничком",
+        "лежащие ничком",
+        "лежащего ничком",
+        "лежащему ничком",
+        "лежащим ничком",
+        "лежащей ничком",
+        "лежащих ничком"
+      ],
+      "ruleset": "both",
+      "note": "Condition. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "restrained",
+      "en": "Restrained",
+      "ru": "Опутанный",
+      "forms": [
+        "опутанная",
+        "опутанное",
+        "опутанные",
+        "опутанного",
+        "опутанному",
+        "опутанным",
+        "опутанной",
+        "опутанных"
+      ],
+      "ruleset": "both",
+      "note": "Condition. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "stunned",
+      "en": "Stunned",
+      "ru": "Ошеломлённый",
+      "forms": [
+        "ошеломлённая",
+        "ошеломлённое",
+        "ошеломлённые",
+        "ошеломлённого",
+        "ошеломлённому",
+        "ошеломлённым",
+        "ошеломлённой",
+        "ошеломлённых"
+      ],
+      "ruleset": "both",
+      "note": "Condition. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "unconscious",
+      "en": "Unconscious",
+      "ru": "Бессознательный",
+      "forms": [
+        "бессознательная",
+        "бессознательное",
+        "бессознательные",
+        "бессознательного",
+        "бессознательному",
+        "бессознательным",
+        "бессознательной",
+        "бессознательных"
+      ],
+      "ruleset": "both",
+      "note": "Condition. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "darkvision",
+      "en": "Darkvision",
+      "ru": "Тёмное зрение",
+      "forms": ["тёмного зрения", "тёмному зрению", "тёмным зрением", "тёмном зрении"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "blindsight",
+      "en": "Blindsight",
+      "ru": "Слепое зрение",
+      "forms": ["слепого зрения", "слепому зрению", "слепым зрением", "слепом зрении"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "truesight",
+      "en": "Truesight",
+      "ru": "Истинное зрение",
+      "forms": ["истинного зрения", "истинному зрению", "истинным зрением", "истинном зрении"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "tremorsense",
+      "en": "Tremorsense",
+      "ru": "Чувство вибрации",
+      "forms": ["чувства вибрации", "чувству вибрации", "чувством вибрации", "чувстве вибрации"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "telepathy",
+      "en": "Telepathy",
+      "ru": "Телепатия",
+      "forms": ["телепатии", "телепатию", "телепатией"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "speed",
+      "en": "Speed",
+      "ru": "Скорость",
+      "forms": ["скорости", "скоростью", "скоростей", "скоростям"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "fly-speed",
+      "en": "Fly Speed",
+      "ru": "Скорость полёта",
+      "forms": ["скорости полёта", "скоростью полёта", "скорость полёта"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "swim-speed",
+      "en": "Swim Speed",
+      "ru": "Скорость плавания",
+      "forms": ["скорости плавания", "скоростью плавания"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "climb-speed",
+      "en": "Climb Speed",
+      "ru": "Скорость лазания",
+      "forms": ["скорости лазания", "скоростью лазания"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "burrow-speed",
+      "en": "Burrow Speed",
+      "ru": "Скорость копания",
+      "forms": ["скорости копания", "скоростью копания"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "bright-light",
+      "en": "Bright Light",
+      "ru": "Яркий свет",
+      "forms": ["яркого света", "яркому свету", "ярким светом", "ярком свете"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "dim-light",
+      "en": "Dim Light",
+      "ru": "Тусклый свет",
+      "forms": ["тусклого света", "тусклому свету", "тусклым светом", "тусклом свете"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "heavily-obscured",
+      "en": "Heavily Obscured",
+      "ru": "Сильно затемнённая область",
+      "forms": [
+        "сильно затемнённой области",
+        "сильно затемнённую область",
+        "сильно затемнённой областью",
+        "сильно затемнённые области"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "lightly-obscured",
+      "en": "Lightly Obscured",
+      "ru": "Слабо затемнённая область",
+      "forms": [
+        "слабо затемнённой области",
+        "слабо затемнённую область",
+        "слабо затемнённой областью",
+        "слабо затемнённые области"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "difficult-terrain",
+      "en": "Difficult Terrain",
+      "ru": "Труднопроходимая местность",
+      "forms": [
+        "труднопроходимой местности",
+        "труднопроходимую местность",
+        "труднопроходимой местностью"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "cover",
+      "en": "Cover",
+      "ru": "Укрытие",
+      "forms": ["укрытия", "укрытию", "укрытием", "укрытии", "укрытий"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "half-cover",
+      "en": "Half Cover",
+      "ru": "Половинное укрытие",
+      "forms": [
+        "половинного укрытия",
+        "половинному укрытию",
+        "половинным укрытием",
+        "половинном укрытии"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "three-quarters-cover",
+      "en": "Three-Quarters Cover",
+      "ru": "Укрытие на три четверти",
+      "forms": [
+        "укрытия на три четверти",
+        "укрытию на три четверти",
+        "укрытием на три четверти",
+        "укрытии на три четверти"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "total-cover",
+      "en": "Total Cover",
+      "ru": "Полное укрытие",
+      "forms": ["полного укрытия", "полному укрытию", "полным укрытием", "полном укрытии"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "cone",
+      "en": "Cone",
+      "ru": "Конус",
+      "forms": ["конуса", "конусу", "конусом", "конусе", "конусов"],
+      "ruleset": "2024",
+      "note": "Area of effect shape. SRD 5.2.1 defines it as a term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "cube",
+      "en": "Cube",
+      "ru": "Куб",
+      "forms": ["куба", "кубу", "кубом", "кубе", "кубов"],
+      "ruleset": "2024",
+      "note": "Area of effect shape. SRD 5.2.1 defines it as a term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "cylinder",
+      "en": "Cylinder",
+      "ru": "Цилиндр",
+      "forms": ["цилиндра", "цилиндру", "цилиндром", "цилиндре", "цилиндров"],
+      "ruleset": "2024",
+      "note": "Area of effect shape. SRD 5.2.1 defines it as a term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "sphere",
+      "en": "Sphere",
+      "ru": "Сфера",
+      "forms": ["сферы", "сферу", "сферой", "сфере", "сфер"],
+      "ruleset": "2024",
+      "note": "Area of effect shape. SRD 5.2.1 defines it as a term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "emanation",
+      "en": "Emanation",
+      "ru": "Эманация",
+      "forms": ["эманации", "эманацию", "эманацией", "эманаций"],
+      "ruleset": "2024",
+      "note": "Area of effect shape. SRD 5.2.1 defines it as a term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "ability",
+      "en": "Ability",
+      "ru": "Характеристика",
+      "forms": [
+        "характеристики",
+        "характеристику",
+        "характеристикой",
+        "характеристике",
+        "характеристик",
+        "характеристикам",
+        "характеристиками",
+        "характеристиках"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "ability-check",
+      "en": "Ability Check",
+      "ru": "Проверка характеристики",
+      "forms": [
+        "проверки характеристики",
+        "проверку характеристики",
+        "проверкой характеристики",
+        "проверке характеристики",
+        "проверок характеристик",
+        "проверки характеристик",
+        "проверками характеристик"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "ability-score",
+      "en": "Ability Score",
+      "ru": "Значение характеристики",
+      "forms": [
+        "значения характеристики",
+        "значению характеристики",
+        "значением характеристики",
+        "значении характеристики",
+        "значений характеристик",
+        "значения характеристик"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "ability-modifier",
+      "en": "Ability Modifier",
+      "ru": "Модификатор характеристики",
+      "forms": [
+        "модификатора характеристики",
+        "модификатору характеристики",
+        "модификатором характеристики",
+        "модификаторе характеристики",
+        "модификаторы характеристик",
+        "модификаторов характеристик"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "ability-score-improvement",
+      "en": "Ability Score Improvement",
+      "ru": "Увеличение характеристик",
+      "forms": [
+        "увеличения характеристик",
+        "увеличению характеристик",
+        "увеличением характеристик",
+        "увеличении характеристик"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "primary-ability",
+      "en": "Primary Ability",
+      "ru": "Основная характеристика",
+      "forms": [
+        "основной характеристики",
+        "основную характеристику",
+        "основной характеристикой",
+        "основной характеристике"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "skill",
+      "en": "Skill",
+      "ru": "Навык",
+      "forms": [
+        "навыка",
+        "навыку",
+        "навыком",
+        "навыке",
+        "навыки",
+        "навыков",
+        "навыкам",
+        "навыками",
+        "навыках"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "spell",
+      "en": "Spell",
+      "ru": "Заклинание",
+      "forms": [
+        "заклинания",
+        "заклинанию",
+        "заклинанием",
+        "заклинании",
+        "заклинаний",
+        "заклинаниям",
+        "заклинаниями",
+        "заклинаниях"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "spellcasting",
+      "en": "Spellcasting",
+      "ru": "Использование заклинаний",
+      "forms": [
+        "использования заклинаний",
+        "использованию заклинаний",
+        "использованием заклинаний",
+        "использовании заклинаний"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "spellcasting-ability",
+      "en": "Spellcasting Ability",
+      "ru": "Базовая характеристика заклинаний",
+      "forms": [
+        "базовой характеристики заклинаний",
+        "базовую характеристику заклинаний",
+        "базовой характеристикой заклинаний",
+        "базовой характеристике заклинаний"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "spellcasting-focus",
+      "en": "Spellcasting Focus",
+      "ru": "Заклинательная фокусировка",
+      "forms": [
+        "заклинательной фокусировки",
+        "заклинательную фокусировку",
+        "заклинательной фокусировкой",
+        "заклинательной фокусировке"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "holy-symbol",
+      "en": "Holy Symbol",
+      "ru": "Священный символ",
+      "forms": [
+        "священного символа",
+        "священному символу",
+        "священным символом",
+        "священном символе",
+        "священные символы",
+        "священных символов"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "casting-time",
+      "en": "Casting Time",
+      "ru": "Время накладывания",
+      "forms": ["времени накладывания", "временем накладывания"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "prepared-spell",
+      "en": "Prepared Spell",
+      "ru": "Подготовленное заклинание",
+      "forms": [
+        "подготовленного заклинания",
+        "подготовленному заклинанию",
+        "подготовленным заклинанием",
+        "подготовленном заклинании",
+        "подготовленные заклинания",
+        "подготовленных заклинаний"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "cantrip-upgrade",
+      "en": "Cantrip Upgrade",
+      "ru": "Усиление заговора",
+      "forms": [
+        "усиления заговора",
+        "усилению заговора",
+        "усилением заговора",
+        "усилении заговора"
+      ],
+      "ruleset": "2024",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "at-higher-levels",
+      "en": "At Higher Levels",
+      "ru": "На более высоких уровнях",
+      "forms": ["при использовании ячейки более высокого уровня"],
+      "ruleset": "2014",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "using-a-higher-level-spell-slot",
+      "en": "Using a Higher-Level Spell Slot",
+      "ru": "Использование ячейки более высокого уровня",
+      "forms": [
+        "использования ячейки более высокого уровня",
+        "использовании ячейки более высокого уровня"
+      ],
+      "ruleset": "2024",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "level",
+      "en": "Level",
+      "ru": "Уровень",
+      "forms": [
+        "уровня",
+        "уровню",
+        "уровнем",
+        "уровне",
+        "уровни",
+        "уровней",
+        "уровням",
+        "уровнями",
+        "уровнях"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "class",
+      "en": "Class",
+      "ru": "Класс",
+      "forms": [
+        "класса",
+        "классу",
+        "классом",
+        "классе",
+        "классы",
+        "классов",
+        "классам",
+        "классами",
+        "классах"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "sorcery-points",
+      "en": "Sorcery Points",
+      "ru": "Очки чародейства",
+      "forms": [
+        "очков чародейства",
+        "очкам чародейства",
+        "очками чародейства",
+        "очках чародейства",
+        "очко чародейства"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "bardic-inspiration",
+      "en": "Bardic Inspiration",
+      "ru": "Вдохновение барда",
+      "forms": [
+        "вдохновения барда",
+        "вдохновению барда",
+        "вдохновением барда",
+        "вдохновении барда"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "inspiration",
+      "en": "Inspiration",
+      "ru": "Вдохновение",
+      "forms": ["вдохновения", "вдохновению", "вдохновением", "вдохновении"],
+      "ruleset": "2014",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "channel-divinity",
+      "en": "Channel Divinity",
+      "ru": "Божественный канал",
+      "forms": [
+        "божественного канала",
+        "божественному каналу",
+        "божественным каналом",
+        "божественном канале"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "wild-shape",
+      "en": "Wild Shape",
+      "ru": "Дикий облик",
+      "forms": ["дикого облика", "дикому облику", "диким обликом", "диком облике"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "fighting-style",
+      "en": "Fighting Style",
+      "ru": "Боевой стиль",
+      "forms": ["боевого стиля", "боевому стилю", "боевым стилем", "боевом стиле"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "mystic-arcanum",
+      "en": "Mystic Arcanum",
+      "ru": "Мистический арканум",
+      "forms": [
+        "мистического арканума",
+        "мистическому аркануму",
+        "мистическим арканумом",
+        "мистическом аркануме"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "turn-undead",
+      "en": "Turn Undead",
+      "ru": "Изгнание нежити",
+      "forms": ["изгнания нежити", "изгнанию нежити", "изгнанием нежити", "изгнании нежити"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "epic-boon",
+      "en": "Epic Boon",
+      "ru": "Эпический дар",
+      "forms": [
+        "эпического дара",
+        "эпическому дару",
+        "эпическим даром",
+        "эпическом даре",
+        "эпические дары",
+        "эпических даров"
+      ],
+      "ruleset": "2024",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "weapon",
+      "en": "Weapon",
+      "ru": "Оружие",
+      "forms": ["оружия", "оружию", "оружием", "оружии"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "weapon-mastery",
+      "en": "Weapon Mastery",
+      "ru": "Мастерство обращения с оружием",
+      "forms": [
+        "мастерства обращения с оружием",
+        "мастерству обращения с оружием",
+        "мастерством обращения с оружием"
+      ],
+      "ruleset": "2024",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "armor",
+      "en": "Armor",
+      "ru": "Доспехи",
+      "forms": [
+        "доспех",
+        "доспеха",
+        "доспеху",
+        "доспехом",
+        "доспехе",
+        "доспехов",
+        "доспехам",
+        "доспехами",
+        "доспехах"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "simple-weapon",
+      "en": "Simple Weapon",
+      "ru": "Простое оружие",
+      "forms": ["простого оружия", "простому оружию", "простым оружием", "простом оружии"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "martial-weapon",
+      "en": "Martial Weapon",
+      "ru": "Воинское оружие",
+      "forms": ["воинского оружия", "воинскому оружию", "воинским оружием", "воинском оружии"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "light-armor",
+      "en": "Light Armor",
+      "ru": "Лёгкие доспехи",
+      "forms": [
+        "лёгких доспехов",
+        "лёгким доспехам",
+        "лёгкими доспехами",
+        "лёгких доспехах",
+        "лёгкий доспех"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "medium-armor",
+      "en": "Medium Armor",
+      "ru": "Средние доспехи",
+      "forms": [
+        "средних доспехов",
+        "средним доспехам",
+        "средними доспехами",
+        "средних доспехах",
+        "средний доспех"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "heavy-armor",
+      "en": "Heavy Armor",
+      "ru": "Тяжёлые доспехи",
+      "forms": [
+        "тяжёлых доспехов",
+        "тяжёлым доспехам",
+        "тяжёлыми доспехами",
+        "тяжёлых доспехах",
+        "тяжёлый доспех"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "finesse",
+      "en": "Finesse",
+      "ru": "Фехтовальное",
+      "forms": ["фехтовального", "фехтовальному", "фехтовальным", "фехтовальном"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "versatile",
+      "en": "Versatile",
+      "ru": "Универсальное",
+      "forms": ["универсального", "универсальному", "универсальным", "универсальном"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "two-handed",
+      "en": "Two-Handed",
+      "ru": "Двуручное",
+      "forms": ["двуручного", "двуручному", "двуручным", "двуручном"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "thrown",
+      "en": "Thrown",
+      "ru": "Метательное",
+      "forms": ["метательного", "метательному", "метательным", "метательном"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "ammunition",
+      "en": "Ammunition",
+      "ru": "Боеприпасы",
+      "forms": ["боеприпасов", "боеприпасам", "боеприпасами", "боеприпасах"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "wondrous-item",
+      "en": "Wondrous Item",
+      "ru": "Чудесный предмет",
+      "forms": [
+        "чудесного предмета",
+        "чудесному предмету",
+        "чудесным предметом",
+        "чудесном предмете",
+        "чудесные предметы",
+        "чудесных предметов",
+        "чудесным предметам"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "magic-item",
+      "en": "Magic Item",
+      "ru": "Магический предмет",
+      "forms": [
+        "магического предмета",
+        "магическому предмету",
+        "магическим предметом",
+        "магическом предмете",
+        "магические предметы",
+        "магических предметов"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "attunement",
+      "en": "Attunement",
+      "ru": "Настройка",
+      "forms": ["настройки", "настройку", "настройкой", "настройке"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "uncommon",
+      "en": "Uncommon",
+      "ru": "Необычный",
+      "forms": [
+        "необычная",
+        "необычное",
+        "необычные",
+        "необычного",
+        "необычному",
+        "необычным",
+        "необычной",
+        "необычных"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "rare",
+      "en": "Rare",
+      "ru": "Редкий",
+      "forms": ["редкая", "редкое", "редкие", "редкого", "редкому", "редким", "редкой", "редких"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "very-rare",
+      "en": "Very Rare",
+      "ru": "Очень редкий",
+      "forms": [
+        "очень редкая",
+        "очень редкое",
+        "очень редкие",
+        "очень редкого",
+        "очень редкому",
+        "очень редким",
+        "очень редкой",
+        "очень редких"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "gold-piece",
+      "en": "Gold Piece",
+      "ru": "Золотая монета",
+      "forms": [
+        "золотой монеты",
+        "золотую монету",
+        "золотой монетой",
+        "золотые монеты",
+        "золотых монет",
+        "золотыми монетами"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "silver-piece",
+      "en": "Silver Piece",
+      "ru": "Серебряная монета",
+      "forms": [
+        "серебряной монеты",
+        "серебряную монету",
+        "серебряной монетой",
+        "серебряные монеты",
+        "серебряных монет",
+        "серебряными монетами"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "copper-piece",
+      "en": "Copper Piece",
+      "ru": "Медная монета",
+      "forms": [
+        "медной монеты",
+        "медную монету",
+        "медной монетой",
+        "медные монеты",
+        "медных монет",
+        "медными монетами"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "creature",
+      "en": "Creature",
+      "ru": "Существо",
+      "forms": [
+        "существа",
+        "существу",
+        "существом",
+        "существе",
+        "существ",
+        "существам",
+        "существами",
+        "существах"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "object",
+      "en": "Object",
+      "ru": "Объект",
+      "forms": [
+        "объекта",
+        "объекту",
+        "объектом",
+        "объекте",
+        "объекты",
+        "объектов",
+        "объектам",
+        "объектами",
+        "объектах"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "size",
+      "en": "Size",
+      "ru": "Размер",
+      "forms": ["размера", "размеру", "размером", "размере", "размеры", "размеров"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "alignment",
+      "en": "Alignment",
+      "ru": "Мировоззрение",
+      "forms": ["мировоззрения", "мировоззрению", "мировоззрением", "мировоззрении"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "tiny",
+      "en": "Tiny",
+      "ru": "Крошечный",
+      "forms": [
+        "крошечная",
+        "крошечное",
+        "крошечные",
+        "крошечного",
+        "крошечному",
+        "крошечным",
+        "крошечной",
+        "крошечных"
+      ],
+      "ruleset": "both",
+      "note": "Creature size. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "small",
+      "en": "Small",
+      "ru": "Маленький",
+      "forms": [
+        "маленькая",
+        "маленькое",
+        "маленькие",
+        "маленького",
+        "маленькому",
+        "маленьким",
+        "маленькой",
+        "маленьких"
+      ],
+      "ruleset": "both",
+      "note": "Creature size. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "medium",
+      "en": "Medium",
+      "ru": "Средний",
+      "forms": [
+        "средняя",
+        "среднее",
+        "средние",
+        "среднего",
+        "среднему",
+        "средним",
+        "средней",
+        "средних"
+      ],
+      "ruleset": "both",
+      "note": "Creature size. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "large",
+      "en": "Large",
+      "ru": "Большой",
+      "forms": [
+        "большая",
+        "большое",
+        "большие",
+        "большого",
+        "большому",
+        "большим",
+        "большой",
+        "больших"
+      ],
+      "ruleset": "both",
+      "note": "Creature size. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "huge",
+      "en": "Huge",
+      "ru": "Огромный",
+      "forms": [
+        "огромная",
+        "огромное",
+        "огромные",
+        "огромного",
+        "огромному",
+        "огромным",
+        "огромной",
+        "огромных"
+      ],
+      "ruleset": "both",
+      "note": "Creature size. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "gargantuan",
+      "en": "Gargantuan",
+      "ru": "Громадный",
+      "forms": [
+        "громадная",
+        "громадное",
+        "громадные",
+        "громадного",
+        "громадному",
+        "громадным",
+        "громадной",
+        "громадных"
+      ],
+      "ruleset": "both",
+      "note": "Creature size. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "material-plane",
+      "en": "Material Plane",
+      "ru": "Материальный план",
+      "forms": [
+        "материального плана",
+        "материальному плану",
+        "материальным планом",
+        "материальном плане"
+      ],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "ethereal-plane",
+      "en": "Ethereal Plane",
+      "ru": "Эфирный план",
+      "forms": ["эфирного плана", "эфирному плану", "эфирным планом", "эфирном плане"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "astral-plane",
+      "en": "Astral Plane",
+      "ru": "Астральный план",
+      "forms": ["астрального плана", "астральному плану", "астральным планом", "астральном плане"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "gm",
+      "en": "GM",
+      "ru": "Мастер",
+      "forms": ["мастера", "мастеру", "мастером", "мастере", "мастеров"],
+      "ruleset": "both",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
+    },
+    {
+      "id": "rules-glossary",
+      "en": "Rules Glossary",
+      "ru": "Глоссарий правил",
+      "forms": ["глоссария правил", "глоссарию правил", "глоссарием правил", "глоссарии правил"],
+      "ruleset": "2024",
+      "note": "Rules term. Not yet checked against the reference: it could not be reached from the build container. The owner reads it later.",
+      "check": "open"
     }
   ]
 }

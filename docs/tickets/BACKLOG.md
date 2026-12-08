@@ -695,7 +695,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 |---|---|---|---|
 | RU-01 | The glossary file exists, with its schema, seeded from the starting terms | S | ✅ 2026-12-08 |
 | RU-02 | A check reports a glossary term translated two ways | M | ✅ 2026-12-08 |
-| RU-03 | The glossary holds the rules terms the SRD texts use most | S | 🔲 |
+| RU-03 | The glossary holds the rules terms the SRD texts use most | S | ✅ 2026-12-08 |
 | RU-04 | The person picks the language in Settings | S | ✅ 2026-12-08 |
 | RU-05 | The interface reads Russian files with an English fallback | M | ✅ 2026-12-08 |
 | RU-06 | A shown number takes its Russian plural, unit label or decimal comma | S | 🔲 |
@@ -766,11 +766,12 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-71 | The Russian phase's gate is shown | S | 🔲 |
 | RU-72 | The navigation e2e waits for the back arrow's box before measuring it | XS | 🔲 |
 | RU-73 | A library list row's summary reads its Russian overlay | S | 🔲 |
+| RU-74 | The glossary check finds a term's singular and plural variants | S | 🔲 |
 
-- **RU-03** — measured, not chosen: the row counts the capitalized and rules words that occur most in the
-  built packs' English texts (a command over `built/`), takes the ones the glossary lacks until the
-  next hundred add little, and adds them. Terms come from the SRD's own wording and the reference's
-  term list; no text is copied. Names of entities are not here (RU-16 to 23).
+- **RU-74** — found by RU-03: the check matches one English term plus `s`/`es`, so "Hit Point" (49 uses in SRD 5.2.1)
+  and "Hit Die" (29 uses) are not found by the entries "Hit Points" and "Hit Dice". An entry for each
+  would give one Russian spelling to two English terms, which `glossaryConflicts` reports. The row lets an
+  entry list English variants, and the check and the conflict check read them. Edits `src/glossary/` only.
 - **RU-06** — measured first: the English keys that take `count`, and the places that print a distance,
   a weight or a number. i18next's Russian plural rule gives the four forms (1, 2 to 4, 5 to 20, 21).
   The shown units (`ft`, `m`, `sq`, `lb`, `kg`) get their Russian labels; numbers show a decimal comma

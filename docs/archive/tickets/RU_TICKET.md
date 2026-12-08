@@ -10,6 +10,74 @@
 
 ---
 
+### RU-03 The glossary holds the rules terms the SRD texts use most
+
+**Hat:** Add the most-used rules terms to the glossary
+**Depends on:** RU-01
+**Size:** S
+**Screen:** No
+**SPEC:** §9, Appendix B; ADR 000, 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/glossary.ru.json` — changes. 144 entries are added after the 54 of RU-01.
+- `packages/content/test/ru-glossary-terms.test.ts` — new, the one test.
+
+#### 2. What is missing now
+
+The glossary holds 54 terms (RU-01). The built packs' English texts use many more rules terms: the actions, the conditions, the damage types, the senses, the cover and light words, the item rarities, the sizes. A Russian overlay text that names one has nothing to be checked against (RU-02).
+
+#### 3. What it should look like when done
+
+1. The file holds 54 + 144 = 198 entries, and `readGlossary` reports no problem and `glossaryConflicts` reports none.
+2. Every added English term is found at least once in the built English texts (`text` and `summary`) of its ruleset. A term that no text uses is not added.
+3. Every added entry is `open`: the reference site cannot be reached from the container, so no spelling is confirmed. The note of each says so. The owner reads them later.
+4. No entry is for the name of an entity (a spell, an item, a class): those are RU-16 to 23.
+
+#### 4. How to do it
+
+Count the English words of every `text` and `summary` in `built/srd-2014.json` and `built/srd-2024.json`. Take the rules terms the glossary lacks, most used first. Write each Russian spelling and its cases. Run `termsInEnglish` over every text with the new glossary to count the hits of each entry, and drop an entry that has none.
+
+#### 5. Stored data
+
+Nothing stored changes. The glossary's `schemaVersion` stays 1.
+
+#### 6. What a person will see
+
+Not a screen.
+
+#### 7. Tests
+
+- `packages/content/test/ru-glossary-terms.test.ts` — the file reads, no conflict, 144 added entries (all `open`, none with the reference mark), every added English term occurs in the built texts of its ruleset, ten anchor spellings.
+- Control numbers from: the built packs (measured by the run below) and the glossary file.
+
+#### 8. Checked against the source
+
+Nothing marked for checking. The English terms are the SRD's own wording, measured in the built packs. The Russian spellings are the row's own draft from the glossary's style; no text from ttg.club, the wikidot sites or any book is copied.
+
+#### 9. Not in this ticket
+
+- Names of entities: RU-16 to 23.
+- A singular or plural variant of a term the check does not find ("Hit Point", "Hit Die"): RU-74.
+- Confirming the spellings against the reference: the owner, later.
+
+#### 10. Rake check
+
+- Licensing: only terms, no text; the English side is the SRD wording.
+- A one-word term matches with its capital letter only, so a lower-case plain use is not looked for (RU-02). One-word names of spells and items ("Fire", "Light", "Force") are therefore left out, because "Fire Bolt" would be reported as missing a Russian "огонь".
+- No schema, engine, rule or wizard file is edited. Nothing invisible in the file (RU-01's test checks it).
+
+#### 11. What came out of it
+
+- Measured: 3035 English texts (1542 + 1493 entities with a `text`). With the 198 terms, 2181 of them hold at least one added term; 144 of 144 added terms occur. The first 50 added terms account for 4212 hits, the next 50 for 1089, the last 44 for 298, so the next hundred would add little.
+- Three candidates had no hit and were not added: "Miss", "Innate Spellcasting", "Subclass".
+- Gate: `pnpm lint` (0 errors, 11 existing warnings) `&& pnpm typecheck && pnpm test`: 3884 passed, 0 failed, 151.34 s (360 files), 2 passed (speed). No `apps/web` file is touched, so no e2e.
+- Found, not fixed: the check matches one English term with an optional `s`/`es`, so "Hit Point" and "Hit Die" are not found by "Hit Points" and "Hit Dice", and a second entry would give one Russian spelling to two English terms. Filed as RU-74.
+- Changelog: nothing for the changelog (no person sees it).
+
+
 ### RU-25 An opened entry reads its Russian overlay, loaded on demand
 
 **Hat:** An opened entry reads its Russian overlay
