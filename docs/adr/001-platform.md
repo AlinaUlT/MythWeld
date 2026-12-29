@@ -16,11 +16,12 @@ this record. Phase 0 built the platform and measured it; this ADR records what w
    service worker that keeps a copy of every built file (SETUP-07).
 2. **Data stays on the device**, in IndexedDB through Dexie, with persistent storage requested
    (SETUP-06; SPEC D5).
-3. **Hosted on GitHub Pages**, at `https://alinault.github.io/MythWeld/` (SETUP-08).
+3. **Hosted on GitHub Pages**, at `https://alinault.github.io/MythWeld/` (SETUP-08). *Address
+   changed by ADR 026: `https://haldrune.com/`, same host.*
    - It costs nothing for a public repository, and needs no account beyond GitHub.
    - It publishes only a build that passed the checks.
    - The owner chose it on 2026-09-28: "as free as possible".
-4. **The app's path is one setting**, `APP_BASE_PATH`. The build, the router, the manifest, the
+4. **The app's path is one setting**, `APP_BASE_PATH` (`/` since ADR 026). The build, the router, the manifest, the
    service worker and the tests all follow it.
 
 ## Alternatives, and what they would cost
@@ -37,7 +38,7 @@ this record. Phase 0 built the platform and measured it; this ADR records what w
 
 - The engine's shape: ADR 004 (core and system modules).
 - Packs and the owner's content rights: ADR 003.
-- A custom domain: not planned; it would cost money.
+- A custom domain: decided by ADR 026 (`haldrune.com`, at the root; the owner buys and sets it up).
 
 ## Consequences
 

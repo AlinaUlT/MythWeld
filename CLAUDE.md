@@ -1,6 +1,8 @@
-# Grimoire — the short guide
+# HaldRune — the short guide
 
-**Grimoire** (working name) is an offline-first PWA for tabletop role-playing games. Its first game
+**HaldRune** is an offline-first PWA for tabletop role-playing games, served from `haldrune.com`
+([ADR 026](docs/adr/026-the-apps-name-is-haldrune.md)). "Grimoire" was its working name; it stays
+only in the package scope `@grimoire/*` and in the repository. Its first game
 system is fifth edition, with the 2014 rules (SRD 5.1) and the 2024 rules (SRD 5.2.1); other D&D
 editions, Pathfinder and later systems come as system modules
 ([ADR 004](docs/adr/004-game-systems.md)). It has three parts: a character sheet that computes

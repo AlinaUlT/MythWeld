@@ -1519,3 +1519,130 @@ Phase 3 is closed and phase 4 runs in another chat. ADR 000 puts the Russian loc
 
 **Tests:** none; only documents changed.
 **What came out of it:** Documents only, 2026-12-08. Counts were measured over `packages/content/built` and `apps/web/src/locales/en` (they are in the section). The engine's search already finds a Russian name: a probe with `{ en: 'Fireball', ru: 'Огненный шар' }` found it by "огнен". Gate: `pnpm lint` 1405 files, no fixes, 10 warnings that were there before; `pnpm typecheck` clean; `pnpm test` 353 files, 3814 passed, 0 failed, 172 s, plus a separate run of 1 file, 2 tests; the whole gate 3 min 29 s.
+
+### OPS-44 The app is named HaldRune and served from haldrune.com
+
+**Hat:** The app is named HaldRune and served from haldrune.com
+**Depends on:** Nothing
+**Size:** S
+**Screen:** No (the start page's heading and the page title change through `APP_NAME`; no layout changes)
+**SPEC:** none; ADR 026 records the owner's decision
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/config/app.ts` — changes (`APP_NAME`, `APP_SHORT_NAME`, `APP_BASE_PATH`).
+- `apps/web/index.html` — a description meta line.
+- `apps/web/public/CNAME` — new, the text `haldrune.com`.
+- `.github/workflows/ci.yml` — the deploy check.
+- `docs/RUNNING.md`, `CLAUDE.md`, `README.md`, `docs/adr/001-platform.md` — the name and the address.
+- `docs/adr/026-the-apps-name-is-haldrune.md` — new, brought from the owner's draft.
+
+#### 2. What is missing now
+
+Measured on 2026-12-29 after `git pull --rebase`:
+- `APP_NAME = 'GrimoireMancer'`, `APP_SHORT_NAME = 'GM'`, `APP_BASE_PATH = '/MythWeld/'`.
+- `apps/web/src/locales/en` holds no string with the app name; the name reaches the screen only
+  through `APP_NAME` (start page heading, page title, manifest). There is no install prompt and no
+  name on the About screen.
+- No `CNAME` file in what the build publishes.
+- The draft ADR 026 exists only on `origin/claude/ecstatic-carson-epl3p5` (commit `d010312`).
+
+#### 3. What it should look like when done
+
+1. `APP_NAME` and `APP_SHORT_NAME` are `HaldRune`, `APP_BASE_PATH` is `/`.
+2. The built manifest has `"start_url":"/"` and `"scope":"/"`; `apps/web/dist/CNAME` holds `haldrune.com`.
+3. The e2e tests, which read the constants, pass with the new values.
+4. The CI deploy check reads the address the deploy step reports and fails if `start_url` is not `/`.
+5. ADR 026 is on `main` and lists what changes and what does not.
+
+#### 4. How to do it
+
+Edit the constants; add `CNAME` to `public/`; edit the workflow comments and the check; update the
+docs; bring ADR 026; run the gate.
+
+#### 5. Stored data
+
+Nothing stored changes. The IndexedDB name `grimoire` stays (§11, question 1).
+
+#### 6. What a person will see
+
+Not a screen. The start page heading and the browser tab read "HaldRune"; the home-screen label
+reads "HaldRune".
+
+#### 7. Tests
+
+- `apps/web/e2e/pwa.spec.ts`, `navigation.spec.ts`, `smoke.spec.ts` — read the constants and assert
+  the manifest, the heading and the title. No literal name is in them.
+- Control numbers from: the constants themselves.
+
+#### 8. Checked against the source
+
+Nothing to check in the SRD. The GitHub Pages DNS addresses in `docs/RUNNING.md` could not be read
+from here (docs.github.com is not reachable from the container); the owner checks them there.
+
+#### 9. Not in this ticket
+
+- The IndexedDB name, export identifiers, ids, `@grimoire/*`, the repository name: unchanged (ADR 026).
+- Russian locale files, `packages/content`, `apps/web/src/pages/create/`: other chats own them.
+- A new icon or logo: not asked.
+
+#### 10. Rake check
+
+- No look in a component: the name comes from one constant (ADR 015).
+- No user-facing literal in a component: none added.
+- No "D&D" or publisher logo: the description says "5E compatible" only.
+- Stored shapes: untouched, so no migration.
+- No external request added: the CI check runs on GitHub's runner, not in the app.
+
+#### 11. What came out of it
+
+Measured on 2026-12-29, after `git pull --rebase` onto `cb1bad7`:
+- Gate: lint 0 errors (11 warnings, as before), typecheck clean, `4086 passed, 0 failed` unit (371+ files,
+  about 150 s), `186 passed, 0 failed, 3.8 min` e2e. No known flake failed, so none was rerun.
+- The built manifest has `"short_name":"HaldRune"`, `"start_url":"/"`, `"scope":"/"`; `apps/web/dist/CNAME`
+  holds `haldrune.com`.
+- Differences from §3: none. §2 differed from the brief: the old visible name was `GrimoireMancer`, not
+  "Grimoire", and the app has no About-screen name, no install prompt and no English i18n string with
+  the name, so only `APP_NAME` had to change. No test asserted a written-in name; all read the constants.
+- The draft ADR 026 was found (`d010312` on `origin/claude/ecstatic-carson-epl3p5`) and brought to
+  `main` as ADR 026 under the same number, with the spelling HaldRune and the domain decision added.
+  The draft's two BACKLOG rows (its OPS-43 and OPS-44) were not taken: OPS-43 was already used on `main`
+  for the Russian phase, and this ticket is the rename row.
+- Short name: `HaldRune`, the full name. Android shows about 12 characters under an icon; the name has 8.
+  Cutting it ("Hald") would not read as the product.
+- Russian files: none shows the old name (searched `apps/web/src/locales/ru` and
+  `packages/content/glossary.ru.json` for `GrimoireMancer`, `Grimoire`, `MythWeld`), so no RU row is filed.
+- CI: the public-site check already read `steps.deployment.outputs.page_url`; it now prints that address
+  and fails if the manifest's `start_url` is not `/`. During the DNS setup Pages reports the github.io
+  address; the check still passes there (page, manifest, `sw.js` and the deep link answer), though the app
+  itself does not load there, because its files are built for the root. `docs/RUNNING.md` says so.
+
+**What the owner must do outside the repository, in order** (I cannot do it and never ask for a password or a token):
+1. DNS of `haldrune.com` (in Cloudflare): four `A` records for `@` pointing at GitHub Pages' addresses
+   `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`, and a `CNAME` record for
+   `www` pointing at `alinault.github.io`. Set each record to "DNS only" (grey cloud) until HTTPS is issued.
+   Not verified here: docs.github.com is not reachable from the container, so she checks the four addresses
+   on GitHub's "Managing a custom domain for your GitHub Pages site" page.
+2. Repository Settings, Pages, Custom domain: `haldrune.com`, Save, wait for the DNS check to pass.
+3. Tick "Enforce HTTPS" when it is offered.
+4. Push to `main` once more (or re-run the CI workflow) if the first deploy ran before step 2.
+
+**Questions for the owner** (stored identifiers that hold the old name; left as they are):
+1. The IndexedDB database is named `grimoire` (`DB_NAME` in `apps/web/src/db/db.ts`, read by 5 e2e files and
+   `storage.test.ts`). If kept: nothing changes for anyone, the name is not shown to a person. If renamed:
+   every character already saved under `grimoire` is invisible to the new database unless a migration copies
+   it first, so a rename needs its own ticket with that migration.
+   (The class `GrimoireDb` and the temp-folder names `grimoire-source-`, `grimoire-profile-` are code only,
+   not stored data; left, since the scope `@grimoire/*` stays.)
+2. The character export and import: no format identifier or file name in the code holds the old name
+   (searched `apps/web/src` and `packages/schema/src`), so there is nothing to ask.
+
+**Found, not fixed:**
+- `PROMPTS.md` starts its prompts with "Grimoire project." (11 places). They are the owner's copy-paste
+  texts; not in this hat. Filed as OPS-45.
+- The `docs/design/BRIEF.md` and `docs/design/mockups/` were searched: no old name found; mockups stay as history.
+- The old public link is in `docs/CHANGELOG.md` (SETUP-08 line) as history; left.
+
+**Changelog:** one line, added.

@@ -1,4 +1,4 @@
-# Running Grimoire
+# Running HaldRune
 
 How to install, run, test and deploy. Every command runs from the repository root unless it says
 otherwise. Written by SETUP-09; the facts below were measured on 2026-09-28.
@@ -20,12 +20,12 @@ pnpm install --frozen-lockfile
 
 | Command | What it does | Address |
 |---|---|---|
-| `pnpm --filter @grimoire/web dev` | Development server, reloads on every save. No service worker. | `http://localhost:5173/MythWeld/` |
+| `pnpm --filter @grimoire/web dev` | Development server, reloads on every save. No service worker. | `http://localhost:5173/` |
 | `pnpm build` | Builds every project; the app goes to `apps/web/dist`. | — |
-| `pnpm --filter @grimoire/web preview` | Serves the built app, service worker included. | `http://localhost:4173/MythWeld/` |
+| `pnpm --filter @grimoire/web preview` | Serves the built app, service worker included. | `http://localhost:4173/` |
 
-The app lives under `/MythWeld/` everywhere, because GitHub Pages serves it there. The path is
-written once, as `APP_BASE_PATH` in `apps/web/src/config/app.ts`.
+The app lives at the root, `/`, everywhere, because it is served at the root of `haldrune.com`
+(ADR 026). The path is written once, as `APP_BASE_PATH` in `apps/web/src/config/app.ts`.
 
 ## Test
 
@@ -60,7 +60,7 @@ pnpm e2e
   catches a test that hangs; a busy machine slows tests without failing them.
 - One pass alone: `pnpm vitest run --project unit` or `pnpm vitest run --project speed`. One file:
   `pnpm vitest run <path>`, with no coverage and no threshold.
-- `pnpm e2e` builds the app, serves it with `vite preview` under `/MythWeld/`, and runs Playwright
+- `pnpm e2e` builds the app, serves it with `vite preview` at `/`, and runs Playwright
   on one project, `pixel-7`, at 360×800.
 - Screenshots land in `apps/web/test-results/`. That folder is git-ignored; screenshots are shown
   in the chat, never committed.
@@ -94,8 +94,8 @@ pnpm e2e
 - Chromium itself tries to reach `www.google.com` and `android.clients.google.com` in the
   background, and the container's proxy refuses. The app makes no such request: the e2e test
   `SETUP-07 after the first visit the app opens offline` fails on any request to another origin.
-- The container cannot reach `alinault.github.io` unless that host is added to the environment's
-  allowed domains. The public site is checked from GitHub's runner instead (below).
+- The container cannot reach the public site (`haldrune.com`, or `alinault.github.io` while the
+  domain is being set up) unless that host is added to the environment's allowed domains. The public site is checked from GitHub's runner instead (below).
 
 ## Fetch the import source
 
@@ -140,15 +140,30 @@ under the headers and license texts of `packages/content/src/packs/`. They are c
   1. job `check`: install, lint, typecheck, test, build, then `404.html` (a copy of `index.html`)
      and the upload of `apps/web/dist`;
   2. job `deploy`, only when `check` passed: publishes to GitHub Pages, then fetches the page,
-     `manifest.webmanifest`, `sw.js` and `/MythWeld/dice` from the public address.
-- The public link: `https://alinault.github.io/MythWeld/`. The fifth-edition pack's JSON Schema is
-  at `schema/5e/pack.schema.json` under it.
+     `manifest.webmanifest`, `sw.js` and `/dice` from the address the deploy step reports (not a
+  written-in one), and fails if the manifest's `start_url` is not `/`.
+- The public link: `https://haldrune.com/`. The fifth-edition pack's JSON Schema is at
+  `schema/5e/pack.schema.json` under it. The build carries `CNAME` (`apps/web/public/CNAME`, the
+  text `haldrune.com`), which GitHub Pages reads from what is published.
+- Until the DNS and the Pages setting below are done, Pages still reports
+  `https://alinault.github.io/MythWeld/`, the deploy check still passes, and the app does not load
+  there (its files are built for the root). That is expected during the setup.
 - The result is on GitHub under Actions → CI; the `deploy` job's last step prints the answers it
   got, for example `page 200, manifest 200, sw.js 200, dice 404`. The `404` for `dice` is
   expected: GitHub Pages sends `404.html`, which is the app.
 - One-time setting, already made by the owner: repository Settings → Pages → Source: GitHub Actions.
+- The owner's setup of the domain, outside the repository (ADR 026), in order:
+  1. DNS of `haldrune.com`, at the registrar or in Cloudflare: four `A` records for the name
+     `haldrune.com` (`@`) pointing at `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and
+     `185.199.111.153`, and one `CNAME` record for `www` pointing at `alinault.github.io`. In
+     Cloudflare each record's proxy is set to "DNS only" (grey cloud) until the HTTPS certificate is
+     issued.
+  2. Repository Settings → Pages → Custom domain: `haldrune.com`, Save. Wait for the DNS check.
+  3. When the check passes: tick "Enforce HTTPS".
+  The addresses in step 1 are GitHub's own and are read from its Pages documentation, not from this
+  repository; check them there before entering them.
 
 ### Moving to another host
 
-Set `APP_BASE_PATH` to the new path (`'/'` at the root of a domain), and replace the `404.html`
+Set `APP_BASE_PATH` to the new path (`'/'` at the root of a domain, as it is now), and replace the `404.html`
 step and the `deploy` job with the new host's own. ADR 001 says why GitHub Pages was chosen.

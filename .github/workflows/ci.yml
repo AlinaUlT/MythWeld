@@ -1,5 +1,7 @@
 # SETUP-03: the same gate as CLAUDE.md, plus the build, on every push to main.
 # SETUP-08: when every check passes, that same build is published to GitHub Pages.
+# OPS-44 (ADR 026): the app is served at the root of haldrune.com. The build carries a CNAME file
+# (apps/web/public/CNAME), which Pages reads from what is published.
 name: CI
 
 on:
@@ -45,11 +47,14 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+      # The address is the one the deploy step reports, never a written-in one: it is the github.io
+      # address while the DNS of haldrune.com is being set up, and the domain once Pages serves it.
       - name: Check the public site
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           site="${PAGE_URL%/}/"
+          echo "public address reported by the deploy step: $site"
           fetch() { curl -s -o "$2" -w '%{http_code}' "$1"; }
           # The new files can take a few seconds to reach every GitHub Pages server.
           for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
@@ -61,7 +66,9 @@ jobs:
             if [ "$page" = 200 ] && [ "$manifest" = 200 ] && [ "$worker" = 200 ] \
               && grep -q '<div id="root">' deep.html; then
               grep -o '"start_url":"[^"]*"' manifest.json
-              exit 0
+              # The app is served at the root of its domain (APP_BASE_PATH is '/').
+              grep -q '"start_url":"/"' manifest.json
+              exit $?
             fi
             sleep 5
           done

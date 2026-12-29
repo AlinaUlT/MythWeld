@@ -1030,3 +1030,5 @@ Three things can change this order, and all are the owner's decision (SPEC §14)
 | OPS-41 | The owner's two answers on starting equipment and the OGL notice are written into their files | XS | ✅ 2026-12-06 |
 | OPS-42 | Three found-not-fixed gaps of phase 3 are filed as rows | XS | ✅ 2026-12-07 |
 | OPS-43 | The Russian phase is cut into rows | S | ✅ 2026-12-08 |
+| OPS-44 | The app is named HaldRune and served from haldrune.com | S | ✅ 2026-12-29 |
+| OPS-45 | The copy-paste prompts in `PROMPTS.md` name the project HaldRune | XS | 🔲 |
