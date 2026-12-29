@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-29 · RU-35 · With Russian chosen, an opened SRD 5.1 item that is not magic and has a text (111 items, such as tools, musical instruments, holy symbols, barding and torches) shows its text in Russian, a draft translation, with the "Show original" switch.
 - 2026-12-29 · RU-32 · With Russian chosen, an opened SRD 5.1 feature of the Monk, Paladin, Ranger, Rogue, Sorcerer, Warlock or Wizard (178 features, such as Ki, Divine Smite and Sneak Attack) shows its text in Russian, a draft translation, with the "Show original" switch.
 - 2026-12-29 · RU-42 · With Russian chosen, an opened SRD 5.1 rule of the environment, equipment, appendix or origins topics (49 rules, such as traps, poisons, the pantheons and the planes) shows its text in Russian, a draft translation, with the "Show original" switch.
 - 2026-12-29 · RU-31 · With Russian chosen, an opened SRD 5.1 feature of the Barbarian, Bard, Cleric, Druid or Fighter (140 features, such as Rage, Bardic Inspiration and Wild Shape) shows its text in Russian, a draft translation, with the "Show original" switch.

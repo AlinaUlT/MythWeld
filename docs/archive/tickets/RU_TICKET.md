@@ -10,6 +10,86 @@
 
 ---
 
+### RU-35 SRD 5.1 mundane items have a Russian overlay
+
+**Hat:** Translate the texts of the SRD 5.1 items that are not magic
+**Depends on:** RU-02, RU-03, RU-24
+**Size:** S
+**Screen:** No (the entry window already reads an overlay: RU-25, RU-26)
+**SPEC:** §5.7 (the locale overlay), §9; ADR 000, 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/overlays/ru/srd-2014/item.json` — new, the source.
+- `packages/content/built/ru/srd-2014/item.json` — new, built by `pnpm build-overlays`.
+
+#### 2. What is missing now
+
+No SRD 5.1 item that is not magic has a Russian text. The pack has 237 such items; 111 of them have an English `text`, 30894 characters (measured by a script over `built/srd-2014.json`). The other 126 have no text to translate.
+
+#### 3. What it should look like when done
+
+1. All 111 ids have a `text`, and only `text`.
+2. Every number and die of each text matches the English one; dice are written with к.
+3. Every text keeps the English paragraph breaks.
+4. `pnpm build-overlays` builds the file with no problem from the glossary check.
+
+#### 4. How to do it
+
+The group: every entity of `built/srd-2014.json` with `type` = `item`, no `magic` field, and a non-empty `text.en`. Translate from the English text with `glossary.ru.json` and the SRD 5.1 names files. Items with the same English text get the same Russian text.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+With Russian chosen, the entry window of one of these items shows the Russian text and the "Show original" switch (RU-26). The name in the window is still English until RU-79.
+
+#### 7. Tests
+
+`packages/content/test/overlay-build.test.ts` (RU-24) checks the source and the built file. No new test.
+
+#### 8. Checked against the source
+
+The source is the SRD 5.1 text in the pack (CC-BY-4.0). No other Russian text is used. ttg.club was not reachable and was not used. The Russian is a draft translation for the owner to read.
+
+#### 9. Not in this ticket
+
+- Magic items: RU-36 to RU-39. SRD 5.2.1 mundane items: RU-50.
+- Names: RU-18. Nested texts: RU-60.
+
+#### 10. Rake check
+
+- Licensing: the row's own translation; nothing copied from a reference site or a book.
+- Stable ids: no id changes. No schema, engine, rule or app code changes.
+- Stored units stay feet and pounds; no conversion.
+- Nothing invisible in the files (checked by a script reading UTF-8).
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: 4189 passed, 0 failed, 155.01 s (378 files), 2 passed (speed, 3.66 s); lint printed 11 warnings, none in this row's files. `apps/web` is not touched, so no e2e.
+- Coverage (`pnpm build-overlays`, after the rebase onto RU-32): `srd-2014: 971 / 1542 entities with a Russian text (ability 0 / 6, background 0 / 1, class 0 / 12, condition 0 / 15, damageType 0 / 13, feat 0 / 1, feature 446 / 446, item 230 / 473, language 0 / 6, lineage 0 / 4, monster 0 / 45, rule 49 / 143, skill 0 / 18, species 0 / 9, spell 246 / 319, spellSchool 0 / 8, subclass 0 / 12, weaponProperty 0 / 11)`
+- Measured: 111 ids, 63 distinct English texts, 30894 English characters, 35189 Russian. The row note says 237 items and 33.5k: 237 counts the items with no text too.
+- A script found every id, the same numbers, the same dice, the same line breaks and marks, and no Latin word of two letters or more. "Appendix B" is «приложении B».
+- Numbers the English writes as words ("twenty", "ten", "five", "two", "one") are words in Russian.
+- The ids (all `srd-2014:item/…`): `acid-vial`, `alchemists-fire-flask`, `alchemists-supplies`, `alms-box`, `amulet`, `antitoxin-vial`, `bagpipes`, `ball-bearings-bag-of-1000`, `barding-breastplate`, `barding-chain-mail`, `barding-chain-shirt`, `barding-half-plate`, `barding-hide`, `barding-leather`, `barding-padded`, `barding-plate`, `barding-ring-mail`, `barding-scale-mail`, `barding-splint`, `barding-studded-leather`, `block-and-tackle`, `block-of-incense`, `book`, `brewers-supplies`, `calligraphers-supplies`, `caltrops`, `candle`, `carpenters-tools`, `cartographers-tools`, `case-crossbow-bolt`, `case-map-or-scroll`, `censer`, `chain-10-feet`, `climbers-kit`, `cobblers-tools`, `component-pouch`, `cooks-utensils`, `crowbar`, `crystal`, `dice-set`, `disguise-kit`, `drum`, `dulcimer`, `emblem`, `fishing-tackle`, `flute`, `forgery-kit`, `glassblowers-tools`, `healers-kit`, `herbalism-kit`, `holy-water-flask`, `horn`, `hunting-trap`, `jewelers-tools`, `keelboat`, `lamp`, `lance`, `lantern-bullseye`, `lantern-hooded`, `leatherworkers-tools`, `little-bag-of-sand`, `lock`, `lute`, `lyre`, `magnifying-glass`, `manacles`, `masons-tools`, `mess-kit`, `navigators-tools`, `net`, `oil-flask`, `orb`, `painters-supplies`, `pan-flute`, `playing-card-set`, `poison-basic-vial`, `poisoners-kit`, `potters-tools`, `pouch`, `quiver`, `ram-portable`, `rations-1-day`, `reliquary`, `rod`, `rope-hempen-50-feet`, `rope-silk-50-feet`, `rowboat`, `saddle-exotic`, `saddle-military`, `scale-merchants`, `shawm`, `small-knife`, `smiths-tools`, `spellbook`, `sprig-of-mistletoe`, `spyglass`, `staff`, `string-10-feet`, `tent-two-person`, `thieves-tools`, `tinderbox`, `tinkers-tools`, `torch`, `totem`, `vestments`, `viol`, `wand`, `weavers-tools`, `woodcarvers-tools`, `wooden-staff`, `yew-wand`.
+- Terms not sure of, for the owner:
+  - «Арканная фокусировка», «арканные заклинания», «друидическая фокусировка».
+  - «конструкты», «исчадие», «обвязка» (harness), «крючья» (pitons), «наконечники для ботинок» (boot tips).
+  - «калтропы», «блок и лебёдка», «шкивы», «коромысло» (the balance of a merchant's scale).
+  - «нажимная пластина», «шип», «сургуч», «сусальное золото», «ножницы для растений» (clippers).
+  - «гномьи приспособления», «скипетр», «остролист», «тисовый», «инструменты ремесленника».
+  - Coin «зм»; «ячейка заклинаний 1 уровня».
+- The glossary check knows no «спасброске» in one place where a text has no other form of «спасбросок», so `hunting-trap` says «успешно пройти спасбросок». It also knows no dative plural «проверкам характеристики», so the texts say «к любой проверке характеристики». Both belong to RU-82.
+- Not checked: the texts were not opened in a browser.
+- Found, not fixed: nothing else outside the hat.
+- Changelog: one line.
+
+---
+
 ### RU-32 SRD 5.1 features of the Monk to the Wizard have a Russian overlay
 
 **Hat:** Translate the texts of the SRD 5.1 features that the classes Monk to Wizard grant

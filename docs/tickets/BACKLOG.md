@@ -727,7 +727,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-32 | SRD 5.1 features of the Monk to the Wizard have a Russian overlay | S | ✅ 2026-12-29 |
 | RU-33 | SRD 5.1 features no class grants have a Russian overlay | M | ✅ 2026-12-29 |
 | RU-34 | SRD 5.1 classes, species, background, feat have a Russian overlay | S | 🔲 |
-| RU-35 | SRD 5.1 mundane items have a Russian overlay | S | 🔲 |
+| RU-35 | SRD 5.1 mundane items have a Russian overlay | S | ✅ 2026-12-29 |
 | RU-36 | SRD 5.1 magic items of common, uncommon, artifact or varies rarity have a Russian overlay | M | 🔲 |
 | RU-37 | SRD 5.1 rare magic items have a Russian overlay | M | ✅ 2026-12-29 |
 | RU-38 | SRD 5.1 very rare magic items have a Russian overlay | M | 🔲 |
@@ -802,7 +802,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 - **RU-79** — found by RU-26: nothing in `apps/web/src` calls `loadRussianNames` or `withRussianNames` (`@grimoire/content/ru-names`, RU-14), so with Russian chosen an entry, a list row and the search still show and find only the English names; the changelog lines of RU-16 to 23 are not true in the app yet. RU-14 §11 gave the call to RU-15, which did not make it. The row joins each pack's names when the language is `ru` (`apps/web/src/content/packs.ts`) and proves "огнен" finds Fireball in Chromium. RU-71 needs it.
 - **RU-80** — found by RU-26: that row covers the entry window. A rule opens in `quickRules/RuleWindow.tsx`, and the sheet's rows and the cast panel draw `shared/Description.tsx`; neither shows the badge or the switch (SPEC §9). `translationOf` (`content/descriptions.ts`) and `library/EnBadge.tsx` are ready.
 - **RU-81** — found by RU-26: in `library/windows/EntryWindow.tsx` the box with the type line and the properties has `overflow-hidden` in a scrolling flex column, so a long text shrinks it to nothing. Measured at 360x800 in English, before RU-26: Bless and Cure Wounds of SRD 5.1 show 0 of 179 and 0 of 208 px. `shrink-0` is the likely fix.
-- **RU-82** — found by RU-29: `glossary.ru.json` lists no «спасброске» or «спасброскам» (Saving Throw), no «Большую» (Large, and the same accusative of the other sizes) and no «магическими предметами» (Magic Item), so a right sentence fails RU-02's check. The row adds the missing forms.
+- **RU-82** — found by RU-29: `glossary.ru.json` lists no «спасброске» or «спасброскам» (Saving Throw), no «Большую» (Large, and the same accusative of the other sizes) and no «магическими предметами» (Magic Item), so a right sentence fails RU-02's check. Found by RU-35: nor «проверкам характеристики» (Ability Check, dative plural). The row adds the missing forms.
 - **RU-83** — found by RU-29: the pack's English has "ores or trolls" and "the effect a hallow spell" (Hallow), "o f" and "level of location" (Hold Monster), "a humanoids body" (Magic Jar), "a d 100" (Reincarnate), "want it to. and then" (Contingency). The row reads each against SRD 5.1; a slip the import made is fixed in the import, one the SRD itself prints stays.
 - **RU-84** — found by RU-27: the English spell texts of `srd-2014` read "1dl0" for 1d10 (`moonbeam`), "starting form a
   point" (`entangle`), "faint order of skunk" (`druidcraft`), "the spells ends" (`animal-friendship`), "If can move"
