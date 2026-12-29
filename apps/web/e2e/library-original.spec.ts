@@ -3,8 +3,8 @@ import { DB_NAME } from '../src/db/db';
 import { en } from '../src/i18n/namespaces';
 import { ru } from '../src/i18n/namespaces.ru';
 
-// RU-26: the EN badge and "Show original" of an entry's window, in Chromium at 360×800. No built
-// Russian overlay exists yet (RU-27 on), so the test adds one Russian text of its own to SRD 5.1's
+// RU-26: the EN badge and "Show original" of an entry's window, in Chromium at 360×800. The test
+// blocks the built spell overlays (RU-27 on) and adds one Russian text of its own to SRD 5.1's
 // Bless as the built pack is served. That sentence is invented here; it is no rules text.
 
 const BLESS = 'srd-2014:spell/bless';
@@ -50,6 +50,9 @@ test('RU-26 a translated entry switches to the original, an untranslated one say
       body: body.replace(from, `{ru:\`${INVENTED}\`,en:\`${ENGLISH}`),
     });
   });
+
+  // The last route wins. A group that fails to load is skipped, so the real texts never arrive.
+  await page.route('**/assets/spell.level-*.js', (route) => route.abort());
 
   await page.goto('settings');
   await page.getByText(en.settings.language.ru, { exact: true }).tap();

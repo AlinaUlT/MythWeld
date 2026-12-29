@@ -10,6 +10,96 @@
 
 ---
 
+### RU-27 SRD 5.1 spells of levels 0 to 2 have a Russian overlay
+
+**Hat:** Write the Russian texts of the SRD 5.1 spells of levels 0 to 2
+**Depends on:** RU-02, RU-03, RU-24
+**Size:** M
+**Screen:** No new screen (the text of an existing entry)
+**SPEC:** §5.7 (the locale overlay), §9
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/overlays/ru/srd-2014/spell.level-0-2.json` — new.
+- `packages/content/built/ru/srd-2014/spell.level-0-2.json` — new, written by `pnpm build-overlays`.
+- `apps/web/e2e/library-original.spec.ts` — changes: RU-26's test now blocks the built spell overlays.
+
+#### 2. What is missing now
+
+No Russian text exists for any SRD 5.1 entry: `packages/content/overlays/` did not exist.
+The pack has 127 spells of levels 0 to 2 (24, 49 and 54), 72,209 characters of English `text`, and no `summary`.
+
+#### 3. What it should look like when done
+
+1. Each of the 127 spells has a `text` in the overlay.
+2. The numbers, paragraph breaks, list marks and bold marks of each Russian text match the English one.
+3. Dice are written with к, lengths in feet, weights in pounds.
+4. The RU-02 glossary check reports nothing, and `pnpm build-overlays` writes the built file.
+
+#### 4. How to do it
+
+The text is a translation of the SRD 5.1 text in the pack (CC-BY-4.0), written from `glossary.ru.json`,
+with spell, item and creature names from `names/ru/srd-2014/`. No other source is used.
+It is a draft for the owner to read. A throwaway script checked the ids, the numbers, the paragraph
+and mark layout, Latin words and invisible characters.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+With Russian chosen, the entry window of one of these spells shows its Russian text (RU-25) and the
+"Show original" switch (RU-26).
+
+#### 7. Tests
+
+No new test: `overlay-build.test.ts` (RU-24) checks every source file and runs the glossary check.
+The e2e test of RU-26 changes (§1).
+
+#### 8. Checked against the source
+
+The source is the English `text` of each entity in `built/srd-2014.json`. No rules fact is added.
+
+#### 9. Not in this ticket
+
+- Names, and nested texts (`components.m`): RU-16 and RU-60.
+- Spells of levels 3 to 9: RU-28 to 30. SRD 5.2.1 spells: RU-44 to 46.
+
+#### 10. Rake check
+
+- Licensing: only a translation of the CC-BY-4.0 text of the pack; nothing copied from another source.
+- No schema, engine, rule, wizard or app file is edited.
+- Nothing invisible in the files.
+
+#### 11. What came out of it
+
+- Gate (after the rebase onto RU-29): `pnpm lint && pnpm typecheck && pnpm test`: 4189 passed, 0 failed, 119.02 s (unit), 2 passed (speed); lint printed 11 warnings, none in this row's files. `pnpm e2e`: 187 passed, 0 failed, 3.0 m.
+- Coverage, as `pnpm build-overlays` printed it before the rebase: `srd-2014: 127 / 1542 entities with a Russian text (ability 0 / 6, background 0 / 1, class 0 / 12, condition 0 / 15, damageType 0 / 13, feat 0 / 1, feature 0 / 446, item 0 / 473, language 0 / 6, lineage 0 / 4, monster 0 / 45, rule 0 / 143, skill 0 / 18, species 0 / 9, spell 127 / 319, spellSchool 0 / 8, subclass 0 / 12, weaponProperty 0 / 11)`
+- After the rebase onto RU-29 it prints `srd-2014: 195 / 1542` entities, `spell 195 / 319`.
+- Ids were picked as every entity of `srd-2014` with type `spell` and level 0, 1 or 2.
+  - Level 0 (24): `acid-splash`, `chill-touch`, `dancing-lights`, `druidcraft`, `eldritch-blast`, `fire-bolt`, `guidance`, `light`, `mage-hand`, `mending`, `message`, `minor-illusion`, `poison-spray`, `prestidigitation`, `produce-flame`, `ray-of-frost`, `resistance`, `sacred-flame`, `shillelagh`, `shocking-grasp`, `spare-the-dying`, `thaumaturgy`, `true-strike`, `vicious-mockery`
+  - Level 1 (49): `alarm`, `animal-friendship`, `bane`, `bless`, `burning-hands`, `charm-person`, `color-spray`, `command`, `comprehend-languages`, `create-or-destroy-water`, `cure-wounds`, `detect-evil-and-good`, `detect-magic`, `detect-poison-and-disease`, `disguise-self`, `divine-favor`, `entangle`, `expeditious-retreat`, `faerie-fire`, `false-life`, `feather-fall`, `find-familiar`, `floating-disk`, `fog-cloud`, `goodberry`, `grease`, `guiding-bolt`, `healing-word`, `hellish-rebuke`, `heroism`, `hideous-laughter`, `hunters-mark`, `identify`, `illusory-script`, `inflict-wounds`, `jump`, `longstrider`, `mage-armor`, `magic-missile`, `protection-from-evil-and-good`, `purify-food-and-drink`, `sanctuary`, `shield`, `shield-of-faith`, `silent-image`, `sleep`, `speak-with-animals`, `thunderwave`, `unseen-servant`
+  - Level 2 (54): `acid-arrow`, `aid`, `alter-self`, `animal-messenger`, `arcane-lock`, `arcanists-magic-aura`, `augury`, `barkskin`, `blindness-deafness`, `blur`, `branding-smite`, `calm-emotions`, `continual-flame`, `darkness`, `darkvision`, `detect-thoughts`, `enhance-ability`, `enlarge-reduce`, `enthrall`, `find-steed`, `find-traps`, `flame-blade`, `flaming-sphere`, `gentle-repose`, `gust-of-wind`, `heat-metal`, `hold-person`, `invisibility`, `knock`, `lesser-restoration`, `levitate`, `locate-animals-or-plants`, `locate-object`, `magic-mouth`, `magic-weapon`, `mirror-image`, `misty-step`, `moonbeam`, `pass-without-trace`, `prayer-of-healing`, `protection-from-poison`, `ray-of-enfeeblement`, `rope-trick`, `scorching-ray`, `see-invisibility`, `shatter`, `silence`, `spider-climb`, `spike-growth`, `spiritual-weapon`, `suggestion`, `warding-bond`, `web`, `zone-of-truth`
+- Differs from the row: `apps/web/e2e/library-original.spec.ts` is outside the lane's files. RU-26's test assumed no built overlay (it expected Cure Wounds untranslated), so it now blocks `assets/spell.level-*.js`. The RU-25 assertion "none today" also failed; RU-29 changed it first, and its version is kept.
+- Differs from §3: `moonbeam` has "1dl0" in the English text (a letter l for the digit 1). The Russian says 1к10, so this one text differs from the English numbers. `locate-object` writes 1000 for "1,000", so the Russian comma is not read as a decimal mark.
+- A saving throw is written "успешно совершить спасбросок": the glossary has no form "спасброске" (RU-82).
+- Terms not sure of, for the owner to read:
+  - Command words: Подойди, Брось, Убегай, Ложись, Стой.
+  - Enhance Ability options: Медвежья выносливость, Бычья сила, Кошачья грация, Орлиное великолепие, Лисья хитрость, Совиная мудрость.
+  - Other sub-headings: Водная адаптация, Смена внешности, Природное оружие, Ложная аура, Маска, Создание воды, Уничтожение воды.
+  - фамильяр (familiar), квиппер (quipper), оборотень (shapechanger), межпространственное место (extradimensional space), Благо and Горе (Weal, Woe), грузоподъёмность (carrying capacity), стабильный (stable), вселиться and одержимый (possess), перемещение (movement), глиф (glyph), вербальный компонент (verbal component).
+  - Святой Катберт and Тор (the deity examples of Spiritual Weapon).
+  - "See through Ethereal" (See Invisibility) is written "видеть сквозь Эфирный план".
+  - "use your action modifier" (Find Familiar) is written as it stands: "модификатор действия".
+- Not checked: the texts were not opened in a browser.
+- Found, not fixed: the glossary has no prepositional form of "Спасбросок" (RU-82). Some English spell texts hold typos (RU-84).
+- Changelog: one line.
+
+---
+
 ### RU-29 SRD 5.1 spells of levels 5 to 6 have a Russian overlay
 
 **Hat:** Translate the texts of the SRD 5.1 spells of levels 5 and 6

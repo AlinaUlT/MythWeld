@@ -719,7 +719,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-24 | Overlay source files are built into Russian overlay files, checked | M | ✅ 2026-12-08 |
 | RU-25 | An opened entry reads its Russian overlay, loaded on demand | M | ✅ 2026-12-08 |
 | RU-26 | An entry has a show-original switch, an untranslated one an EN badge | S | ✅ 2026-12-29 |
-| RU-27 | SRD 5.1 spells of levels 0 to 2 have a Russian overlay | M | 🔲 |
+| RU-27 | SRD 5.1 spells of levels 0 to 2 have a Russian overlay | M | ✅ 2026-12-29 |
 | RU-28 | SRD 5.1 spells of levels 3 to 4 have a Russian overlay | M | 🔲 |
 | RU-29 | SRD 5.1 spells of levels 5 to 6 have a Russian overlay | M | ✅ 2026-12-29 |
 | RU-30 | SRD 5.1 spells of levels 7 to 9 have a Russian overlay | M | 🔲 |
@@ -776,6 +776,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-81 | The entry window's properties box keeps its height under a long text | XS | 🔲 |
 | RU-82 | The glossary lists the case forms a translation needs | XS | 🔲 |
 | RU-83 | The typos in the SRD 5.1 spell texts of levels 5 and 6 are checked against the source | XS | 🔲 |
+| RU-84 | The typos in the SRD 5.1 spell texts of levels 0 to 2 are checked against the SRD | S | 🔲 |
 
 - **RU-74** — found by RU-03: the check matches one English term plus `s`/`es`, so "Hit Point" (49 uses in SRD 5.2.1)
   and "Hit Die" (29 uses) are not found by the entries "Hit Points" and "Hit Dice". An entry for each
@@ -796,6 +797,10 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 - **RU-81** — found by RU-26: in `library/windows/EntryWindow.tsx` the box with the type line and the properties has `overflow-hidden` in a scrolling flex column, so a long text shrinks it to nothing. Measured at 360x800 in English, before RU-26: Bless and Cure Wounds of SRD 5.1 show 0 of 179 and 0 of 208 px. `shrink-0` is the likely fix.
 - **RU-82** — found by RU-29: `glossary.ru.json` lists no «спасброске» or «спасброскам» (Saving Throw), no «Большую» (Large, and the same accusative of the other sizes) and no «магическими предметами» (Magic Item), so a right sentence fails RU-02's check. The row adds the missing forms.
 - **RU-83** — found by RU-29: the pack's English has "ores or trolls" and "the effect a hallow spell" (Hallow), "o f" and "level of location" (Hold Monster), "a humanoids body" (Magic Jar), "a d 100" (Reincarnate), "want it to. and then" (Contingency). The row reads each against SRD 5.1; a slip the import made is fixed in the import, one the SRD itself prints stays.
+- **RU-84** — found by RU-27: the English spell texts of `srd-2014` read "1dl0" for 1d10 (`moonbeam`), "starting form a
+  point" (`entangle`), "faint order of skunk" (`druidcraft`), "the spells ends" (`animal-friendship`), "If can move"
+  (`floating-disk`), "3nd level" (`animal-messenger`). The row checks each against the SRD 5.1 text and fixes those the
+  import made; one that the SRD itself holds is the owner's decision.
 - Every names row keeps "ttg.club is a reference for Russian terms only": a name is a term; no sentence is copied.
 - **RU-27 to 56** — one overlay file each, named in its row: SRD 5.1 spells by level (RU-27 levels 0 to 2, 76.5k
   characters; RU-28 levels 3 to 4, 60.8k; RU-29 levels 5 to 6, 77.1k; RU-30 levels 7 to 9, 67.7k);
