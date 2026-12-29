@@ -742,7 +742,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-47 | SRD 5.2.1 features the classes grant have a Russian overlay | M | 🔲 |
 | RU-48 | SRD 5.2.1 features no class grants have a Russian overlay | M | 🔲 |
 | RU-49 | SRD 5.2.1 classes, species, backgrounds, feats have a Russian overlay | S | 🔲 |
-| RU-50 | SRD 5.2.1 mundane items have a Russian overlay | S | 🔲 |
+| RU-50 | SRD 5.2.1 mundane items have a Russian overlay | S | ✅ 2026-12-29 |
 | RU-51 | SRD 5.2.1 magic items of common, uncommon, artifact or varies rarity have a Russian overlay | M | 🔲 |
 | RU-52 | SRD 5.2.1 rare magic items have a Russian overlay | M | 🔲 |
 | RU-53 | SRD 5.2.1 very rare or legendary magic items have a Russian overlay | M | 🔲 |
@@ -789,6 +789,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-94 | The slips in the SRD 5.2.1 rule texts of abilities, actions, combat, movement are checked against the source | S | 🔲 |
 | RU-95 | The Russian names of the SRD 5.2.1 rules write the die with к | XS | 🔲 |
 | RU-96 | The changelog's format block closes before the entries | XS | 🔲 |
+| RU-97 | The slips in the SRD 5.2.1 mundane item texts are checked against the source | XS | 🔲 |
 
 - **RU-74** — found by RU-03: the check matches one English term plus `s`/`es`, so "Hit Point" (49 uses in SRD 5.2.1)
   and "Hit Die" (29 uses) are not found by the entries "Hit Points" and "Hit Dice". An entry for each
@@ -825,6 +826,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 - **RU-92** — found by RU-39: the pack's English of the legendary magic items has "which last for" (Plate Armor of Etherealness), "saving throw is 19" with no "DC" (Spell Scroll 9th), "Once well of many worlds" (Well of Many Worlds), "death-a" and "**The Fates.**" with two asterisks (Deck of Many Things), "from the Valhalla" (Iron Horn of Valhalla), "apparatus of the Crab" (Apparatus of the Crab). The row reads each against SRD 5.1; a slip the import made is fixed in the import, one the SRD itself prints stays. The Russian text of a fixed entry is fixed with it.
 - **RU-93** — found by RU-39: `names/ru/srd-2014/item.magic.json` names the four elemental command rings «Кольцо повелевания воздушных элементалей» (and земляных, огненных, водных), while the general ring is «Кольцо повелевания элементалями». The row changes the names in both rulebooks where they occur, the four headings in the overlay of `ring-of-elemental-command`, and rebuilds.
 - **RU-96** — found by RU-54: in `docs/CHANGELOG.md` the code fence that opens the format example closes about 210 lines later, so the newest entries show as code and the example line stands under them. The row moves the closing fence to follow the example line.
+- **RU-97** — found by RU-50: the pack's English of the SRD 5.2.1 items has "11/2 pints" (Glass Bottle), "10-footsquare" (Ball bearings), "15- foot" (Lamp), "Lamp (5 SP)" at the end of the Ladder, and no final period (Lamp, Lance, Oil). The row reads each against SRD 5.2.1; a slip the import made is fixed in the import, one the SRD itself prints stays. The Russian text of a fixed entry is fixed with it.
 - Every names row keeps "ttg.club is a reference for Russian terms only": a name is a term; no sentence is copied.
 - **RU-27 to 56** — one overlay file each, named in its row: SRD 5.1 spells by level (RU-27 levels 0 to 2, 76.5k
   characters; RU-28 levels 3 to 4, 60.8k; RU-29 levels 5 to 6, 77.1k; RU-30 levels 7 to 9, 67.7k);

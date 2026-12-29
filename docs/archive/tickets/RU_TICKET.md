@@ -94,6 +94,89 @@ The source is the SRD 5.2.1 text in the pack (CC-BY-4.0). No other Russian text 
 
 ---
 
+### RU-50 SRD 5.2.1 mundane items have a Russian overlay
+
+**Hat:** Translate the texts of the SRD 5.2.1 items that are not magic
+**Depends on:** RU-02, RU-03, RU-24
+**Size:** S
+**Screen:** No (the entry window already reads an overlay: RU-25, RU-26)
+**SPEC:** §5.7 (the locale overlay), §9; ADR 000, 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/overlays/ru/srd-2024/item.json` — new, the source.
+- `packages/content/built/ru/srd-2024/item.json` — new, built by `pnpm build-overlays`.
+
+#### 2. What is missing now
+
+No SRD 5.2.1 item that is not magic has a Russian text. The pack has 196 such items; 96 of them have an English `text`, 20318 characters (measured by a script over `built/srd-2024.json`). The other 100 have no text to translate.
+
+#### 3. What it should look like when done
+
+1. All 96 ids have a `text`, and only `text`.
+2. Every number and die of each text matches the English one; dice are written with к.
+3. Every text keeps the English paragraph breaks and markdown marks.
+4. `pnpm build-overlays` builds the file with no problem from the glossary check.
+
+#### 4. How to do it
+
+The group: every entity of `built/srd-2024.json` with `type` = `item`, no `magic` field, and a non-empty `text.en`. Translate from the English text with `glossary.ru.json` and the SRD 5.2.1 names files. The wording follows RU-35 where the English is the same. Items with the same English text get the same Russian text.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+With Russian chosen, the entry window of one of these items shows the Russian text and the "Show original" switch (RU-26). The name in the window is still English until RU-79.
+
+#### 7. Tests
+
+`packages/content/test/overlay-build.test.ts` (RU-24) checks the source and the built file. No new test.
+
+#### 8. Checked against the source
+
+The source is the SRD 5.2.1 text in the pack (CC-BY-4.0). No other Russian text is used. ttg.club is not reachable and was not used. The Russian is a draft translation for the owner to read.
+
+#### 9. Not in this ticket
+
+- Magic items: RU-51 to RU-53. Names: RU-18. Nested texts: RU-61.
+- The slips in the English texts: RU-97.
+
+#### 10. Rake check
+
+- Licensing: the row's own translation; nothing copied from a reference site or a book.
+- Stable ids: no id changes. No schema, engine, rule or app code changes.
+- Stored units stay feet and pounds; no conversion.
+- Nothing invisible in the files (checked by a script reading UTF-8).
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: 4189 passed, 0 failed, 161.86 s (378 files), 2 passed (speed, 3.90 s); lint printed 11 warnings, none in this row's files. `apps/web` is not touched, so no e2e.
+- Coverage (`pnpm build-overlays`, after the rebase onto RU-54): `srd-2024: 206 / 1493 entities with a Russian text (ability 0 / 6, background 0 / 4, class 0 / 12, condition 0 / 15, damageType 0 / 13, feat 0 / 17, feature 0 / 352, item 96 / 404, rule 110 / 275, skill 0 / 18, spell 0 / 339, spellSchool 0 / 8, subclass 0 / 12, weaponMastery 0 / 8, weaponProperty 0 / 10)`
+- Measured: 96 ids, 93 distinct English texts, 20318 English characters, 22004 Russian. The row note says 196 items and 23.7k: 196 counts the items with no text too.
+- A script found every id, the same numbers, the same dice, the same line breaks, asterisks and double spaces, and no Latin word of two letters or more.
+- Numbers the English writes as words ("one", "two", "ten") are words in Russian.
+- English slips kept as they are, so the Russian text shows the same: "11/2 pints" (Glass Bottle), "Lamp (5 SP)" at the end of the Ladder, no final period (Lamp, Lance, Oil). "10-footsquare" (Ball bearings) reads as a 10-foot square in Russian.
+- Fixed wording chosen for 2024 terms: "Utilize action" is «действие «Использование»», "Attack action" is «действие «Атака»», a condition is «состояние «…»» with the glossary word.
+- The ids (all `srd-2024:item/…`): `acid`, `alchemists-fire`, `amulet`, `antitoxin`, `assassins-blood`, `backpack`, `ball-bearings`, `barrel`, `basket`, `bedroll`, `bell`, `blanket`, `block-and-tackle`, `book`, `bottle-glass`, `bucket`, `burglars-pack`, `burnt-othur-fumes`, `caltrops`, `candle`, `case-crossbow-bolt`, `case-map-or-scroll`, `chain`, `chest`, `climbers-kit`, `clothes-fine`, `clothes-travelers`, `component-pouch`, `costume`, `crawler-mucus`, `crowbar`, `diplomat-pack`, `dungeoneer-pack`, `emblem`, `essence-of-ether`, `explorers-pack`, `flask`, `grappling-hook`, `healers-kit`, `holy-water`, `hunting-trap`, `ink`, `ink-pen`, `jug`, `ladder`, `lamp`, `lance`, `lantern-bullseye`, `lantern-hooded`, `lock`, `magnifying-glass`, `malice`, `manacles`, `map`, `midnight-tears`, `mirror`, `net`, `oil`, `oil-of-taggit`, `pale-tincture`, `paper`, `parchment`, `perfume`, `poison-basic`, `pole`, `pot-iron`, `potion-of-healing`, `pouch`, `priests-pack`, `purple-worm-poison`, `quiver`, `ram-portable`, `rations`, `reliquary`, `robe`, `rope`, `sack`, `scholars-pack`, `serpent-venom`, `shovel`, `signal-whistle`, `spell-scroll-cantrip`, `spell-scroll-level-1`, `spellbook`, `spiders-sting`, `spikes-iron`, `spyglass`, `string`, `tent`, `tinderbox`, `torch`, `torpor`, `truth-serum`, `vial`, `waterskin`, `wyvern-poison`.
+- Terms not sure of, for the owner:
+  - «Инструментарий игрового процесса» (Gameplay Toolbox, no name in the names files).
+  - The poison types «Проглатываемый яд», «Вдыхаемый яд», «Контактный яд», «Раневой яд».
+  - «яд оцепенения» (Torpor poison), «таблица «Священный символ»» (the Holy Symbol table).
+  - «калтропы», «блок и лебёдка», «обвязка» (harness), «крючья» (pitons), «наконечники для ботинок» (boot tips), «седельная сумка».
+  - «прыжок с упором» (to vault), «сильный холод» (extreme cold), «галеты» (hardtack).
+  - «растолкает» (to shake awake), «бесплатные материальные компоненты» (free Material components).
+  - Coin «см» (SP).
+- The glossary check knows no «спасбросках», so the Bedroll says «спасброски … проходите успешно». It belongs to RU-82.
+- Not checked: the texts were not opened in a browser.
+- Found, not fixed: the slips above, filed as RU-97.
+- Changelog: one line.
+
+---
+
 ### RU-39 SRD 5.1 legendary magic items have a Russian overlay
 
 **Hat:** Translate the texts of the SRD 5.1 magic items of legendary rarity

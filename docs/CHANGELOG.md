@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-29 · RU-50 · With Russian chosen, an opened SRD 5.2.1 item that is not magic and has a text (96 items, such as tools, packs, holy symbols, torches and poisons) shows its text in Russian, a draft translation, with the "Show original" switch.
 - 2026-12-29 · RU-54 · With Russian chosen, an opened SRD 5.2.1 rule of abilities and skills, actions, combat or movement (110 rules, such as Advantage, Initiative and Difficult Terrain) shows its text in Russian, a draft translation, with the "Show original" switch.
 - 2026-12-29 · RU-39 · With Russian chosen, an opened legendary magic item of SRD 5.1 (43 items, such as the Deck of Many Things, the Holy Avenger and the Vorpal Sword) shows its text in Russian, a draft translation, with the "Show original" switch.
 - 2026-12-29 · RU-35 · With Russian chosen, an opened SRD 5.1 item that is not magic and has a text (111 items, such as tools, musical instruments, holy symbols, barding and torches) shows its text in Russian, a draft translation, with the "Show original" switch.
