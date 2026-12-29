@@ -1,7 +1,8 @@
 # SETUP-03: the same gate as CLAUDE.md, plus the build, on every push to main.
 # SETUP-08: when every check passes, that same build is published to GitHub Pages.
-# OPS-44 (ADR 026): the app is served at the root of haldrune.com. The build carries a CNAME file
-# (apps/web/public/CNAME), which Pages reads from what is published.
+# OPS-44 (ADR 026): the app is served at the root of haldrune.com. The domain is set in the
+# repository's Pages settings. Pages ignores the build's CNAME file when a workflow publishes.
+# OPS-46: after the deploy, a browser opens the published app and fails if it stays blank.
 name: CI
 
 on:
@@ -37,6 +38,8 @@ jobs:
     permissions:
       pages: write
       id-token: write
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -73,3 +76,23 @@ jobs:
             sleep 5
           done
           exit 1
+
+  # OPS-46: its own job, so the installed packages never run with the deploy's permissions.
+  open-site:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @grimoire/web exec playwright install --with-deps chromium
+      - name: Open the published app in a browser
+        env:
+          SITE_URL: ${{ needs.deploy.outputs.page_url }}
+        run: pnpm --filter @grimoire/web check-site

@@ -141,13 +141,17 @@ under the headers and license texts of `packages/content/src/packs/`. They are c
      and the upload of `apps/web/dist`;
   2. job `deploy`, only when `check` passed: publishes to GitHub Pages, then fetches the page,
      `manifest.webmanifest`, `sw.js` and `/dice` from the address the deploy step reports (not a
-  written-in one), and fails if the manifest's `start_url` is not `/`.
+  written-in one), and fails if the manifest's `start_url` is not `/`;
+  3. job `open-site`, after `deploy`: a headless Chromium opens the page and `/dice` at the same
+  address, and fails if no heading is drawn, a file does not load or a script throws.
 - The public link: `https://haldrune.com/`. The fifth-edition pack's JSON Schema is at
-  `schema/5e/pack.schema.json` under it. The build carries `CNAME` (`apps/web/public/CNAME`, the
-  text `haldrune.com`), which GitHub Pages reads from what is published.
+  `schema/5e/pack.schema.json` under it. The domain is set only in the repository's Pages
+  settings (step 2 below). The build also carries `apps/web/public/CNAME` (the text
+  `haldrune.com`), which GitHub Pages ignores when a GitHub Actions workflow publishes the site
+  (GitHub's page "Troubleshooting custom domains and GitHub Pages").
 - Until the DNS and the Pages setting below are done, Pages still reports
-  `https://alinault.github.io/MythWeld/`, the deploy check still passes, and the app does not load
-  there (its files are built for the root). That is expected during the setup.
+  `https://alinault.github.io/MythWeld/`, and the app does not load there (its files are built for
+  the root). The `open-site` job fails until the domain is set. The `deploy` job passes.
 - The result is on GitHub under Actions → CI; the `deploy` job's last step prints the answers it
   got, for example `page 200, manifest 200, sw.js 200, dice 404`. The `404` for `dice` is
   expected: GitHub Pages sends `404.html`, which is the app.

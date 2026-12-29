@@ -1031,3 +1031,4 @@ Three things can change this order, and all are the owner's decision (SPEC §14)
 | OPS-43 | The Russian phase is cut into rows | S | ✅ 2026-12-08 |
 | OPS-44 | The app is named HaldRune and served from haldrune.com | S | ✅ 2026-12-29 |
 | OPS-45 | The copy-paste prompts in `PROMPTS.md` name the project HaldRune | XS | 🔲 |
+| OPS-46 | The deploy check fails when the published app is blank | XS | ✅ 2026-12-29 |

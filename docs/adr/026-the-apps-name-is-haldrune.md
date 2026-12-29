@@ -26,7 +26,8 @@ Names were checked on 2026-12-07 with the tools the work environment has. The se
    - *rune*: the letter and the sign of magic.
 2. **The domain is `haldrune.com`, served at the root of the domain.** The app's path is `/`
    (`APP_BASE_PATH`, ADR 001 item 4). The host stays GitHub Pages (ADR 001 item 3); only the address
-   changes, through a `CNAME` file and the repository's Pages settings. The old address,
+   changes, in the repository's Pages settings (a `CNAME` file does not set it, because GitHub Pages
+   ignores it when a workflow publishes; corrected by OPS-46). The old address,
    `https://alinault.github.io/MythWeld/`, stops being the public link.
 3. **"Grimoire" stops being the working name.** It stays in one place only: the package scope
    `@grimoire/*` and the repository, as a working name for the code. Reasons, measured in the United
@@ -88,7 +89,7 @@ does:
 | `APP_NAME`, `APP_SHORT_NAME` | GrimoireMancer, GM | HaldRune, HaldRune |
 | `APP_BASE_PATH` | `/MythWeld/` | `/` |
 | The web manifest, the page title, the start page | The old name; `start_url` and `scope` `/MythWeld/` | The new name; `start_url` and `scope` `/` |
-| What the deploy publishes | The build only | The build and a `CNAME` file holding `haldrune.com` |
+| What the deploy publishes | The build only | The build and a `CNAME` file holding `haldrune.com` (Pages ignores the file, OPS-46) |
 | `CLAUDE.md`, the first lines | "Grimoire (working name)" | "HaldRune"; "Grimoire" kept in one sentence for the package scope and the repository |
 | `docs/RUNNING.md` | The old address and path | The new address and path |
 

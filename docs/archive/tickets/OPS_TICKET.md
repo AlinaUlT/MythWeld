@@ -1646,3 +1646,30 @@ Measured on 2026-12-29, after `git pull --rebase` onto `cb1bad7`:
 - The old public link is in `docs/CHANGELOG.md` (SETUP-08 line) as history; left.
 
 **Changelog:** one line, added.
+
+### OPS-46 The deploy check fails when the published app is blank · XS
+
+**Hat:** The deploy check fails when the published app is blank
+**Where:** `.github/workflows/ci.yml`, `apps/web/site-check/`, `apps/web/playwright.site.config.ts`
+**Depends on:** OPS-44
+**Screen:** No
+
+**What it should look like when done:**
+1. After `deploy`, a headless Chromium opens `./` and `./dice` at the address the deploy step reports.
+2. It fails if no level 1 heading is drawn, a request fails or answers 400 or more (the page's own
+   status is left out: Pages answers `/dice` with `404.html`), or a script throws.
+3. `docs/RUNNING.md`, ADR 026 and the workflow comment no longer say the `CNAME` file sets the domain.
+
+**Tests:** `apps/web/site-check/site.spec.ts` — the check itself, run by the workflow. Control: the
+build served at its own path passes, the same build served under another path fails.
+**What came out of it:** Measured on 2026-12-29, build of `f11fd6b`, served locally:
+- At `/`: 2 passed, 2.6 s. Under `/MythWeld/`: both failed, listing the 404 of the script and the
+  style sheet. With the script replaced by one that throws: both failed, `script error: boom`.
+- Before this ticket, the old step exited 0 on the copy under `/MythWeld/`, where `#root` was empty.
+- The rule about `CNAME` is in `github/docs`, "Troubleshooting custom domains and GitHub Pages":
+  with a custom GitHub Actions workflow "any CNAME file is ignored and is not required". The file
+  is left in place.
+- The browser runs in its own job, `open-site`, with read permission only, so the installed
+  packages never run with the deploy's permissions.
+- Until the domain is set in the Pages settings, `open-site` fails on every push.
+- No changelog line (nothing a person can see). Found, not fixed: nothing.
