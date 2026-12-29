@@ -95,6 +95,82 @@ The source is the SRD 5.1 text in the pack (CC-BY-4.0). No other Russian text is
 
 ---
 
+### RU-31 SRD 5.1 features of the Barbarian to the Fighter have a Russian overlay
+
+**Hat:** Translate the texts of the SRD 5.1 features that the classes Barbarian to Fighter grant
+**Depends on:** RU-02, RU-03, RU-24
+**Size:** S
+**Screen:** No (the entry window already reads an overlay: RU-25, RU-26)
+**SPEC:** §5.7 (the locale overlay), §9; ADR 000, 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/overlays/ru/srd-2014/feature.barbarian-fighter.json` — new, the source.
+- `packages/content/built/ru/srd-2014/feature.barbarian-fighter.json` — new, built by `pnpm build-overlays`.
+
+#### 2. What is missing now
+
+No SRD 5.1 feature granted by the Barbarian, Bard, Cleric, Druid or Fighter has a Russian text.
+
+#### 3. What it should look like when done
+
+1. Every feature of the group (§4) has a `text`, and only `text`.
+2. The numbers, dice and line breaks of each Russian text match the English one. Dice are written with к.
+3. `pnpm build-overlays` builds the file with no problem from the glossary check.
+
+#### 4. How to do it
+
+The group: every `type: feature` of `built/srd-2014.json` whose id is in a `grants[].fixed`, at any depth, of a `class` with key `barbarian`, `bard`, `cleric`, `druid` or `fighter`, or of a `subclass` whose `classKey` is one of the five.
+Translate from the English text with `glossary.ru.json` and the feature, spell, class, subclass, creature type and condition names files. Features with the same English text get the same Russian text.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+With Russian chosen, the entry window of one of these features shows the Russian text and the "Show original" switch (RU-26).
+
+#### 7. Tests
+
+`packages/content/test/overlay-build.test.ts` (RU-24) checks the source and the built file. No new test.
+
+#### 8. Checked against the source
+
+The source is the SRD 5.1 text in the pack (CC-BY-4.0). No other Russian text is used. ttg.club was not used. The Russian is a draft translation for the owner to read.
+
+#### 9. Not in this ticket
+
+- The features of the Monk to the Wizard: RU-32. The features no class grants: RU-33. SRD 5.2.1 features: RU-47 and RU-48.
+- Names: RU-21. Nested texts (`grants[].label`): RU-60.
+
+#### 10. Rake check
+
+- Licensing: the row's own translation; nothing copied from a reference site or a book.
+- Stable ids: no id changes. No schema, engine, rule or app code changes.
+- Nothing invisible in the files (checked by a script reading UTF-8).
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: 4189 passed, 0 failed, 184.11 s (378 files), 2 passed (speed, 3.90 s); lint printed 11 warnings, none in this row's files. `apps/web` is not touched, so no e2e.
+- Coverage (`pnpm build-overlays`): `srd-2014: 633 / 1542 entities with a Russian text (ability 0 / 6, background 0 / 1, class 0 / 12, condition 0 / 15, damageType 0 / 13, feat 0 / 1, feature 268 / 446, item 119 / 473, language 0 / 6, lineage 0 / 4, monster 0 / 45, rule 0 / 143, skill 0 / 18, species 0 / 9, spell 246 / 319, spellSchool 0 / 8, subclass 0 / 12, weaponProperty 0 / 11)`
+- After the rebase on RU-42: the same gate, 4189 passed, 0 failed, 175.49 s, 2 passed (speed, 4.06 s); `pnpm build-overlays` prints `srd-2014: 682 / 1542`, `feature 268 / 446`, `rule 49 / 143`, `spell 246 / 319`, `item 119 / 473`.
+- Measured: 140 ids, 72 distinct English texts (24466 characters), 51749 English characters, 56186 Russian. The row note says 46.7k.
+- The rule of §4, run by a script, gives the director's 140 and 51749. The classes are `barbarian`, `bard`, `cleric`, `druid`, `fighter`; the subclasses with those `classKey`s are `berserker`, `lore`, `life`, `land`, `champion`. The other `grants[].fixed` entries (proficiencies, items, spells) are not features.
+- A script found every id, the same numbers, the same dice and the same line breaks and marks. The only Latin word of two letters or more is "SRD", in the five domain texts.
+- `circle-of-the-land` has the English of RU-33's `circle-of-the-land-*` features, so it takes the same Russian.
+- The ids (all `srd-2014:feature/…`): `action-surge-1-use`, `action-surge-2-uses`, `additional-fighting-style`, `additional-magical-secrets`, `archdruid`, `barbarian-ability-score-improvement-1`, `barbarian-ability-score-improvement-2`, `barbarian-ability-score-improvement-3`, `barbarian-ability-score-improvement-4`, `barbarian-ability-score-improvement-5`, `barbarian-extra-attack`, `barbarian-unarmored-defense`, `bard-ability-score-improvement-1`, `bard-ability-score-improvement-2`, `bard-ability-score-improvement-3`, `bard-ability-score-improvement-4`, `bard-ability-score-improvement-5`, `bard-college`, `bard-college-improvement-1`, `bard-college-improvement-2`, `bard-expertise-1`, `bard-expertise-2`, `bardic-inspiration-d10`, `bardic-inspiration-d12`, `bardic-inspiration-d6`, `bardic-inspiration-d8`, `beast-spells`, `blessed-healer`, `bonus-cantrip`, `bonus-proficiencies`, `bonus-proficiency`, `brutal-critical-1-die`, `brutal-critical-2-dice`, `brutal-critical-3-dice`, `channel-divinity-1-rest`, `channel-divinity-2-rest`, `channel-divinity-3-rest`, `channel-divinity-preserve-life`, `channel-divinity-turn-undead`, `circle-of-the-land`, `cleric-ability-score-improvement-1`, `cleric-ability-score-improvement-2`, `cleric-ability-score-improvement-3`, `cleric-ability-score-improvement-4`, `cleric-ability-score-improvement-5`, `countercharm`, `cutting-words`, `danger-sense`, `destroy-undead-cr-1-2-or-below`, `destroy-undead-cr-1-or-below`, `destroy-undead-cr-2-or-below`, `destroy-undead-cr-3-or-below`, `destroy-undead-cr-4-or-below`, `disciple-of-life`, `divine-domain`, `divine-domain-improvement-1`, `divine-domain-improvement-2`, `divine-domain-improvement-3`, `divine-domain-improvement-4`, `divine-intervention`, `divine-intervention-improvement`, `divine-strike`, `domain-spells-1`, `domain-spells-2`, `domain-spells-3`, `domain-spells-4`, `domain-spells-5`, `druid-ability-score-improvement-1`, `druid-ability-score-improvement-2`, `druid-ability-score-improvement-3`, `druid-ability-score-improvement-4`, `druid-ability-score-improvement-5`, `druid-circle`, `druid-circle-improvement-1`, `druid-circle-improvement-2`, `druid-circle-improvement-3`, `druid-lands-stride`, `druid-timeless-body`, `druidic`, `extra-attack-1`, `extra-attack-2`, `extra-attack-3`, `fast-movement`, `feral-instinct`, `fighter-ability-score-improvement-1`, `fighter-ability-score-improvement-2`, `fighter-ability-score-improvement-3`, `fighter-ability-score-improvement-4`, `fighter-ability-score-improvement-5`, `fighter-ability-score-improvement-6`, `fighter-ability-score-improvement-7`, `fighter-fighting-style`, `font-of-inspiration`, `frenzy`, `improved-critical`, `indomitable-1-use`, `indomitable-2-uses`, `indomitable-3-uses`, `indomitable-might`, `intimidating-presence`, `jack-of-all-trades`, `magical-secrets-1`, `magical-secrets-2`, `magical-secrets-3`, `martial-archetype`, `martial-archetype-improvement-1`, `martial-archetype-improvement-2`, `martial-archetype-improvement-3`, `martial-archetype-improvement-4`, `mindless-rage`, `natural-recovery`, `natures-sanctuary`, `natures-ward`, `peerless-skill`, `persistent-rage`, `primal-champion`, `primal-path`, `primal-path-improvement-1`, `primal-path-improvement-2`, `primal-path-improvement-3`, `rage`, `reckless-attack`, `relentless-rage`, `remarkable-athlete`, `retaliation`, `second-wind`, `song-of-rest-d10`, `song-of-rest-d12`, `song-of-rest-d6`, `song-of-rest-d8`, `spellcasting-bard`, `spellcasting-cleric`, `spellcasting-druid`, `superior-critical`, `superior-inspiration`, `supreme-healing`, `survivor`, `wild-shape-cr-1-2-or-below-no-flying-speed`, `wild-shape-cr-1-4-or-below-no-flying-or-swim-speed`, `wild-shape-cr-1-or-below`.
+- Terms not sure of, for the owner: «Путь берсерка», «Путь воина тотема», «Коллегия знаний», the domain names (Знания, Жизни, Света, Природы, Бури, Обмана, Войны), «SRD с открытой игровой лицензией», «кость вдохновения барда», «архетип», «приложение A», the table names «Бард», «Облики зверей», the column «Известные заклинания», «действия в логове» (lair actions), «блок статистики» (stat block), «первобытная свирепость» (primal ferocity), «первозданная магия», «процентные кости», «конструкт», «растение» for a "plant creature", «расы» for "race", «преимущество» for "benefit" (the same word as Advantage).
+- The glossary check knows no «спасброске» or «спасбросками» (RU-82), so two sentences are worded around them (`intimidating-presence`, the wild shape texts).
+- Spell and feature names inside texts are written in «quotes».
+- Not checked: the texts were not opened in a browser.
+- Found, not fixed: the English text of `druid-lands-stride` reads "such those created by" (no "as"); `primal-path` names the Path of the Totem Warrior, which the pack has no subclass for. The Russian reads the intended meaning and keeps the name. Filed as RU-90.
+- Changelog: one line.
+
+---
+
 ### RU-37 SRD 5.1 rare magic items have a Russian overlay
 
 **Hat:** Translate the texts of the SRD 5.1 magic items of rare rarity
