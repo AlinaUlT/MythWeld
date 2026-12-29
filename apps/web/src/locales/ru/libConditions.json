@@ -1,1 +1,16 @@
-{}
+{
+  "typeLine": {
+    "plain": "Состояние",
+    "levels_one": "Состояние, {{count}} уровень",
+    "levels_few": "Состояние, {{count}} уровня",
+    "levels_many": "Состояние, {{count}} уровней",
+    "levels_other": "Состояние, {{count}} уровня"
+  },
+  "levels": {
+    "label": "Уровни",
+    "count_one": "{{count}} уровень",
+    "count_few": "{{count}} уровня",
+    "count_many": "{{count}} уровней",
+    "count_other": "{{count}} уровня"
+  }
+}

@@ -1,1 +1,40 @@
-{}
+{
+  "rarity": {
+    "common": "Обычный",
+    "uncommon": "Необычный",
+    "rare": "Редкий",
+    "very-rare": "Очень редкий",
+    "legendary": "Легендарный",
+    "artifact": "Артефакт",
+    "varies": "Разная"
+  },
+  "attunement": { "yes": "Требует настройки", "by": "Требует настройки: {{who}}" },
+  "typeLine": {
+    "plain": "Магический предмет, {{rarity}}",
+    "attune": "Магический предмет, {{rarity}} (требует настройки)",
+    "attuneBy": "Магический предмет, {{rarity}} (требует настройки: {{who}})"
+  },
+  "property": {
+    "rarity": "Редкость",
+    "attunement": "Настройка",
+    "bonus": "Бонус",
+    "bonusValue": "+{{bonus}}"
+  },
+  "marker": {
+    "common": { "symbol": "О", "label": "Обычный" },
+    "uncommon": { "symbol": "Н", "label": "Необычный" },
+    "rare": { "symbol": "Р", "label": "Редкий" },
+    "very-rare": { "symbol": "ОР", "label": "Очень редкий" },
+    "legendary": { "symbol": "Л", "label": "Легендарный" },
+    "artifact": { "symbol": "А", "label": "Артефакт" },
+    "varies": { "symbol": "Рз", "label": "Редкость разная" },
+    "attune": { "symbol": "На", "label": "Требует настройки" }
+  },
+  "group": { "rarity": "Редкость" },
+  "filter": {
+    "rarity": "Редкость",
+    "attunement": "Настройка",
+    "attunementYes": "Требует настройки",
+    "attunementNo": "Без настройки"
+  }
+}

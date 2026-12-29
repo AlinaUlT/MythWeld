@@ -1,1 +1,13 @@
-{}
+{
+  "secondLine": "{{names}}",
+  "typeLine": "Предыстория",
+  "abilities": "Значения характеристик",
+  "feat": "Черта",
+  "feature": "Умение",
+  "skills": "Навыки",
+  "tools": "Инструменты",
+  "languages": "Языки",
+  "list": "{{names}}",
+  "choose": "Выбери: {{count}}",
+  "listAndChoose": "{{names}} и ещё на выбор: {{count}}"
+}

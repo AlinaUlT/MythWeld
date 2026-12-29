@@ -10,6 +10,74 @@
 
 ---
 
+### RU-13 The library's other topics read in Russian
+
+**Hat:** The library's other topics read in Russian
+**Depends on:** RU-05, RU-03
+**Size:** M
+**Screen:** No new screen. Ten existing library files change their words when the language is Russian.
+**SPEC:** §9 (i18n); ADR 000
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `apps/web/src/locales/ru/` — ten existing files, each filled from `{}`: `libClass`, `libClasses`, `libSpecies`, `libBackgrounds`, `libFeats`, `libArmor`, `libWeapons`, `libItems`, `libMagicItems`, `libConditions`.
+- `apps/web/test/ru-13-library-topics.test.ts` — new.
+
+#### 2. What is missing now
+
+The ten Russian files are `{}`. In Russian, these library topics fall back to English. Measured: 218 English keys in these files, 0 Russian.
+
+#### 3. What it should look like when done
+
+1. Each Russian file has one text for every English key, with the same `{{placeholders}}`; plural families have the four Russian forms.
+2. RU-05's key comparison reports no problem for these files.
+3. RU-02's `checkTerms` reports nothing for any key, except two known false hits listed in the test.
+4. A key whose English text is empty stays empty in Russian.
+5. No invisible character and no non-breaking space in the files.
+
+#### 4. How to do it
+
+Write each Russian text from the glossary terms, in the informal register of `sheet.json`. Keep placeholders and numbers. Unit labels as in RU-06: `фт`, `фнт`. Copy the test of RU-11 with the new file list.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+With language Russian, the class, species, background, feat, armor, weapon, item, magic item and condition topics of the library read in Russian. Layout is unchanged.
+
+#### 7. Tests
+
+- `apps/web/test/ru-13-library-topics.test.ts` — per file: same keys and placeholders (RU-05's functions), no glossary miss (RU-02), empty stays empty, no invisible character.
+- Control values come from the English files and `packages/content/glossary.ru.json`.
+
+#### 8. Checked against the source
+
+Nothing to check. Terms come from the glossary.
+
+#### 9. Not in this ticket
+
+- The other interface files: RU-08, 12. The wizard's: RU-69. Formula dice shown as stored in the library: RU-77.
+
+#### 10. Rake check
+
+- No look or string in a component is touched; only locale data.
+- Placeholders are kept as in English.
+- No schema, engine, rule or wizard file is edited; the English files are not edited.
+
+#### 11. What came out of it
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: lint 0 errors (11 warnings, none new), typecheck 0, 4086 passed, 0 failed, 119.92 s (unit, 373 files, after the rebase on RU-12, RU-21, RU-23), 2 passed (speed). `pnpm e2e`: 186 passed, 0 failed, 3.3 min (no known flake failed).
+- Measured: 10 files, 218 keys (libClass 15, libClasses 10, libSpecies 27, libBackgrounds 11, libFeats 24, libArmor 27, libWeapons 38, libItems 23, libMagicItems 37, libConditions 6 in English). `libConditions` has 10 Russian keys because its two plural families have four Russian forms each (`_one`, `_few`, `_many`, `_other`).
+- Differs from §3: the RU-02 check reports two false hits, listed in `NOT_THE_TERM` in the test: `libClasses.hitDieLabel` ("Hit die" holds "Hit", the term is Hit Die, written "Кость хитов") and `libWeapons.property.throwRange` ("Thrown range" is a distance, not the property "Thrown"). No verb workaround was needed.
+- Choices made: marker symbols (`libArmor.marker`, `libWeapons.marker`, `libMagicItems.marker`) are one or two Russian letters (Сил, Ск, У, М, О, Н, Р, ОР, Л, А, Рз, На), the owner may read them. "Common" is "Обычный" and "Artifact" is "Артефакт" (the glossary has neither). Rarity names are the glossary's masculine forms. `libBackgrounds.listAndChoose` reads "{{names}} и ещё на выбор: {{count}}".
+- Found, not fixed: `apps/web/test/ru-07-dice.test.ts` (RU-07) was committed unformatted, so `pnpm lint` failed on a clean `main`; the gate needed it, so this commit also holds the formatter's output for that file (whitespace only, no change of meaning).
+- Changelog: one line.
+
+---
+
 ### RU-12 The library's main topics read in Russian
 
 **Hat:** The library's main topics read in Russian

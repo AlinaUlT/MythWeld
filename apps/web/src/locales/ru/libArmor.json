@@ -1,1 +1,34 @@
-{}
+{
+  "group": {
+    "label": "Группа",
+    "light": "Лёгкие доспехи",
+    "medium": "Средние доспехи",
+    "heavy": "Тяжёлые доспехи",
+    "shield": "Щиты"
+  },
+  "typeLine": { "armor": "Доспехи, {{group}}", "shield": "Щит" },
+  "ac": {
+    "dex": "{{base}} + модификатор Ловкости",
+    "dexMax": "{{base}} + модификатор Ловкости (не больше {{max}})",
+    "flat": "{{base}}"
+  },
+  "property": {
+    "ac": "Класс доспеха",
+    "strength": "Сила",
+    "stealth": "Скрытность",
+    "don": "Надеть",
+    "doff": "Снять",
+    "cost": "Стоимость",
+    "weight": "Вес"
+  },
+  "strength": { "value": "{{min}} или выше" },
+  "stealth": { "disadvantage": "Помеха" },
+  "minutes": { "value": "{{minutes}} мин" },
+  "cost": { "value": "{{amount}} {{unit}}" },
+  "weight": { "value": "{{weight}} фнт" },
+  "marker": {
+    "strength": { "symbol": "Сил", "label": "Требование к Силе" },
+    "stealth": { "symbol": "Ск", "label": "Помеха на Скрытность" }
+  },
+  "filter": { "group": "Группа" }
+}

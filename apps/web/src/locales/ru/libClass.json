@@ -1,1 +1,17 @@
-{}
+{
+  "subclasses": "Подклассы",
+  "noSubclasses": "В этом источнике у класса нет подклассов.",
+  "levelTable": "Таблица уровней",
+  "level": "Уровень",
+  "proficiencyBonus": "Бонус мастерства",
+  "features": "Умения",
+  "column": "{{name}}",
+  "cantripsKnown": "Известные заговоры",
+  "spellsKnown": "Известные заклинания",
+  "prepared": "Подготовленные заклинания",
+  "pactSlots": "Ячейки заклинаний",
+  "pactLevel": "Уровень ячейки",
+  "slotLevel": "Ячейки, уровень {{level}}",
+  "noValue": "–",
+  "missing": "Отсутствует: {{id}}"
+}

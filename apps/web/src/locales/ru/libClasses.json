@@ -1,1 +1,12 @@
-{}
+{
+  "secondLine": "Кость хитов: {{die}}",
+  "typeLine": "Класс, кость хитов: {{die}}",
+  "hitDie": "{{die}}",
+  "hitDieLabel": "Кость хитов",
+  "primary": "Основная характеристика",
+  "saves": "Спасброски",
+  "subclassLevel": "Подкласс",
+  "level": "Уровень {{level}}",
+  "casting": "Использование заклинаний",
+  "list": "{{names}}"
+}

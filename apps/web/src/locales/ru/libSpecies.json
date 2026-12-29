@@ -1,1 +1,39 @@
-{}
+{
+  "heading": {
+    "race": "Расы ({{edition}})",
+    "species": "Виды ({{edition}})"
+  },
+  "typeLine": {
+    "race": "Раса, правила {{edition}}",
+    "species": "Вид, правила {{edition}}"
+  },
+  "secondLine": {
+    "sizeSpeed": "{{sizes}} · {{feet}} фт",
+    "sizeOnly": "{{sizes}}"
+  },
+  "group": { "edition": "Редакция", "size": "Размер" },
+  "sort": { "speed": "Скорость" },
+  "filter": { "size": "Размер", "creatureType": "Тип существа" },
+  "sizeLabel": "Размер",
+  "creatureTypeLabel": "Тип существа",
+  "plain": "{{text}}",
+  "feet": "{{feet}} фт",
+  "speed": {
+    "walk": "Скорость ходьбы",
+    "fly": "Скорость полёта",
+    "swim": "Скорость плавания",
+    "climb": "Скорость лазания",
+    "burrow": "Скорость копания"
+  },
+  "size": {
+    "tiny": "Крошечный",
+    "small": "Маленький",
+    "medium": "Средний",
+    "large": "Большой",
+    "huge": "Огромный",
+    "gargantuan": "Громадный"
+  },
+  "creatureType": {
+    "humanoid": "Гуманоид"
+  }
+}

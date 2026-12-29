@@ -1,1 +1,48 @@
-{}
+{
+  "group": {
+    "label": "Группа и вид",
+    "heading": {
+      "simple-melee": "Простое рукопашное оружие",
+      "simple-ranged": "Простое дальнобойное оружие",
+      "martial-melee": "Воинское рукопашное оружие",
+      "martial-ranged": "Воинское дальнобойное оружие"
+    },
+    "other": "Другое",
+    "simple": "Простое",
+    "martial": "Воинское"
+  },
+  "kind": { "melee": "Рукопашное", "ranged": "Дальнобойное" },
+  "typeLine": {
+    "simple-melee": "Простое рукопашное оружие",
+    "simple-ranged": "Простое дальнобойное оружие",
+    "martial-melee": "Воинское рукопашное оружие",
+    "martial-ranged": "Воинское дальнобойное оружие"
+  },
+  "damage": { "value": "{{formula}} {{type}}" },
+  "versatile": { "value": "{{formula}} двумя руками" },
+  "list": { "value": "{{list}}" },
+  "distance": { "feet": "{{feet}} фт", "range": "{{normal}}/{{long}} фт" },
+  "property": {
+    "damage": "Урон",
+    "versatile": "Универсальное",
+    "range": "Дистанция",
+    "throwRange": "Дистанция броска",
+    "properties": "Свойства",
+    "mastery": "Мастерство",
+    "cost": "Стоимость",
+    "weight": "Вес"
+  },
+  "cost": { "value": "{{amount}} {{unit}}" },
+  "weight": { "value": "{{weight}} фнт" },
+  "marker": {
+    "versatile": { "symbol": "У", "label": "Универсальное" },
+    "thrown": { "symbol": "М", "label": "Метательное" }
+  },
+  "filter": {
+    "group": "Группа",
+    "kind": "Вид",
+    "damage": "Тип урона",
+    "property": "Свойство",
+    "propertyNone": "Без свойств"
+  }
+}

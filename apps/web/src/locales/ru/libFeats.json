@@ -1,1 +1,33 @@
-{}
+{
+  "category": {
+    "origin": "Происхождение",
+    "general": "Общая",
+    "fightingStyle": "Боевой стиль",
+    "epicBoon": "Эпический дар",
+    "none": "Без категории"
+  },
+  "typeLine": {
+    "plain": "Черта",
+    "other": "Черта, {{category}}",
+    "category": {
+      "origin": "Черта происхождения",
+      "general": "Общая черта",
+      "fightingStyle": "Черта боевого стиля",
+      "epicBoon": "Черта эпического дара"
+    }
+  },
+  "group": { "category": "Категория" },
+  "filter": { "category": "Категория" },
+  "prerequisite": {
+    "label": "Требование",
+    "ability": "{{name}} {{min}} или выше",
+    "level": "Уровень {{min}} или выше",
+    "classLevel": "{{name}}, уровень {{min}}",
+    "entity": "{{name}}",
+    "missing": "Отсутствует: {{id}}",
+    "proficiency": "Владение: {{name}}",
+    "text": "{{text}}",
+    "feature": "Умение: {{name}}"
+  },
+  "repeatable": { "label": "Повторяемая", "yes": "Можно брать несколько раз" }
+}

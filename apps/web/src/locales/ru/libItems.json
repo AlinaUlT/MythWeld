@@ -1,1 +1,28 @@
-{}
+{
+  "category": {
+    "gear": "Снаряжение для приключений",
+    "tool": "Инструменты",
+    "consumable": "Расходуемые предметы",
+    "ammunition": "Боеприпасы",
+    "focus": "Фокусировки",
+    "pack": "Наборы",
+    "treasure": "Сокровища",
+    "transport": "Верховые животные и транспорт"
+  },
+  "typeLine": { "item": "Предмет, {{category}}" },
+  "group": { "category": "Категория" },
+  "filter": { "category": "Категория" },
+  "list": { "value": "{{list}}" },
+  "property": {
+    "cost": "Стоимость",
+    "weight": "Вес",
+    "quantity": "Штук",
+    "ability": "Характеристика",
+    "speed": "Скорость",
+    "capacity": "Грузоподъёмность"
+  },
+  "cost": { "value": "{{amount}} {{unit}}" },
+  "weight": { "value": "{{weight}} фнт" },
+  "quantity": { "value": "{{quantity}}" },
+  "speed": { "round": "{{feet}} фт за раунд", "hour": "{{feet}} фт в час" }
+}
