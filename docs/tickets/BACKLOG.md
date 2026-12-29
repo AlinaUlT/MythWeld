@@ -713,7 +713,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-18 | Mundane items have Russian names in both SRDs | S | 🔲 |
 | RU-19 | Magic items have Russian names in both SRDs | M | ✅ 2026-12-08 |
 | RU-20 | Classes, species, backgrounds, feats have Russian names in both SRDs | S | 🔲 |
-| RU-21 | Features have Russian names in both SRDs | M | 🔲 |
+| RU-21 | Features have Russian names in both SRDs | M | ✅ 2026-12-29 |
 | RU-22 | The small rule types have Russian names in both SRDs | S | 🔲 |
 | RU-23 | Rules have Russian names in both SRDs, topics included | M | 🔲 |
 | RU-24 | Overlay source files are built into Russian overlay files, checked | M | ✅ 2026-12-08 |
@@ -792,8 +792,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
   (75 keys) these are all 55 files and 1510 keys.
 - **RU-18** — 237 / 196 names of items that are not magic (weapons,
   armor, gear, tools, packs, transport), written to `item.json` (RU-19 wrote the magic ones to `item.magic.json`; the build reads `<type>.<part>.json`). **RU-20** — 39 / 78
-  names of classes, subclasses, species, lineages, backgrounds and feats. **RU-21** — 446 / 352 feature
-  names; a feature two SRDs share is named the same in both. **RU-22** — 158 / 171 names of the small
+  names of classes, subclasses, species, lineages, backgrounds and feats. **RU-22** — 158 / 171 names of the small
   types, the six abilities with their abbreviations, the 18 skills, the conditions: each agrees with the
   glossary, and RU-02's check runs on them. **RU-23** — 163 / 291 names of rules and rule topics.
   Every names row keeps "ttg.club is a reference for Russian terms only": a name is a term; no sentence is copied.

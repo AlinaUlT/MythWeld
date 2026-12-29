@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-29 · RU-21 · With Russian chosen, every feature of both rulebooks shows its Russian name, and the search finds it: "второе дыхание" finds Second Wind, and "скрытая атака" finds Sneak Attack.
 - 2026-12-08 · RU-12 · With the language set to Russian, the library's topic list and its search, filter and sort controls, the spell and monster lines, the "who can cast it" list and the entry buttons read in Russian.
 - 2026-12-08 · RU-07 · With Russian chosen, a roll shows its dice with к ("2к6 + 3") in the dice panel, the roll dialog, the history, the rest lines, the cast panel and a breakdown step; English keeps d.
 - 2026-12-08 · RU-19 · With Russian chosen, every magic item of both rulebooks shows its Russian name, and the search finds it: "бездонный мешок" finds the Bag of Holding, and "ковер-самолет" finds the Carpet of Flying.

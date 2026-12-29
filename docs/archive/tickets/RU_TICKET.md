@@ -1298,3 +1298,72 @@ Nothing of a rule is relied on. ttg.club could not be reached from the container
 - Names the owner may want to read (not sure they are the common ones): Bag of Holding "Бездонный мешок", Apparatus of the Crab "Крабовый аппарат", Periapt "Талисман", Ioun Stone "Камень Иоун", Mantle "Мантия", Robe "Одеяние", Cube of Force "Куб силы", Efficient Quiver "Вместительный колчан", Handy Haversack "Удобный рюкзак", Eyes of Charming "Очарование глаз", Eyes of Minute Seeing "Очки мелкого зрения", Vorpal Sword "Меч-убийца", Defender "Защитник", Dwarven Thrower "Дварфийский метатель", Luck Blade "Клинок удачи", Oathbow "Лук клятвы", Flame Tongue "Пылающий язык", Frost Brand "Ледяной клинок", Sovereign Glue "Верховный клей", Marvelous Pigments "Чудесные краски", Horseshoes of a Zephyr "Подковы зефира", Wand "Палочка", Tome "Том", Manual "Руководство", Brazier "Жаровня", Censer "Кадило", Chime of Opening "Колокольчик открывания", Spell Scroll "Свиток заклинания (N круг)", the feather tokens and figurines ("Перо-жетон: якорь", "Фигурка чудесной силы: бронзовый грифон"), the giant strength items ("Пояс силы холмового великана"), Potion of Healing tiers ("Зелье большого лечения", "превосходного", "высшего"), Dragon Scale Mail "Доспех из чёрной драконьей чешуи", Potion of Healing (2014 common) "Зелье лечения (обычное)", Weapon of Warning "Оружие предупреждения", Mysterious Deck "Таинственная колода".
 - Found, not fixed: nothing outside the hat.
 - Changelog: one line.
+
+### RU-21 Features have Russian names in both SRDs
+
+**Hat:** Name every feature in Russian
+**Depends on:** RU-01, RU-03, RU-14
+**Size:** M
+**Screen:** No
+**SPEC:** §5.2 (`name.ru`), §9 (search finds both names), Appendix B
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/content/names/ru/srd-2014/feature.json` and `packages/content/names/ru/srd-2024/feature.json` — new. The built files `packages/content/built/names/ru/<pack>/feature.json` are written by `pnpm build-packs`.
+- `packages/content/test/ru-21-feature-names.test.ts` — new.
+
+#### 2. What is missing now
+
+No feature has `name.ru`: 0 of 446 SRD 5.1 and 0 of 352 SRD 5.2.1.
+
+#### 3. What it should look like when done
+
+1. Each of the 446 / 352 features has a Russian name in its pack's file; the build reports no problem.
+2. One English name has one Russian name, and two different English names never share one.
+3. A feature with the same id in both packs and the same English name has the same Russian name in both.
+4. Each name agrees with the glossary (RU-02's `checkTerms`).
+5. Over the built packs, "второе дыхание", "скрытая атака", "ярость", "дикий облик" and "sneak atta" each find a feature in both packs.
+
+#### 4. How to do it
+
+Technical choice (ADR 002): the 446 + 352 features have 511 distinct English names, built from about 440 short parts (a name, or one part of "A: B (C)"). Each part gets one short title; a name is the parts joined in the same shape. A feature both SRDs have is named the same because the same English name always gets the same Russian one. Spell names used inside feature names agree with RU-16. Files are sorted by id and formatted with biome, then built.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. With the language set to Russian, the library and search show these names (RU-15).
+
+#### 7. Tests
+
+- `packages/content/test/ru-21-feature-names.test.ts` — per pack: the feature count, every one named in Cyrillic, one Russian name per English name and no shared Russian name, `checkTerms` clean, five search queries; across the packs: one name per shared id.
+- Control values: the counts are measured from the built packs; the names are the row's own draft.
+
+#### 8. Checked against the source
+
+Nothing of a rule is relied on. ttg.club could not be reached from the container and was not used.
+
+#### 9. Not in this ticket
+
+- A feature's text: the overlay rows (RU-31 to 33, RU-47, 48). Nested texts: RU-60, 61.
+
+#### 10. Rake check
+
+- Ids are stable: only names are added.
+- Only open content: a name is a short title, no text is copied.
+- No tool attribution, no personal name, nothing invisible (checked by a UTF-8 script).
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: lint clean (11 existing warnings), typecheck clean, 4042 passed (371 files) + 2 passed (speed), 0 failed, 163.01 s + 4.41 s. `apps/web` is not touched, so no e2e.
+- Counts: 446 SRD 5.1 and 352 SRD 5.2.1 features named; 511 distinct English names, 0 left without a name.
+- `pnpm build-packs` wrote 1 more built names file per pack; `built/srd-2014.json` and `built/srd-2024.json` did not change.
+- One glossary exception in the test: "Channel Divinity: Turn the Unholy" ("Turn" there is the verb, not the glossary's combat "Turn"). The name is "Изгнание нечестивых".
+- Names written to follow the glossary spelling, so the owner may find them stiff: "Мощное использование заклинаний" (Potent Spellcasting), "Создание ячейки заклинаний", "Бой двумя видами оружия", "Непревзойдённый навык".
+- Names the owner may want to read (not sure they are the common ones): Action Surge "Всплеск действий", Evasion "Увёртливость", Blindsense "Слепое чутьё", Eldritch Invocation prefix "Воззвание", Dark One's Blessing "Благословение Тёмного", Disciple of Life "Ученик жизни", Overchannel "Сверхканал", Heightened Spell "Утяжелённое заклинание", Signature Spell "Коронное заклинание", Second-Story Work "Работа с верхних этажей", Sneak Attack "Скрытая атака", Thieves' Cant "Воровской жаргон", Tinker "Мастеровой", Roving "Бродяга", Primal Order: Magician "Маг", Land's Stride "Поступь земли", Stroke of Luck "Удар удачи", Powerful Build "Могучее сложение", Perfect Self "Совершенная личность", Retaliation "Ответный удар", Chains of Carceri "Цепи Карцери", Metamagic options ("Бережное", "Дальнее", "Усиленное", "Продлённое", "Утяжелённое", "Ускоренное", "Неприметное", "Сдвоенное заклинание"), "(к6)" dice in names, "ПО" for challenge rating in names, "фт." for feet in names.
+- Found, not fixed: nothing outside the hat.
+- Changelog: one line.
