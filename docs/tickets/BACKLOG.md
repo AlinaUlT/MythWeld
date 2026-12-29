@@ -731,7 +731,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-36 | SRD 5.1 magic items of common, uncommon, artifact or varies rarity have a Russian overlay | M | 🔲 |
 | RU-37 | SRD 5.1 rare magic items have a Russian overlay | M | ✅ 2026-12-29 |
 | RU-38 | SRD 5.1 very rare magic items have a Russian overlay | M | 🔲 |
-| RU-39 | SRD 5.1 legendary magic items have a Russian overlay | S | 🔲 |
+| RU-39 | SRD 5.1 legendary magic items have a Russian overlay | S | ✅ 2026-12-29 |
 | RU-40 | SRD 5.1 rules of abilities, actions, combat, movement have a Russian overlay | M | 🔲 |
 | RU-41 | SRD 5.1 rules of damage, hit points, conditions, spellcasting have a Russian overlay | M | 🔲 |
 | RU-42 | SRD 5.1 rules of environment, equipment, appendix, origins have a Russian overlay | M | ✅ 2026-12-29 |
@@ -784,6 +784,8 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-89 | The slips in the SRD 5.1 rule texts of equipment and traps are checked against the source | XS | 🔲 |
 | RU-90 | The slips in the SRD 5.1 feature texts of the Barbarian to the Fighter are checked against the source | XS | 🔲 |
 | RU-91 | The slips in the SRD 5.1 feature texts of the Monk to the Wizard are checked against the source | XS | 🔲 |
+| RU-92 | The slips in the SRD 5.1 legendary magic item texts are checked against the source | XS | 🔲 |
+| RU-93 | The Russian names of the four elemental command rings use one case form | XS | 🔲 |
 
 - **RU-74** — found by RU-03: the check matches one English term plus `s`/`es`, so "Hit Point" (49 uses in SRD 5.2.1)
   and "Hit Die" (29 uses) are not found by the entries "Hit Points" and "Hit Dice". An entry for each
@@ -815,6 +817,8 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 - **RU-89** — found by RU-42: the English rule texts of `srd-2014` read "The old piece is the standard unit" (`equipment`), and `sample-traps` has a paragraph break inside "a DC 10 Strength check" and "a +8 bonus", a line break in "11 (2d10)", and "taking an 22". The row reads each against SRD 5.1; a slip the import made is fixed in the import (the Russian overlay follows), one the SRD itself prints stays.
 - **RU-90** — found by RU-31: the pack's English of `druid-lands-stride` reads "such those created by" (no "as"), and `primal-path` names the Path of the Totem Warrior, which the pack has no subclass for. The row reads both against SRD 5.1; a slip the import made is fixed in the import, one the SRD itself prints stays. The Russian text of a fixed entry is fixed with it.
 - **RU-91** — found by RU-32: the pack's English reads "the range of your auras increase" (`aura-improvements`), "level.." (`flexible-casting-converting-spell-slot`), "two- handed" (`martial-arts`), "6th- level" (`mystic-arcanum-*`), "such those created" (`ranger-lands-stride`) and lacks a final period (`rogue-expertise-*`). The row reads each against SRD 5.1; a slip the import made is fixed in the import, one the SRD itself prints stays. The Russian text of a fixed entry is fixed with it.
+- **RU-92** — found by RU-39: the pack's English of the legendary magic items has "which last for" (Plate Armor of Etherealness), "saving throw is 19" with no "DC" (Spell Scroll 9th), "Once well of many worlds" (Well of Many Worlds), "death-a" and "**The Fates.**" with two asterisks (Deck of Many Things), "from the Valhalla" (Iron Horn of Valhalla), "apparatus of the Crab" (Apparatus of the Crab). The row reads each against SRD 5.1; a slip the import made is fixed in the import, one the SRD itself prints stays. The Russian text of a fixed entry is fixed with it.
+- **RU-93** — found by RU-39: `names/ru/srd-2014/item.magic.json` names the four elemental command rings «Кольцо повелевания воздушных элементалей» (and земляных, огненных, водных), while the general ring is «Кольцо повелевания элементалями». The row changes the names in both rulebooks where they occur, the four headings in the overlay of `ring-of-elemental-command`, and rebuilds.
 - Every names row keeps "ttg.club is a reference for Russian terms only": a name is a term; no sentence is copied.
 - **RU-27 to 56** — one overlay file each, named in its row: SRD 5.1 spells by level (RU-27 levels 0 to 2, 76.5k
   characters; RU-28 levels 3 to 4, 60.8k; RU-29 levels 5 to 6, 77.1k; RU-30 levels 7 to 9, 67.7k);

@@ -10,6 +10,82 @@
 
 ---
 
+### RU-39 SRD 5.1 legendary magic items have a Russian overlay
+
+**Hat:** Translate the texts of the SRD 5.1 magic items of legendary rarity
+**Depends on:** RU-02, RU-03, RU-24
+**Size:** S
+**Screen:** No (the entry window already reads an overlay: RU-25, RU-26)
+**SPEC:** §5.7 (the locale overlay), §9; ADR 000, 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/overlays/ru/srd-2014/item.magic.legendary.json` — new, the source.
+- `packages/content/built/ru/srd-2014/item.magic.legendary.json` — new, built by `pnpm build-overlays`.
+
+#### 2. What is missing now
+
+No SRD 5.1 magic item of legendary rarity has a Russian text. The pack has 43 of them, 43846 English characters in `text`.
+
+#### 3. What it should look like when done
+
+1. All 43 ids have a `text`, and only `text` (no name, no nested text).
+2. Every number and die of each text matches the English one; dice are written with к.
+3. Every text keeps the English lines, headings, tables and marks.
+4. `pnpm build-overlays` builds the file with no problem from the glossary check.
+
+#### 4. How to do it
+
+The group: every entity of `built/srd-2014.json` with `type` = `item` and `magic.rarity` = `legendary`. Translate from the English text with `glossary.ru.json` and the spell, monster and magic item names files. Sentences that RU-37 already translated take its wording. A script compares ids, numbers, dice and line shapes.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+With Russian chosen, the entry window of a legendary magic item of SRD 5.1 shows the Russian text and the "Show original" switch (RU-26).
+
+#### 7. Tests
+
+`packages/content/test/overlay-build.test.ts` (RU-24) checks the source and the built file. No new test.
+
+#### 8. Checked against the source
+
+The source is the SRD 5.1 text in the pack (CC-BY-4.0). No other Russian text is used. ttg.club was not reachable and was not used. The Russian is a draft translation for the owner to read.
+
+#### 9. Not in this ticket
+
+- Common, uncommon, artifact and varies: RU-36. Rare: RU-37. Very rare: RU-38.
+- Names: RU-19. Nested texts: RU-60.
+
+#### 10. Rake check
+
+- Licensing: the row's own translation; nothing copied from a reference site or a book.
+- Stable ids: no id changes. No schema, engine, rule or app code changes.
+- Nothing invisible in the files (checked by a script reading UTF-8).
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: 4189 passed, 0 failed, 134.13 s (378 files), 2 passed (speed, 3.11 s); run after the rebase onto RU-35; lint printed 11 warnings, none in this row's files. `apps/web` is not touched, so no e2e.
+- Coverage (`pnpm build-overlays`): `srd-2014: 1014 / 1542 entities with a Russian text (ability 0 / 6, background 0 / 1, class 0 / 12, condition 0 / 15, damageType 0 / 13, feat 0 / 1, feature 446 / 446, item 273 / 473, language 0 / 6, lineage 0 / 4, monster 0 / 45, rule 49 / 143, skill 0 / 18, species 0 / 9, spell 246 / 319, spellSchool 0 / 8, subclass 0 / 12, weaponProperty 0 / 11)`
+- Measured: 43 ids, 43 distinct English texts, 43846 English characters, 46640 Russian. The row note says 44.9k.
+- A script found every id, the same numbers, the same dice, the same line breaks, table marks and asterisks, and no Latin word of two letters or more.
+- Thousands are written with a plain space («10 000», «4 000»), as the earlier overlays write them.
+- "XP" is written «опыта». "TM" in the Deck of Many Things is written «товарный знак».
+- The ids (all `srd-2014:item/…`): `apparatus-of-the-crab`, `armor-3`, `armor-of-invulnerability`, `belt-of-giant-strength-cloud`, `belt-of-giant-strength-storm`, `crystal-ball-of-mind-reading`, `crystal-ball-of-telepathy`, `crystal-ball-of-true-seeing`, `cubic-gate`, `deck-of-many-things`, `defender`, `hammer-of-thunderbolts`, `holy-avenger`, `horn-of-valhalla-iron`, `ioun-stone-of-greater-absorption`, `ioun-stone-of-mastery`, `ioun-stone-of-regeneration`, `iron-flask`, `luck-blade`, `plate-armor-of-etherealness`, `potion-of-giant-strength-storm`, `ring-of-djinni-summoning`, `ring-of-elemental-command`, `ring-of-elemental-command-air`, `ring-of-elemental-command-earth`, `ring-of-elemental-command-fire`, `ring-of-elemental-command-water`, `ring-of-invisibility`, `ring-of-spell-turning`, `ring-of-three-wishes`, `robe-of-the-archmagi`, `rod-of-lordly-might`, `scarab-of-protection`, `sovereign-glue`, `spell-scroll-9th`, `sphere-of-annihilation`, `staff-of-the-magi`, `talisman-of-pure-good`, `talisman-of-the-sphere`, `talisman-of-ultimate-evil`, `universal-solvent`, `vorpal-sword`, `well-of-many-worlds`.
+- Terms not sure of, for the owner: the Deck's card names («Визирь», «Мойры» for The Fates, «Темница» for Donjon, «Разорение» for Ruin, «Равновесие» for Balance, «Шут», «Дурак», «Плут»); «анабиоз»; «аватар смерти»; «мультивселенная»; «внепространственный» (extradimensional); «планарный портал»; the planes «Стихийный план Воздуха, Земли, Огня, Воды»; the languages «ауран», «терран», «игнан», «акван» (no names file has them); «парить» (hover); «фланцевое навершие»; «Погибель великанов» (Giant's Bane); «карающий удар» (retributive strike); «Похищение жизни», «Устрашение», «Паралич» (rod properties); «фляга» and «бутыль» (flask, bottle); «высший» and «низший» дьявол; «точка происхождения».
+- The glossary check does not know «спасброске» or «спасброскам», so the texts say «успешно пройти спасбросок» (RU-82).
+- "The spell's saving throw is 19" in `spell-scroll-9th` is written as «Сл спасброска заклинания равна 19», the meaning of the sentence.
+- Not checked: the texts were not opened in a browser.
+- Found, not fixed: the English texts have slips: "which last for" (`plate-armor-of-etherealness`), "saving throw is 19" with no "DC" (`spell-scroll-9th`), "Once well of many worlds" with no "the" (`well-of-many-worlds`), "death-a" with a hyphen for a dash (`deck-of-many-things`), "**The Fates.**" with two asterisks where the other cards have three (same entry), "from the Valhalla" (`horn-of-valhalla-iron`), "The apparatus of the Crab" (`apparatus-of-the-crab`). The Russian keeps the same lines and marks and reads the intended meaning. Filed as RU-92.
+- Found, not fixed: the names of the four `ring-of-elemental-command-*` rings read «повелевания воздушных элементалей» (and земляных, огненных, водных), where the general ring reads «повелевания элементалями»; the text of `ring-of-elemental-command` uses the names file's form in its four headings. Filed as RU-93.
+- Changelog: one line.
+
+---
+
 ### RU-35 SRD 5.1 mundane items have a Russian overlay
 
 **Hat:** Translate the texts of the SRD 5.1 items that are not magic
