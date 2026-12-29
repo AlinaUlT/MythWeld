@@ -725,7 +725,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-30 | SRD 5.1 spells of levels 7 to 9 have a Russian overlay | M | 🔲 |
 | RU-31 | SRD 5.1 features of the Barbarian to the Fighter have a Russian overlay | S | 🔲 |
 | RU-32 | SRD 5.1 features of the Monk to the Wizard have a Russian overlay | S | 🔲 |
-| RU-33 | SRD 5.1 features no class grants have a Russian overlay | M | 🔲 |
+| RU-33 | SRD 5.1 features no class grants have a Russian overlay | M | ✅ 2026-12-29 |
 | RU-34 | SRD 5.1 classes, species, background, feat have a Russian overlay | S | 🔲 |
 | RU-35 | SRD 5.1 mundane items have a Russian overlay | S | 🔲 |
 | RU-36 | SRD 5.1 magic items of common, uncommon, artifact or varies rarity have a Russian overlay | M | 🔲 |
@@ -777,6 +777,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-82 | The glossary lists the case forms a translation needs | XS | 🔲 |
 | RU-83 | The typos in the SRD 5.1 spell texts of levels 5 and 6 are checked against the source | XS | 🔲 |
 | RU-84 | The typos in the SRD 5.1 spell texts of levels 0 to 2 are checked against the SRD | S | 🔲 |
+| RU-85 | The typos in the SRD 5.1 feature texts no class grants are checked against the SRD | XS | 🔲 |
 
 - **RU-74** — found by RU-03: the check matches one English term plus `s`/`es`, so "Hit Point" (49 uses in SRD 5.2.1)
   and "Hit Die" (29 uses) are not found by the entries "Hit Points" and "Hit Dice". An entry for each
@@ -801,6 +802,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
   point" (`entangle`), "faint order of skunk" (`druidcraft`), "the spells ends" (`animal-friendship`), "If can move"
   (`floating-disk`), "3nd level" (`animal-messenger`). The row checks each against the SRD 5.1 text and fixes those the
   import made; one that the SRD itself holds is the owner's decision.
+- **RU-85** — found by RU-33: the English feature texts of `srd-2014` read "on saving throw against" (`brave`), "form the wizard spell list" (`high-elf-cantrip`), "instead. you cannot" (`relentless-endurance`). The row checks each against the SRD 5.1 text and fixes those the import made; one that the SRD itself holds is the owner's decision.
 - Every names row keeps "ttg.club is a reference for Russian terms only": a name is a term; no sentence is copied.
 - **RU-27 to 56** — one overlay file each, named in its row: SRD 5.1 spells by level (RU-27 levels 0 to 2, 76.5k
   characters; RU-28 levels 3 to 4, 60.8k; RU-29 levels 5 to 6, 77.1k; RU-30 levels 7 to 9, 67.7k);

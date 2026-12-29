@@ -10,6 +10,83 @@
 
 ---
 
+### RU-33 SRD 5.1 features no class grants have a Russian overlay
+
+**Hat:** Translate the texts of the SRD 5.1 features that no class or subclass grants
+**Depends on:** RU-02, RU-03, RU-24
+**Size:** M
+**Screen:** No (the entry window already reads an overlay: RU-25, RU-26)
+**SPEC:** §5.7 (the locale overlay), §9; ADR 000, 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/overlays/ru/srd-2014/feature.other.json` — new, the source.
+- `packages/content/built/ru/srd-2014/feature.other.json` — new, built by `pnpm build-overlays`.
+
+#### 2. What is missing now
+
+No SRD 5.1 feature has a Russian text. The pack has 446 features.
+
+#### 3. What it should look like when done
+
+1. Every feature of the group (§4) has a `text`, and only `text`.
+2. The numbers, dice and line breaks of each Russian text match the English one. Dice are written with к.
+3. `pnpm build-overlays` builds the file with no problem from the glossary check.
+
+#### 4. How to do it
+
+The group: every `type: feature` of `built/srd-2014.json` whose id is in no `grants[].fixed` of any `type: class` or `type: subclass` entity.
+A feature reached only through a `from` choice of a class, or granted by a species, a lineage, a background or another feature, is in this group.
+Translate from the English text with `glossary.ru.json` and the spell, item, monster, creature type and background names files. Features with the same English text get the same Russian text.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+With Russian chosen, the entry window of one of these features shows the Russian text and the "Show original" switch (RU-26).
+
+#### 7. Tests
+
+`packages/content/test/overlay-build.test.ts` (RU-24) checks the source and the built file. No new test.
+
+#### 8. Checked against the source
+
+The source is the SRD 5.1 text in the pack (CC-BY-4.0). No other Russian text is used. ttg.club was not reachable and was not used. The Russian is a draft translation for the owner to read.
+
+#### 9. Not in this ticket
+
+- The features a class or subclass grants in `grants[].fixed`: RU-31 and RU-32. SRD 5.2.1 features: RU-47 and RU-48.
+- Names: RU-21. Nested texts (`grants[].label`): RU-60.
+
+#### 10. Rake check
+
+- Licensing: the row's own translation; nothing copied from a reference site or a book.
+- Stable ids: no id changes. No schema, engine, rule or app code changes.
+- Nothing invisible in the files (checked by a script reading UTF-8).
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: 4189 passed, 0 failed, 153.02 s (378 files), 2 passed (speed); lint printed 11 warnings, none in this row's files. `apps/web` is not touched, so no e2e.
+- Coverage (`pnpm build-overlays`): `srd-2014: 323 / 1542 entities with a Russian text (ability 0 / 6, background 0 / 1, class 0 / 12, condition 0 / 15, damageType 0 / 13, feat 0 / 1, feature 128 / 446, item 0 / 473, language 0 / 6, lineage 0 / 4, monster 0 / 45, rule 0 / 143, skill 0 / 18, species 0 / 9, spell 195 / 319, spellSchool 0 / 8, subclass 0 / 12, weaponProperty 0 / 11)`
+- Measured: 128 ids, 93 distinct English texts, 30128 English characters, 32599 Russian.
+- A script found every id, the same numbers, the same dice, the same line breaks and marks, and no Latin word of two letters or more.
+- Differs from the row: the row says 185 features (52.1k). 185 is the number when only `type: class` grants are excluded (measured: 261 class-granted, 185 left, 47656 characters). With subclass grants excluded too, as the rule says, it is 128. The other 57 are granted by a subclass and belong to RU-31 and RU-32, which therefore cover 318 features (measured), not 261.
+- The ids (all `srd-2014:feature/…`): `artificers-lore`, `brave`, `breath-weapon`, `circle-of-the-land-arctic`, `circle-of-the-land-coast`, `circle-of-the-land-desert`, `circle-of-the-land-forest`, `circle-of-the-land-grassland`, `circle-of-the-land-mountain`, `circle-of-the-land-swamp`, `circle-spells-1`, `circle-spells-2`, `circle-spells-3`, `circle-spells-4`, `damage-resistance`, `darkvision`, `defensive-tactics-escape-the-horde`, `defensive-tactics-multiattack-defense`, `defensive-tactics-steel-will`, `draconic-ancestry`, `draconic-ancestry-black`, `draconic-ancestry-blue`, `draconic-ancestry-brass`, `draconic-ancestry-bronze`, `draconic-ancestry-copper`, `draconic-ancestry-gold`, `draconic-ancestry-green`, `draconic-ancestry-red`, `draconic-ancestry-silver`, `draconic-ancestry-white`, `dragon-ancestor-black-acid-damage`, `dragon-ancestor-blue-lightning-damage`, `dragon-ancestor-brass-fire-damage`, `dragon-ancestor-bronze-lightning-damage`, `dragon-ancestor-copper-acid-damage`, `dragon-ancestor-gold-fire-damage`, `dragon-ancestor-green-poison-damage`, `dragon-ancestor-red-fire-damage`, `dragon-ancestor-silver-cold-damage`, `dragon-ancestor-white-cold-damage`, `dwarven-combat-training`, `dwarven-resilience`, `dwarven-toughness`, `eldritch-invocation-agonizing-blast`, `eldritch-invocation-armor-of-shadows`, `eldritch-invocation-ascendant-step`, `eldritch-invocation-beast-speech`, `eldritch-invocation-beguiling-influence`, `eldritch-invocation-bewitching-whispers`, `eldritch-invocation-book-of-ancient-secrets`, `eldritch-invocation-chains-of-carceri`, `eldritch-invocation-devils-sight`, `eldritch-invocation-dreadful-word`, `eldritch-invocation-eldritch-sight`, `eldritch-invocation-eldritch-spear`, `eldritch-invocation-eyes-of-the-rune-keeper`, `eldritch-invocation-fiendish-vigor`, `eldritch-invocation-gaze-of-two-minds`, `eldritch-invocation-lifedrinker`, `eldritch-invocation-mask-of-many-faces`, `eldritch-invocation-master-of-myriad-forms`, `eldritch-invocation-minions-of-chaos`, `eldritch-invocation-mire-the-mind`, `eldritch-invocation-misty-visions`, `eldritch-invocation-one-with-shadows`, `eldritch-invocation-otherworldly-leap`, `eldritch-invocation-repelling-blast`, `eldritch-invocation-sculptor-of-flesh`, `eldritch-invocation-sign-of-ill-omen`, `eldritch-invocation-thief-of-five-fates`, `eldritch-invocation-thirsting-blade`, `eldritch-invocation-visions-of-distant-realms`, `eldritch-invocation-voice-of-the-chain-master`, `eldritch-invocation-whispers-of-the-grave`, `eldritch-invocation-witch-sight`, `elf-weapon-training`, `extra-language`, `fey-ancestry`, `fighter-fighting-style-archery`, `fighter-fighting-style-defense`, `fighter-fighting-style-dueling`, `fighter-fighting-style-great-weapon-fighting`, `fighter-fighting-style-protection`, `fighter-fighting-style-two-weapon-fighting`, `fighting-style-defense`, `fighting-style-dueling`, `fighting-style-great-weapon-fighting`, `fighting-style-protection`, `gnome-cunning`, `halfling-nimbleness`, `hellish-resistance`, `high-elf-cantrip`, `hunters-prey-colossus-slayer`, `hunters-prey-giant-killer`, `hunters-prey-horde-breaker`, `infernal-legacy`, `keen-senses`, `lucky`, `menacing`, `metamagic-careful-spell`, `metamagic-distant-spell`, `metamagic-empowered-spell`, `metamagic-extended-spell`, `metamagic-heightened-spell`, `metamagic-quickened-spell`, `metamagic-subtle-spell`, `metamagic-twinned-spell`, `multiattack-volley`, `multiattack-whirlwind-attack`, `naturally-stealthy`, `pact-of-the-blade`, `pact-of-the-chain`, `pact-of-the-tome`, `ranger-fighting-style-archery`, `ranger-fighting-style-defense`, `ranger-fighting-style-dueling`, `ranger-fighting-style-two-weapon-fighting`, `relentless-endurance`, `savage-attacks`, `shelter-of-the-faithful`, `skill-versatility`, `stonecunning`, `superior-hunters-defense-evasion`, `superior-hunters-defense-stand-against-the-tide`, `superior-hunters-defense-uncanny-dodge`, `tinker`, `tool-proficiency`, `trance`.
+- Terms not sure of, for the owner: «Старая вера» (Old Faith), «первозданные тайны» (primal secrets), «заклинания круга», «Книга теней», «оружие договора», «покровитель» (patron), «гримуар», «согласный гуманоид», «особенность» (trait, in Infernal Legacy) next to «умение» (feature), «межпространственное место», «транс», «заводное устройство», «Заводная игрушка», «Зажигалка» (Fire Starter), «Музыкальная шкатулка», «кость урона», «прямая видимость», «на плане существования», «скромный образ жизни».
+- Spell names inside texts are written in «quotes», from the spell names file.
+- "against being frightened / charmed" is written «против состояния «испуганный» / «очарованный»».
+- Sorcery point amounts of 2 and 3 are written «ценой 2 (3) очков чародейства»: the glossary has no form «очка чародейства».
+- Not checked: the texts were not opened in a browser.
+- Found, not fixed: the English texts have slips: "on saving throw against" (`brave`), "form the wizard spell list" (`high-elf-cantrip`), "instead. you cannot" (`relentless-endurance`). The Russian reads the intended meaning. Filed as RU-85.
+- Found, not fixed: the glossary has no «спасброске» (RU-82), so one sentence of `lucky` was written around it.
+- Changelog: one line.
+
+---
+
 ### RU-27 SRD 5.1 spells of levels 0 to 2 have a Russian overlay
 
 **Hat:** Write the Russian texts of the SRD 5.1 spells of levels 0 to 2
