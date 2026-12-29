@@ -10,6 +10,85 @@
 
 ---
 
+### RU-56 SRD 5.2.1 small rule types have a Russian overlay
+
+**Hat:** Translate the texts of the SRD 5.2.1 small rule types
+**Depends on:** RU-02, RU-03, RU-24
+**Size:** S
+**Screen:** No (the app's reading of an overlay is RU-25 and RU-26)
+**SPEC:** §5.7 (the locale overlay), §9; ADR 000, 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/overlays/ru/srd-2024/small.json` — new, the source.
+- `packages/content/built/ru/srd-2024/small.json` — new, built by `pnpm build-overlays`.
+
+#### 2. What is missing now
+
+No SRD 5.2.1 entity of a small type has a Russian text (RU-54 §11: ability 0 / 6, skill 0 / 18, condition 0 / 15, and so on).
+
+#### 3. What it should look like when done
+
+1. Every entity of the group (§4) has a `text`, and only `text`.
+2. The numbers, paragraph breaks and markdown marks of each Russian text match the English one.
+3. `pnpm build-overlays` builds the file with no problem from the glossary check.
+
+#### 4. How to do it
+
+The group: every entity of `built/srd-2024.json` whose `type` is `ability`, `skill`, `condition`, `damageType`, `language`, `weaponProperty`, `weaponMastery`, `spellSchool`, `toolKind`, `size`, `creatureType`, `itemRarity`, `areaShape` or `featCategory`, and that has an English `text`.
+Translate from the English text of this pack with `glossary.ru.json` and the SRD 5.2.1 names files.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+With Russian chosen, an opened entry of one of these types shows the Russian text where the screen reads an overlay (RU-25, RU-26).
+
+#### 7. Tests
+
+`packages/content/test/overlay-build.test.ts` (RU-24) checks the source and the built file. No new test.
+
+#### 8. Checked against the source
+
+The source is the SRD 5.2.1 text in the pack (CC-BY-4.0). No other Russian text is used. ttg.club was not used. The Russian is a draft translation for the owner to read.
+
+#### 9. Not in this ticket
+
+- The SRD 5.1 small types: RU-43. Names: RU-22.
+- Nested texts: RU-61.
+
+#### 10. Rake check
+
+- Licensing: the row's own translation; nothing copied from a reference site or a book.
+- Stable ids: no id changes. No schema, engine, rule or app code changes.
+- Stored units stay feet; no conversion.
+- Nothing invisible in the files (checked by a script reading UTF-8).
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: 4189 passed, 0 failed, 152.14 s (378 files), 2 passed (speed, 3.73 s), after the rebase onto RU-28; lint printed 11 warnings. `apps/web` is not touched, so no e2e. No test assertion was changed.
+- Coverage (`pnpm build-overlays`): `srd-2024: 284 / 1493 entities with a Russian text (ability 6 / 6, background 0 / 4, class 0 / 12, condition 15 / 15, damageType 13 / 13, feat 0 / 17, feature 0 / 352, item 96 / 404, rule 110 / 275, skill 18 / 18, spell 0 / 339, spellSchool 8 / 8, subclass 0 / 12, weaponMastery 8 / 8, weaponProperty 10 / 10)`
+- Measured: 78 ids, 12254 English characters (the cut said 14k). By type, with a text / in the pack: ability 6/6, skill 18/18, condition 15/15, damageType 13/13, weaponProperty 10/10, weaponMastery 8/8, spellSchool 8/8, language 0/19, toolKind 0/37, size 0/6, creatureType 0/14, itemRarity 0/7, areaShape 0/6, featCategory 0/4.
+- A script checked that every id of the group has a text, that the digits, line breaks and `**` marks match the English, and that no Latin letters are left: 0 differences.
+- The ids (all `srd-2024:…`): `ability/str`, `ability/dex`, `ability/con`, `ability/int`, `ability/wis`, `ability/cha`, `skill/acrobatics`, `skill/animal-handling`, `skill/arcana`, `skill/athletics`, `skill/deception`, `skill/history`, `skill/insight`, `skill/intimidation`, `skill/investigation`, `skill/medicine`, `skill/nature`, `skill/perception`, `skill/performance`, `skill/persuasion`, `skill/religion`, `skill/sleight-of-hand`, `skill/stealth`, `skill/survival`, `condition/blinded`, `condition/charmed`, `condition/deafened`, `condition/exhaustion`, `condition/frightened`, `condition/grappled`, `condition/incapacitated`, `condition/invisible`, `condition/paralyzed`, `condition/petrified`, `condition/poisoned`, `condition/prone`, `condition/restrained`, `condition/stunned`, `condition/unconscious`, `damageType/acid`, `damageType/bludgeoning`, `damageType/cold`, `damageType/fire`, `damageType/force`, `damageType/lightning`, `damageType/necrotic`, `damageType/piercing`, `damageType/poison`, `damageType/psychic`, `damageType/radiant`, `damageType/slashing`, `damageType/thunder`, `weaponProperty/ammunition`, `weaponProperty/finesse`, `weaponProperty/heavy`, `weaponProperty/light`, `weaponProperty/loading`, `weaponProperty/range`, `weaponProperty/reach`, `weaponProperty/thrown`, `weaponProperty/two-handed`, `weaponProperty/versatile`, `weaponMastery/cleave`, `weaponMastery/graze`, `weaponMastery/nick`, `weaponMastery/push`, `weaponMastery/sap`, `weaponMastery/slow`, `weaponMastery/topple`, `weaponMastery/vex`, `spellSchool/abjuration`, `spellSchool/conjuration`, `spellSchool/divination`, `spellSchool/enchantment`, `spellSchool/evocation`, `spellSchool/illusion`, `spellSchool/necromancy`, `spellSchool/transmutation`.
+- Terms not sure of, for the owner:
+  - "D20 Test" is «проверка к20», as in RU-54.
+  - "Surprised" (a heading) is «Застигнуты врасплох», "Surprise" is «Неожиданность», "Concealed" is «Сокрытие».
+  - "Inert" is «Неподвижность», "Unaware" is «Неосведомлённость», "Speechless" is «Немота», "Movable" is «Вас можно перемещать».
+  - "charmer" is worded as «очаровавший»; "line of sight" is «линия обзора».
+  - "normal range" and "long range" are «обычная дистанция» and «дальняя дистанция»; "Range" (the property) is «Дистанция», from the names file.
+  - "venom" is «животный яд», "Concussive sound" is «Оглушающий шум», "searing radiation" is «опаляющее сияние», "Electricity" is «Электрический ток».
+  - "Stay on your feet", "legerdemain" («фокус») and "poise" («самообладание») are free wording.
+- Found, not fixed: the pack's English of `condition/petrified` repeats three paragraphs, and `condition/unconscious` has a paragraph that opens `**` and never closes it. The Russian keeps both as the pack has them. Filed as RU-100.
+- Not checked: the texts were not opened in a browser.
+- Changelog: one line.
+
+---
+
 ### RU-28 SRD 5.1 spells of levels 3 to 4 have a Russian overlay
 
 **Hat:** Translate the texts of the SRD 5.1 spells of levels 3 and 4

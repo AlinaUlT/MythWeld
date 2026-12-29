@@ -8,6 +8,7 @@ Format:
 ```
 - 2026-12-29 · RU-28 · With Russian chosen, an opened spell of level 3 or 4 of SRD 5.1 (73 spells, such as Fireball, Counterspell and Polymorph) shows its text in Russian, a draft translation, with the "Show original" switch.
 - 2026-12-29 · RU-50 · With Russian chosen, an opened SRD 5.2.1 item that is not magic and has a text (96 items, such as tools, packs, holy symbols, torches and poisons) shows its text in Russian, a draft translation, with the "Show original" switch.
+- 2026-12-29 · RU-56 · With Russian chosen, an opened SRD 5.2.1 ability, skill, condition, damage type, weapon property, weapon mastery or spell school (78 entries) shows its text in Russian, a draft translation.
 - 2026-12-29 · RU-54 · With Russian chosen, an opened SRD 5.2.1 rule of abilities and skills, actions, combat or movement (110 rules, such as Advantage, Initiative and Difficult Terrain) shows its text in Russian, a draft translation, with the "Show original" switch.
 - 2026-12-29 · RU-39 · With Russian chosen, an opened legendary magic item of SRD 5.1 (43 items, such as the Deck of Many Things, the Holy Avenger and the Vorpal Sword) shows its text in Russian, a draft translation, with the "Show original" switch.
 - 2026-12-29 · RU-35 · With Russian chosen, an opened SRD 5.1 item that is not magic and has a text (111 items, such as tools, musical instruments, holy symbols, barding and torches) shows its text in Russian, a draft translation, with the "Show original" switch.

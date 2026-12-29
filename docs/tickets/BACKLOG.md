@@ -748,7 +748,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-53 | SRD 5.2.1 very rare or legendary magic items have a Russian overlay | M | 🔲 |
 | RU-54 | SRD 5.2.1 rules of abilities, actions, combat, movement have a Russian overlay | M | ✅ 2026-12-29 |
 | RU-55 | SRD 5.2.1 rules of damage, hit points, glossary, spells, the rest have a Russian overlay | M | 🔲 |
-| RU-56 | SRD 5.2.1 small rule types have a Russian overlay | S | 🔲 |
+| RU-56 | SRD 5.2.1 small rule types have a Russian overlay | S | ✅ 2026-12-29 |
 | RU-57 | The About screen says a Russian text is a translation of the SRD | S | 🔲 |
 | RU-58 | The overlay's stored shape names its status, its module version, its nested texts | M | 🔲 |
 | RU-59 | A built overlay carries its draft status, which the entry window shows | S | 🔲 |
@@ -792,6 +792,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-97 | The slips in the SRD 5.2.1 mundane item texts are checked against the source | XS | 🔲 |
 | RU-98 | The slips in the SRD 5.1 spell texts of levels 3 to 4 are checked against the source | XS | 🔲 |
 | RU-99 | The Russian name of Use an Object uses the glossary's word for Object | XS | 🔲 |
+| RU-100 | The SRD 5.2.1 condition texts have no import slips | XS | 🔲 |
 
 - **RU-74** — found by RU-03: the check matches one English term plus `s`/`es`, so "Hit Point" (49 uses in SRD 5.2.1)
   and "Hit Die" (29 uses) are not found by the entries "Hit Points" and "Hit Dice". An entry for each
@@ -831,6 +832,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 - **RU-97** — found by RU-50: the pack's English of the SRD 5.2.1 items has "11/2 pints" (Glass Bottle), "10-footsquare" (Ball bearings), "15- foot" (Lamp), "Lamp (5 SP)" at the end of the Ladder, and no final period (Lamp, Lance, Oil). The row reads each against SRD 5.2.1; a slip the import made is fixed in the import, one the SRD itself prints stays. The Russian text of a fixed entry is fixed with it.
 - **RU-98** — found by RU-28: the pack's English has "choose one the following" (Conjure Minor Elementals), "5th level of higher" (Blight), "bright light bright light", "flame are around you a heat shield or cold" and "points of fire damage or cold" (Fire Shield), "10 feet o f that side" and a doubled last sentence (Wall of Fire), "range and you can see, the ability" (Water Breathing), a list mark before "Each beast is also considered fey" (Conjure Animals). The row reads each against SRD 5.1; a slip the import made is fixed in the import, one the SRD itself prints stays. The Russian text of a fixed entry is fixed with it.
 - **RU-99** — found by RU-28: `names/ru/srd-2014/rule.json` names the rule Use an Object «Использование предмета», while the glossary writes Object as «объект», which the check requires in a text. The row makes one term of the two.
+- **RU-100** — found by RU-56: in `srd-2024`, `condition/petrified` repeats its last three paragraphs (Saving Throws Affected, Resist Damage, Poison Immunity), and `condition/unconscious` has a paragraph “**When this condition ends, you remain Prone.” with no closing marks. The row reads both against SRD 5.2.1, fixes the import, and fixes the Russian text in `overlays/ru/srd-2024/small.json` with it.
 - Every names row keeps "ttg.club is a reference for Russian terms only": a name is a term; no sentence is copied.
 - **RU-27 to 56** — one overlay file each, named in its row: SRD 5.1 spells by level (RU-27 levels 0 to 2, 76.5k
   characters; RU-28 levels 3 to 4, 60.8k; RU-29 levels 5 to 6, 77.1k; RU-30 levels 7 to 9, 67.7k);
