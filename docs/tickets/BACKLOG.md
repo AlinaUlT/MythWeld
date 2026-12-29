@@ -734,7 +734,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-39 | SRD 5.1 legendary magic items have a Russian overlay | S | 🔲 |
 | RU-40 | SRD 5.1 rules of abilities, actions, combat, movement have a Russian overlay | M | 🔲 |
 | RU-41 | SRD 5.1 rules of damage, hit points, conditions, spellcasting have a Russian overlay | M | 🔲 |
-| RU-42 | SRD 5.1 rules of environment, equipment, appendix, origins have a Russian overlay | M | 🔲 |
+| RU-42 | SRD 5.1 rules of environment, equipment, appendix, origins have a Russian overlay | M | ✅ 2026-12-29 |
 | RU-43 | SRD 5.1 small rule types have a Russian overlay | S | 🔲 |
 | RU-44 | SRD 5.2.1 spells of levels 0 to 2 have a Russian overlay | M | 🔲 |
 | RU-45 | SRD 5.2.1 spells of levels 3 to 5 have a Russian overlay | M | 🔲 |
@@ -781,6 +781,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-86 | The slips in the SRD 5.1 spell texts of levels 7 to 9 are checked against the source | XS | 🔲 |
 | RU-87 | The slips in the SRD 5.1 rare magic item texts are checked against the source | XS | 🔲 |
 | RU-88 | The Russian name of the Ring of Thunder Resistance uses the glossary's word for Thunder | XS | 🔲 |
+| RU-89 | The slips in the SRD 5.1 rule texts of equipment and traps are checked against the source | XS | 🔲 |
 
 - **RU-74** — found by RU-03: the check matches one English term plus `s`/`es`, so "Hit Point" (49 uses in SRD 5.2.1)
   and "Hit Die" (29 uses) are not found by the entries "Hit Points" and "Hit Dice". An entry for each
@@ -809,6 +810,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 - **RU-86** — found by RU-30: the pack's English has "10d 10" (Symbol), and Earthquake's "Fissures." and "Structures." lack the marks other sub-headings have. The row reads each against SRD 5.1; a slip the import made is fixed in the import, one the SRD itself prints stays.
 - **RU-87** — found by RU-37: the pack's English of the rare magic items has "16-20 You cast gust of wind." inside the 11-15 row (Wand of Wonder), "Wondous item" (Bracers of Defense), "Wondrous Items" (Belt of Dwarvenkind), a paragraph broken mid-sentence (Helm of Teleportation, Instant Fortress), "Tree Form." with no heading marks (Staff of the Woodlands), "No Attack or other Effect can." (Bead of Force). The row reads each against SRD 5.1; a slip the import made is fixed in the import, one the SRD itself prints stays. The Russian text of a fixed entry is fixed with it.
 - **RU-88** — found by RU-37: `names/ru/srd-2014/item.magic.json` names the Ring of Thunder Resistance «Кольцо сопротивления: грому», while the glossary gives Thunder Damage «урон звуком», which the texts use. The row changes the name in both rulebooks where it occurs, and rebuilds.
+- **RU-89** — found by RU-42: the English rule texts of `srd-2014` read "The old piece is the standard unit" (`equipment`), and `sample-traps` has a paragraph break inside "a DC 10 Strength check" and "a +8 bonus", a line break in "11 (2d10)", and "taking an 22". The row reads each against SRD 5.1; a slip the import made is fixed in the import (the Russian overlay follows), one the SRD itself prints stays.
 - Every names row keeps "ttg.club is a reference for Russian terms only": a name is a term; no sentence is copied.
 - **RU-27 to 56** — one overlay file each, named in its row: SRD 5.1 spells by level (RU-27 levels 0 to 2, 76.5k
   characters; RU-28 levels 3 to 4, 60.8k; RU-29 levels 5 to 6, 77.1k; RU-30 levels 7 to 9, 67.7k);

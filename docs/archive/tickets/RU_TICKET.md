@@ -10,6 +10,91 @@
 
 ---
 
+### RU-42 SRD 5.1 rules of environment, equipment, appendix, origins have a Russian overlay
+
+**Hat:** Translate the texts of the SRD 5.1 rules of four topics
+**Depends on:** RU-02, RU-03, RU-24
+**Size:** M
+**Screen:** No (the app's reading of an overlay is RU-25 and RU-26)
+**SPEC:** §5.7 (the locale overlay), §9; ADR 000, 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/overlays/ru/srd-2014/rule.environment-appendix.json` — new, the source.
+- `packages/content/built/ru/srd-2014/rule.environment-appendix.json` — new, built by `pnpm build-overlays`.
+
+#### 2. What is missing now
+
+No SRD 5.1 rule has a Russian text: 0 of 143 rules with an English text (measured with `pnpm build-overlays`).
+
+#### 3. What it should look like when done
+
+1. Every rule of the group (§4) has a `text`, and only `text`.
+2. The numbers, dice, tables, paragraph breaks and markdown marks of each Russian text match the English one. Dice are written with к.
+3. `pnpm build-overlays` builds the file with no problem from the glossary check.
+
+#### 4. How to do it
+
+The group: every entity of `built/srd-2014.json` with `type: rule`, a `topic` of `environment`, `equipment`, `appendix` or `origins`, and an English `text`.
+Translate from the English text with `glossary.ru.json` and the SRD 5.1 names files.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+With Russian chosen, the entry window of one of these rules shows the Russian text and the "Show original" switch (RU-26).
+
+#### 7. Tests
+
+`packages/content/test/overlay-build.test.ts` (RU-24) checks the source and the built file. No new test.
+
+#### 8. Checked against the source
+
+The source is the SRD 5.1 text in the pack (CC-BY-4.0). No other Russian text is used. ttg.club was not used. The Russian is a draft translation for the owner to read.
+
+#### 9. Not in this ticket
+
+- The rules of the other topics: RU-40 and RU-41. SRD 5.2.1 rules: RU-54 and RU-55.
+- Names: RU-23.
+- A rule's window outside the library does not show the badge or the switch: RU-80.
+
+#### 10. Rake check
+
+- Licensing: the row's own translation; nothing copied from a reference site or a book.
+- Stable ids: no id changes. No schema, engine, rule or app code changes.
+- Stored units stay feet and pounds; no conversion.
+- Nothing invisible in the files (checked by a script reading UTF-8).
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: 4189 passed, 0 failed, 153.07 s (378 files), 2 passed (speed, 3.75 s); lint printed 11 warnings. `apps/web` is not touched, so no e2e.
+- Coverage (`pnpm build-overlays`, after the rebase onto RU-37): `srd-2014: 542 / 1542 entities with a Russian text (ability 0 / 6, background 0 / 1, class 0 / 12, condition 0 / 15, damageType 0 / 13, feat 0 / 1, feature 128 / 446, item 119 / 473, language 0 / 6, lineage 0 / 4, monster 0 / 45, rule 49 / 143, skill 0 / 18, species 0 / 9, spell 246 / 319, spellSchool 0 / 8, subclass 0 / 12, weaponProperty 0 / 11)`
+- Measured: 49 ids, 73670 English characters. Two rules of these topics have no English text and are not in the group: `adventuring`, `appendix`.
+- A script found every id, the same numbers, the same line breaks and table columns, the same marks and dice written with к. The only Latin word of two letters or more is "PH" in "PH-A" (`vision-and-light`, `food-and-water`), the appendix code as the English prints it.
+- A thousand is written without a separator (1000, 1500), because a comma reads as a decimal mark in Russian.
+- The ids (all `srd-2014:rule/…`): `activating-an-item`, `attunement`, `beyond-the-material`, `chaotic-evil`, `chaotic-good`, `chaotic-neutral`, `charges`, `command-word`, `conflict`, `consumables`, `creating-sentient-magic-items`, `equipment`, `falling`, `fantasy-historical-pantheons`, `food-and-water`, `inner-planes`, `interacting-with-objects`, `lawful-evil`, `lawful-good`, `lawful-neutral`, `multiple-items-of-the-same-kind`, `neutral`, `neutral-evil`, `neutral-good`, `objects`, `outer-planes`, `paired-items`, `planar-travel`, `poisons`, `sample-poisons`, `sample-traps`, `sentient-magic-items`, `spells`, `standard-exchange-rates`, `statistics-for-objects`, `suffocating`, `the-celtic-pantheon`, `the-egyptian-pantheon`, `the-environment`, `the-greek-pantheon`, `the-material-plane`, `the-norse-pantheon`, `the-planes-of-existence`, `time`, `transitive-planes`, `traps`, `traps-in-play`, `vision-and-light`, `wearing-and-wielding-items`.
+- Terms not sure of, for the owner:
+  - Alignment abbreviations «ЗД, НД, ХД, ЗН, Н, ХН, ЗЗ, НЗ, ХЗ»; "Abbreviation." is «Аббревиатура.».
+  - Coins «мм, см, эм, зм, пм», «электрумовая монета».
+  - Poisons: «Дым жжёного отура», «Слизь ползуна» (crawler), «Злоба» (Malice), «Бледная настойка», «Оцепенение» (Torpor), «Масло таггита», «Эссенция эфира»; kinds «контактный», «принимаемый внутрь», «вдыхаемый», «ранящий».
+  - Sentient items' purposes: «Приверженец», «Погибель» (Bane), «Храмовник», «Искатель судьбы».
+  - Objects: «порог урона», «Хрупкий» / «Прочный», «Адамантин», «Мифрил».
+  - Traps: «помеха» for a "setback" trap (the glossary also uses «помеха» for Disadvantage), «растяжка», «нажимная пластина».
+  - Planes: «Пограничный Эфир», «Глубокий Эфир», «Переходные планы», «Стихийный хаос», «Малые измерения» (Demiplanes, after the spell's name), «Девять Преисподних», «Элизиум».
+  - Deities: «Дагда», «Дианкехт», «Гоибниу», «Мат Матонви», «Тихе», «Ра-Хорахти», «Апоп», «Себек», «Хермод», «Одур», «Трюм»; domains «Обман» (Trickery), «Буря» (Tempest).
+  - «Врата Балдура», «Уотердип», «змеиный народ» (serpentfolk).
+- Spell and magic item names in italics keep the italics; a name without italics in the English is in «quotes» or plain.
+- Found, not fixed: the glossary check knows no «спасброске» and «спасбросках» (RU-82 covers it); two sentences were worded around it.
+- Found, not fixed: the English texts have slips: "The old piece is the standard unit" (`equipment`), a paragraph break inside "a DC 10 Strength check" and inside "a +8 bonus", a line break in "11 (2d10)", and "taking an 22" (`sample-traps`). The Russian reads the intended meaning and keeps the breaks. Filed as RU-89.
+- Not checked: the texts were not opened in a browser.
+- Changelog: one line.
+
+---
+
 ### RU-37 SRD 5.1 rare magic items have a Russian overlay
 
 **Hat:** Translate the texts of the SRD 5.1 magic items of rare rarity
