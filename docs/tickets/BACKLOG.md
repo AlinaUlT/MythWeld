@@ -718,7 +718,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-23 | Rules have Russian names in both SRDs, topics included | M | ✅ 2026-12-29 |
 | RU-24 | Overlay source files are built into Russian overlay files, checked | M | ✅ 2026-12-08 |
 | RU-25 | An opened entry reads its Russian overlay, loaded on demand | M | ✅ 2026-12-08 |
-| RU-26 | An entry has a show-original switch, an untranslated one an EN badge | S | 🔲 |
+| RU-26 | An entry has a show-original switch, an untranslated one an EN badge | S | ✅ 2026-12-29 |
 | RU-27 | SRD 5.1 spells of levels 0 to 2 have a Russian overlay | M | 🔲 |
 | RU-28 | SRD 5.1 spells of levels 3 to 4 have a Russian overlay | M | 🔲 |
 | RU-29 | SRD 5.1 spells of levels 5 to 6 have a Russian overlay | M | 🔲 |
@@ -771,6 +771,9 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-76 | The two sheet e2e tests that failed once in a full run wait for their own state | XS | 🔲 |
 | RU-77 | A library list row and its formula values show the die as к in Russian | S | 🔲 |
 | RU-78 | The magic spell scrolls of SRD 5.1 name a spell level with the glossary term | XS | 🔲 |
+| RU-79 | The app joins the built Russian names to the entries | S | 🔲 |
+| RU-80 | The rule window and the sheet's descriptions show the EN badge and the show-original switch | S | 🔲 |
+| RU-81 | The entry window's properties box keeps its height under a long text | XS | 🔲 |
 
 - **RU-74** — found by RU-03: the check matches one English term plus `s`/`es`, so "Hit Point" (49 uses in SRD 5.2.1)
   and "Hit Die" (29 uses) are not found by the entries "Hit Points" and "Hit Dice". An entry for each
@@ -786,13 +789,13 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
   within 30 s); both passed alone at once. The row finds the race and waits for the state, never retries.
 - **RU-77** — found by RU-07: the library topics print a formula value as stored (`1d8` of a weapon, a monster's hit point formula, a spell's scaling), so Russian shows `d`. The row passes those values through RU-07's `shownDice` (`apps/web/src/i18n/dice.ts`). Edits `apps/web/src/library/` only.
 - **RU-78** — found by RU-18: nine names in `names/ru/srd-2014/item.magic.json` say "(1 круг)" to "(9 круг)", and the glossary gives Level = "Уровень", which RU-18 uses for SRD 5.2.1's "Spell Scroll, Level 1". The row changes the nine names to "уровень", or changes the glossary if "круг" is the term wanted, and rebuilds.
+- **RU-79** — found by RU-26: nothing in `apps/web/src` calls `loadRussianNames` or `withRussianNames` (`@grimoire/content/ru-names`, RU-14), so with Russian chosen an entry, a list row and the search still show and find only the English names; the changelog lines of RU-16 to 23 are not true in the app yet. RU-14 §11 gave the call to RU-15, which did not make it. The row joins each pack's names when the language is `ru` (`apps/web/src/content/packs.ts`) and proves "огнен" finds Fireball in Chromium. RU-71 needs it.
+- **RU-80** — found by RU-26: that row covers the entry window. A rule opens in `quickRules/RuleWindow.tsx`, and the sheet's rows and the cast panel draw `shared/Description.tsx`; neither shows the badge or the switch (SPEC §9). `translationOf` (`content/descriptions.ts`) and `library/EnBadge.tsx` are ready.
+- **RU-81** — found by RU-26: in `library/windows/EntryWindow.tsx` the box with the type line and the properties has `overflow-hidden` in a scrolling flex column, so a long text shrinks it to nothing. Measured at 360x800 in English, before RU-26: Bless and Cure Wounds of SRD 5.1 show 0 of 179 and 0 of 208 px. `shrink-0` is the likely fix.
 - **RU-08** — files: `common`, `start`, `player`, `settings`, `characters`, `sections`, `toast`, `bookmarks`,
   `bookmarkButton`, `notes`, `sources`, `aboutApp`, `about`, `quickRules`, `rulesRule`, `rulesTopic` (16
   files, 197 keys). Each key is checked by RU-02's function.
 - Every names row keeps "ttg.club is a reference for Russian terms only": a name is a term; no sentence is copied.
-- **RU-26** — SPEC §9: "If a translation is missing, the English text with an EN badge; a 'Show
-  original' switch." The entry window shows the English text and an EN badge where the entity has no Russian
-  text, and a "Show original" switch where it has. Keys in English and Russian.
 - **RU-27 to 56** — one overlay file each, named in its row: SRD 5.1 spells by level (RU-27 levels 0 to 2, 76.5k
   characters; RU-28 levels 3 to 4, 60.8k; RU-29 levels 5 to 6, 77.1k; RU-30 levels 7 to 9, 67.7k);
   SRD 5.1 features by the class that grants them (RU-31 Barbarian, Bard, Cleric, Druid, Fighter, 46.7k; RU-32

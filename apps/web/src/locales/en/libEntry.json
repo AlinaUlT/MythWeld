@@ -7,5 +7,8 @@
   "rollDice": "Roll {{formula}}",
   "openEntry": "Open {{name}}",
   "openRule": "Open the rule {{name}}",
-  "rollFailed": "That is not a roll the app can make."
+  "rollFailed": "That is not a roll the app can make.",
+  "enBadge": "EN",
+  "enBadgeHint": "No translation yet: the English text is shown.",
+  "showOriginal": "Show original"
 }

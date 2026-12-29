@@ -3,7 +3,7 @@
 // book, version and license. The piece shows only the entry's own text; with none, it says so.
 import { withRussianText } from '@grimoire/content/ru-overlay';
 import { CHARACTER_PACK_ID, type EntityBase, type L10n, parseEntityId } from '@grimoire/schema';
-import { overlayFieldsOf } from './overlays';
+import { overlayFieldsOf, overlaySettled } from './overlays';
 import { type InstalledPack, installedPacks } from './packs';
 
 /** Where an entry's text comes from. */
@@ -68,5 +68,31 @@ export function descriptionOf(
     ...(entity.summary !== undefined && { summary: textIn(entity.summary, language) }),
     ...(entity.text !== undefined && { text: textIn(entity.text, language) }),
     source: sourceOf(entity, packs, language),
+  };
+}
+
+/** What a language other than English has of an entry's long texts, its summary and its text. */
+export interface Translation {
+  /** A text shows in the language and has an English original to switch to. */
+  translated: boolean;
+  /** A text shows in English, and no overlay is left that could bring another (SPEC §9). */
+  untranslated: boolean;
+}
+
+/** RU-26: whether `entity`'s texts in `language` are translated, or shown in English. */
+export function translationOf(entity: Described, language: string): Translation {
+  if (language === 'en') return { translated: false, untranslated: false };
+  const joined = withRussianText(entity, overlayFieldsOf(language, entity.id));
+  const texts = [joined.summary, joined.text].filter(
+    (text): text is L10n => (text as Partial<Record<string, string>> | undefined)?.en !== undefined,
+  );
+  const missing = texts.some(
+    (text) => (text as Partial<Record<string, string>>)[language] === undefined,
+  );
+  return {
+    translated: texts.some(
+      (text) => (text as Partial<Record<string, string>>)[language] !== undefined,
+    ),
+    untranslated: missing && overlaySettled(language, entity.id),
   };
 }

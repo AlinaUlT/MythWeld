@@ -10,14 +10,16 @@
 import { Share2, X } from 'lucide-react';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { descriptionOf, type EntryDescription } from '../../content/descriptions';
+import { descriptionOf, type EntryDescription, translationOf } from '../../content/descriptions';
 import { useOverlay } from '../../content/overlays';
 import type { AppEntity } from '../../content/packs';
 import { BookmarkButton } from '../../shared/BookmarkButton';
 import { Chevron } from '../../shared/Chevron';
 import { sourceLine } from '../../shared/Description';
 import { useEscapeClose } from '../../shared/escape';
+import { SwitchRow } from '../../sheet/SwitchRow';
 import { Part } from '../../theme/Part';
+import { EnBadge } from '../EnBadge';
 import { LinkedText } from '../LinkedText';
 import { type Listed, lookupFor, nameOf } from '../list';
 import { SourceBadge } from '../SourceBadge';
@@ -126,12 +128,28 @@ export function EntryWindow({ entry, def, say, onClose }: EntryWindowProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [rolling, setRolling] = useState<string>();
   const [shared, setShared] = useState<'' | 'copied' | 'failed'>('');
+  // RU-26: "Show original" is for this window only; it is not stored.
+  const [original, setOriginal] = useState(false);
   useEscapeClose(onClose, rolling === undefined);
   useEffect(() => rootRef.current?.querySelector<HTMLElement>('[data-close]')?.focus(), []);
 
   useOverlay(i18n.language, [entry?.entity.id]);
   const description =
     entry === undefined ? undefined : descriptionOf(entry.entity, i18n.language, [entry.pack]);
+  const translation = entry === undefined ? undefined : translationOf(entry.entity, i18n.language);
+  const english =
+    entry !== undefined && original && translation?.translated
+      ? descriptionOf(entry.entity, 'en', [entry.pack])
+      : undefined;
+  // Only the two texts change: the name and the source line stay in the app's language.
+  const shown =
+    description === undefined || english === undefined
+      ? description
+      : {
+          ...description,
+          ...(english.summary !== undefined && { summary: english.summary }),
+          ...(english.text !== undefined && { text: english.text }),
+        };
   const name = entry === undefined ? t('notFoundTitle') : nameOf(entry.entity);
   const other = entry === undefined ? undefined : otherName(entry.entity.name, i18n.language);
   const typeLine =
@@ -192,7 +210,12 @@ export function EntryWindow({ entry, def, say, onClose }: EntryWindowProps) {
               {name}
             </h2>
             {other !== undefined && <span className="text-14 text-muted">{other}</span>}
-            {entry !== undefined && <SourceBadge pack={entry.pack} className="mt-1 self-start" />}
+            {entry !== undefined && (
+              <span className="mt-1 flex gap-1.5">
+                <SourceBadge pack={entry.pack} />
+                {translation?.untranslated && <EnBadge />}
+              </span>
+            )}
           </span>
           {entry !== undefined &&
             button(t('share'), <Share2 aria-hidden className="size-5" />, share)}
@@ -229,9 +252,12 @@ export function EntryWindow({ entry, def, say, onClose }: EntryWindowProps) {
             </Part>
           )}
 
-          {description !== undefined && (
+          {translation?.translated && (
+            <SwitchRow label={t('showOriginal')} on={original} onChange={setOriginal} />
+          )}
+          {shown !== undefined && (
             <Body
-              description={description}
+              description={shown}
               onRoll={setRolling}
               {...(entry !== undefined && { entity: entry.entity })}
             />

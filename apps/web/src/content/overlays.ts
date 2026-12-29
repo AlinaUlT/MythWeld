@@ -18,6 +18,8 @@ interface Language {
   texts: Map<string, RuFields>;
   /** The groups of a pack not yet taken, in order. Made at the first request for the pack. */
   queue: Map<string, string[]>;
+  /** How many groups of a pack are loading now. */
+  loading: Map<string, number>;
 }
 
 const loaded = new Map<string, Language>();
@@ -37,7 +39,7 @@ function sourceOf(language: string): OverlaySource | undefined {
 function stateOf(language: string): Language {
   let state = loaded.get(language);
   if (state === undefined) {
-    state = { texts: new Map(), queue: new Map() };
+    state = { texts: new Map(), queue: new Map(), loading: new Map() };
     loaded.set(language, state);
   }
   return state;
@@ -46,6 +48,20 @@ function stateOf(language: string): Language {
 /** The fields the overlay of `language` has for the entity, once loaded. */
 export function overlayFieldsOf(language: string, id: string): RuFields | undefined {
   return loaded.get(language)?.texts.get(id);
+}
+
+/**
+ * True when no text for the entity can still arrive: its texts are in, no group of its pack is left
+ * or loading, or the language has no overlays. RU-26's EN badge waits for this.
+ */
+export function overlaySettled(language: string, id: string): boolean {
+  const source = sourceOf(language);
+  const pack = parseEntityId(id)?.pack;
+  if (source === undefined || pack === undefined) return true;
+  const state = loaded.get(language);
+  if (state?.texts.has(id)) return true;
+  if ((state?.loading.get(pack) ?? 0) > 0) return false;
+  return (state?.queue.get(pack) ?? source.groups(pack)).length === 0;
 }
 
 /**
@@ -65,12 +81,16 @@ export async function requestOverlay(language: string, id: string): Promise<void
   }
   while (!state.texts.has(id) && queue.length > 0) {
     const group = queue.shift() as string;
+    state.loading.set(pack, (state.loading.get(pack) ?? 0) + 1);
     try {
       const texts = await source.load(pack, group);
       for (const [entityId, fields] of Object.entries(texts)) state.texts.set(entityId, fields);
-      changed();
     } catch (error) {
       console.error(error);
+    } finally {
+      state.loading.set(pack, (state.loading.get(pack) ?? 1) - 1);
+      // A failed group redraws too: the entry may have just run out of groups (RU-26).
+      changed();
     }
   }
 }

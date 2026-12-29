@@ -10,6 +10,86 @@
 
 ---
 
+### RU-26 An entry has a show-original switch, an untranslated one an EN badge
+
+**Hat:** An entry shows whether its text is translated
+**Depends on:** RU-05, RU-25
+**Size:** S
+**Screen:** The entry window of the library (`V3-Entry`): a badge next to the source badge, a switch above the text
+**SPEC:** §9
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `apps/web/src/library/windows/EntryWindow.tsx` — changes.
+- `apps/web/src/library/EnBadge.tsx` — new, the badge.
+- `apps/web/src/content/descriptions.ts` — `translationOf(entity, language)`.
+- `apps/web/src/content/overlays.ts` — `overlaySettled(language, id)`, the count of loading groups.
+- `apps/web/src/locales/{en,ru}/libEntry.json` — `enBadge`, `enBadgeHint`, `showOriginal`.
+- `apps/web/test/ru-26-original.test.tsx`, `apps/web/e2e/library-original.spec.ts` — new.
+
+#### 2. What is missing now
+
+With Russian chosen, an entry's window shows the English text with no mark, and a Russian text cannot be switched to the English one.
+
+#### 3. What it should look like when done
+
+1. In English: no badge and no switch.
+2. In another language, a summary or text with no text in that language: an "EN" badge in the window's header. It waits until no overlay group is left or loading, so it does not flash.
+3. A summary or text that has the language and an English original: a "Show original" switch, off. On, both show in English; the name and the source line do not change.
+4. A half translated entry has both. An entry with no summary and no text has neither.
+5. The switch is for the open window only; nothing is stored.
+
+#### 4. How to do it
+
+`translationOf` joins the loaded overlay fields (RU-25) and looks at `summary` and `text`. The original is `descriptionOf(entity, 'en')`. The switch is the existing `SwitchRow`. A group that fails now redraws too, so the badge appears after it.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+At 360x800, in a library entry's window: the badge "EN" next to the source badge, or the switch "Show original" above the text. Today no overlay file exists, so with Russian chosen every entry with a text shows the badge and no switch. Keys: `libEntry.enBadge` "EN", `libEntry.enBadgeHint` "No translation yet: the English text is shown." (the badge's title and its text for a screen reader), `libEntry.showOriginal` "Show original".
+
+#### 7. Tests
+
+- `apps/web/test/ru-26-original.test.tsx` — `translationOf` in each state, the wait for a loading group, a failed group, the window's markup. 8 tests.
+- `apps/web/e2e/library-original.spec.ts` — 360x800: the test adds one invented Russian sentence to Bless as the built pack is served, turns Russian on, switches to the original and back, then opens Cure Wounds and finds the badge.
+- The Russian words are invented in the tests; no rules text.
+
+#### 8. Checked against the source
+
+SPEC §9: with no translation, the English text with an "EN" badge; a "Show original" switch. No rules fact is used.
+
+#### 9. Not in this ticket
+
+- The rule window and the sheet's descriptions: RU-80.
+- The line that says a Russian text is a translation: RU-57.
+- A nested text (a monster's traits): RU-58. It stays English with no badge of its own.
+- The overlay files: RU-27 to 56.
+
+#### 10. Rake check
+
+- No user-facing string in a component: three keys, English and Russian.
+- No look in a component beyond tokens: the badge is the `chip` part, the switch is `SwitchRow`.
+- Missing is not broken: a failed group leaves the English text and the badge.
+- No wizard screen, engine, rule or schema file is edited.
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint` (0 errors, 11 warnings) `&& pnpm typecheck && pnpm test`: 4125 passed, 0 failed, 158.80 s (unit, 377 files), 2 passed (speed, 3.90 s). `pnpm e2e --trace off`: 187 passed, 0 failed, 3.9 m.
+- Differs from §3: nothing.
+- The e2e needed no built overlay file: none exists yet, so the overlay path itself is covered by the unit tests only.
+- Screenshots at 360x800 were shown in the chat.
+- Found, not fixed: the app never loads the Russian names (no call of `loadRussianNames` in `apps/web/src`). Filed as RU-79.
+- Found, not fixed: the rule window and the sheet's descriptions have no badge or switch. Filed as RU-80.
+- Found, not fixed: the entry window's properties box shrinks to 0 px under a long text, in English too. Filed as RU-81.
+- Found, not fixed: the button of `SwitchRow` measures 48x28 px, under the 44 px target height. It is SHEET-50's part, also used by the sheet's items.
+- Changelog: one line.
+
+
 ### RU-13 The library's other topics read in Russian
 
 **Hat:** The library's other topics read in Russian
