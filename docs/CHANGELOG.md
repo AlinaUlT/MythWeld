@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-29 · RU-29 · With Russian chosen, an opened spell of level 5 or 6 of SRD 5.1 (68 spells) shows its text in Russian, a draft translation, with the "Show original" switch.
 - 2026-12-29 · RU-08 · With the language set to Russian, the start page, the Player page, Settings, the character list, Sources, Quick rules, Bookmarks, the About pages, the character's About tab and the undo messages read in Russian.
 - 2026-12-29 · RU-26 · With Russian chosen, an entry's window in the library marks a text that has no translation yet with an "EN" badge, and a translated text gets a "Show original" switch that shows the English one.
 - 2026-12-29 · RU-22 · With Russian chosen, the abilities with their abbreviations, skills, conditions, damage types, languages, weapon properties and masteries, spell schools, tools, sizes, creature types, rarities, area shapes and feat categories of both rulebooks show their Russian names, and the search finds them: "внимательность" finds Perception.

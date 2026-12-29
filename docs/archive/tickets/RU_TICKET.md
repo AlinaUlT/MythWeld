@@ -10,6 +10,81 @@
 
 ---
 
+### RU-29 SRD 5.1 spells of levels 5 to 6 have a Russian overlay
+
+**Hat:** Translate the texts of the SRD 5.1 spells of levels 5 and 6
+**Depends on:** RU-02, RU-03, RU-24
+**Size:** M
+**Screen:** No (the entry window already reads an overlay: RU-25, RU-26)
+**SPEC:** §5.7 (the locale overlay), §9; ADR 000, 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/overlays/ru/srd-2014/spell.level-5-6.json` — new, the source.
+- `packages/content/built/ru/srd-2014/spell.level-5-6.json` — new, built by `pnpm build-overlays`.
+- `apps/web/test/ru-25-overlay.test.tsx` — one assertion changes (see §11).
+
+#### 2. What is missing now
+
+No SRD 5.1 spell of level 5 or 6 has a Russian text. The pack has 68 of them, 73461 English characters in `text`.
+
+#### 3. What it should look like when done
+
+1. All 68 ids have a `text`, and only `text` (no name, no nested text).
+2. Every number and die of each text matches the English one; dice are written with к.
+3. Every text keeps the English lines, headings, tables and marks.
+4. `pnpm build-overlays` builds the file with no problem from the glossary check.
+
+#### 4. How to do it
+
+The group is every spell of `built/srd-2014.json` with `level` 5 or 6. Translate from the English text with the glossary and the spell and monster names files. A script compares ids, numbers, dice and line shapes.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+With Russian chosen, the entry window of a level 5 or 6 spell of SRD 5.1 shows the Russian text and the "Show original" switch (RU-26). The name in the window is still English until RU-79.
+
+#### 7. Tests
+
+- `packages/content/test/overlay-build.test.ts` (RU-24) checks the source and the built file. No new test.
+
+#### 8. Checked against the source
+
+The source is the SRD 5.1 text in the pack (CC-BY-4.0). No other Russian text is used. The Russian is a draft translation for the owner to read.
+
+#### 9. Not in this ticket
+
+- Names: RU-16. Nested texts (material components): RU-60. The `translation` status: RU-58, RU-59.
+
+#### 10. Rake check
+
+- Licensing: the row's own translation; nothing copied from a reference site or a book.
+- Stable ids: no id changes. No schema, engine, rule or app code changes.
+- Nothing invisible in the files (checked by a script reading UTF-8).
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: 4189 passed, 0 failed, 152.47 s (378 files), 2 passed (speed). `pnpm e2e`: 187 passed, 0 failed, 3.6 m.
+- Coverage (`pnpm build-overlays`): `srd-2014: 68 / 1542 entities with a Russian text (ability 0 / 6, background 0 / 1, class 0 / 12, condition 0 / 15, damageType 0 / 13, feat 0 / 1, feature 0 / 446, item 0 / 473, language 0 / 6, lineage 0 / 4, monster 0 / 45, rule 0 / 143, skill 0 / 18, species 0 / 9, spell 68 / 319, spellSchool 0 / 8, subclass 0 / 12, weaponProperty 0 / 11)`
+- Measured: 68 ids (37 of level 5, 31 of level 6); 73461 English characters, 78661 Russian. The row note's 77.1k differs.
+- A script found every id, the same numbers, the same dice and the same line shapes, and no Latin word of two letters or more.
+- The ids, picked as every `type: spell` of the pack with `level` 5 or 6:
+  - Level 5: `animate-objects`, `antilife-shell`, `arcane-hand`, `awaken`, `cloudkill`, `commune`, `commune-with-nature`, `cone-of-cold`, `conjure-elemental`, `contact-other-plane`, `contagion`, `creation`, `dispel-evil-and-good`, `dominate-person`, `dream`, `flame-strike`, `geas`, `greater-restoration`, `hallow`, `hold-monster`, `insect-plague`, `legend-lore`, `mass-cure-wounds`, `mislead`, `modify-memory`, `passwall`, `planar-binding`, `raise-dead`, `reincarnate`, `scrying`, `seeming`, `telekinesis`, `telepathic-bond`, `teleportation-circle`, `tree-stride`, `wall-of-force`, `wall-of-stone`.
+  - Level 6: `blade-barrier`, `chain-lightning`, `circle-of-death`, `conjure-fey`, `contingency`, `create-undead`, `disintegrate`, `eyebite`, `find-the-path`, `flesh-to-stone`, `forbiddance`, `freezing-sphere`, `globe-of-invulnerability`, `guards-and-wards`, `harm`, `heal`, `heroes-feast`, `instant-summons`, `irresistible-dance`, `magic-jar`, `mass-suggestion`, `move-earth`, `planar-ally`, `programmed-illusion`, `sunbeam`, `transport-via-plants`, `true-seeing`, `wall-of-ice`, `wall-of-thorns`, `wind-walk`, `word-of-recall`.
+- Differs from §3: nothing. One file outside the row's two changed: `ru-25-overlay.test.tsx` asserted that no overlay file exists ("none today"), so the first overlay failed it. It now asserts that each group found by the glob loads with texts, and that an unknown group rejects. No app code changed.
+- Terms not sure of, for the owner: Shadowfell «Царство теней», Feywild «Страна фей», oozes «слизи», primordial «изначальное существо», sigils «сигилы», sensor «датчик», contest «состязание», gp «зм», reach weapons «оружие с досягаемостью»; the subraces with no names file (горный дварф, тёмный эльф, лесной эльф, лесной гном, коренастый полурослик); the disease names of Contagion (Слепящая немочь, Грязная лихорадка, Гниение плоти, Огонь разума, Судороги, Слизистая гибель); the options of Eyebite (Сон, Паника, Тошнота), of Arcane Hand (Сжатый кулак, Могучая рука, Хватающая рука, Заслоняющая рука) and of Hallow (Отвага, Защита от энергии, Уязвимость к энергии, Вечный покой, Внепространственная помеха).
+- The glossary writes Object as «объект», while some spell names say «предмет» (Animate Objects is «Оживление предметов»). The texts use «объект»; the names are unchanged.
+- Found, not fixed: the glossary lists no «спасброске», «спасброскам», «Большую» or «магическими предметами», so ten sentences were written around them on the first build. Filed as RU-82.
+- Found, not fixed: the English texts of these spells have slips: "ores or trolls" (Hallow), "30 feet o f each other" and "level of location" (Hold Monster), "a humanoids body" (Magic Jar), "a d 100" (Reincarnate), "want it to. and then" (Contingency), "the effect a hallow spell" (Hallow). The Russian reads the intended meaning (орки, уровень ячейки). Filed as RU-83.
+- Changelog: one line.
+
+---
+
 ### RU-26 An entry has a show-original switch, an untranslated one an EN badge
 
 **Hat:** An entry shows whether its text is translated

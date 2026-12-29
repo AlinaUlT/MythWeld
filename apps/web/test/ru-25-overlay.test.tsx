@@ -110,8 +110,13 @@ describe('RU-25 the overlay of an opened entry', () => {
     expect(loads).toEqual([]);
   });
 
-  it('the built overlay files of this build are found by the glob, none today', async () => {
-    expect(russianOverlays.groups('srd-2014')).toEqual([]);
+  it('the built overlay files of this build are found by the glob', async () => {
+    const groups = russianOverlays.groups('srd-2014');
+    expect(groups.length).toBeGreaterThan(0);
+    for (const group of groups) {
+      const texts = await russianOverlays.load('srd-2014', group);
+      expect(Object.keys(texts).length).toBeGreaterThan(0);
+    }
     await expect(russianOverlays.load('srd-2014', 'nothing')).rejects.toThrow('No Russian overlay');
   });
 });
