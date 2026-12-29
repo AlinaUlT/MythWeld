@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-29 · RU-37 · With Russian chosen, an opened rare magic item of SRD 5.1 (119 items) shows its text in Russian, a draft translation, with the "Show original" switch.
 - 2026-12-29 · RU-30 · With Russian chosen, an opened spell of level 7, 8 or 9 of SRD 5.1 (51 spells) shows its text in Russian, a draft translation, with the "Show original" switch.
 - 2026-12-29 · RU-33 · With Russian chosen, an opened SRD 5.1 feature that no class or subclass grants (128 features, such as Darkvision, the invocations and the metamagic options) shows its text in Russian, a draft translation, with the "Show original" switch.
 - 2026-12-29 · RU-27 · With Russian chosen, the entry window of an SRD 5.1 spell of level 0, 1 or 2 shows its text in Russian, a draft translation, with the "Show original" switch for the English one.

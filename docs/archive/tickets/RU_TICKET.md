@@ -10,6 +10,81 @@
 
 ---
 
+### RU-37 SRD 5.1 rare magic items have a Russian overlay
+
+**Hat:** Translate the texts of the SRD 5.1 magic items of rare rarity
+**Depends on:** RU-02, RU-03, RU-24
+**Size:** M
+**Screen:** No (the entry window already reads an overlay: RU-25, RU-26)
+**SPEC:** §5.7 (the locale overlay), §9; ADR 000, 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/overlays/ru/srd-2014/item.magic.rare.json` — new, the source.
+- `packages/content/built/ru/srd-2014/item.magic.rare.json` — new, built by `pnpm build-overlays`.
+
+#### 2. What is missing now
+
+No SRD 5.1 magic item of rare rarity has a Russian text. The pack has 119 of them, 77948 English characters in `text`.
+
+#### 3. What it should look like when done
+
+1. All 119 ids have a `text`, and only `text` (no name, no nested text).
+2. Every number and die of each text matches the English one; dice are written with к.
+3. Every text keeps the English lines, headings, tables and marks.
+4. `pnpm build-overlays` builds the file with no problem from the glossary check.
+
+#### 4. How to do it
+
+The group: every entity of `built/srd-2014.json` with `type` = `item` and `magic.rarity` = `rare`. `veryRare` is not in it (RU-38). Translate from the English text with `glossary.ru.json` and the spell, monster, magic item and spell school names files. A script compares ids, numbers, dice and line shapes.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+With Russian chosen, the entry window of a rare magic item of SRD 5.1 shows the Russian text and the "Show original" switch (RU-26). The name in the window is still English until RU-79.
+
+#### 7. Tests
+
+`packages/content/test/overlay-build.test.ts` (RU-24) checks the source and the built file. No new test.
+
+#### 8. Checked against the source
+
+The source is the SRD 5.1 text in the pack (CC-BY-4.0). No other Russian text is used. ttg.club was not reachable and was not used. The Russian is a draft translation for the owner to read.
+
+#### 9. Not in this ticket
+
+- Common, uncommon, artifact and varies: RU-36. Very rare: RU-38. Legendary: RU-39.
+- Names: RU-19. Nested texts: RU-60.
+
+#### 10. Rake check
+
+- Licensing: the row's own translation; nothing copied from a reference site or a book.
+- Stable ids: no id changes. No schema, engine, rule or app code changes.
+- Nothing invisible in the files (checked by a script reading UTF-8).
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: 4189 passed, 0 failed, 153.28 s (378 files), 2 passed (speed); lint printed 11 warnings, none in this row's files. `apps/web` is not touched, so no e2e.
+- Coverage (`pnpm build-overlays`): `srd-2014: 493 / 1542 entities with a Russian text (ability 0 / 6, background 0 / 1, class 0 / 12, condition 0 / 15, damageType 0 / 13, feat 0 / 1, feature 128 / 446, item 119 / 473, language 0 / 6, lineage 0 / 4, monster 0 / 45, rule 0 / 143, skill 0 / 18, species 0 / 9, spell 246 / 319, spellSchool 0 / 8, subclass 0 / 12, weaponProperty 0 / 11)`
+- Measured: 119 ids, 119 distinct English texts, 77948 English characters, 81304 Russian. The row note says 80.7k.
+- A script found every id, the same numbers, the same dice, the same line breaks and table marks, and no Latin word of two letters or more.
+- "1,000 pounds" is written «1 000 фунтов» (a plain space), as the earlier overlays write thousands.
+- The ids (all `srd-2014:item/…`): `ammunition-2`, `amulet-of-health`, `armor-1`, `armor-of-resistance`, `armor-of-vulnerability`, `arrow-catching-shield`, `bag-of-beans`, `bead-of-force`, `belt-of-dwarvenkind`, `belt-of-giant-strength-hill`, `berserker-axe`, `boots-of-levitation`, `boots-of-speed`, `bowl-of-commanding-water-elementals`, `bracers-of-defense`, `brazier-of-commanding-fire-elementals`, `cape-of-the-mountebank`, `censer-of-controlling-air-elementals`, `chime-of-opening`, `cloak-of-displacement`, `cloak-of-the-bat`, `cube-of-force`, `dagger-of-venom`, `dimensional-shackles`, `dragon-slayer`, `elven-chain`, `feather-token`, `feather-token-anchor`, `feather-token-bird`, `feather-token-fan`, `feather-token-swan-boat`, `feather-token-tree`, `feather-token-whip`, `figurine-of-wondrous-power-bronze-griffon`, `figurine-of-wondrous-power-ebony-fly`, `figurine-of-wondrous-power-golden-lions`, `figurine-of-wondrous-power-ivory-goats`, `figurine-of-wondrous-power-marble-elephant`, `figurine-of-wondrous-power-onyx-dog`, `figurine-of-wondrous-power-serpentine-owl`, `flame-tongue`, `folding-boat`, `gem-of-seeing`, `giant-slayer`, `glamoured-studded-leather-armor`, `handy-haversack`, `helm-of-teleportation`, `horn-of-blasting`, `horn-of-valhalla-brass`, `horn-of-valhalla-silver`, `horseshoes-of-speed`, `instant-fortress`, `ioun-stone-of-awareness`, `ioun-stone-of-protection`, `ioun-stone-of-reserve`, `ioun-stone-of-sustenance`, `iron-bands-of-binding`, `mace-of-disruption`, `mace-of-smiting`, `mace-of-terror`, `mantle-of-spell-resistance`, `necklace-of-fireballs`, `necklace-of-prayer-beads`, `oil-of-etherealness`, `periapt-of-proof-against-poison`, `portable-hole`, `potion-of-clairvoyance`, `potion-of-diminution`, `potion-of-gaseous-form`, `potion-of-giant-strength-fire`, `potion-of-giant-strength-frost`, `potion-of-giant-strength-stone`, `potion-of-healing-superior`, `potion-of-heroism`, `potion-of-mind-reading`, `ring-of-animal-influence`, `ring-of-evasion`, `ring-of-feather-falling`, `ring-of-free-action`, `ring-of-protection`, `ring-of-resistance`, `ring-of-resistance-acid`, `ring-of-resistance-cold`, `ring-of-resistance-fire`, `ring-of-resistance-force`, `ring-of-resistance-lightning`, `ring-of-resistance-necrotic`, `ring-of-resistance-poison`, `ring-of-resistance-psychic`, `ring-of-resistance-radiant`, `ring-of-resistance-thunder`, `ring-of-spell-storing`, `ring-of-the-ram`, `ring-of-x-ray-vision`, `robe-of-eyes`, `rod-of-rulership`, `rope-of-entanglement`, `shield-of-missile-attraction`, `spell-scroll-4th`, `spell-scroll-5th`, `staff-of-charming`, `staff-of-healing`, `staff-of-the-woodlands`, `staff-of-withering`, `stone-of-controlling-earth-elementals`, `sun-blade`, `sword-of-life-stealing`, `sword-of-wounding`, `vicious-weapon`, `wand-of-binding`, `wand-of-enemy-detection`, `wand-of-fear`, `wand-of-fireballs`, `wand-of-lightning-bolts`, `wand-of-paralysis`, `wand-of-the-war-mage-2`, `wand-of-wonder`, `weapon-2`, `wings-of-flying`.
+- Terms not sure of, for the owner: «преимущества» for "benefits" (the same word as Advantage); «командное слово»; «внепространственный» (extradimensional) and «межпространственный» (interdimensional); «камень Иоун» with «пророчества», «ромбоэдр», «веретено»; «повелитель мумий»; «перо-жетон»; «латинский парус»; «гелиотроп» (bloodstone), «гагат» (jet); «боевой посох» (quarterstaff), «длинное копьё» (lance), «кольчужная рубаха» (chain shirt), «клёпаный кожаный» (studded leather), «латы» (plate); «свиток», «жезл», «посох», «волшебная палочка», «кольцо», «зелье» in the type lines; «заклинатель» (spellcaster); «колдун» (warlock), «чародей» (sorcerer); «стихии» are not used, elementals are «элементали»; «осадное оружие»; «врата» (gate to the Astral Plane); «Общий язык».
+- Spell names inside texts are written in «quotes», from the spell names file.
+- The glossary check does not know «спасброске», so eight texts say «успешно пройти спасбросок» where the others say «преуспеть в спасброске» (RU-82).
+- Not checked: the texts were not opened in a browser.
+- Found, not fixed: the English texts have slips: "16-20 You cast gust of wind." sits inside the 11-15 row of the Wand of Wonder table; "Wondous item" (`bracers-of-defense`); "Wondrous Items" (`belt-of-dwarvenkind`); a paragraph is broken mid-sentence in `helm-of-teleportation` and `instant-fortress`; "Tree Form." is not a heading (`staff-of-the-woodlands`); "No Attack or other Effect can." lacks its verb's object (`bead-of-force`); `amulet-of-health` lacks its last period; the Cube of Force face rows lack the closing mark. The Russian keeps the same lines and reads the intended meaning; in `bracers-of-defense` it writes the correct words. Filed as RU-87.
+- Found, not fixed: the name of `ring-of-resistance-thunder` ends «грому», while the glossary gives Thunder Damage «урон звуком», which the texts use. Filed as RU-88.
+- Changelog: one line.
+
+---
+
 ### RU-30 SRD 5.1 spells of levels 7 to 9 have a Russian overlay
 
 **Hat:** Translate the texts of the SRD 5.1 spells of levels 7 to 9
