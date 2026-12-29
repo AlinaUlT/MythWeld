@@ -10,6 +10,90 @@
 
 ---
 
+### RU-54 SRD 5.2.1 rules of abilities, actions, combat, movement have a Russian overlay
+
+**Hat:** Translate the texts of the SRD 5.2.1 rules of seven topics
+**Depends on:** RU-02, RU-03, RU-24
+**Size:** M
+**Screen:** No (the app's reading of an overlay is RU-25 and RU-26)
+**SPEC:** §5.7 (the locale overlay), §9; ADR 000, 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/overlays/ru/srd-2024/rule.abilities-combat.json` — new, the source.
+- `packages/content/built/ru/srd-2024/rule.abilities-combat.json` — new, built by `pnpm build-overlays`.
+
+#### 2. What is missing now
+
+No SRD 5.2.1 entity has a Russian text: 0 of 1493 entities with an English text (RU-24 §11).
+
+#### 3. What it should look like when done
+
+1. Every rule of the group (§4) has a `text`, and only `text`.
+2. The numbers, dice, tables, paragraph breaks and markdown marks of each Russian text match the English one. Dice are written with к.
+3. `pnpm build-overlays` builds the file with no problem from the glossary check.
+
+#### 4. How to do it
+
+The group: every entity of `built/srd-2024.json` with `type: rule`, a `topic` of `abilitiesAndSkills`, `action`, `bonusAction`, `reaction`, `otherActions`, `combat` or `move`, and an English `text`.
+Translate from the English text of this pack with `glossary.ru.json` and the SRD 5.2.1 names files, not from the SRD 5.1 overlays.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+With Russian chosen, the entry window of one of these rules shows the Russian text and the "Show original" switch (RU-26).
+
+#### 7. Tests
+
+`packages/content/test/overlay-build.test.ts` (RU-24) checks the source and the built file. No new test.
+
+#### 8. Checked against the source
+
+The source is the SRD 5.2.1 text in the pack (CC-BY-4.0). No other Russian text is used. ttg.club was not used. The Russian is a draft translation for the owner to read.
+
+#### 9. Not in this ticket
+
+- The rules of the other topics: RU-55. The small types: RU-56. Names: RU-23.
+- A rule's window outside the library does not show the badge or the switch: RU-80.
+
+#### 10. Rake check
+
+- Licensing: the row's own translation; nothing copied from a reference site or a book.
+- Stable ids: no id changes. No schema, engine, rule or app code changes.
+- Stored units stay feet and pounds; no conversion.
+- Nothing invisible in the files (checked by a script reading UTF-8).
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: 4189 passed, 0 failed, 135.57 s (378 files), 2 passed (speed, 3.42 s), after the rebase onto RU-39; lint printed 11 warnings. `apps/web` is not touched, so no e2e. No test assertion was changed.
+- Coverage (`pnpm build-overlays`): `srd-2024: 110 / 1493 entities with a Russian text (ability 0 / 6, background 0 / 4, class 0 / 12, condition 0 / 15, damageType 0 / 13, feat 0 / 17, feature 0 / 352, item 0 / 404, rule 110 / 275, skill 0 / 18, spell 0 / 339, spellSchool 0 / 8, subclass 0 / 12, weaponMastery 0 / 8, weaponProperty 0 / 10)`
+- Measured: 110 ids, 55522 English characters (the cut said 56.9k). No rule of these topics lacks an English text.
+- A script compared numbers, line breaks, table columns, bullets and Latin words. One difference, meant: `high-jump` has "11/2 times your height" in the pack, a slip for 1½; the Russian says 1½. "D&D" stays where the English has it (`rhythm-of-play`). Dice are written with к.
+- The ids (all `srd-2024:rule/…`): `ability-check`, `ability-checks`, `ability-checks-social-interaction`, `ability-modifier`, `ability-modifier-attack-rolls`, `ability-modifier-saving-throws`, `ability-modifiers`, `ability-score-and-modifier`, `ability-scores`, `actions`, `advantage`, `advantage-disadvantage`, `adventuring-equipment`, `armor-class`, `attack`, `attack-rolls`, `bonus-action`, `bonus-actions`, `breaking-objects`, `breaking-up-your-move`, `burrow-speed`, `carrying-objects`, `climb-speed`, `climbing`, `combat`, `combat-step-by-step`, `controlling-a-mount`, `crawling`, `creature-size`, `d20-test`, `d20-tests`, `dash`, `determining-skills`, `difficult-terrain`, `difficult-terrain-rules-glossary`, `difficulty-class`, `difficulty-class-rules-glossary`, `difficulty-class-saving-throws`, `disadvantage`, `disengage`, `dodge`, `dropping-prone`, `ending-combat`, `equipment-proficiencies`, `exceptions-supersede-general-rules`, `expertise`, `falling-off`, `finding-hidden-objects`, `fire-resistance`, `fly-speed`, `flying`, `friendly`, `help`, `hide`, `high-jump`, `hostile`, `hover`, `impeded-weapons`, `indifferent`, `influence`, `initiative`, `interacting-with-objects`, `interactions-with-rerolls`, `jumping`, `long-jump`, `magic`, `marching-order`, `mounted-combat`, `mounting-and-dismounting`, `movement-and-position`, `moving-around-other-creatures`, `occupied-space`, `one-thing-at-a-time`, `passive-perception`, `playing-on-a-grid`, `proficiency`, `proficiency-bonus`, `proficiency-bonus-attack-rolls`, `proficiency-bonus-saving-throws`, `proficiency-rules-glossary`, `reaction`, `reactions`, `ready`, `rhythm-of-play`, `roleplaying`, `roll-two-d20s`, `rolling-20-or-1`, `save`, `saving-throw`, `saving-throw-proficiencies`, `saving-throws`, `search`, `skill`, `skill-list`, `skill-proficiencies`, `social-interaction`, `speed`, `study`, `swim-speed`, `swimming`, `the-bonus-doesnt-stack`, `the-order-of-combat`, `the-six-abilities`, `they-dont-stack`, `time-limited-object-interactions`, `underwater-combat`, `unoccupied-space`, `utilize`, `what-is-an-object`, `your-turn`.
+- Terms not sure of, for the owner:
+  - "D20 Test" is «проверка к20»; "natural 20" is «натуральная 20».
+  - "nonplayer character", "NPC" is «персонаж мастера»; "Game Master" and "GM" are «Мастер».
+  - Chapter names: «Игровой процесс» (Playing the Game), «Создание персонажа», «Урон и лечение», «Снаряжение», «Снаряжение искателя приключений».
+  - Actions: «Использование» (Utilize), «Влияние» (Influence), «Изучение» (Study), «Подготовка действия» (Ready); "Willing / Unwilling / Hesitant" is «Согласно / Не согласно / Колеблется».
+  - "marching order" is «порядок движения»; "Initiative count" is «счёт Инициативы»; "Ties" is «Ничьи».
+  - "mount" is «скакун», "independent mount" is «самостоятельный скакун»; "stat block" is «блок статистики».
+  - "Only One at a Time" is «Только одно за раз»; "spaces" is «пространство», a grid square «клетка».
+  - "Influence Checks" is «Проверки влияния»; "Areas of Knowledge" is «Области знаний».
+  - "Carrying capacity" is «грузоподъёмность».
+- Found, not fixed: the glossary check knows no «Классом доспеха», «священных символах», «проверок характеристики» or «бонусом мастерства»; four sentences were worded around them (RU-82 covers missing forms).
+- Found, not fixed: the pack's English has import slips (RU-94). The Russian reads the intended meaning and keeps the paragraphs and the split sentences where the pack has them.
+- Found, not fixed: the SRD 5.2.1 rule names write the die with a Latin d («Проверки d20», «Бросок двух d20»), while the texts write к. Filed as RU-95.
+- Found, not fixed: the format block of `docs/CHANGELOG.md` is closed far below its example, so the newest entries, this one too, show as code. Filed as RU-96.
+- Not checked: the texts were not opened in a browser.
+- Changelog: one line.
+
+---
+
 ### RU-39 SRD 5.1 legendary magic items have a Russian overlay
 
 **Hat:** Translate the texts of the SRD 5.1 magic items of legendary rarity
