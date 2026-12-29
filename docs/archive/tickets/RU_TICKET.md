@@ -10,6 +10,81 @@
 
 ---
 
+### RU-30 SRD 5.1 spells of levels 7 to 9 have a Russian overlay
+
+**Hat:** Translate the texts of the SRD 5.1 spells of levels 7 to 9
+**Depends on:** RU-02, RU-03, RU-24
+**Size:** M
+**Screen:** No (the entry window already reads an overlay: RU-25, RU-26)
+**SPEC:** §5.7 (the locale overlay), §9; ADR 000, 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/overlays/ru/srd-2014/spell.level-7-9.json` — new, the source.
+- `packages/content/built/ru/srd-2014/spell.level-7-9.json` — new, built by `pnpm build-overlays`.
+
+#### 2. What is missing now
+
+No SRD 5.1 spell of level 7, 8 or 9 has a Russian text. The pack has 51 of them, 64481 English characters in `text`.
+
+#### 3. What it should look like when done
+
+1. All 51 ids have a `text`, and only `text` (no name, no nested text).
+2. Every number and die of each text matches the English one; dice are written with к.
+3. Every text keeps the English lines, headings, tables and marks.
+4. `pnpm build-overlays` builds the file with no problem from the glossary check.
+
+#### 4. How to do it
+
+The group is every spell of `built/srd-2014.json` with `level` 7, 8 or 9. Translate from the English text with the glossary and the names files. A script compares ids, numbers, dice and line shapes.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+With Russian chosen, the entry window of a level 7, 8 or 9 spell of SRD 5.1 shows the Russian text and the "Show original" switch (RU-26).
+
+#### 7. Tests
+
+- `packages/content/test/overlay-build.test.ts` (RU-24) checks the source and the built file. No new test.
+
+#### 8. Checked against the source
+
+The source is the SRD 5.1 text in the pack (CC-BY-4.0). No other Russian text is used. The Russian is a draft translation for the owner to read.
+
+#### 9. Not in this ticket
+
+- Names: RU-16. Nested texts (material components): RU-60. The `translation` status: RU-58, RU-59.
+
+#### 10. Rake check
+
+- Licensing: the row's own translation; nothing copied from a reference site or a book.
+- Stable ids: no id changes. No schema, engine, rule or app code changes.
+- Nothing invisible in the files (checked by a script reading UTF-8).
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: 4189 passed, 0 failed, 159.82 s (378 files), 2 passed (speed). No `apps/web` file is touched, so no e2e.
+- Coverage (`pnpm build-overlays`): `srd-2014: 119 / 1542 entities with a Russian text (ability 0 / 6, background 0 / 1, class 0 / 12, condition 0 / 15, damageType 0 / 13, feat 0 / 1, feature 0 / 446, item 0 / 473, language 0 / 6, lineage 0 / 4, monster 0 / 45, rule 0 / 143, skill 0 / 18, species 0 / 9, spell 119 / 319, spellSchool 0 / 8, subclass 0 / 12, weaponProperty 0 / 11)`
+- After the rebase on RU-27 and RU-33: gate 4189 passed, 0 failed, 171.89 s, 2 passed (speed); `pnpm build-overlays` prints `feature 128 / 446`, `spell 246 / 319`.
+- Measured: 51 ids (20 of level 7, 16 of level 8, 15 of level 9); 64481 English characters, 67105 Russian. The row note's 67.7k differs.
+- A script found every id, the same numbers, the same dice and the same line shapes, and no Latin word of two letters or more.
+- The ids, picked as every `type: spell` of the pack with `level` 7, 8 or 9:
+  - Level 7: `arcane-sword`, `conjure-celestial`, `delayed-blast-fireball`, `divine-word`, `etherealness`, `finger-of-death`, `fire-storm`, `forcecage`, `magnificent-mansion`, `mirage-arcane`, `plane-shift`, `prismatic-spray`, `project-image`, `regenerate`, `resurrection`, `reverse-gravity`, `sequester`, `simulacrum`, `symbol`, `teleport`.
+  - Level 8: `animal-shapes`, `antimagic-field`, `antipathy-sympathy`, `clone`, `control-weather`, `demiplane`, `dominate-monster`, `earthquake`, `feeblemind`, `glibness`, `holy-aura`, `incendiary-cloud`, `maze`, `mind-blank`, `power-word-stun`, `sunburst`.
+  - Level 9: `astral-projection`, `foresight`, `gate`, `imprisonment`, `mass-heal`, `meteor-swarm`, `power-word-kill`, `prismatic-wall`, `shapechange`, `storm-of-vengeance`, `time-stop`, `true-polymorph`, `true-resurrection`, `weird`, `wish`.
+- Differs from §3: nothing.
+- Terms not sure of, for the owner: Border Ethereal «Пограничный эфир», Outer Planes «Внешние планы», demiplane «малое измерение», City of Brass «Медный город», Elemental Plane of Fire «Стихийный план Огня», Dispater «Диспатер», Nine Hells «Девять Преисподних», Street of Steel «Стальная улица», Gate of Ashes «Пепельные ворота», Sea of Fire «Огненное море», sigil «сигил», scrying sensor «датчик наблюдения», oozes «слизи», tarrasque «тарраск», goristro «гористро», hag «карга», shapechanger «перевёртыш», lair actions «действия в логове», gp «зм», rod of cancellation «жезл отмены» (no names entry), mental ability scores «значения характеристик разума»; the column names of the Teleport table (Неудача, Похожее место, Мимо цели, В цель) and its familiarity rows; the forms of Imprisonment (Погребение, Сковывание, Ограждённая тюрьма, Уменьшение и заключение, Сон); the options of Symbol (Смерть, Раздор, Страх, Безнадёжность, Безумие, Боль, Сон, Ошеломление).
+- The glossary check knows no «спасброске», «спасброскам» or «спасбросками» (RU-82), so the sentences of Imprisonment and Shapechange are worded around them.
+- Found, not fixed: the English texts have slips: "10d 10" (Symbol), "Fissures." and "Structures." without the marks the other sub-headings have (Earthquake). The Russian writes 10к10 and keeps the two sub-headings unmarked. Filed as RU-86.
+- Changelog: one line.
+
+---
+
 ### RU-33 SRD 5.1 features no class grants have a Russian overlay
 
 **Hat:** Translate the texts of the SRD 5.1 features that no class or subclass grants

@@ -722,7 +722,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-27 | SRD 5.1 spells of levels 0 to 2 have a Russian overlay | M | ✅ 2026-12-29 |
 | RU-28 | SRD 5.1 spells of levels 3 to 4 have a Russian overlay | M | 🔲 |
 | RU-29 | SRD 5.1 spells of levels 5 to 6 have a Russian overlay | M | ✅ 2026-12-29 |
-| RU-30 | SRD 5.1 spells of levels 7 to 9 have a Russian overlay | M | 🔲 |
+| RU-30 | SRD 5.1 spells of levels 7 to 9 have a Russian overlay | M | ✅ 2026-12-29 |
 | RU-31 | SRD 5.1 features of the Barbarian to the Fighter have a Russian overlay | S | 🔲 |
 | RU-32 | SRD 5.1 features of the Monk to the Wizard have a Russian overlay | S | 🔲 |
 | RU-33 | SRD 5.1 features no class grants have a Russian overlay | M | ✅ 2026-12-29 |
@@ -778,6 +778,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-83 | The typos in the SRD 5.1 spell texts of levels 5 and 6 are checked against the source | XS | 🔲 |
 | RU-84 | The typos in the SRD 5.1 spell texts of levels 0 to 2 are checked against the SRD | S | 🔲 |
 | RU-85 | The typos in the SRD 5.1 feature texts no class grants are checked against the SRD | XS | 🔲 |
+| RU-86 | The slips in the SRD 5.1 spell texts of levels 7 to 9 are checked against the source | XS | 🔲 |
 
 - **RU-74** — found by RU-03: the check matches one English term plus `s`/`es`, so "Hit Point" (49 uses in SRD 5.2.1)
   and "Hit Die" (29 uses) are not found by the entries "Hit Points" and "Hit Dice". An entry for each
@@ -803,6 +804,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
   (`floating-disk`), "3nd level" (`animal-messenger`). The row checks each against the SRD 5.1 text and fixes those the
   import made; one that the SRD itself holds is the owner's decision.
 - **RU-85** — found by RU-33: the English feature texts of `srd-2014` read "on saving throw against" (`brave`), "form the wizard spell list" (`high-elf-cantrip`), "instead. you cannot" (`relentless-endurance`). The row checks each against the SRD 5.1 text and fixes those the import made; one that the SRD itself holds is the owner's decision.
+- **RU-86** — found by RU-30: the pack's English has "10d 10" (Symbol), and Earthquake's "Fissures." and "Structures." lack the marks other sub-headings have. The row reads each against SRD 5.1; a slip the import made is fixed in the import, one the SRD itself prints stays.
 - Every names row keeps "ttg.club is a reference for Russian terms only": a name is a term; no sentence is copied.
 - **RU-27 to 56** — one overlay file each, named in its row: SRD 5.1 spells by level (RU-27 levels 0 to 2, 76.5k
   characters; RU-28 levels 3 to 4, 60.8k; RU-29 levels 5 to 6, 77.1k; RU-30 levels 7 to 9, 67.7k);
