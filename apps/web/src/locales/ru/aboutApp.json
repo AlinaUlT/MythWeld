@@ -1,1 +1,20 @@
-{}
+{
+  "title": "О приложении",
+  "compatible": "Совместимо с 5E.",
+  "licenses": "Лицензии",
+  "thanks": {
+    "title": "Благодарности",
+    "itsTheme": {
+      "before": "Первая тема берёт цвета из ",
+      "name": "ITS Theme",
+      "after": " для Obsidian, автор — SlRvb.",
+      "note": "Используются только значения цветов, а не код темы."
+    }
+  },
+  "support": {
+    "title": "Поддержка",
+    "patreon": "Patreon",
+    "tips": "Разовый взнос",
+    "comingSoon": "Скоро"
+  }
+}

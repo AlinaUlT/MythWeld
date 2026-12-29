@@ -1,1 +1,26 @@
-{}
+{
+  "title": "Игрок",
+  "characters": {
+    "title": "Персонажи",
+    "count_zero": "Персонажей пока нет",
+    "count_one": "{{count}} персонаж",
+    "count_few": "{{count}} персонажа",
+    "count_many": "{{count}} персонажей",
+    "count_other": "{{count}} персонажа"
+  },
+  "sources": {
+    "title": "Источники"
+  },
+  "library": {
+    "title": "Библиотека"
+  },
+  "dice": {
+    "title": "Бросок костей"
+  },
+  "quickRules": {
+    "title": "Быстрые правила"
+  },
+  "bookmarks": {
+    "title": "Закладки"
+  }
+}

@@ -79,8 +79,8 @@ test('RU-26 a translated entry switches to the original, an untranslated one say
   await original.tap();
   await expect(win.getByText(INVENTED)).toBeVisible();
 
-  // The shell words are not Russian yet (RU-08), so Close reads in English.
-  await win.getByRole('button', { name: en.common.close }).tap();
+  // The shell words read in Russian (RU-08).
+  await win.getByRole('button', { name: ru.common.close }).tap();
   await expect(win).toHaveCount(0);
   await page.getByRole('main').locator(`[data-entry="${CURE_WOUNDS}"]`).tap();
   await expect(win.locator('[data-en-badge]')).toBeVisible();

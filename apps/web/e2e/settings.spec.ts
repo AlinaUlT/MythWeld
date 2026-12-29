@@ -1,8 +1,10 @@
 import { expect, type Page, test } from '@playwright/test';
 import { en } from '../src/i18n/namespaces';
+import ruSettings from '../src/locales/ru/settings.json' with { type: 'json' };
 import { baseTheme } from '../src/theme/theme';
 
 const s = en.settings;
+const ru = ruSettings;
 
 // The colour the screen shows, as #RRGGBB, so it compares with the theme's hex values.
 function hex(rgb: string): string {
@@ -166,10 +168,10 @@ test('RU-04 the language is chosen in Settings, kept, and put on <html lang>', a
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect.poll(async () => storedRows(page)).toEqual([{ key: 'language', value: 'ru' }]);
   await page.reload();
-  await expect(page.getByRole('radio', { name: s.language.ru })).toBeChecked();
+  await expect(page.getByRole('radio', { name: ru.language.ru })).toBeChecked();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
-  // The Russian files are empty, so every text falls back to English (RU-05).
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(s.title);
+  // The page reads its Russian file (RU-08).
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(ru.title);
 });
 
 test('RU-05 the Russian chunk is fetched only when the language is ru', async ({ page }) => {
@@ -184,7 +186,7 @@ test('RU-05 the Russian chunk is fetched only when the language is ru', async ({
   await expect.poll(() => chunks.length).toBe(1);
   await expect.poll(async () => storedRows(page)).toEqual([{ key: 'language', value: 'ru' }]);
   await page.reload();
-  await expect(page.getByRole('radio', { name: s.language.ru })).toBeChecked();
+  await expect(page.getByRole('radio', { name: ru.language.ru })).toBeChecked();
   await expect.poll(() => chunks.length).toBe(2);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(s.title);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(ru.title);
 });

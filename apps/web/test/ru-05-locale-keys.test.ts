@@ -56,7 +56,11 @@ export function compareNamespace(ns: string, en: Json, ru: Json): string[] {
       continue;
     }
     if (form !== undefined) {
-      if (!RUSSIAN_FORMS.includes(form)) problems.push(`${ns}.${key}: not a Russian plural form`);
+      // RU-08: `_zero` is i18next's own form for 0 in every language; it is allowed where the
+      // English family has it.
+      if (!RUSSIAN_FORMS.includes(form) && !(form === 'zero' && forms.has('zero'))) {
+        problems.push(`${ns}.${key}: not a Russian plural form`);
+      }
       if (!forms.has('other') && !forms.has('one')) {
         problems.push(`${ns}.${key}: English has no plural family`);
       }
@@ -64,7 +68,9 @@ export function compareNamespace(ns: string, en: Json, ru: Json): string[] {
       problems.push(`${ns}.${key}: English has only plural forms`);
     }
     // A Russian form is compared with the English `_other` (the form that holds every placeholder).
-    const source = forms.get(form === undefined ? '' : 'other') ?? forms.get('one') ?? '';
+    // RU-08: `_zero` is compared with the English `_zero`.
+    const own = form === undefined ? '' : form === 'zero' ? 'zero' : 'other';
+    const source = forms.get(own) ?? forms.get('one') ?? '';
     const want = placeholders(source);
     const got = placeholders(text);
     if (want.join() !== got.join()) {
@@ -133,6 +139,14 @@ describe('RU-05 the Russian files', () => {
     );
   });
 
+  it('takes a Russian _zero only where the English has one', () => {
+    const enTree = { c_zero: 'none', c_one: '{{count}} c', c_other: '{{count}} cs' };
+    expect(compareNamespace('t', enTree, { c_zero: 'нет' })).toEqual([]);
+    expect(compareNamespace('t', { d_other: '{{count}} d' }, { d_zero: 'нет' })).toContain(
+      't.d_zero: not a Russian plural form',
+    );
+  });
+
   it('lists the missing direction from made-up trees', () => {
     expect(missingInRussian({ a: 'x', b_one: 'y', b_other: 'z' }, { b_few: 'w' })).toEqual(['a']);
   });
@@ -153,9 +167,10 @@ describe('RU-05 loading Russian', () => {
     await setLanguage('ru');
     expect(i18n.language).toBe('ru');
     expect(i18n.hasResourceBundle('ru', 'common')).toBe(true);
-    expect(i18n.t('back')).toBe('Back');
-    i18n.addResource('ru', 'common', 'back', 'Назад');
     expect(i18n.t('back')).toBe('Назад');
+    // A key only the English has, made up for the test.
+    i18n.addResource('en', 'common', 'onlyEnglish', 'Only English');
+    expect(i18n.t('onlyEnglish' as 'back')).toBe('Only English');
     await setLanguage('en');
     expect(i18n.language).toBe('en');
     expect(i18n.t('back')).toBe('Back');

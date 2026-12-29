@@ -700,7 +700,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-05 | The interface reads Russian files with an English fallback | M | ✅ 2026-12-08 |
 | RU-06 | A shown number takes its Russian plural, unit label or decimal comma | S | ✅ 2026-12-08 |
 | RU-07 | A roll shows the die as к in Russian | S | ✅ 2026-12-08 |
-| RU-08 | The app's shell screens read in Russian | S | 🔲 |
+| RU-08 | The app's shell screens read in Russian | S | ✅ 2026-12-29 |
 | RU-09 | The sheet's core panels read in Russian | M | ✅ 2026-12-08 |
 | RU-10 | The dice, rest, turn, cast panels read in Russian | M | ✅ 2026-12-08 |
 | RU-11 | The sheet's lists read in Russian | M | ✅ 2026-12-08 |
@@ -792,9 +792,6 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 - **RU-79** — found by RU-26: nothing in `apps/web/src` calls `loadRussianNames` or `withRussianNames` (`@grimoire/content/ru-names`, RU-14), so with Russian chosen an entry, a list row and the search still show and find only the English names; the changelog lines of RU-16 to 23 are not true in the app yet. RU-14 §11 gave the call to RU-15, which did not make it. The row joins each pack's names when the language is `ru` (`apps/web/src/content/packs.ts`) and proves "огнен" finds Fireball in Chromium. RU-71 needs it.
 - **RU-80** — found by RU-26: that row covers the entry window. A rule opens in `quickRules/RuleWindow.tsx`, and the sheet's rows and the cast panel draw `shared/Description.tsx`; neither shows the badge or the switch (SPEC §9). `translationOf` (`content/descriptions.ts`) and `library/EnBadge.tsx` are ready.
 - **RU-81** — found by RU-26: in `library/windows/EntryWindow.tsx` the box with the type line and the properties has `overflow-hidden` in a scrolling flex column, so a long text shrinks it to nothing. Measured at 360x800 in English, before RU-26: Bless and Cure Wounds of SRD 5.1 show 0 of 179 and 0 of 208 px. `shrink-0` is the likely fix.
-- **RU-08** — files: `common`, `start`, `player`, `settings`, `characters`, `sections`, `toast`, `bookmarks`,
-  `bookmarkButton`, `notes`, `sources`, `aboutApp`, `about`, `quickRules`, `rulesRule`, `rulesTopic` (16
-  files, 197 keys). Each key is checked by RU-02's function.
 - Every names row keeps "ttg.club is a reference for Russian terms only": a name is a term; no sentence is copied.
 - **RU-27 to 56** — one overlay file each, named in its row: SRD 5.1 spells by level (RU-27 levels 0 to 2, 76.5k
   characters; RU-28 levels 3 to 4, 60.8k; RU-29 levels 5 to 6, 77.1k; RU-30 levels 7 to 9, 67.7k);

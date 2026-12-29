@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-29 · RU-08 · With the language set to Russian, the start page, the Player page, Settings, the character list, Sources, Quick rules, Bookmarks, the About pages, the character's About tab and the undo messages read in Russian.
 - 2026-12-29 · RU-26 · With Russian chosen, an entry's window in the library marks a text that has no translation yet with an "EN" badge, and a translated text gets a "Show original" switch that shows the English one.
 - 2026-12-29 · RU-22 · With Russian chosen, the abilities with their abbreviations, skills, conditions, damage types, languages, weapon properties and masteries, spell schools, tools, sizes, creature types, rarities, area shapes and feat categories of both rulebooks show their Russian names, and the search finds them: "внимательность" finds Perception.
 - 2026-12-29 · RU-18 · With Russian chosen, every weapon, armor, tool, piece of gear and other item that is not magic shows its Russian name in both rulebooks, and the search finds it: "длинный меч" finds the Longsword, and "воровские инструменты" finds the Thieves' Tools.

@@ -1,1 +1,13 @@
-{}
+{
+  "title": "Быстрые правила",
+  "search": "Искать по всем правилам",
+  "clearSearch": "Очистить поиск",
+  "topics": "Темы",
+  "noTopics": "Правила пока не установлены.",
+  "count_one": "{{count}} правило",
+  "count_few": "{{count}} правила",
+  "count_many": "{{count}} правил",
+  "count_other": "{{count}} правила",
+  "noResults": "Нет правила с названием «{{query}}».",
+  "inTopic": "в теме «{{topic}}»"
+}

@@ -1,1 +1,34 @@
-{}
+{
+  "title": "О персонаже: {{name}}",
+  "terms": {
+    "race": "Раса",
+    "species": "Вид",
+    "subrace": "Подраса",
+    "lineage": "Родословная"
+  },
+  "background": "Предыстория",
+  "size": "Размер",
+  "alignment": "Мировоззрение",
+  "alignmentNone": "Не задано",
+  "languages": "Языки",
+  "proficiencies": "Владения",
+  "armor": "Доспехи",
+  "weapons": "Оружие",
+  "tools": "Инструменты",
+  "skills": "Навыки",
+  "none": "Нет",
+  "separator": ", ",
+  "missing": "Отсутствует: {{id}}",
+  "keys": {
+    "armor": {
+      "light": "Лёгкие доспехи",
+      "medium": "Средние доспехи",
+      "heavy": "Тяжёлые доспехи",
+      "shield": "Щиты"
+    },
+    "weapon": {
+      "simple": "Простое оружие",
+      "martial": "Воинское оружие"
+    }
+  }
+}

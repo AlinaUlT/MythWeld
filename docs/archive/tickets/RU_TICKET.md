@@ -1800,3 +1800,77 @@ Nothing of a rule is relied on. ttg.club could not be reached from the container
 - Names the owner may want to read (not sure they are the common ones): the SRD 5.1 subclasses written as short nouns ("Берсерк", "Знания", "Жизнь", "Земля", "Открытая ладонь", "Преданность", "Драконья родословная", "Исчадие", "Вызывание"); "Покровитель-исчадие", "Вызыватель", "Драконье чародейство"; "Драконий предок: …" (the feature reads "Драконье происхождение", another English name); "Абиссальное", "Хтоническое"; "Облачная прогулка", "Падение холма" and the other giant ancestries (RU-21's spellings); "Легконогий полурослик", "Борец", "Бдительный", "Свирепый атакующий", "Одарённый", "Дар боевой доблести", "Дар странствий между измерениями", "Дар неотразимого натиска", "Дар возвращения заклинаний".
 - Found, not fixed: nothing outside the hat.
 - Changelog: one line.
+
+---
+
+### RU-08 The app's shell screens read in Russian
+
+**Hat:** The app's shell screens read in Russian
+**Depends on:** RU-05, RU-03
+**Size:** S
+**Screen:** Yes — start, Player, Settings, character list, Sources, Quick rules, Bookmarks, About the app, the sheet's About tab, the undo toast. Layout unchanged.
+**SPEC:** §9 (i18n)
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `apps/web/src/locales/ru/` — `common`, `start`, `player`, `settings`, `characters`, `sections`, `toast`, `bookmarks`, `bookmarkButton`, `notes`, `sources`, `aboutApp`, `about`, `quickRules`, `rulesRule`, `rulesTopic`. Tests: `apps/web/test/ru-08-shell.test.ts` (new), `apps/web/test/ru-05-locale-keys.test.ts`, `apps/web/e2e/settings.spec.ts`.
+
+#### 2. What is missing now
+
+The 16 files are `{}`, so these screens read in English with Russian chosen. Measured: 201 English keys in the 16 files (197 when the row was cut), 0 Russian.
+
+#### 3. What it should look like when done
+
+1. Every English key of the 16 files has a Russian text with the same `{{placeholders}}`.
+2. Plural keys have `_one`, `_few`, `_many`, `_other`. The character count keeps `_zero`.
+3. RU-02's `checkTerms` reports nothing for any key.
+4. No English file changes.
+
+#### 4. How to do it
+
+Write each text from the glossary. A toast names a thing of any gender, so it is worded as "Использовано: {{name}}", with no word that has to agree with the name.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+The screens above in Russian when the language is Russian. English does not change.
+
+#### 7. Tests
+
+- `apps/web/test/ru-08-shell.test.ts` — per file: same keys and placeholders, no glossary miss, empty stays empty, no invisible character; the character count for 0, 1, 2, 5, 11, 21, 22.
+- `ru-05-locale-keys.test.ts` and `e2e/settings.spec.ts` — changed, see §11.
+- Control values: the English files, the glossary and the Russian plural rule.
+
+#### 8. Checked against the source
+
+Nothing to check: no rule and no rules text.
+
+#### 9. Not in this ticket
+
+- The library's other topics: RU-13. The wizard's strings: RU-69.
+- The app's name is not in any of these 16 English files, so no string here writes it.
+
+#### 10. Rake check
+
+- No user-facing literal in a component: no component changes.
+- Only open content: interface words only.
+- Nothing invisible: checked by a UTF-8 script and by the test.
+
+#### 11. What came out of it
+
+- Gate: lint and typecheck clean, `pnpm test`: 378 files, 4189 passed, 0 failed, 148.01 s; speed suite 2 passed, 3.61 s; `pnpm e2e`: 187 passed, 0 failed, 3.7 min, no flake (measured after the last rebase, onto OPS-46).
+- 201 English keys, 207 Russian (6 more because Russian has `_few` and `_many` for three counts).
+- Differences from §3: none. Four test changes the filled files needed:
+  - RU-05's key comparison now accepts a Russian `_zero` where the English family has one, and a new case checks that it refuses one elsewhere. Without it, i18next would say "0 персонажей" where the English says "No characters yet".
+  - RU-05's loading test expected `common:back` to fall back to "Back". It now expects "Назад" and checks the fallback on a key made up for the test.
+  - `settings.spec.ts` expected the Settings heading and the "Russian" radio to stay English after picking Russian. It now expects the Russian ones.
+  - RU-26's `library-original.spec.ts` closed the entry window by the English "Close". It now uses the Russian one.
+- Names and terms the owner may want to read (a draft; not sure they are the common ones): Subrace "Подраса", Lineage "Родословная" (as RU-21's feature names have it), DM "Мастер", Squares "Клетки", "I roll myself" "Бросаю свои кости", community packs "общие", Prefer 2014 "Предпочитать 2014", One-time tip "Разовый взнос", Revived "Персонаж возвращён к жизни", Stabilized "Персонаж стабилизирован", "worn changed" "изменено ношение", "attunement changed" "изменена настройка", pact weapon "оружие договора".
+- The Russian text addresses the person as "ты", as the files of RU-09 to 12 do.
+- Found, not fixed: nothing outside the hat.
+- Changelog: one line.
