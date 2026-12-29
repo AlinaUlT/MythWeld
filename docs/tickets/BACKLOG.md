@@ -720,7 +720,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-25 | An opened entry reads its Russian overlay, loaded on demand | M | ✅ 2026-12-08 |
 | RU-26 | An entry has a show-original switch, an untranslated one an EN badge | S | ✅ 2026-12-29 |
 | RU-27 | SRD 5.1 spells of levels 0 to 2 have a Russian overlay | M | ✅ 2026-12-29 |
-| RU-28 | SRD 5.1 spells of levels 3 to 4 have a Russian overlay | M | 🔲 |
+| RU-28 | SRD 5.1 spells of levels 3 to 4 have a Russian overlay | M | ✅ 2026-12-29 |
 | RU-29 | SRD 5.1 spells of levels 5 to 6 have a Russian overlay | M | ✅ 2026-12-29 |
 | RU-30 | SRD 5.1 spells of levels 7 to 9 have a Russian overlay | M | ✅ 2026-12-29 |
 | RU-31 | SRD 5.1 features of the Barbarian to the Fighter have a Russian overlay | S | ✅ 2026-12-29 |
@@ -790,6 +790,8 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-95 | The Russian names of the SRD 5.2.1 rules write the die with к | XS | 🔲 |
 | RU-96 | The changelog's format block closes before the entries | XS | 🔲 |
 | RU-97 | The slips in the SRD 5.2.1 mundane item texts are checked against the source | XS | 🔲 |
+| RU-98 | The slips in the SRD 5.1 spell texts of levels 3 to 4 are checked against the source | XS | 🔲 |
+| RU-99 | The Russian name of Use an Object uses the glossary's word for Object | XS | 🔲 |
 
 - **RU-74** — found by RU-03: the check matches one English term plus `s`/`es`, so "Hit Point" (49 uses in SRD 5.2.1)
   and "Hit Die" (29 uses) are not found by the entries "Hit Points" and "Hit Dice". An entry for each
@@ -827,6 +829,8 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 - **RU-93** — found by RU-39: `names/ru/srd-2014/item.magic.json` names the four elemental command rings «Кольцо повелевания воздушных элементалей» (and земляных, огненных, водных), while the general ring is «Кольцо повелевания элементалями». The row changes the names in both rulebooks where they occur, the four headings in the overlay of `ring-of-elemental-command`, and rebuilds.
 - **RU-96** — found by RU-54: in `docs/CHANGELOG.md` the code fence that opens the format example closes about 210 lines later, so the newest entries show as code and the example line stands under them. The row moves the closing fence to follow the example line.
 - **RU-97** — found by RU-50: the pack's English of the SRD 5.2.1 items has "11/2 pints" (Glass Bottle), "10-footsquare" (Ball bearings), "15- foot" (Lamp), "Lamp (5 SP)" at the end of the Ladder, and no final period (Lamp, Lance, Oil). The row reads each against SRD 5.2.1; a slip the import made is fixed in the import, one the SRD itself prints stays. The Russian text of a fixed entry is fixed with it.
+- **RU-98** — found by RU-28: the pack's English has "choose one the following" (Conjure Minor Elementals), "5th level of higher" (Blight), "bright light bright light", "flame are around you a heat shield or cold" and "points of fire damage or cold" (Fire Shield), "10 feet o f that side" and a doubled last sentence (Wall of Fire), "range and you can see, the ability" (Water Breathing), a list mark before "Each beast is also considered fey" (Conjure Animals). The row reads each against SRD 5.1; a slip the import made is fixed in the import, one the SRD itself prints stays. The Russian text of a fixed entry is fixed with it.
+- **RU-99** — found by RU-28: `names/ru/srd-2014/rule.json` names the rule Use an Object «Использование предмета», while the glossary writes Object as «объект», which the check requires in a text. The row makes one term of the two.
 - Every names row keeps "ttg.club is a reference for Russian terms only": a name is a term; no sentence is copied.
 - **RU-27 to 56** — one overlay file each, named in its row: SRD 5.1 spells by level (RU-27 levels 0 to 2, 76.5k
   characters; RU-28 levels 3 to 4, 60.8k; RU-29 levels 5 to 6, 77.1k; RU-30 levels 7 to 9, 67.7k);

@@ -10,6 +10,84 @@
 
 ---
 
+### RU-28 SRD 5.1 spells of levels 3 to 4 have a Russian overlay
+
+**Hat:** Translate the texts of the SRD 5.1 spells of levels 3 and 4
+**Depends on:** RU-02, RU-03, RU-24
+**Size:** M
+**Screen:** No (the entry window already reads an overlay: RU-25, RU-26)
+**SPEC:** §5.7 (the locale overlay), §9; ADR 000, 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/overlays/ru/srd-2014/spell.level-3-4.json` — new, the source.
+- `packages/content/built/ru/srd-2014/spell.level-3-4.json` — new, built by `pnpm build-overlays`.
+
+#### 2. What is missing now
+
+No SRD 5.1 spell of level 3 or 4 has a Russian text. The pack has 73 of them, 57752 English characters in `text`.
+
+#### 3. What it should look like when done
+
+1. All 73 ids have a `text`, and only `text` (no name, no nested text).
+2. Every number and die of each text matches the English one; dice are written with к.
+3. Every text keeps the English lines, headings, tables and marks.
+4. `pnpm build-overlays` builds the file with no problem from the glossary check.
+
+#### 4. How to do it
+
+The group is every spell of `built/srd-2014.json` with `level` 3 or 4. Translate from the English text with the glossary and the names files. A script compares ids, numbers, dice and line shapes.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+With Russian chosen, the entry window of a level 3 or 4 spell of SRD 5.1 shows the Russian text and the "Show original" switch (RU-26).
+
+#### 7. Tests
+
+`packages/content/test/overlay-build.test.ts` (RU-24) checks the source and the built file. No new test.
+
+#### 8. Checked against the source
+
+The source is the SRD 5.1 text in the pack (CC-BY-4.0). No other Russian text is used. The Russian is a draft translation for the owner to read.
+
+#### 9. Not in this ticket
+
+- Names: RU-16. Nested texts (material components): RU-60. The `translation` status: RU-58, RU-59.
+
+#### 10. Rake check
+
+- Licensing: the row's own translation; nothing copied from a reference site or a book.
+- Stable ids: no id changes. No schema, engine, rule or app code changes.
+- Nothing invisible in the files (checked by a script reading UTF-8).
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: 4189 passed, 0 failed, 144.11 s (378 files), 2 passed (speed); lint printed 11 warnings, none in this row's files. `apps/web` is not touched, so no e2e. The speed test passed three runs before the translation started.
+- After the rebase on RU-54: gate 4189 passed, 0 failed, 135.80 s (378 files), 2 passed (speed).
+- After the rebase on RU-50: gate 4189 passed, 0 failed, 134.81 s (378 files), 2 passed (speed).
+- Coverage (`pnpm build-overlays`): `srd-2014: 1087 / 1542 entities with a Russian text (ability 0 / 6, background 0 / 1, class 0 / 12, condition 0 / 15, damageType 0 / 13, feat 0 / 1, feature 446 / 446, item 273 / 473, language 0 / 6, lineage 0 / 4, monster 0 / 45, rule 49 / 143, skill 0 / 18, species 0 / 9, spell 319 / 319, spellSchool 0 / 8, subclass 0 / 12, weaponProperty 0 / 11)`. With this file every SRD 5.1 spell has a Russian text.
+- Measured: 73 ids (42 of level 3, 31 of level 4); 57752 English characters, 61729 Russian. The row note's 60.8k differs.
+- A script found every id, the same numbers, the same dice and the same line shapes, and no Latin word of two letters or more.
+- The ids, picked as every `type: spell` of the pack with `level` 3 or 4:
+  - Level 3: `animate-dead`, `beacon-of-hope`, `bestow-curse`, `blink`, `call-lightning`, `clairvoyance`, `conjure-animals`, `counterspell`, `create-food-and-water`, `daylight`, `dispel-magic`, `fear`, `fireball`, `fly`, `gaseous-form`, `glyph-of-warding`, `haste`, `hypnotic-pattern`, `lightning-bolt`, `magic-circle`, `major-image`, `mass-healing-word`, `meld-into-stone`, `nondetection`, `phantom-steed`, `plant-growth`, `protection-from-energy`, `remove-curse`, `revivify`, `sending`, `sleet-storm`, `slow`, `speak-with-dead`, `speak-with-plants`, `spirit-guardians`, `stinking-cloud`, `tiny-hut`, `tongues`, `vampiric-touch`, `water-breathing`, `water-walk`, `wind-wall`.
+  - Level 4: `arcane-eye`, `banishment`, `black-tentacles`, `blight`, `compulsion`, `confusion`, `conjure-minor-elementals`, `conjure-woodland-beings`, `control-water`, `death-ward`, `dimension-door`, `divination`, `dominate-beast`, `fabricate`, `faithful-hound`, `fire-shield`, `freedom-of-movement`, `giant-insect`, `greater-invisibility`, `guardian-of-faith`, `hallucinatory-terrain`, `ice-storm`, `locate-creature`, `phantasmal-killer`, `polymorph`, `private-sanctum`, `resilient-sphere`, `secret-chest`, `stone-shape`, `stoneskin`, `wall-of-fire`.
+- Differs from §3: nothing.
+- Terms not sure of, for the owner: демиплан «малое измерение» (as in the Demiplane name), «уроженец плана» (native), sensor «датчик», "Explosive Runes" «взрывные руны» and "spell glyph" «глиф с заклинанием», the headings of Control Water («Наводнение», «Разделение вод», «Изменение течения», «Водоворот»), Sleet Storm "heavily obscured" «сильно затемнённая область», shapechanger «перевёртыш», troglodyte «троглодит», "Use an Object" «Использование объекта», Hide «Скрытие» (as the rule name), "planar travel" «планарные перемещения», "quasi-real" «квазиреальное», "force" (Tiny Hut dome, Resilient Sphere) «сила», "animating spirit" «оживляющий дух», "Heat shield / chill shield" «тёплый щит / холодный щит», "mental ability scores" «значения характеристик разума».
+- Fire Shield's English is garbled (see below). The Russian writes what the spell means: the person chooses a warm or a cold shield, the warm one gives resistance to cold, the cold one to fire.
+- Wall of Fire repeats a sentence in the English. The Russian repeats it too.
+- The glossary check accepts no "ячеек заклинаний" (genitive plural of Spell Slot) and no "Сл спасброска ваших заклинаний", so sentences were reworded (RU-82).
+- Found, not fixed: the pack's English has slips: "choose one the following" (Conjure Minor Elementals), "5th level of higher" (Blight), "bright light bright light", "flame are around you a heat shield or cold", "points of fire damage or cold" (Fire Shield), "10 feet o f that side" and a doubled last sentence (Wall of Fire), "range and you can see, the ability" (Water Breathing), "Each beast is also considered fey" as a list item (Conjure Animals). Filed as RU-98.
+- Found, not fixed: the rule name of "Use an Object" is «Использование предмета», while the glossary writes Object as «объект». Filed as RU-99.
+- Changelog: one line.
+
+---
+
 ### RU-54 SRD 5.2.1 rules of abilities, actions, combat, movement have a Russian overlay
 
 **Hat:** Translate the texts of the SRD 5.2.1 rules of seven topics
