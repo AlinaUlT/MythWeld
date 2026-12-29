@@ -1,0 +1,9 @@
+{
+"srd-2024:itemRarity/artifact":"Артефакт",
+"srd-2024:itemRarity/common":"Обычный",
+"srd-2024:itemRarity/legendary":"Легендарный",
+"srd-2024:itemRarity/rare":"Редкий",
+"srd-2024:itemRarity/uncommon":"Необычный",
+"srd-2024:itemRarity/varies":"Разная",
+"srd-2024:itemRarity/very-rare":"Очень редкий"
+}

@@ -1,0 +1,16 @@
+{
+"srd-2024:creatureType/aberration":"Аберрация",
+"srd-2024:creatureType/beast":"Зверь",
+"srd-2024:creatureType/celestial":"Небожитель",
+"srd-2024:creatureType/construct":"Конструкт",
+"srd-2024:creatureType/dragon":"Дракон",
+"srd-2024:creatureType/elemental":"Элементаль",
+"srd-2024:creatureType/fey":"Фея",
+"srd-2024:creatureType/fiend":"Исчадие",
+"srd-2024:creatureType/giant":"Великан",
+"srd-2024:creatureType/humanoid":"Гуманоид",
+"srd-2024:creatureType/monstrosity":"Чудовище",
+"srd-2024:creatureType/ooze":"Слизь",
+"srd-2024:creatureType/plant":"Растение",
+"srd-2024:creatureType/undead":"Нежить"
+}

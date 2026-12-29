@@ -1,0 +1,12 @@
+{
+"srd-2024:weaponProperty/ammunition":"Боеприпасы",
+"srd-2024:weaponProperty/finesse":"Фехтовальное",
+"srd-2024:weaponProperty/heavy":"Тяжёлое",
+"srd-2024:weaponProperty/light":"Лёгкое",
+"srd-2024:weaponProperty/loading":"Перезарядка",
+"srd-2024:weaponProperty/range":"Дистанция",
+"srd-2024:weaponProperty/reach":"Досягаемость",
+"srd-2024:weaponProperty/thrown":"Метательное",
+"srd-2024:weaponProperty/two-handed":"Двуручное",
+"srd-2024:weaponProperty/versatile":"Универсальное"
+}

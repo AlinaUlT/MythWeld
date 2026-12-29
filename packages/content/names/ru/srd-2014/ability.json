@@ -1,0 +1,26 @@
+{
+  "srd-2014:ability/cha": {
+    "name": "Харизма",
+    "abbr": "ХАР"
+  },
+  "srd-2014:ability/con": {
+    "name": "Телосложение",
+    "abbr": "ТЕЛ"
+  },
+  "srd-2014:ability/dex": {
+    "name": "Ловкость",
+    "abbr": "ЛОВ"
+  },
+  "srd-2014:ability/int": {
+    "name": "Интеллект",
+    "abbr": "ИНТ"
+  },
+  "srd-2014:ability/str": {
+    "name": "Сила",
+    "abbr": "СИЛ"
+  },
+  "srd-2014:ability/wis": {
+    "name": "Мудрость",
+    "abbr": "МДР"
+  }
+}

@@ -1572,3 +1572,81 @@ Nothing of a rule is relied on. ttg.club was not reached and was not used.
 - Names the owner may want to read (a draft, not sure they are the common ones): Quarterstaff "Боевой посох", Greatclub "Палица", Javelin "Метательное копьё", Lance "Длинное копьё", Maul "Молот", Studded Leather "Проклёпанный кожаный доспех", Hide Armor "Шкурный доспех", Half Plate "Полулатный доспех", Ring Mail "Кольчатый доспех", Splint "Наборный доспех", Barding "Конский доспех: …", Ball bearings "Металлические шарики", Caltrops "Калтропы", Block and tackle "Блок и лебёдка", Orb "Сфера", Component pouch "Мешочек с компонентами", Lantern, hooded "Фонарь с заслонкой", Piton "Крюк альпинистский", Spike "Шип железный", Robes "Ряса", Robe "Мантия" (RU-19 also uses "Мантия" for a magic Mantle), Climber's Kit "Набор скалолаза", Mess Kit "Столовый набор", Dungeoneer's Pack "Набор подземелий", Priest's Pack "Набор священника", Supplies and Tools both "Инструменты …", Shawm "Шалмей", Viol "Виола", Longship "Драккар", Keelboat "Килевая лодка", Three-Dragon Ante "Ставка трёх драконов", Burnt Othur Fumes "Пары жжёного отура", Crawler Mucus "Слизь ползуна", Malice "Злоба", Torpor "Оцепенение", Pale Tincture "Бледная настойка", Oil of Taggit "Масло таггита".
 - Found, not fixed: the nine "круг" spell scroll names of SRD 5.1, RU-78.
 - Changelog: one line.
+
+---
+
+### RU-22 The small rule types have Russian names in both SRDs
+
+**Hat:** Name every entity of the small rule types in Russian
+**Depends on:** RU-01, RU-03, RU-14
+**Size:** S
+**Screen:** No
+**SPEC:** §5.2 (`name.ru`), §9 (search finds both names), Appendix B
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/content/names/ru/<pack>/<type>.json` — new, 12 files for `srd-2014` and 14 for `srd-2024`: `ability`, `skill`, `condition`, `damageType`, `language`, `weaponProperty`, `spellSchool`, `toolKind`, `size`, `creatureType`, `itemRarity`, `areaShape`, and for SRD 5.2.1 also `weaponMastery` and `featCategory`. The built files of the same names are written by `pnpm build-packs`.
+- `packages/content/test/ru-22-small-type-names.test.ts` — new.
+
+#### 2. What is missing now
+
+No entity of these types has `name.ru`: 0 of 158 (SRD 5.1) and 0 of 171 (SRD 5.2.1), counted from the built packs.
+
+#### 3. What it should look like when done
+
+1. Each of the 158 / 171 entities has a Russian name; the six abilities also have a Russian abbreviation. The build reports no problem.
+2. No two entities of one type and pack share a Russian name; an id present in both packs has one name.
+3. Each name and abbreviation agrees with the glossary (RU-02's `checkTerms`).
+4. Creature types, sizes, rarities and feat categories are spelled as in the Russian interface files; a tool kind is spelled as the item of the same id (RU-18).
+5. "внимательность", "внимателность", "ошеломленный", "нежить", "Некромантия" and "Perception" each find the entity in both packs.
+
+#### 4. How to do it
+
+Technical choice (ADR 002): one map per type from the slug to the name, applied to both packs; a tool kind takes the name of its item. The school of Evocation is "Вызывание", as RU-21's features say it. The files are written from the map, formatted with biome, then built. The generator is not committed.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. With the language set to Russian, the library, the sheet and the search show these names (RU-15).
+
+#### 7. Tests
+
+- `packages/content/test/ru-22-small-type-names.test.ts` — per pack: the counts, Cyrillic, no shared name in a type, `checkTerms` clean for names and abbreviations, the interface spellings, the tool item spellings, six search queries; across the packs: one name per shared id.
+- Control values: the counts are measured from the built packs; the names are the row's own draft, the glossary's terms and the interface's spellings.
+
+#### 8. Checked against the source
+
+Nothing of a rule is relied on. ttg.club was not reached and was not used.
+
+#### 9. Not in this ticket
+
+- A small type's text: the overlay rows (RU-43, RU-56).
+- Classes, species, backgrounds, feats: RU-20.
+
+#### 10. Rake check
+
+- Ids are stable: only names are added.
+- Everything is data: names are joined by id; no code lists an ability or a skill.
+- Only open content: a name is a short term, no text is copied.
+- No tool attribution, no personal name, nothing invisible (checked by a UTF-8 script).
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: lint clean (11 existing warnings), typecheck clean, 4106 passed (375 files) + 2 passed (speed), 0 failed, 151.25 s + 3.88 s. `apps/web` is not touched, so no e2e.
+- Counts: 158 (SRD 5.1) and 171 (SRD 5.2.1) named, 0 left without a name. `built/srd-2014.json` and `built/srd-2024.json` did not change.
+- RU-12's interface spellings were checked: the 14 creature types in `libMonsters` (and "Гуманоид" in `libSpecies`) are used unchanged. The type line order "{{type}}, {{sizes}}" needs no change. No new row.
+- Names the owner may want to read (a draft, not sure they are the common ones):
+  - Languages: Abyssal "Абиссальный", Deep Speech "Глубинная речь", Primordial "Первичный", Sylvan "Сильван", Undercommon "Подземный", Halfling "Полуросличий", Dwarvish "Дварфийский", Common Sign Language "Общий язык жестов".
+  - Weapon masteries: Cleave "Рассечение", Graze "Задевание", Nick "Надрез", Push "Толчок", Sap "Ослабление", Slow "Замедление", Topple "Опрокидывание", Vex "Досаждение".
+  - Spell schools: Evocation "Вызывание" (another common word is "Воплощение"), Conjuration "Призыв", Abjuration "Ограждение", Enchantment "Очарование".
+  - Damage types: Bludgeoning, Piercing, Slashing are adjectives ("Дробящий", "Колющий", "Рубящий"); the others are nouns.
+  - Weapon properties: Monk "Монашеское", Reach "Досягаемость", Loading "Перезарядка", Special "Особое".
+  - Rarity "Varies" is "Разная"; creature type Fey is "Фея".
+  - Condition names are the glossary's adjectives ("Ослеплённый"), and Exhaustion is the noun "Истощение".
+- Found, not fixed: nothing outside the hat.
+- Changelog: one line.

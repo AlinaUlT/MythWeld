@@ -1,0 +1,17 @@
+{
+  "srd-2014:condition/blinded": "Ослеплённый",
+  "srd-2014:condition/charmed": "Очарованный",
+  "srd-2014:condition/deafened": "Оглохший",
+  "srd-2014:condition/exhaustion": "Истощение",
+  "srd-2014:condition/frightened": "Испуганный",
+  "srd-2014:condition/grappled": "Схваченный",
+  "srd-2014:condition/incapacitated": "Недееспособный",
+  "srd-2014:condition/invisible": "Невидимый",
+  "srd-2014:condition/paralyzed": "Парализованный",
+  "srd-2014:condition/petrified": "Окаменевший",
+  "srd-2014:condition/poisoned": "Отравленный",
+  "srd-2014:condition/prone": "Лежащий ничком",
+  "srd-2014:condition/restrained": "Опутанный",
+  "srd-2014:condition/stunned": "Ошеломлённый",
+  "srd-2014:condition/unconscious": "Бессознательный"
+}

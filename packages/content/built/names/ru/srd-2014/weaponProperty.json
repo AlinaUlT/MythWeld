@@ -1,0 +1,13 @@
+{
+"srd-2014:weaponProperty/ammunition":"Боеприпасы",
+"srd-2014:weaponProperty/finesse":"Фехтовальное",
+"srd-2014:weaponProperty/heavy":"Тяжёлое",
+"srd-2014:weaponProperty/light":"Лёгкое",
+"srd-2014:weaponProperty/loading":"Перезарядка",
+"srd-2014:weaponProperty/monk":"Монашеское",
+"srd-2014:weaponProperty/reach":"Досягаемость",
+"srd-2014:weaponProperty/special":"Особое",
+"srd-2014:weaponProperty/thrown":"Метательное",
+"srd-2014:weaponProperty/two-handed":"Двуручное",
+"srd-2014:weaponProperty/versatile":"Универсальное"
+}

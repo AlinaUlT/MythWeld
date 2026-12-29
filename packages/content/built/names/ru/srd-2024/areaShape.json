@@ -1,0 +1,8 @@
+{
+"srd-2024:areaShape/cone":"Конус",
+"srd-2024:areaShape/cube":"Куб",
+"srd-2024:areaShape/cylinder":"Цилиндр",
+"srd-2024:areaShape/emanation":"Эманация",
+"srd-2024:areaShape/line":"Линия",
+"srd-2024:areaShape/sphere":"Сфера"
+}

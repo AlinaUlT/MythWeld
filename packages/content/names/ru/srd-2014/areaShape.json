@@ -1,0 +1,7 @@
+{
+  "srd-2014:areaShape/cone": "Конус",
+  "srd-2014:areaShape/cube": "Куб",
+  "srd-2014:areaShape/cylinder": "Цилиндр",
+  "srd-2014:areaShape/line": "Линия",
+  "srd-2014:areaShape/sphere": "Сфера"
+}

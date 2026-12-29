@@ -1,0 +1,15 @@
+{
+  "srd-2024:damageType/acid": "Кислота",
+  "srd-2024:damageType/bludgeoning": "Дробящий",
+  "srd-2024:damageType/cold": "Холод",
+  "srd-2024:damageType/fire": "Огонь",
+  "srd-2024:damageType/force": "Силовое поле",
+  "srd-2024:damageType/lightning": "Электричество",
+  "srd-2024:damageType/necrotic": "Некротическая энергия",
+  "srd-2024:damageType/piercing": "Колющий",
+  "srd-2024:damageType/poison": "Яд",
+  "srd-2024:damageType/psychic": "Психическая энергия",
+  "srd-2024:damageType/radiant": "Излучение",
+  "srd-2024:damageType/slashing": "Рубящий",
+  "srd-2024:damageType/thunder": "Звук"
+}
