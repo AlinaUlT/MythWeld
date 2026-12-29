@@ -710,7 +710,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-15 | Names show in the chosen language outside the wizard | S | ✅ 2026-12-08 |
 | RU-16 | Spells have Russian names in both SRDs: "огнен" finds Fireball | M | ✅ 2026-12-08 |
 | RU-17 | Monsters have Russian names in both SRDs | M | ✅ 2026-12-08 |
-| RU-18 | Mundane items have Russian names in both SRDs | S | 🔲 |
+| RU-18 | Mundane items have Russian names in both SRDs | S | ✅ 2026-12-29 |
 | RU-19 | Magic items have Russian names in both SRDs | M | ✅ 2026-12-08 |
 | RU-20 | Classes, species, backgrounds, feats have Russian names in both SRDs | S | 🔲 |
 | RU-21 | Features have Russian names in both SRDs | M | ✅ 2026-12-29 |
@@ -770,6 +770,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-75 | A breakdown name composed from path words reads in Russian word order | S | 🔲 |
 | RU-76 | The two sheet e2e tests that failed once in a full run wait for their own state | XS | 🔲 |
 | RU-77 | A library list row and its formula values show the die as к in Russian | S | 🔲 |
+| RU-78 | The magic spell scrolls of SRD 5.1 name a spell level with the glossary term | XS | 🔲 |
 
 - **RU-74** — found by RU-03: the check matches one English term plus `s`/`es`, so "Hit Point" (49 uses in SRD 5.2.1)
   and "Hit Die" (29 uses) are not found by the entries "Hit Points" and "Hit Dice". An entry for each
@@ -784,11 +785,11 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
   undo toast shows above an open panel…" failed once (`Set Exhaustion to level 2` not found in the dialog
   within 30 s); both passed alone at once. The row finds the race and waits for the state, never retries.
 - **RU-77** — found by RU-07: the library topics print a formula value as stored (`1d8` of a weapon, a monster's hit point formula, a spell's scaling), so Russian shows `d`. The row passes those values through RU-07's `shownDice` (`apps/web/src/i18n/dice.ts`). Edits `apps/web/src/library/` only.
+- **RU-78** — found by RU-18: nine names in `names/ru/srd-2014/item.magic.json` say "(1 круг)" to "(9 круг)", and the glossary gives Level = "Уровень", which RU-18 uses for SRD 5.2.1's "Spell Scroll, Level 1". The row changes the nine names to "уровень", or changes the glossary if "круг" is the term wanted, and rebuilds.
 - **RU-08** — files: `common`, `start`, `player`, `settings`, `characters`, `sections`, `toast`, `bookmarks`,
   `bookmarkButton`, `notes`, `sources`, `aboutApp`, `about`, `quickRules`, `rulesRule`, `rulesTopic` (16
   files, 197 keys). Each key is checked by RU-02's function.
-- **RU-18** — 237 / 196 names of items that are not magic (weapons,
-  armor, gear, tools, packs, transport), written to `item.json` (RU-19 wrote the magic ones to `item.magic.json`; the build reads `<type>.<part>.json`). **RU-20** — 39 / 78
+- **RU-20** — 39 / 78
   names of classes, subclasses, species, lineages, backgrounds and feats. **RU-22** — 158 / 171 names of the small
   types, the six abilities with their abbreviations, the 18 skills, the conditions: each agrees with the
   glossary, and RU-02's check runs on them.

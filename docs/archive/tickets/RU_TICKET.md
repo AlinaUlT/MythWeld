@@ -1502,3 +1502,73 @@ Nothing of a rule is relied on. ttg.club was not reachable and was not used.
 - Names the owner may want to read (not sure they are the common ones): Save "Спас" (the glossary gives Saving Throw "Спасбросок", so the short word needed a different one), Bloodied "Окровавленный", Hit Point Dice "Кость хитов", Ready "Подготовка действия", Cast a Spell "Наложение заклинания", Knocking Out a Creature "Лишение существа сознания", Being Prone "Лежание ничком", Dropping Prone "Падение ничком", Going Mad "Впадение в безумие", Impeded Weapons "Ограниченное оружие", Armor Training "Тренировка с доспехами", Utilize "Использование", Study "Изучение", Hazard "Опасность", Encounter "Столкновение", Stat Block "Блок характеристик", Emanation "Эманация", Typical Difficulty Classes "Типичные значения Сл", Roll Two D20s "Бросок двух d20", Adventuring "Приключения", Attunement "Настройка", Nonplayer Character "Неигровой персонаж", Player Character "Персонаж игрока", Hover "Парение", Per Day "В день".
 - Found, not fixed: nothing outside the hat.
 - Changelog: one line.
+
+---
+
+### RU-18 Mundane items have Russian names in both SRDs
+
+**Hat:** Name every item that is not magic in Russian
+**Depends on:** RU-01, RU-03, RU-14
+**Size:** S
+**Screen:** No
+**SPEC:** §5.2 (`name.ru`), §9 (search finds both names), Appendix B
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/content/names/ru/srd-2014/item.json` and `packages/content/names/ru/srd-2024/item.json` — new. The built files `packages/content/built/names/ru/<pack>/item.json` are written by `pnpm build-packs`.
+- `packages/content/test/ru-18-item-names.test.ts` — new.
+
+#### 2. What is missing now
+
+No item that is not magic has `name.ru`: 0 of 237 SRD 5.1 and 0 of 196 SRD 5.2.1 (entities of type `item` with `magic` not set, measured from the built packs).
+
+#### 3. What it should look like when done
+
+1. Each of the 237 / 196 items has a Russian name in its pack's `item.json`; the build reports no problem.
+2. No item that is not magic shares its Russian name with another item of its pack, magic items included.
+3. An item with the same id in both packs has the same Russian name in both.
+4. Each name agrees with the glossary (RU-02's `checkTerms`).
+5. Over the built packs, "длинный меч", "длиный меч" (one letter short), "кольчуга", "стеганый доспех" (е for ё), "воровские инструменты", "Факел" and "longsw" each find the item in both packs.
+
+#### 4. How to do it
+
+Technical choice (ADR 002): one map from the item slug to the Russian name. Two slugs that name one thing (`crossbow-light` and `light-crossbow`, `diplomats-pack` and `diplomat-pack`) take one name. An English name "X, y" keeps the noun first in Russian ("Бутылка стеклянная"). Both files are written from the map, formatted with biome, then built. The generator is not committed.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. With the language set to Russian, the library and search show these names (RU-15).
+
+#### 7. Tests
+
+- `packages/content/test/ru-18-item-names.test.ts` — per pack: the count, every one named in Cyrillic, no shared name, `checkTerms` clean, seven search queries; across the packs: one name per shared id.
+- Control values: the counts are measured from the built packs; the names are the row's own draft.
+
+#### 8. Checked against the source
+
+Nothing of a rule is relied on. ttg.club was not reached and was not used.
+
+#### 9. Not in this ticket
+
+- A magic item: RU-19, in `item.magic.json`.
+- An item's text: the overlay rows.
+
+#### 10. Rake check
+
+- Ids are stable: only names are added.
+- Only open content: a name is a short title, no text is copied.
+- No tool attribution, no personal name, nothing invisible (checked by a UTF-8 script).
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: lint clean (11 existing warnings), typecheck clean, 4095 passed (374 files, after the rebase onto RU-13) + 2 passed (speed), 0 failed, 133.46 s + 3.28 s. `apps/web` is not touched, so no e2e.
+- Counts: 237 SRD 5.1 and 196 SRD 5.2.1 items named, 237 and 196 distinct names, 0 left without a name. `built/srd-2014.json` and `built/srd-2024.json` did not change.
+- "Small knife" is "Маленький нож", because the glossary check reads "Small" as its size term.
+- Names the owner may want to read (a draft, not sure they are the common ones): Quarterstaff "Боевой посох", Greatclub "Палица", Javelin "Метательное копьё", Lance "Длинное копьё", Maul "Молот", Studded Leather "Проклёпанный кожаный доспех", Hide Armor "Шкурный доспех", Half Plate "Полулатный доспех", Ring Mail "Кольчатый доспех", Splint "Наборный доспех", Barding "Конский доспех: …", Ball bearings "Металлические шарики", Caltrops "Калтропы", Block and tackle "Блок и лебёдка", Orb "Сфера", Component pouch "Мешочек с компонентами", Lantern, hooded "Фонарь с заслонкой", Piton "Крюк альпинистский", Spike "Шип железный", Robes "Ряса", Robe "Мантия" (RU-19 also uses "Мантия" for a magic Mantle), Climber's Kit "Набор скалолаза", Mess Kit "Столовый набор", Dungeoneer's Pack "Набор подземелий", Priest's Pack "Набор священника", Supplies and Tools both "Инструменты …", Shawm "Шалмей", Viol "Виола", Longship "Драккар", Keelboat "Килевая лодка", Three-Dragon Ante "Ставка трёх драконов", Burnt Othur Fumes "Пары жжёного отура", Crawler Mucus "Слизь ползуна", Malice "Злоба", Torpor "Оцепенение", Pale Tincture "Бледная настойка", Oil of Taggit "Масло таггита".
+- Found, not fixed: the nine "круг" spell scroll names of SRD 5.1, RU-78.
+- Changelog: one line.

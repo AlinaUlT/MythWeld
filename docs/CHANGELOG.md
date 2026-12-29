@@ -6,6 +6,7 @@ ticket id. Changes nobody can see (tests, refactoring, CI) do not go here; they 
 Format:
 
 ```
+- 2026-12-29 · RU-18 · With Russian chosen, every weapon, armor, tool, piece of gear and other item that is not magic shows its Russian name in both rulebooks, and the search finds it: "длинный меч" finds the Longsword, and "воровские инструменты" finds the Thieves' Tools.
 - 2026-12-29 · RU-13 · With the language set to Russian, the library's class, species, background, feat, armor, weapon, item, magic item and condition topics read in Russian.
 - 2026-12-29 · RU-23 · With Russian chosen, every rule and rule topic of both rulebooks shows its Russian name, and the search finds it: "труднопроходимая местность" finds Difficult Terrain, and "преимущество и помеха" finds Advantage and Disadvantage.
 - 2026-12-29 · RU-21 · With Russian chosen, every feature of both rulebooks shows its Russian name, and the search finds it: "второе дыхание" finds Second Wind, and "скрытая атака" finds Sneak Attack.
