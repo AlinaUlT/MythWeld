@@ -10,6 +10,83 @@
 
 ---
 
+### RU-32 SRD 5.1 features of the Monk to the Wizard have a Russian overlay
+
+**Hat:** Translate the texts of the SRD 5.1 features that the classes Monk to Wizard grant
+**Depends on:** RU-02, RU-03, RU-24
+**Size:** S
+**Screen:** No (the entry window already reads an overlay: RU-25, RU-26)
+**SPEC:** §5.7 (the locale overlay), §9; ADR 000, 003
+
+---
+
+#### 1. Where the code lives
+
+**Main file:** `packages/content/overlays/ru/srd-2014/feature.monk-wizard.json` — new, the source.
+`packages/content/built/ru/srd-2014/feature.monk-wizard.json` — new, written by `pnpm build-overlays`.
+
+#### 2. What is missing now
+
+None of these 178 features has a Russian text.
+
+#### 3. What it should look like when done
+
+1. Every feature of the group (§4) has a `text`, and only `text`.
+2. The numbers, dice and line breaks of each Russian text match the English one. Dice are written with к.
+3. `pnpm build-overlays` builds the file with no problem from the glossary check.
+
+#### 4. How to do it
+
+The group: every `type: feature` of `built/srd-2014.json` whose id is in a `grants[].fixed` (at any depth) of the class Monk, Paladin, Ranger, Rogue, Sorcerer, Warlock or Wizard, or of a subclass whose `classKey` is one of those seven.
+Translate from the English text with `glossary.ru.json` and the names files. Features with the same English text get the same Russian text. A sentence that RU-31 or RU-33 already translated takes their wording.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+With Russian chosen, the entry window of one of these features shows the Russian text and the "Show original" switch (RU-26).
+
+#### 7. Tests
+
+`packages/content/test/overlay-build.test.ts` (RU-24) checks the source and the built file. No new test.
+
+#### 8. Checked against the source
+
+The source is the SRD 5.1 text in the pack (CC-BY-4.0). No other Russian text is used. ttg.club was not reachable and was not used. The Russian is a draft translation for the owner to read.
+
+#### 9. Not in this ticket
+
+- The features of the other five classes: RU-31. Features no class grants: RU-33. SRD 5.2.1: RU-47, RU-48.
+- Names: RU-21. Nested texts (`grants[].label`): RU-60.
+
+#### 10. Rake check
+
+- Licensing: the row's own translation; nothing copied from a reference site or a book.
+- Stable ids: no id changes. No schema, engine, rule or app code changes.
+- Nothing invisible in the files (checked by a script reading UTF-8).
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`: 4189 passed, 0 failed, 152.60 s (378 files), 2 passed (speed, 3.73 s); lint printed 11 warnings, none in this row's files. `apps/web` is not touched, so no e2e.
+- Coverage (`pnpm build-overlays`): `srd-2014: 860 / 1542 entities with a Russian text (ability 0 / 6, background 0 / 1, class 0 / 12, condition 0 / 15, damageType 0 / 13, feat 0 / 1, feature 446 / 446, item 119 / 473, language 0 / 6, lineage 0 / 4, monster 0 / 45, rule 49 / 143, skill 0 / 18, species 0 / 9, spell 246 / 319, spellSchool 0 / 8, subclass 0 / 12, weaponProperty 0 / 11)`
+- Measured: 178 ids, 110 distinct English texts, 56501 English characters, 61168 Russian. No id of the group is also granted by one of the other five classes. These match the director's numbers (178 and 56501).
+- With RU-31 and RU-33, every one of the 446 features of SRD 5.1 has a Russian text.
+- A script found every id, the same numbers, the same dice, the same line breaks and list marks, and no Latin word of two letters or more.
+- Three texts are copied whole from landed overlays because the English is identical (dragon ancestor, Ability Score Improvement, Extra Attack); other repeated sentences follow RU-31.
+- The ids (all `srd-2014:feature/…`): `arcane-recovery`, `arcane-tradition`, `arcane-tradition-improvement-1`, `arcane-tradition-improvement-2`, `arcane-tradition-improvement-3`, `aura-improvements`, `aura-of-courage`, `aura-of-devotion`, `aura-of-protection`, `blindsense`, `channel-divinity`, `channel-divinity-sacred-weapon`, `channel-divinity-turn-the-unholy`, `cleansing-touch`, `cunning-action`, `dark-ones-blessing`, `dark-ones-own-luck`, `defensive-tactics`, `deflect-missiles`, `diamond-soul`, `divine-health`, `divine-sense`, `divine-smite`, `draconic-presence`, `draconic-resilience`, `dragon-ancestor`, `dragon-wings`, `eldritch-invocations`, `eldritch-master`, `elemental-affinity`, `elusive`, `empowered-evocation`, `empty-body`, `evocation-savant`, `fast-hands`, `favored-enemy-1-type`, `favored-enemy-2-types`, `favored-enemy-3-enemies`, `feral-senses`, `fiendish-resilience`, `flexible-casting-converting-spell-slot`, `flexible-casting-creating-spell-slots`, `flurry-of-blows`, `foe-slayer`, `font-of-magic`, `hide-in-plain-sight`, `holy-nimbus`, `hunters-prey`, `hurl-through-hell`, `improved-divine-smite`, `ki`, `ki-empowered-strikes`, `lay-on-hands`, `martial-arts`, `metamagic-1`, `metamagic-2`, `metamagic-3`, `monastic-tradition`, `monastic-tradition-improvement-1`, `monastic-tradition-improvement-2`, `monastic-tradition-improvement-3`, `monk-ability-score-improvement-1`, `monk-ability-score-improvement-2`, `monk-ability-score-improvement-3`, `monk-ability-score-improvement-4`, `monk-ability-score-improvement-5`, `monk-evasion`, `monk-extra-attack`, `monk-timeless-body`, `monk-unarmored-defense`, `multiattack`, `mystic-arcanum-6th-level`, `mystic-arcanum-7th-level`, `mystic-arcanum-8th-level`, `mystic-arcanum-9th-level`, `natural-explorer-1-terrain-type`, `natural-explorer-2-terrain-types`, `natural-explorer-3-terrain-types`, `oath-spells`, `open-hand-technique`, `otherworldly-patron`, `otherworldly-patron-improvement-1`, `otherworldly-patron-improvement-2`, `otherworldly-patron-improvement-3`, `overchannel`, `pact-boon`, `pact-magic`, `paladin-ability-score-improvement-1`, `paladin-ability-score-improvement-2`, `paladin-ability-score-improvement-3`, `paladin-ability-score-improvement-4`, `paladin-ability-score-improvement-5`, `paladin-extra-attack`, `paladin-fighting-style`, `patient-defense`, `perfect-self`, `potent-cantrip`, `primeval-awareness`, `purity-of-body`, `purity-of-spirit`, `quivering-palm`, `ranger-ability-score-improvement-1`, `ranger-ability-score-improvement-2`, `ranger-ability-score-improvement-3`, `ranger-ability-score-improvement-4`, `ranger-ability-score-improvement-5`, `ranger-archetype`, `ranger-archetype-improvement-1`, `ranger-archetype-improvement-2`, `ranger-archetype-improvement-3`, `ranger-extra-attack`, `ranger-fighting-style`, `ranger-lands-stride`, `reliable-talent`, `rogue-ability-score-improvement-1`, `rogue-ability-score-improvement-2`, `rogue-ability-score-improvement-3`, `rogue-ability-score-improvement-4`, `rogue-ability-score-improvement-5`, `rogue-ability-score-improvement-6`, `rogue-evasion`, `rogue-expertise-1`, `rogue-expertise-2`, `roguish-archetype`, `roguish-archetype-improvement-1`, `roguish-archetype-improvement-2`, `roguish-archetype-improvement-3`, `sacred-oath`, `sacred-oath-improvement-1`, `sacred-oath-improvement-2`, `sacred-oath-improvement-3`, `sculpt-spells`, `second-story-work`, `signature-spell`, `slippery-mind`, `slow-fall`, `sneak-attack`, `sorcerer-ability-score-improvement-1`, `sorcerer-ability-score-improvement-2`, `sorcerer-ability-score-improvement-3`, `sorcerer-ability-score-improvement-4`, `sorcerer-ability-score-improvement-5`, `sorcerous-origin`, `sorcerous-origin-improvement-1`, `sorcerous-origin-improvement-2`, `sorcerous-origin-improvement-3`, `sorcerous-restoration`, `spell-mastery`, `spellcasting-paladin`, `spellcasting-ranger`, `spellcasting-sorcerer`, `spellcasting-wizard`, `step-of-the-wind`, `stillness-of-mind`, `stroke-of-luck`, `stunning-strike`, `superior-hunters-defense`, `supreme-sneak`, `thiefs-reflexes`, `thieves-cant`, `tongue-of-the-sun-and-moon`, `tranquility`, `unarmored-movement-1`, `unarmored-movement-2`, `uncanny-dodge`, `use-magic-device`, `vanish`, `warlock-ability-score-improvement-1`, `warlock-ability-score-improvement-2`, `warlock-ability-score-improvement-3`, `warlock-ability-score-improvement-4`, `warlock-ability-score-improvement-5`, `wholeness-of-body`, `wizard-ability-score-improvement-1`, `wizard-ability-score-improvement-2`, `wizard-ability-score-improvement-3`, `wizard-ability-score-improvement-4`, `wizard-ability-score-improvement-5`.
+- Terms not sure of, for the owner: «гримуар» (spellbook), «традиция», «покровитель» (patron), «мистические воззвания» (invocations), «арканум», «коронные заклинания» (signature spells), «по желанию» (at will), «очко ци / очки ци» (ki points), «монашеское оружие», «действие «Спрятаться»» (Hide), «действие «Использование объекта»» (Use an Object; the equipment rules of RU-42 write «Использование предмета»), «изгнано» (turned), «нижние планы», «плутовской архетип», «воровской жаргон», «Путь открытой ладони», «нунчаку» and «кама».
+- Spell levels are written with «уровень», as the earlier overlays write them; the feature names of Mystic Arcanum use «круг».
+- «ниже максимума», «сбита с ног и станет лежащей ничком»: "knocked prone" is written with both the verb and the glossary's condition word.
+- Sorcery point amounts of 2 and 4 are written around the form «очка чародейства», which the glossary does not list (RU-82 covers missing forms). The glossary also lacks «спасброске», «спасбросках» and «спасбросками», so several sentences read «успешно совершить спасбросок», and Slippery Mind reads «владение спасброском Мудрости».
+- RU-74 (singular "Hit Die" and "Hit Point") was not needed.
+- Not checked: the texts were not opened in a browser.
+- Found, not fixed: the English texts have slips: "the range of your auras increase" (`aura-improvements`), "the slot's level.." (`flexible-casting-converting-spell-slot`), "two- handed" (`martial-arts`), "6th- level" and "7th- level" (`mystic-arcanum-*`), "such those created" (`ranger-lands-stride`), a missing final period (`rogue-expertise-*`). The Russian reads the intended meaning. Filed as RU-91.
+- Changelog: one line.
+
+---
+
 ### RU-42 SRD 5.1 rules of environment, equipment, appendix, origins have a Russian overlay
 
 **Hat:** Translate the texts of the SRD 5.1 rules of four topics

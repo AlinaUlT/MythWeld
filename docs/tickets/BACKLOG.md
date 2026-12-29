@@ -724,7 +724,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-29 | SRD 5.1 spells of levels 5 to 6 have a Russian overlay | M | ✅ 2026-12-29 |
 | RU-30 | SRD 5.1 spells of levels 7 to 9 have a Russian overlay | M | ✅ 2026-12-29 |
 | RU-31 | SRD 5.1 features of the Barbarian to the Fighter have a Russian overlay | S | ✅ 2026-12-29 |
-| RU-32 | SRD 5.1 features of the Monk to the Wizard have a Russian overlay | S | 🔲 |
+| RU-32 | SRD 5.1 features of the Monk to the Wizard have a Russian overlay | S | ✅ 2026-12-29 |
 | RU-33 | SRD 5.1 features no class grants have a Russian overlay | M | ✅ 2026-12-29 |
 | RU-34 | SRD 5.1 classes, species, background, feat have a Russian overlay | S | 🔲 |
 | RU-35 | SRD 5.1 mundane items have a Russian overlay | S | 🔲 |
@@ -783,6 +783,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 | RU-88 | The Russian name of the Ring of Thunder Resistance uses the glossary's word for Thunder | XS | 🔲 |
 | RU-89 | The slips in the SRD 5.1 rule texts of equipment and traps are checked against the source | XS | 🔲 |
 | RU-90 | The slips in the SRD 5.1 feature texts of the Barbarian to the Fighter are checked against the source | XS | 🔲 |
+| RU-91 | The slips in the SRD 5.1 feature texts of the Monk to the Wizard are checked against the source | XS | 🔲 |
 
 - **RU-74** — found by RU-03: the check matches one English term plus `s`/`es`, so "Hit Point" (49 uses in SRD 5.2.1)
   and "Hit Die" (29 uses) are not found by the entries "Hit Points" and "Hit Dice". An entry for each
@@ -813,6 +814,7 @@ RU-60 to 68: RU-02, 03, 24, 58. RU-69: RU-05 and phase 4 closed. RU-70: RU-05 to
 - **RU-88** — found by RU-37: `names/ru/srd-2014/item.magic.json` names the Ring of Thunder Resistance «Кольцо сопротивления: грому», while the glossary gives Thunder Damage «урон звуком», which the texts use. The row changes the name in both rulebooks where it occurs, and rebuilds.
 - **RU-89** — found by RU-42: the English rule texts of `srd-2014` read "The old piece is the standard unit" (`equipment`), and `sample-traps` has a paragraph break inside "a DC 10 Strength check" and "a +8 bonus", a line break in "11 (2d10)", and "taking an 22". The row reads each against SRD 5.1; a slip the import made is fixed in the import (the Russian overlay follows), one the SRD itself prints stays.
 - **RU-90** — found by RU-31: the pack's English of `druid-lands-stride` reads "such those created by" (no "as"), and `primal-path` names the Path of the Totem Warrior, which the pack has no subclass for. The row reads both against SRD 5.1; a slip the import made is fixed in the import, one the SRD itself prints stays. The Russian text of a fixed entry is fixed with it.
+- **RU-91** — found by RU-32: the pack's English reads "the range of your auras increase" (`aura-improvements`), "level.." (`flexible-casting-converting-spell-slot`), "two- handed" (`martial-arts`), "6th- level" (`mystic-arcanum-*`), "such those created" (`ranger-lands-stride`) and lacks a final period (`rogue-expertise-*`). The row reads each against SRD 5.1; a slip the import made is fixed in the import, one the SRD itself prints stays. The Russian text of a fixed entry is fixed with it.
 - Every names row keeps "ttg.club is a reference for Russian terms only": a name is a term; no sentence is copied.
 - **RU-27 to 56** — one overlay file each, named in its row: SRD 5.1 spells by level (RU-27 levels 0 to 2, 76.5k
   characters; RU-28 levels 3 to 4, 60.8k; RU-29 levels 5 to 6, 77.1k; RU-30 levels 7 to 9, 67.7k);
