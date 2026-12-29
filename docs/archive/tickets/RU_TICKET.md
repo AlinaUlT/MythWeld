@@ -1650,3 +1650,73 @@ Nothing of a rule is relied on. ttg.club was not reached and was not used.
   - Condition names are the glossary's adjectives ("Ослеплённый"), and Exhaustion is the noun "Истощение".
 - Found, not fixed: nothing outside the hat.
 - Changelog: one line.
+
+---
+
+### RU-20 Classes, species, backgrounds, feats have Russian names in both SRDs
+
+**Hat:** Name every class, subclass, species, lineage, background, feat in Russian
+**Depends on:** RU-01, RU-03, RU-14
+**Size:** S
+**Screen:** No
+**SPEC:** §5.2 (`name.ru`), §9 (search finds both names), Appendix B
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/content/names/ru/<pack>/{class,subclass,species,lineage,background,feat}.json` for `srd-2014` and `srd-2024`, new. The built files of the same names under `packages/content/built/names/ru/` are written by `pnpm build-packs`.
+- `packages/content/test/ru-20-class-names.test.ts`, new.
+
+#### 2. What is missing now
+
+No entity of these six types has `name.ru`: 0 of 39 in SRD 5.1 and 0 of 78 in SRD 5.2.1.
+
+#### 3. What it should look like when done
+
+1. All 39 / 78 entities have a Russian name; the build reports no problem.
+2. Two entities of one type never share a name; a name both SRDs have is the same in both.
+3. Each name agrees with the glossary (RU-02's `checkTerms`).
+4. An English name that a feature, spell or rule also has reads the same way.
+5. "волшебник", "следопт", "тифлинг", "послушник", "борец" and "wizar" each find the entity in both packs.
+
+#### 4. How to do it
+
+Write the names as short titles, agreeing with the spellings RU-21 gave the features of the same things (class names, "Наследие великанов: …", "Гномья родословная: …", "Боевой стиль" feats). Then `pnpm build-packs`.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. With the language set to Russian, the library and search show these names (RU-15).
+
+#### 7. Tests
+
+- `packages/content/test/ru-20-class-names.test.ts`: the counts per type, every name in Cyrillic, no shared name inside a type, `checkTerms` clean, agreement with features, spells and rules, six search queries, one name per shared entity across the packs.
+- Control values: the counts are measured from the built packs; the names are the row's own draft.
+
+#### 8. Checked against the source
+
+Nothing of a rule is relied on. ttg.club could not be reached from the container and was not used.
+
+#### 9. Not in this ticket
+
+- A text of these entities: the overlay rows (RU-34, RU-49).
+- Feat category names: RU-22.
+
+#### 10. Rake check
+
+- Ids are stable: only names are added.
+- Only open content: a name is a short title, no text is copied.
+- No tool attribution, no personal name, nothing invisible (checked by a UTF-8 script).
+
+#### 11. What came out of it
+
+- Gate: `pnpm lint && pnpm typecheck && pnpm test`, after the rebase onto RU-13 and RU-18: lint clean (11 existing warnings), typecheck clean, 4106 passed (375 files) + 2 passed (speed), 0 failed, 153.08 s + 3.98 s. `apps/web` is not touched by this row, so no e2e.
+- Counts: SRD 5.1: 12 classes, 12 subclasses, 9 species, 4 lineages, 1 background, 1 feat (39). SRD 5.2.1: 12, 12, 9, 24, 4, 17 (78). `built/srd-2014.json` and `built/srd-2024.json` did not change.
+- Background "Acolyte" is "Послушник", the same word as the monster Acolyte (RU-17). "Прислужник" is also in common use for the background.
+- Names the owner may want to read (not sure they are the common ones): the SRD 5.1 subclasses written as short nouns ("Берсерк", "Знания", "Жизнь", "Земля", "Открытая ладонь", "Преданность", "Драконья родословная", "Исчадие", "Вызывание"); "Покровитель-исчадие", "Вызыватель", "Драконье чародейство"; "Драконий предок: …" (the feature reads "Драконье происхождение", another English name); "Абиссальное", "Хтоническое"; "Облачная прогулка", "Падение холма" and the other giant ancestries (RU-21's spellings); "Легконогий полурослик", "Борец", "Бдительный", "Свирепый атакующий", "Одарённый", "Дар боевой доблести", "Дар странствий между измерениями", "Дар неотразимого натиска", "Дар возвращения заклинаний".
+- Found, not fixed: nothing outside the hat.
+- Changelog: one line.
