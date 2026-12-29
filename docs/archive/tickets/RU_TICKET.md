@@ -1367,3 +1367,70 @@ Nothing of a rule is relied on. ttg.club could not be reached from the container
 - Names the owner may want to read (not sure they are the common ones): Action Surge "Всплеск действий", Evasion "Увёртливость", Blindsense "Слепое чутьё", Eldritch Invocation prefix "Воззвание", Dark One's Blessing "Благословение Тёмного", Disciple of Life "Ученик жизни", Overchannel "Сверхканал", Heightened Spell "Утяжелённое заклинание", Signature Spell "Коронное заклинание", Second-Story Work "Работа с верхних этажей", Sneak Attack "Скрытая атака", Thieves' Cant "Воровской жаргон", Tinker "Мастеровой", Roving "Бродяга", Primal Order: Magician "Маг", Land's Stride "Поступь земли", Stroke of Luck "Удар удачи", Powerful Build "Могучее сложение", Perfect Self "Совершенная личность", Retaliation "Ответный удар", Chains of Carceri "Цепи Карцери", Metamagic options ("Бережное", "Дальнее", "Усиленное", "Продлённое", "Утяжелённое", "Ускоренное", "Неприметное", "Сдвоенное заклинание"), "(к6)" dice in names, "ПО" for challenge rating in names, "фт." for feet in names.
 - Found, not fixed: nothing outside the hat.
 - Changelog: one line.
+
+---
+
+### RU-23 Rules have Russian names in both SRDs, topics included
+
+**Hat:** Name every rule and rule topic in Russian
+**Depends on:** RU-01, RU-03, RU-14
+**Size:** M
+**Screen:** No
+**SPEC:** §5.2 (`name.ru`), §9 (search finds both names), Appendix B
+
+---
+
+#### 1. Where the code lives
+
+**Main files:** `packages/content/names/ru/<pack>/rule.json` and `ruleTopic.json` for `srd-2014` and `srd-2024` (4 new source files). The built files `packages/content/built/names/ru/<pack>/rule.json` and `ruleTopic.json` are written by `pnpm build-packs`.
+- `packages/content/test/ru-23-rule-names.test.ts` — new.
+- No change to `names.ts`: RU-14 reads the file name `rule.json` and `ruleTopic.json` as the entity types `rule` and `ruleTopic`.
+
+#### 2. What is missing now
+
+No rule and no rule topic has `name.ru`: 0 of 146 rules and 17 topics (SRD 5.1), 0 of 275 rules and 16 topics (SRD 5.2.1), measured from the built packs.
+
+#### 3. What it should look like when done
+
+1. Every rule and rule topic has a Russian name in its pack's file; the build reports no problem.
+2. One English name has one Russian name, and no two different English names share a Russian one, per pack and type.
+3. "труднопроходимая местность", "преимущество и помеха", "продолжительный отдых", "укрытие", "Бонусное действие" and "difficult terr" each find the entity in both packs.
+
+#### 4. How to do it
+
+Technical choice (ADR 002): one map from the English title to the Russian title (about 400 titles) is applied to both packs, so a title the two SRDs share (and a title that repeats inside SRD 5.2.1, such as "Ability Modifier") has one name. Terms come from the glossary (Хиты, Спасбросок, Бонус мастерства, Сложность, Труднопроходимая местность, the conditions, the abilities, the damage words). The files are generated from the map, formatted with biome, then built. The generator is not committed; the source files are the data.
+
+#### 5. Stored data
+
+Nothing stored changes.
+
+#### 6. What a person will see
+
+Not a screen. With the language set to Russian, the library and search show these names (RU-15).
+
+#### 7. Tests
+
+- `packages/content/test/ru-23-rule-names.test.ts` — per pack and type: the counts, every name in Cyrillic, one Russian name per English name and the reverse; per pack: six search queries.
+- Control values: the counts are measured from the built packs; the names are the row's own draft.
+
+#### 8. Checked against the source
+
+Nothing of a rule is relied on. ttg.club was not reachable and was not used.
+
+#### 9. Not in this ticket
+
+- A rule's text: the overlay rows (RU-40 to 42, RU-54, RU-55).
+
+#### 10. Rake check
+
+- Ids are stable: the ids are the packs' own; only names are added.
+- Only open content: a name is a short title, no text is copied.
+- No tool attribution, no personal name, nothing invisible (checked by a UTF-8 script).
+
+#### 11. What came out of it
+
+- Gate: lint clean (11 existing warnings), typecheck clean, `pnpm test`: 371 files, 4039 passed, 0 failed, 156.89 s; speed suite 2 passed, 4.21 s. `apps/web` is not touched, so no e2e.
+- Counts: 146 rules and 17 topics (SRD 5.1), 275 rules and 16 topics (SRD 5.2.1) named, 0 left without a name. `built/srd-2014.json` and `built/srd-2024.json` did not change.
+- Names the owner may want to read (not sure they are the common ones): Save "Спас" (the glossary gives Saving Throw "Спасбросок", so the short word needed a different one), Bloodied "Окровавленный", Hit Point Dice "Кость хитов", Ready "Подготовка действия", Cast a Spell "Наложение заклинания", Knocking Out a Creature "Лишение существа сознания", Being Prone "Лежание ничком", Dropping Prone "Падение ничком", Going Mad "Впадение в безумие", Impeded Weapons "Ограниченное оружие", Armor Training "Тренировка с доспехами", Utilize "Использование", Study "Изучение", Hazard "Опасность", Encounter "Столкновение", Stat Block "Блок характеристик", Emanation "Эманация", Typical Difficulty Classes "Типичные значения Сл", Roll Two D20s "Бросок двух d20", Adventuring "Приключения", Attunement "Настройка", Nonplayer Character "Неигровой персонаж", Player Character "Персонаж игрока", Hover "Парение", Per Day "В день".
+- Found, not fixed: nothing outside the hat.
+- Changelog: one line.
